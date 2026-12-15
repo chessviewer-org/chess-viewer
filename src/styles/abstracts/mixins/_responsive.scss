@@ -54,12 +54,6 @@
   }
 }
 
-@mixin editor-desktop {
-  @container workspace (min-width: #{v.$editor-breakpoint-desk}) {
-    @content;
-  }
-}
-
 @mixin db-single-col {
   @include container-down(v.$db-breakpoint-2col) {
     @content;
