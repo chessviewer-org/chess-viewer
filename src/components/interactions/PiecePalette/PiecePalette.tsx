@@ -1,14 +1,15 @@
-import { memo, useCallback, type CSSProperties, type ReactNode } from 'react';
+import { memo, useCallback } from 'react';
 
-import { PALETTE_PIECES } from '@constants';
-import type { BoardCell } from '@app-types';
+import { DraggablePiece } from '@/components/interactions/Board';
+import { PALETTE_PIECES } from '@/shared/constants';
+import type { BoardCell } from '@/shared/types';
 import { getPieceKey } from '@/shared/utils/pieceUtils';
 
-import { DraggablePiece } from '../Board';
+import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';
 import styles from './styles/piece-palette.module.scss';
 
 // Types
-export interface PaletteEntry {
+interface PaletteEntry {
   piece: BoardCell;
   name: string;
 }
@@ -16,17 +17,13 @@ export interface PaletteEntry {
 export interface PaletteGroup {
   label: string;
   entries: readonly PaletteEntry[];
-  columns?: number;
-  trail?: ReactNode;
 }
 
-export interface PiecePaletteProps {
+interface PiecePaletteProps {
   pieceImages: Record<string, HTMLImageElement | null>;
   groups?: readonly PaletteGroup[];
-  className?: string;
-  adaptive?: boolean;
-  fit?: boolean;
-  pairedGroups?: boolean;
+  fairy?: boolean;
+  keyboardEnabled?: boolean;
   onKeyboardPick?: ((piece: BoardCell) => void) | undefined;
   selectedPiece?: BoardCell | null | undefined;
   onSelect?: ((piece: BoardCell) => void) | undefined;
@@ -44,15 +41,19 @@ const STANDARD_GROUPS: readonly PaletteGroup[] = [
 export const PiecePalette = memo(function PiecePalette({
   pieceImages,
   groups = STANDARD_GROUPS,
-  className = '',
-  adaptive = false,
-  fit = false,
-  pairedGroups = false,
+  fairy = false,
+  keyboardEnabled = true,
   onKeyboardPick,
   selectedPiece,
   onSelect
 }: PiecePaletteProps) {
-  const renderStackedPiece = useCallback(
+  const keyboardPick = usePaletteKeyboard({
+    selected: selectedPiece,
+    fairy: fairy,
+    enabled: keyboardEnabled,
+    onPick: onKeyboardPick
+  });
+  const renderPiece = useCallback(
     (p: PaletteEntry) => {
       const imageKey = getPieceKey(p.piece);
       const pieceImage = imageKey ? (pieceImages[imageKey] ?? null) : null;
@@ -72,13 +73,13 @@ export const PiecePalette = memo(function PiecePalette({
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               e.stopPropagation();
-              onKeyboardPick?.(p.piece);
+              keyboardPick(p.piece);
             }
           }}
           aria-label={`Place ${p.name}`}
           aria-pressed={isSelected}
           title={p.name}
-          className={`${styles.stackedPieceBtn} ${isSelected ? styles.selected : ''}`}
+          className={`${styles.pieceButton} ${isSelected ? styles.selected : ''}`}
         >
           <DraggablePiece
             piece={p.piece}
@@ -90,38 +91,21 @@ export const PiecePalette = memo(function PiecePalette({
         </button>
       );
     },
-    [pieceImages, onKeyboardPick, selectedPiece, onSelect]
-  );
-
-  const rows = groups.flatMap((_, index) =>
-    index % 2 ? [] : [groups.slice(index, index + 2)]
+    [pieceImages, keyboardPick, selectedPiece, onSelect]
   );
 
   return (
-    <div
-      className={`${styles.root} ${adaptive ? styles.adaptive : ''} ${fit ? styles.fit : ''} ${pairedGroups ? styles.pairedGroups : ''} ${className}`}
-    >
-      <div className={styles.stacked}>
-        {rows.map((row) => (
-          <div key={row[0]?.label} className={styles.stackedRow}>
-            {row.map(({ label, entries, columns = 6, trail }) => (
-              <div
-                key={label}
-                role="group"
-                aria-label={label}
-                className={styles.stackedGroup}
-                style={{ '--cols': columns } as CSSProperties}
-              >
-                <span className={styles.stackedGroupLabel}>{label}</span>
-                <div className={styles.stackedPieceRow}>
-                  {entries.map(renderStackedPiece)}
-                  {trail}
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className={styles.root}>
+      {groups.map(({ label, entries }) => (
+        <div
+          key={label}
+          role="group"
+          aria-label={label}
+          className={styles.group}
+        >
+          {entries.map(renderPiece)}
+        </div>
+      ))}
     </div>
   );
 });

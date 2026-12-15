@@ -5,7 +5,7 @@
 
 ChessViewer is a browser-based chess diagram editor. Set up any position — orthodox or fairy — choose how the board looks, and export a sharp image at the resolution you need, or LaTeX for a book. No installation, no account required.
 
-**[chessvision.org](https://chessvision.org)** · [Report a bug](https://github.com/chessviewer-org/chess-viewer/issues) · [Request a feature](https://github.com/chessviewer-org/chess-viewer/issues)
+**[Open the chess diagram editor](https://chessvision.org/)** · [Report a bug](https://github.com/chessviewer-org/chess-viewer/issues) · [Request a feature](https://github.com/chessviewer-org/chess-viewer/issues)
 
 ---
 
@@ -15,7 +15,7 @@ ChessViewer is a browser-based chess diagram editor. Set up any position — ort
 
 ## Getting started
 
-**Requirements:** Node.js 22.12 or later, pnpm 12.15 or later (the exact pnpm release is pinned in `package.json`).
+**Requirements:** Node.js 26.x, pnpm 12.15 or later (the exact pnpm release is pinned in `package.json`).
 
 ```bash
 git clone https://github.com/chessviewer-org/chess-viewer.git
@@ -31,30 +31,48 @@ pnpm build      # production build → dist/
 pnpm validate   # typecheck, lint, format check, tests
 ```
 
-### Docker
+### Podman on Linux
+
+Run the production container with rootless Podman. The launcher binds to localhost, checks readiness and prints the URL.
 
 ```bash
-# Production
-docker compose up --build -d web       # http://localhost:3000
-
-# Development with HMR
-docker compose --profile dev up --build dev   # http://localhost:5173
+cd infra
+./chess-viewer up                     # build and run at http://localhost:3000
+./chess-viewer start                  # start with the existing container or image
+./chess-viewer restart                # restart the existing container
+./chess-viewer logs                   # follow request and error logs
+./chess-viewer down                   # remove the local container
 ```
+
+`PORT=8081 ./chess-viewer up` selects a different host port. After a successful build, `up` replaces the launcher-managed `chess-viewer-local` container.
+
+### Compose
+
+Run from the repository root.
+
+```bash
+docker compose -f infra/docker-compose.yml up --build -d web
+docker compose -f infra/docker-compose.yml --profile dev up --build dev
+infra/smoke-test.sh http://127.0.0.1:3000
+```
+
+`web` listens on `127.0.0.1:3000` by default; set `CHESS_VIEWER_BIND` and `CHESS_VIEWER_PORT` to change it. Accounts, cloud sync and database search need the public client settings at build time: export `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DB_SEARCH_PROXY_URL` and `VITE_TURNSTILE_SITE_KEY` before `up --build`; without them those features are unavailable. The container runs nginx as an unprivileged user on a read-only filesystem with all capabilities dropped, answers only `GET` and `HEAD`, and its base images are pinned by digest and kept current by Dependabot. `infra/smoke-test.sh` checks routes, methods and security headers; CI runs it against every image change.
 
 ---
 
 ## What it does
 
-- **Board editor** — drag pieces onto any square or pick one and click, with adjustable touch sensitivity and undo across drops; flip the board, toggle coordinates and border frame; full keyboard editing for screen-reader users
-- **FEN input** — paste any FEN string with real-time validation; batch input supports up to 10 positions at once
-- **Fairy chess** — a dedicated page (`/fairy-chess`) with neutral and rotated symbols, 163 named Popeye walks, stipulations, a library of 182 conditions, and Popeye `.inp` import/export
-- **Computer analysis** — local Stockfish 18/19 Lite analysis in Standard Chess and Popeye 4.103 composition solving in Fairy Chess, with move previews, settings and browser-side WebAssembly workers
-- **Export** — PNG, JPEG, or SVG at four quality presets (300–1200 DPI) and board sizes from 4 to 8 cm; batch export downloads a ZIP; DPI metadata is embedded in the file
-- **LaTeX Studio** — a dedicated page (`/latex`) that turns up to 100 positions into `skak`, `chessboard` or `chess-problem-diagrams` markup, with author, source, award, stipulation, piece count, solutions, highlights and arrows; copy the code or download a `.tex` that compiles with pdfLaTeX, with the exact install command shown
-- **Board customisation** — 20 piece sets, 20 preset themes including a black-and-white print theme, book-style hatched dark squares, custom colour picker, up to 48 saved presets
-- **Position history** — saved locally with favourites, pinning, freshness indicators, and full-text search
-- **Database search** — look up positions on Lichess and ChessDB, or open them in PDB and YACPDB
-- **Optional account** — sign in to sync your history and settings across devices via Supabase; data is encrypted at rest and owner-scoped by row-level security
+- **Board editor** — drag pieces onto any square or pick one and click, with adjustable touch sensitivity and undo across drops; flip the board with coordinates and a border frame always visible; full keyboard editing for screen-reader users
+- **FEN input** — paste any FEN string with real-time validation; [batch FEN export](https://chessvision.org/advanced-fen) supports up to 10 FEN, Fairy FEN or Popeye positions at once, with file import
+- **[Fairy Chess Studio](https://chessvision.org/fairy-chess)** — neutral and rotated symbols, 162 named Popeye walks grouped by family, all 242 Popeye conditions and 38 options, and Popeye `.inp` import/export in English, German or French, including multi-problem collections
+- **Computer analysis** — local Stockfish 18/19 Lite analysis in Standard Chess and Popeye 4.103 composition solving in Fairy Chess, with move previews, settings, browser-side WebAssembly workers and analysis download as PGN or text
+- **[Export a chess diagram](https://chessvision.org/export)** — PNG, JPEG, or SVG at four quality presets (300–1200 DPI) and board sizes from 4 to 8 cm; save files separately, as a ZIP, or into a folder (Chrome and Edge); DPI metadata is embedded in PNG and JPEG; copy a PNG to the clipboard or share a link to the position
+- **[LaTeX Studio](https://chessvision.org/latex)** — turn up to 100 positions into `skak`, `chessboard` or `diagram` (`chess-problem-diagrams`) markup, with author, source, award, stipulation, piece count, solutions, highlights and arrows; copy the code or download a `.tex` that compiles with pdfLaTeX, with the exact install command shown
+- **Board customisation** — 20 piece sets, 20 preset themes including a black-and-white print theme, book-style hatched dark squares, custom colour picker and saved custom presets
+- **Position history** — autosaved drafts, favourites, archive, titles, notes and tags, freshness indicators, filters and full-text search; JSON export and import
+- **Database search** — look up orthodox positions on Lichess and ChessDB (after a Cloudflare Turnstile check), or open them in PDB and YACPDB
+- **Accessibility** — full keyboard board editing with screen-reader announcements, high-contrast mode, colour-vision modes, reduced motion and adjustable drag sensitivity
+- **Optional account** — sign in to sync your history and settings across devices via Supabase; rows are owner-scoped by row-level security; optional TOTP two-factor authentication; self-service account deletion
 
 ---
 
@@ -92,7 +110,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Tech stack
 
-Preact 11, TypeScript 7, Vite 8.3 (Rolldown/Oxc), Tailwind CSS 4.3, wouter, fflate. Public routes are prerendered at build time with Puppeteer and hosted on Cloudflare Pages. TypeScript 6’s API package is used only by ESLint, following Microsoft’s recommended setup for TypeScript 7. No active service worker.
+Preact 11, TypeScript 7, Vite 8.3 (Rolldown/Oxc), Sass (SCSS modules), wouter, fflate. Public routes are prerendered at build time with Puppeteer and hosted on Cloudflare Pages. TypeScript 6’s API package is used only by ESLint, following Microsoft’s recommended setup for TypeScript 7. No active service worker.
 
 Supabase is used for auth and cloud sync via a custom hand-written client (`src/auth/core/Supabase.ts`) — the `@supabase/supabase-js` SDK is not installed. Icons are Lucide SVG paths embedded directly in `src/assets/icons/` under the [Lucide and Feather notices](public/licenses/lucide/LICENSE.txt) — `lucide-react` is not installed. Page transition animations are CSS-based — `framer-motion` is not installed.
 

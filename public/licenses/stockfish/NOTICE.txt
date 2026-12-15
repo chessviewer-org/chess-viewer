@@ -1,17 +1,48 @@
 Stockfish.js 18 and 19 (lite, single-threaded and multi-threaded)
-https://github.com/nmrugg/stockfish.js
-npm packages: stockfish@18.0.8 and stockfish@19.0.1
-Corresponding source: https://github.com/nmrugg/stockfish.js/tree/v18.0.8
-and https://github.com/nmrugg/stockfish.js/tree/v19.0.1
 
-Stockfish.js is a WebAssembly build of Stockfish by Nathan Rugg for Chess.com.
-Stockfish is by T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other
-contributors: https://github.com/official-stockfish/Stockfish
-Version 19 network by Chris Bao (sscg13); version 18 networks by Linmiao Xu
-(linrock).
+Authors
+  Stockfish.js is a WebAssembly build of Stockfish by Nathan Rugg for
+  Chess.com: https://github.com/nmrugg/stockfish.js
+  Stockfish is by T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other
+  contributors: https://github.com/official-stockfish/Stockfish
 
-Licensed under the GNU General Public License v3. The full text is in
-Copying.txt. The engine files in /wasm/stockfish/ are copied from the matching
-npm releases: stockfish-18-lite{,-single}.{js,wasm} from 18.0.8 and
-stockfish-19-lite{,-single}.{js,wasm} from 19.0.1. The application code that
-talks to the engine is ChessViewer code.
+License
+  GNU General Public License, version 3. The upstream copy of the license is
+  in Copying.txt.
+
+Served files
+  Unmodified, byte-identical copies of the files in bin/ of the npm packages
+  stockfish@18.0.8 and stockfish@19.0.1. SHA-256:
+
+  stockfish-18-lite.js           6e64f417a642c2f2a27d33c09f069522366d1bc33ed7ee8712afcc347e109af4
+  stockfish-18-lite.wasm         d50136919dcd90e75eb8df78b255d47d618962b670028b38961343f6eb409174
+  stockfish-18-lite-single.js    5243fd9b276cab7dfe3ad1d43ab9ead73568fac76468c614242977a210c4a391
+  stockfish-18-lite-single.wasm  a8fbc05ec6920b56d7485826dcb02c5ffd2826bcbf751cf973046f237a9096f1
+  stockfish-19-lite.js           dac939ff529668e0168b2f615145ec18b029b753deb6963fd7319d788f964333
+  stockfish-19-lite.wasm         ddf06cdaf0b8e35c11b40530e44db96c2a99c9029c8d621dd9fca97e4872770c
+  stockfish-19-lite-single.js    ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a
+  stockfish-19-lite-single.wasm  ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de
+
+Corresponding source
+  The source for each release is the matching upstream tag, which contains
+  the Stockfish C++ source, the Emscripten glue code and build.js, the script
+  that produces these files:
+
+  18.0.8  https://github.com/nmrugg/stockfish.js/tree/v18.0.8
+  19.0.1  https://github.com/nmrugg/stockfish.js/tree/v19.0.1
+
+  Build instructions are in README.md at each tag. Version 18.0.8 builds with
+  Emscripten 3.1.7 and version 19.0.1 with Emscripten 6.0.9.
+
+Neural networks
+  The lite engines embed these networks, released by the Stockfish project
+  under the CC0 1.0 Universal dedication:
+
+  nn-9067e33176e8.nnue  Stockfish 18 lite network by Linmiao Xu (linrock)
+  nn-61e7af4bb97d.nnue  Stockfish 19 lite network by Chris Bao (sscg13)
+
+  Each name is the first twelve hex digits of the file's SHA-256 hash. The
+  files are available from https://tests.stockfishchess.org/nns.
+
+The application code that talks to the engine is ChessViewer code under the
+AGPL-3.0.

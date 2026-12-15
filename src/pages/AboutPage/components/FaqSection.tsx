@@ -1,13 +1,16 @@
 import { type ReactNode } from 'react';
 
 import { HelpCircle } from '@/assets/icons';
-
-import { CONTACT_EMAIL, REPO_ISSUES_URL } from '../utils/aboutConstants';
 import {
   FAQItem,
   Lead,
   SectionHeading
 } from '@/components/layout/Sidebar/SectionParts';
+import styles from '@/pages/AboutPage/styles/about.module.scss';
+import {
+  CONTACT_EMAIL,
+  REPO_ISSUES_URL
+} from '@/shared/constants/projectLinks';
 
 // Constants
 const FAQS: Array<{ q: string; a: ReactNode }> = [
@@ -29,11 +32,11 @@ const FAQS: Array<{ q: string; a: ReactNode }> = [
   },
   {
     q: 'How do I add a position to the board?',
-    a: 'Two really easy ways: either grab pieces from the palette and drag them onto the board, or paste a FEN string you already have into the box on screen. The moment you paste it, ChessViewer checks it and places it on the board without any errors.'
+    a: 'Two easy ways: either grab pieces from the palette and drag them onto the board, or paste a FEN string you already have into the box on screen. ChessViewer checks it as you paste and shows the position as soon as it is valid; if something is wrong, it tells you what.'
   },
   {
     q: 'Can I download several different positions at once (bulk export)?',
-    a: "Yes! Head to the Advanced FEN page for that. Paste in a bunch of different FEN strings, hit the button, and the system neatly names each one and hands you back a single ZIP file. A must-have if you're writing a book or a course."
+    a: 'Yes! Head to the Advanced page for that. Paste in up to 10 FEN strings, pick a style, and you get every image back in a single ZIP file. You can also send the whole batch to LaTeX Studio for a book or a course.'
   },
   {
     q: 'Can I use the images I make for commercial work?',
@@ -44,10 +47,7 @@ const FAQS: Array<{ q: string; a: ReactNode }> = [
         artwork with its own terms. CC BY 4.0 permits commercial use with
         attribution. CC BY-NC-SA 4.0 permits noncommercial use, but commercial
         use needs separate permission. Check the{' '}
-        <a
-          href="/piece/ATTRIBUTION.md"
-          className="text-accent underline-offset-2 hover:underline focus-visible:underline"
-        >
+        <a href="/piece/ATTRIBUTION.md" className={styles.inlineLink}>
           piece-set licenses
         </a>{' '}
         before publishing.
@@ -56,11 +56,11 @@ const FAQS: Array<{ q: string; a: ReactNode }> = [
   },
   {
     q: 'Why does the site slow down on very large images?',
-    a: "Producing an A4-size image at 1200 DPI is a heavy computation that demands a lot from your computer's memory (RAM) and processor. We run that heavy work in the background so the site doesn't freeze, but computations that big still take a bit of time regardless. If your browser is struggling, try dropping the DPI or the size a notch."
+    a: "A 1200 DPI image is a heavy computation that demands a lot from your computer's memory (RAM) and processor. The export pauses between steps so the page stays responsive, and you can pause or cancel it, but large images still take a moment. If your browser is struggling, try dropping the quality or the board size a notch."
   },
   {
     q: 'Which browsers does it support?',
-    a: "It works flawlessly on Chrome, Edge, Firefox, and Safari. There's one small exception: because of Safari's own internal limits, exporting very large (high-DPI) images can sometimes be an issue there. So for heavy print jobs, using Chrome or Edge will give you more headroom."
+    a: 'Current versions of Chrome, Edge, Firefox and Safari are supported. Safari and phones limit how large an image canvas can be, so very large exports are scaled down to fit there; for heavy print jobs, desktop Chrome, Edge or Firefox gives you the most headroom.'
   },
   {
     q: 'Can I install ChessViewer as an app on my computer or phone?',
@@ -68,14 +68,14 @@ const FAQS: Array<{ q: string; a: ReactNode }> = [
   },
   {
     q: 'What is a FEN string?',
-    a: 'FEN (Forsyth-Edwards Notation) is the standard format that packs any chess position into a single short line of text that computers and programs can understand. It records where every piece sits, whose turn it is, and a few other small details. A move looks something like this: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1". Every chess site and database out there supports the FEN format.'
+    a: 'FEN (Forsyth-Edwards Notation) is the standard format that packs any chess position into a single short line of text that computers and programs can understand. It records where every piece sits, whose turn it is, and a few other small details. A position looks something like this: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1". Every chess site and database out there supports the FEN format.'
   }
 ];
 
-export default function FaqSection() {
+export function FaqSection() {
   return (
-    <div className="space-y-8 stagger-children">
-      <div className="space-y-3">
+    <div className={styles.section}>
+      <div className={styles.intro}>
         <SectionHeading icon={HelpCircle} title="Frequently Asked Questions" />
         <Lead>
           Answers to the most common questions about ChessViewer. If your
@@ -84,22 +84,19 @@ export default function FaqSection() {
             href={REPO_ISSUES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-accent hover:underline"
+            className={styles.strongLink}
           >
             GitHub issues
           </a>{' '}
           or email{' '}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="font-semibold text-accent hover:underline"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.strongLink}>
             {CONTACT_EMAIL}
           </a>
           .
         </Lead>
       </div>
 
-      <div className="space-y-3">
+      <div className={styles.faqList}>
         {FAQS.map((item) => (
           <FAQItem key={item.q} q={item.q} a={item.a} />
         ))}

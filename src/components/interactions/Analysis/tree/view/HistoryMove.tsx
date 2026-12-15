@@ -1,0 +1,84 @@
+import type { KeyboardEvent, MouseEvent } from 'react';
+
+import styles from '@/components/interactions/Analysis/styles/analysis.module.scss';
+import type {
+  AnalysisNode,
+  AnalysisTree
+} from '@/components/interactions/Analysis/tree/model';
+
+import type { MoveMenuAnchor } from './MoveContextMenu';
+
+export interface LineProps {
+  evaluation?: string | undefined;
+  tree: AnalysisTree;
+  start: number;
+  onSelect: (id: number) => void;
+  openMenuId: number | undefined;
+  onMenu: (anchor: MoveMenuAnchor) => void;
+  draftMove?: number | undefined;
+  onCancelDraft?: (() => void) | undefined;
+}
+
+export function HistoryMove({
+  prefix,
+  inline = false,
+  evaluation,
+  tree,
+  node,
+  onSelect,
+  openMenuId,
+  onMenu
+}: Omit<LineProps, 'start' | 'draftMove' | 'onCancelDraft'> & {
+  node: AnalysisNode;
+  prefix?: string | undefined;
+  inline?: boolean;
+}) {
+  const openMenu = (
+    event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>
+  ) => {
+    if (!window.matchMedia('(any-pointer: fine)').matches) return;
+    event.preventDefault();
+    onMenu({ id: node.id, trigger: event.currentTarget });
+  };
+
+  return (
+    <button
+      type="button"
+      className={`${styles.historyMove} ${inline ? styles.historyInlineMove : ''}`}
+      data-analysis-node={node.id}
+      data-active={tree.current === node.id}
+      data-kind={node.note.kind}
+      data-native={!!node.note.move && !node.note.move.fen}
+      aria-current={tree.current === node.id ? 'step' : undefined}
+      aria-haspopup="menu"
+      aria-label={`${node.note.description}${node.annotation ? ` ${node.annotation}` : ''}`}
+      title={node.note.description}
+      aria-expanded={openMenuId === node.id}
+      onClick={() => onSelect(node.id)}
+      onContextMenu={(event) => {
+        const nativeEvent = event.nativeEvent;
+        if ('pointerType' in nativeEvent && nativeEvent.pointerType === 'touch')
+          return;
+        openMenu(event);
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key === 'ContextMenu' ||
+          (event.shiftKey && event.key === 'F10')
+        )
+          openMenu(event);
+      }}
+    >
+      {prefix && (
+        <span className={styles.historyVariationNumber}>{prefix}</span>
+      )}
+      {node.note.text}
+      {node.annotation && (
+        <span className={styles.historyAnnotation}>{node.annotation}</span>
+      )}
+      {tree.current === node.id && evaluation && (
+        <span className={styles.historyEvaluation}>{evaluation}</span>
+      )}
+    </button>
+  );
+}

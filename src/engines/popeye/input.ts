@@ -1,4 +1,5 @@
-import type { ChessBoard } from '@app-types';
+import { checkedPosition, isOrthodoxBoard } from '@/engines/rules/position';
+import type { ChessBoard } from '@/shared/types';
 import { parseCellCode } from '@/shared/utils/boardCells';
 import { parseNamedCell } from '@/shared/utils/fairyCells';
 import { parseFEN, validateFENDetailed } from '@/shared/utils/fenParser';
@@ -8,7 +9,7 @@ import {
   popeyeStipulation,
   serializePopeye
 } from '@/shared/utils/popeye';
-import { checkedPosition, isOrthodoxBoard } from '../rules/position';
+
 import type { AnalysisSettings } from './settings';
 
 export function compositionStipulation(fen: string): string {

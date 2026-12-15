@@ -1,8 +1,8 @@
 import { type ReactNode } from 'react';
 
 import { HeartHandshake } from '@/assets/icons';
-
 import { Lead, SectionHeading } from '@/components/layout/Sidebar/SectionParts';
+import styles from '@/pages/AboutPage/styles/about.module.scss';
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -10,17 +10,17 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded"
+      className={styles.focusLink}
     >
       {children}
     </a>
   );
 }
 
-export default function ThanksSection() {
+export function ThanksSection() {
   return (
-    <div className="space-y-8 stagger-children">
-      <div className="space-y-3">
+    <div className={styles.section}>
+      <div className={styles.intro}>
         <SectionHeading icon={HeartHandshake} title="Thanks" />
         <Lead>
           ChessViewer is built with open source, and it tries to support open
@@ -30,13 +30,13 @@ export default function ThanksSection() {
         </Lead>
       </div>
 
-      <div className="space-y-5 text-base leading-relaxed text-text-secondary">
+      <div className={styles.thanksBody}>
         <p>
           The interface is a <Ext href="https://preactjs.com">Preact</Ext> app
           written in <Ext href="https://www.typescriptlang.org">TypeScript</Ext>
           , built with <Ext href="https://vitejs.dev">Vite</Ext>, and styled
-          with <Ext href="https://tailwindcss.com">Tailwind CSS</Ext>. Fast
-          navigation between pages is handled by{' '}
+          with <Ext href="https://sass-lang.com">Sass</Ext>. Fast navigation
+          between pages is handled by{' '}
           <Ext href="https://github.com/molefrog/wouter">wouter</Ext>, and the
           page transitions are hand-written in plain CSS. The board&apos;s
           interactivity — grabbing a piece and dropping it wherever you want —
@@ -60,13 +60,17 @@ export default function ThanksSection() {
           <Ext href="https://supabase.com">Supabase</Ext>.
         </p>
         <p>
-          The app is packaged with{' '}
-          <Ext href="https://www.docker.com">Docker</Ext> and served by{' '}
-          <Ext href="https://nginx.org">nginx</Ext>. The position-database
-          search would not be possible without the open chess data published by{' '}
-          <Ext href="https://lichess.org">Lichess</Ext> and{' '}
-          <Ext href="https://chessdb.cn/queryc_en/">ChessDB</Ext>, together with
-          the problem collections at{' '}
+          Public pages are prerendered with{' '}
+          <Ext href="https://pptr.dev">Puppeteer</Ext> and served by{' '}
+          <Ext href="https://pages.cloudflare.com">Cloudflare Pages</Ext>; batch
+          downloads are zipped with{' '}
+          <Ext href="https://github.com/101arrowz/fflate">fflate</Ext>, and{' '}
+          <Ext href="https://www.docker.com">Docker</Ext> with{' '}
+          <Ext href="https://nginx.org">nginx</Ext> remains for self-hosting.
+          The position-database search would not be possible without the open
+          chess data published by <Ext href="https://lichess.org">Lichess</Ext>{' '}
+          and <Ext href="https://chessdb.cn/queryc_en/">ChessDB</Ext>, together
+          with the problem collections at{' '}
           <Ext href="https://pdb.dieschwalbe.de">PDB (Problemdatenbank)</Ext>{' '}
           and <Ext href="https://www.yacpdb.org">YACPDB</Ext>.
         </p>
@@ -83,9 +87,11 @@ export default function ThanksSection() {
           board art comes from the{' '}
           <Ext href="https://github.com/lichess-org/lila">Lichess</Ext> piece
           collection and its individual artists. The interface uses the{' '}
-          <Ext href="https://github.com/rsms/inter">Inter</Ext> font. Their
-          credits, licenses and source links are listed in the{' '}
-          <Ext href="/licenses/README.md">third-party notices</Ext> and{' '}
+          <Ext href="https://github.com/rsms/inter">Inter</Ext> font, and move
+          notation uses the Lichess figurine font built from Google&apos;s Noto
+          Sans and the <Ext href="https://pgn4web.casaschi.net">pgn4web</Ext>{' '}
+          chess pieces. Their credits, licenses and source links are listed in
+          the <Ext href="/licenses/README.md">third-party notices</Ext> and{' '}
           <Ext href="/piece/ATTRIBUTION.md">piece-set attribution</Ext>.
         </p>
 

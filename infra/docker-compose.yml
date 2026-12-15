@@ -1,0 +1,44 @@
+name: chess-viewer
+
+x-build: &build
+  context: ..
+  dockerfile: infra/Dockerfile
+
+services:
+  web:
+    build:
+      <<: *build
+      target: production
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+        VITE_DB_SEARCH_PROXY_URL: ${VITE_DB_SEARCH_PROXY_URL:-}
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
+    image: chess-viewer:local
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 1
+    ports:
+      - '${CHESS_VIEWER_BIND:-127.0.0.1}:${CHESS_VIEWER_PORT:-3000}:8080'
+    restart: unless-stopped
+
+  dev:
+    profiles: ['dev']
+    build:
+      <<: *build
+      target: development
+    ports:
+      - '127.0.0.1:5173:5173'
+    environment:
+      CHOKIDAR_USEPOLLING: 'true'
+    volumes:
+      - ..:/app:Z
+      - chess-viewer-node-modules:/app/node_modules
+
+volumes:
+  chess-viewer-node-modules:

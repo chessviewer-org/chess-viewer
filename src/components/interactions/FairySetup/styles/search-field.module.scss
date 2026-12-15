@@ -1,0 +1,98 @@
+@use 'controls';
+.search {
+  position: relative;
+  display: block;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &[data-overlay] {
+    z-index: 20;
+    grid-column: 1 / -1;
+    animation: reveal-search 150ms ease-out;
+
+    .input {
+      background: var(--color-surface-elevated);
+    }
+  }
+}
+
+@keyframes reveal-search {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 2.25rem));
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+.slot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--named-search-height, 2.25rem);
+}
+.trigger {
+  @include controls.button;
+  width: var(--named-search-height, 2.25rem);
+  height: var(--named-search-height, 2.25rem);
+  padding-inline: 0;
+
+  &[data-filtered] {
+    color: var(--color-accent);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+.label {
+  @include controls.sr-only;
+}
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+.input {
+  @include controls.field;
+  height: var(--named-search-height, 2.25rem);
+  padding-inline: 2.25rem 2.5rem;
+  &:placeholder-shown {
+    padding-inline-end: 0.5rem;
+  }
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+.clear {
+  @include controls.focus;
+  position: absolute;
+  top: 50%;
+  right: 0.125rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  &:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+  }
+  &:active {
+    background: var(--color-surface-elevated);
+  }
+}
+.clearIcon {
+  width: 1rem;
+  height: 1rem;
+  margin-inline: auto;
+}

@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'wouter';
 
 import {
   Check,
@@ -10,7 +11,7 @@ import {
   Share2,
   Undo2
 } from '@/assets/icons';
-import styles from '../styles/command-bar.module.scss';
+import styles from '@/components/interactions/Editor/styles/command-bar.module.scss';
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -19,13 +20,13 @@ interface CommandBarProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  onFlip?: () => void;
+  onFlip: () => void;
   onCopyImage: () => Promise<boolean>;
   onShare: () => void;
-  onDownload?: (() => void) | undefined;
-  onToggleAnalysis?: (() => void) | undefined;
-  analysisOpen?: boolean;
-  analysisPanelId?: string;
+  onDownload: () => void;
+  onToggleAnalysis: () => void;
+  analysisOpen: boolean;
+  analysisPanelId: string;
 }
 
 const Divider = () => <span className={styles.divider} aria-hidden="true" />;
@@ -40,7 +41,7 @@ export const CommandBar = memo(function CommandBar({
   onShare,
   onDownload,
   onToggleAnalysis,
-  analysisOpen = false,
+  analysisOpen,
   analysisPanelId
 }: CommandBarProps) {
   const [copied, setCopied] = useState(false);
@@ -61,28 +62,32 @@ export const CommandBar = memo(function CommandBar({
   return (
     <div className={styles.bar}>
       <div className={styles.group}>
-        <button
-          type="button"
-          onClick={onUndo}
-          disabled={!canUndo}
-          className={styles.button}
-          title="Undo (Ctrl+Z)"
-          aria-label="Undo last change"
-        >
-          <Undo2 className={styles.icon} />
-        </button>
-        <button
-          type="button"
-          onClick={onRedo}
-          disabled={!canRedo}
-          className={styles.button}
-          title="Redo (Ctrl+Y)"
-          aria-label="Redo last change"
-        >
-          <Redo2 className={styles.icon} />
-        </button>
+        {!analysisOpen && (
+          <>
+            <button
+              type="button"
+              onClick={onUndo}
+              disabled={!canUndo}
+              className={styles.button}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo last change"
+            >
+              <Undo2 className={styles.icon} />
+            </button>
+            <button
+              type="button"
+              onClick={onRedo}
+              disabled={!canRedo}
+              className={styles.button}
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo last change"
+            >
+              <Redo2 className={styles.icon} />
+            </button>
 
-        <Divider />
+            <Divider />
+          </>
+        )}
 
         <button
           type="button"
@@ -96,20 +101,18 @@ export const CommandBar = memo(function CommandBar({
       </div>
 
       <div className={styles.group}>
-        {onToggleAnalysis && (
-          <button
-            type="button"
-            onClick={onToggleAnalysis}
-            className={`${styles.button} ${analysisOpen ? styles.active : ''}`}
-            title="Computer analysis"
-            aria-label="Computer analysis"
-            aria-pressed={analysisOpen}
-            aria-expanded={analysisOpen}
-            aria-controls={analysisPanelId}
-          >
-            <Cpu className={styles.icon} />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onToggleAnalysis}
+          className={`${styles.button} ${analysisOpen ? styles.active : ''}`}
+          title="Computer analysis"
+          aria-label="Computer analysis"
+          aria-pressed={analysisOpen}
+          aria-expanded={analysisOpen}
+          aria-controls={analysisPanelId}
+        >
+          <Cpu className={styles.icon} />
+        </button>
         <button
           type="button"
           onClick={handleCopy}
@@ -121,7 +124,7 @@ export const CommandBar = memo(function CommandBar({
         >
           {copied ? (
             <Check
-              className={`${styles.icon} animate-draw-check`}
+              className={`${styles.icon} ${styles.checkIcon}`}
               strokeWidth={2.5}
             />
           ) : (
@@ -140,15 +143,15 @@ export const CommandBar = memo(function CommandBar({
 
         <Divider />
 
-        <button
-          type="button"
+        <Link
+          href="/export"
           onClick={onDownload}
           className={`${styles.button} ${styles.primary}`}
           title="Download / Export"
           aria-label="Download or export board"
         >
           <Download className={styles.icon} />
-        </button>
+        </Link>
       </div>
     </div>
   );

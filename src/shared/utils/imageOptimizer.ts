@@ -1,9 +1,10 @@
-import { QUALITY_PRESETS } from '@constants';
-
 import {
   boardOutlineWidth,
   getCoordinateParams
 } from '@chessviewer-org/chess-viewer';
+
+import { QUALITY_PRESETS } from '@/shared/constants';
+
 import { logger } from './logger';
 
 // Constants

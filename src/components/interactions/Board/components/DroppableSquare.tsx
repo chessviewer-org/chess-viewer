@@ -1,11 +1,12 @@
-import { memo, useCallback } from 'react';
-
-import type { BoardCell } from '@app-types';
-import { cellName } from '@/shared/utils/boardCells';
 import { indicesToSquare } from '@chessviewer-org/chess-viewer';
+import { memo } from 'react';
+
+import styles from '@/components/interactions/Board/styles/board.module.scss';
 import { useDroppable } from '@/shared/hooks/useDragDrop';
+import type { BoardCell } from '@/shared/types';
+import { cellName } from '@/shared/utils/boardCells';
+
 import { DraggablePiece } from './DraggablePiece';
-import styles from '../styles/board.module.scss';
 
 interface DroppableSquareProps {
   row: number;
@@ -13,7 +14,6 @@ interface DroppableSquareProps {
   piece: BoardCell;
   halo: boolean;
   pieceImage: HTMLImageElement | null;
-  onSelect?: ((row: number, col: number) => void) | undefined;
   isSelected?: boolean;
   isCursor?: boolean;
   isHeldSource?: boolean;
@@ -27,7 +27,6 @@ export const DroppableSquare = memo(
     piece,
     halo,
     pieceImage,
-    onSelect,
     isSelected = false,
     isCursor = false,
     isHeldSource = false,
@@ -38,14 +37,6 @@ export const DroppableSquare = memo(
       ? `${cellName(piece)}, ${squareName}`
       : `${squareName}, empty`;
 
-    const handleSelect = useCallback(
-      (e: React.MouseEvent) => {
-        e.stopPropagation();
-        onSelect?.(row, col);
-      },
-      [onSelect, row, col]
-    );
-
     const setNodeRef = useDroppable({
       id: `sq-${row}-${col}`,
       data: { row, col }
@@ -55,7 +46,6 @@ export const DroppableSquare = memo(
       <div
         ref={setNodeRef}
         id={`sq-${row}-${col}`}
-        onClick={handleSelect}
         role="gridcell"
         aria-label={ariaLabel}
         aria-selected={isSelected || isCursor}
@@ -100,7 +90,6 @@ export const DroppableSquare = memo(
       prevProps.halo === nextProps.halo &&
       prevProps.row === nextProps.row &&
       prevProps.col === nextProps.col &&
-      prevProps.onSelect === nextProps.onSelect &&
       prevProps.isSelected === nextProps.isSelected &&
       prevProps.isCursor === nextProps.isCursor &&
       prevProps.isHeldSource === nextProps.isHeldSource &&

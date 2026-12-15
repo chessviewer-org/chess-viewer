@@ -1,35 +1,41 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { Code2, Copy, Heart, Megaphone } from '@/assets/icons';
-
-import { useNotifications } from '@/shared/hooks/useNotifications';
-
-import { NotificationContainer } from '@/shared/ui/NotificationContainer';
-import { CRYPTO_WALLETS, REPO_URL } from '../utils/aboutConstants';
+import { Check, Code2, Copy, Heart, Megaphone } from '@/assets/icons';
 import {
   ExternalLinkButton,
   InfoCard,
   Lead,
   SectionHeading
 } from '@/components/layout/Sidebar/SectionParts';
+import styles from '@/pages/AboutPage/styles/about.module.scss';
+import { CRYPTO_WALLETS } from '@/pages/AboutPage/utils/aboutConstants';
+import { REPO_URL } from '@/shared/constants/projectLinks';
+import { useNotifications } from '@/shared/hooks/useNotifications';
+import { NotificationContainer } from '@/shared/ui/NotificationContainer';
 
-export default function DonateSection() {
-  const { notifications, success, error, removeNotification } =
-    useNotifications();
+export function DonateSection() {
+  const { notifications, error, removeNotification } = useNotifications();
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (copiedAddress === null) return undefined;
+    const timer = setTimeout(() => setCopiedAddress(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedAddress]);
 
   const copyWallet = useCallback(
     (address: string) => {
       void navigator.clipboard
         .writeText(address)
-        .then(() => success('Wallet address copied'))
+        .then(() => setCopiedAddress(address))
         .catch(() => error('Could not copy address'));
     },
-    [success, error]
+    [error]
   );
 
   return (
-    <div className="space-y-8 stagger-children">
-      <div className="space-y-3">
+    <div className={styles.section}>
+      <div className={styles.intro}>
         <SectionHeading icon={Heart} title="Donate" />
         <Lead>
           First, the important part: ChessViewer is completely free and will
@@ -53,22 +59,28 @@ export default function DonateSection() {
 
       <InfoCard title="Donate with crypto">
         <p>Choose the matching network and check the address before sending.</p>
-        <div className="space-y-4">
+        <div className={styles.wallets}>
           {CRYPTO_WALLETS.map(({ label, address }) => (
-            <div key={address} className="space-y-2">
-              <h4 className="text-sm font-medium text-text-primary">{label}</h4>
-              <div className="relative">
-                <code className="block select-all break-all rounded-md border border-border bg-surface px-3 py-2 pr-12 font-mono text-sm text-text-primary leading-relaxed">
-                  {address}
-                </code>
+            <div key={address} className={styles.wallet}>
+              <h4 className={styles.walletLabel}>{label}</h4>
+              <div className={styles.walletBox}>
+                <code className={styles.walletAddress}>{address}</code>
                 <button
                   type="button"
                   onClick={() => copyWallet(address)}
-                  className="absolute top-1 right-1 inline-flex rounded p-2 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-ring"
-                  aria-label={`Copy ${label} wallet address to clipboard`}
+                  className={`${styles.copyButton} focus-ring`}
+                  aria-label={
+                    copiedAddress === address
+                      ? `${label} wallet address copied`
+                      : `Copy ${label} wallet address to clipboard`
+                  }
                   title={`Copy ${label} wallet address`}
                 >
-                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  {copiedAddress === address ? (
+                    <Check className={styles.copyIcon} aria-hidden="true" />
+                  ) : (
+                    <Copy className={styles.copyIcon} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
@@ -82,23 +94,17 @@ export default function DonateSection() {
           reports, improving the documentation, and simply telling other chess
           players about the tool all make a real difference.
         </p>
-        <ul className="space-y-3 pt-1">
-          <li className="flex gap-3">
-            <Code2
-              className="mt-0.5 h-4 w-4 shrink-0 text-text-muted"
-              aria-hidden="true"
-            />
+        <ul className={styles.noteListTight}>
+          <li className={styles.note}>
+            <Code2 className={styles.noteIcon} aria-hidden="true" />
             <span>Contribute on GitHub.</span>
           </li>
-          <li className="flex gap-3">
-            <Megaphone
-              className="mt-0.5 h-4 w-4 shrink-0 text-text-muted"
-              aria-hidden="true"
-            />
+          <li className={styles.note}>
+            <Megaphone className={styles.noteIcon} aria-hidden="true" />
             <span>Share ChessViewer with people who make chess diagrams.</span>
           </li>
         </ul>
-        <ExternalLinkButton href={REPO_URL} icon={Code2} className="mt-1">
+        <ExternalLinkButton href={REPO_URL} icon={Code2} className={styles.cta}>
           View the project on GitHub
         </ExternalLinkButton>
       </InfoCard>

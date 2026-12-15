@@ -1,14 +1,6 @@
 import { createLucideIcon } from './createIcon';
 export type { LucideIcon } from './createIcon';
 
-export const Accessibility = createLucideIcon('accessibility', [
-  ['circle', { cx: '16', cy: '4', r: '1', key: '1grugj' }],
-  ['path', { d: 'm18 19 1-7-6 1', key: 'r0i19z' }],
-  ['path', { d: 'm5 8 3-3 5.5 3-2.36 3.5', key: '9ptxx2' }],
-  ['path', { d: 'M4.24 14.5a5 5 0 0 0 6.88 6', key: '10kmtu' }],
-  ['path', { d: 'M13.76 17.5a5 5 0 0 0-6.88-6', key: '2qq6rc' }]
-]);
-
 export const AlertCircle = createLucideIcon('circle-alert', [
   ['circle', { cx: '12', cy: '12', r: '10', key: '1mglay' }],
   ['line', { x1: '12', x2: '12', y1: '8', y2: '12', key: '1pkeuh' }],
@@ -41,11 +33,6 @@ export const ArrowLeft = createLucideIcon('arrow-left', [
   ['path', { d: 'M19 12H5', key: 'x3x0zl' }]
 ]);
 
-export const ArrowUp = createLucideIcon('arrow-up', [
-  ['path', { d: 'm5 12 7-7 7 7', key: 'up-head' }],
-  ['path', { d: 'M12 19V5', key: 'up-shaft' }]
-]);
-
 export const ArrowUpRight = createLucideIcon('arrow-up-right', [
   ['path', { d: 'M7 7h10v10', key: '1tivn9' }],
   ['path', { d: 'M7 17 17 7', key: '1vkiza' }]
@@ -60,39 +47,6 @@ export const BookOpen = createLucideIcon('book-open', [
       key: 'ruj8y'
     }
   ]
-]);
-
-export const Boxes = createLucideIcon('boxes', [
-  [
-    'path',
-    {
-      d: 'M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z',
-      key: 'lc1i9w'
-    }
-  ],
-  ['path', { d: 'm7 16.5-4.74-2.85', key: '1o9zyk' }],
-  ['path', { d: 'm7 16.5 5-3', key: 'va8pkn' }],
-  ['path', { d: 'M7 16.5v5.17', key: 'jnp8gn' }],
-  [
-    'path',
-    {
-      d: 'M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z',
-      key: '8zsnat'
-    }
-  ],
-  ['path', { d: 'm17 16.5-5-3', key: '8arw3v' }],
-  ['path', { d: 'm17 16.5 4.74-2.85', key: '8rfmw' }],
-  ['path', { d: 'M17 16.5v5.17', key: 'k6z78m' }],
-  [
-    'path',
-    {
-      d: 'M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z',
-      key: '1xygjf'
-    }
-  ],
-  ['path', { d: 'M12 8 7.26 5.15', key: '1vbdud' }],
-  ['path', { d: 'm12 8 4.74-2.85', key: '3rx089' }],
-  ['path', { d: 'M12 13.5V8', key: '1io7kd' }]
 ]);
 
 export const Bug = createLucideIcon('bug', [
@@ -145,33 +99,9 @@ export const Check = createLucideIcon('check', [
   ['path', { d: 'M20 6 9 17l-5-5', key: '1gmf2c' }]
 ]);
 
-export const CheckCircle = createLucideIcon('circle-check-big', [
-  ['path', { d: 'M21.801 10A10 10 0 1 1 17 3.335', key: 'yps3ct' }],
-  ['path', { d: 'm9 11 3 3L22 4', key: '1pflzl' }]
-]);
-
 export const CheckCircle2 = createLucideIcon('circle-check', [
   ['circle', { cx: '12', cy: '12', r: '10', key: '1mglay' }],
   ['path', { d: 'm9 12 2 2 4-4', key: 'dzmm74' }]
-]);
-
-export const ChessKing = createLucideIcon('chess-king', [
-  [
-    'path',
-    {
-      d: 'M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z',
-      key: 'mqzwx6'
-    }
-  ],
-  [
-    'path',
-    {
-      d: 'm6.7 18-1-1C4.35 15.682 3 14.09 3 12a5 5 0 0 1 4.95-5c1.584 0 2.7.455 4.05 1.818C13.35 7.455 14.466 7 16.05 7A5 5 0 0 1 21 12c0 2.082-1.359 3.673-2.7 5l-1 1',
-      key: '1gdt1g'
-    }
-  ],
-  ['path', { d: 'M10 4h4', key: '1xpv9s' }],
-  ['path', { d: 'M12 2v6.818', key: 'b17a49' }]
 ]);
 
 export const ChevronDown = createLucideIcon('chevron-down', [
@@ -180,6 +110,16 @@ export const ChevronDown = createLucideIcon('chevron-down', [
 
 export const ChevronLeft = createLucideIcon('chevron-left', [
   ['path', { d: 'm15 18-6-6 6-6', key: '1wnfg3' }]
+]);
+
+export const ChevronFirst = createLucideIcon('chevron-first', [
+  ['path', { d: 'm17 18-6-6 6-6', key: 'chevron' }],
+  ['path', { d: 'M7 6v12', key: 'bar' }]
+]);
+
+export const ChevronLast = createLucideIcon('chevron-last', [
+  ['path', { d: 'm7 18 6-6-6-6', key: 'chevron' }],
+  ['path', { d: 'M17 6v12', key: 'bar' }]
 ]);
 
 export const ChevronRight = createLucideIcon('chevron-right', [
@@ -243,31 +183,10 @@ export const Copy = createLucideIcon('copy', [
   ]
 ]);
 
-export const Crown = createLucideIcon('crown', [
-  [
-    'path',
-    {
-      d: 'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z',
-      key: '1vdc57'
-    }
-  ],
-  ['path', { d: 'M5 21h14', key: '11awu3' }]
-]);
-
 export const Database = createLucideIcon('database', [
   ['ellipse', { cx: '12', cy: '5', rx: '9', ry: '3', key: 'msslwz' }],
   ['path', { d: 'M3 5V19A9 3 0 0 0 21 19V5', key: '1wlel7' }],
   ['path', { d: 'M3 12A9 3 0 0 0 21 12', key: 'mv7ke4' }]
-]);
-
-export const Diamond = createLucideIcon('diamond', [
-  [
-    'path',
-    {
-      d: 'M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z',
-      key: '1f1r0c'
-    }
-  ]
 ]);
 
 export const Download = createLucideIcon('download', [
@@ -380,24 +299,6 @@ export const Folder = createLucideIcon('folder', [
       key: '1kt360'
     }
   ]
-]);
-
-export const Gem = createLucideIcon('gem', [
-  ['path', { d: 'M10.5 3 8 9l4 13 4-13-2.5-6', key: 'b3dvk1' }],
-  [
-    'path',
-    {
-      d: 'M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z',
-      key: '7w4byz'
-    }
-  ],
-  ['path', { d: 'M2 9h20', key: '16fsjt' }]
-]);
-
-export const GitCommitHorizontal = createLucideIcon('git-commit-horizontal', [
-  ['circle', { cx: '12', cy: '12', r: '3', key: '1v7zrd' }],
-  ['line', { x1: '3', x2: '9', y1: '12', y2: '12', key: '1dyftd' }],
-  ['line', { x1: '15', x2: '21', y1: '12', y2: '12', key: 'oup4p8' }]
 ]);
 
 export const GitPullRequest = createLucideIcon('git-pull-request', [
@@ -617,38 +518,6 @@ export const Loader2 = createLucideIcon('loader-circle', [
   ['path', { d: 'M21 12a9 9 0 1 1-6.219-8.56', key: '13zald' }]
 ]);
 
-export const Lock = createLucideIcon('lock', [
-  [
-    'rect',
-    {
-      width: '18',
-      height: '11',
-      x: '3',
-      y: '11',
-      rx: '2',
-      ry: '2',
-      key: '1w4ew1'
-    }
-  ],
-  ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4', key: 'fwvmzm' }]
-]);
-
-export const Unlock = createLucideIcon('lock-open', [
-  [
-    'rect',
-    {
-      width: '18',
-      height: '11',
-      x: '3',
-      y: '11',
-      rx: '2',
-      ry: '2',
-      key: 'unlock-body'
-    }
-  ],
-  ['path', { d: 'M7 11V7a5 5 0 0 1 9.9-1', key: 'unlock-shackle' }]
-]);
-
 export const LogIn = createLucideIcon('log-in', [
   ['path', { d: 'm10 17 5-5-5-5', key: '1bsop3' }],
   ['path', { d: 'M15 12H3', key: '6jk70r' }],
@@ -764,19 +633,6 @@ export const MousePointer = createLucideIcon('mouse-pointer', [
   ]
 ]);
 
-export const Package = createLucideIcon('package', [
-  [
-    'path',
-    {
-      d: 'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
-      key: '1a0edw'
-    }
-  ],
-  ['path', { d: 'M12 22V12', key: 'd0xqtd' }],
-  ['polyline', { points: '3.29 7 12 12 20.71 7', key: 'ousv84' }],
-  ['path', { d: 'm7.5 4.27 9 5.15', key: '1c824w' }]
-]);
-
 export const Palette = createLucideIcon('palette', [
   [
     'path',
@@ -859,6 +715,35 @@ export const RefreshCw = createLucideIcon('refresh-cw', [
     { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', key: '3uifl3' }
   ],
   ['path', { d: 'M8 16H3v5', key: '1cv678' }]
+]);
+
+export const Move = createLucideIcon('move', [
+  ['path', { d: 'M12 2v20', key: 't6zp3m' }],
+  ['path', { d: 'm15 19-3 3-3-3', key: 'apwsmq' }],
+  ['path', { d: 'm19 9 3 3-3 3', key: 'v4ae7z' }],
+  ['path', { d: 'M2 12h20', key: '9i4pu4' }],
+  ['path', { d: 'm5 9-3 3 3 3', key: 'j64kie' }],
+  ['path', { d: 'm9 5 3-3 3 3', key: 'l8vdw6' }]
+]);
+
+export const Highlighter = createLucideIcon('highlighter', [
+  ['path', { d: 'm9 11-6 6v3h9l3-3', key: 'vf8qkp' }],
+  [
+    'path',
+    {
+      d: 'm22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4',
+      key: 'rcfbuf'
+    }
+  ]
+]);
+
+export const FlipHorizontal2 = createLucideIcon('flip-horizontal-2', [
+  ['path', { d: 'm3 7 5 5-5 5V7', key: 'couhi7' }],
+  ['path', { d: 'm21 7-5 5 5 5V7', key: 'czc52c' }],
+  ['path', { d: 'M12 20v2', key: '1lh1kg' }],
+  ['path', { d: 'M12 14v2', key: '8jcxud' }],
+  ['path', { d: 'M12 8v2', key: '1woqiv' }],
+  ['path', { d: 'M12 2v2', key: 'tus03m' }]
 ]);
 
 export const Repeat2 = createLucideIcon('repeat-2', [

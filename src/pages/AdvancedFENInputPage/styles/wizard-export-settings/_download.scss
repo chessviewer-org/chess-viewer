@@ -1,0 +1,134 @@
+@use '@/styles/abstracts' as *;
+
+.actions {
+  display: flex;
+  gap: space(2);
+  padding-top: space(4);
+  border-top: 1px solid alpha(border, 40%);
+}
+
+.downloadActive {
+  @include transition(
+    (
+      color,
+      background-color,
+      border-color,
+      outline-color,
+      text-decoration-color,
+      fill,
+      stroke,
+      opacity,
+      box-shadow,
+      transform,
+      translate,
+      scale,
+      rotate,
+      filter,
+      backdrop-filter
+    ),
+    $duration: 150ms
+  );
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  padding-block: space(2.5);
+  padding-inline: space(2);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+
+  &:active {
+    scale: 0.98;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}
+
+.downloadZip {
+  @include transition(
+    (
+      color,
+      background-color,
+      border-color,
+      outline-color,
+      text-decoration-color,
+      fill,
+      stroke,
+      opacity,
+      box-shadow,
+      transform,
+      translate,
+      scale,
+      rotate,
+      filter,
+      backdrop-filter
+    ),
+    $duration: 150ms
+  );
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  padding-block: space(2.5);
+  padding-inline: space(2);
+  border-radius: radius(lg);
+  background-color: color(accent);
+  @include text(sm);
+  font-weight: 700;
+  color: color(bg);
+
+  &:active {
+    scale: 0.98;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @include hover {
+    background-color: color(accent-hover);
+  }
+
+  box-shadow:
+    0 10px 15px -3px alpha(accent, 0.2),
+    0 4px 6px -4px alpha(accent, 0.2);
+}
+
+.downloadIcon {
+  flex-shrink: 0;
+  width: space(4);
+  height: space(4);
+}
+
+.downloadPrefix {
+  @include viewport-down($bp-xs) {
+    display: none;
+  }
+}
+
+.chainInput:checked + .chainBox {
+  border-color: color(accent);
+  background-color: color(accent);
+}
+
+.chainInput:checked ~ .chainCheck {
+  opacity: 1;
+}
+
+.chainInput:focus-visible + .chainBox {
+  box-shadow: 0 0 0 2px color(accent);
+}

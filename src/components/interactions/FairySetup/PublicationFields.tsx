@@ -1,0 +1,99 @@
+import {
+  POPEYE_TWIN_TEMPLATES,
+  POPEYE_ZERO_TEMPLATE
+} from '@/shared/constants/popeyeLanguage';
+import { TextField } from '@/shared/ui/form/Fields';
+import { Section } from '@/shared/ui/form/Section';
+
+import { METADATA_LABELS, type MetadataKey } from './problemModel';
+import styles from './styles/fairy-problem.module.scss';
+
+interface Props {
+  metadata: Record<MetadataKey, string>;
+  twinError: string | null;
+  onChange: (key: MetadataKey, value: string) => void;
+}
+
+const SINGLE_LINE = ['author', 'title', 'origin'] as const;
+
+export function PublicationFields({ metadata, twinError, onChange }: Props) {
+  return (
+    <Section
+      title="Publication"
+      description="Credits and notes shown in exports and the legend."
+      className={styles.card}
+    >
+      <div className={styles.publicationNames}>
+        {SINGLE_LINE.map((key) => (
+          <TextField
+            key={key}
+            label={METADATA_LABELS[key]}
+            value={metadata[key]}
+            maxLength={200}
+            onChange={(value) => onChange(key, value)}
+          />
+        ))}
+      </div>
+      <TextField
+        label={METADATA_LABELS.remark}
+        value={metadata.remark}
+        multiline
+        rows={2}
+        maxLength={4000}
+        onChange={(value) => onChange('remark', value)}
+      />
+      <TextField
+        label={METADATA_LABELS.twin}
+        value={metadata.twin}
+        multiline
+        rows={2}
+        mono
+        maxLength={4000}
+        hint="One twin per line."
+        error={twinError}
+        placeholder="Move e4 e3"
+        inputClassName={styles.twinInput}
+        onChange={(value) => onChange('twin', value)}
+      />
+      <div
+        role="group"
+        aria-label="Insert a Popeye twinning"
+        className={styles.twinTemplates}
+      >
+        <button
+          type="button"
+          title={POPEYE_ZERO_TEMPLATE}
+          className={styles.twinTemplate}
+          onClick={() =>
+            onChange(
+              'twin',
+              metadata.twin.trim()
+                ? `${POPEYE_ZERO_TEMPLATE}\n${metadata.twin.trim()}`
+                : POPEYE_ZERO_TEMPLATE
+            )
+          }
+        >
+          zero position
+        </button>
+        {Object.entries(POPEYE_TWIN_TEMPLATES).map(([name, template]) => (
+          <button
+            key={name}
+            type="button"
+            title={template}
+            className={styles.twinTemplate}
+            onClick={() =>
+              onChange(
+                'twin',
+                metadata.twin.trim()
+                  ? `${metadata.twin.trimEnd()}\n${template}`
+                  : template
+              )
+            }
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}

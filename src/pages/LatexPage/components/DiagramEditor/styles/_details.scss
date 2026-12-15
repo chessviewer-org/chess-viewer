@@ -1,0 +1,74 @@
+.disclosure {
+  border-top: 1px solid var(--color-border);
+  padding: 0.75rem 1.25rem;
+}
+
+.summary {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 2px;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+.disclosureIcon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+
+  .disclosure[open] & {
+    rotate: 180deg;
+  }
+}
+
+.notes,
+.marks {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem 0.75rem;
+}
+
+.notes {
+  @container (min-width: 42rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.marks {
+  @container (min-width: 42rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.noteFields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hint {
+  margin: 0;
+  padding-block: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}

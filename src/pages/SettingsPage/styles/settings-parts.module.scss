@@ -1,45 +1,164 @@
-@reference "../../../index.css";
+@use '@/styles/abstracts' as *;
 
 .headingWrapper {
-  @apply space-y-2 border-b border-border pb-3;
+  padding-bottom: space(3);
+  border-bottom: 1px solid color(border);
+  @include stack(space(2));
 }
 
 .headingTitle {
-  @apply flex items-center gap-2.5 font-display text-2xl font-bold text-text-primary;
+  display: flex;
+  align-items: center;
+  gap: space(2.5);
+  font-family: var(--font-ui);
+  @include text(2xl);
+  font-weight: 700;
+  color: color(text-primary);
 }
 
 .headingIcon {
-  @apply h-6 w-6 text-text-secondary;
+  width: space(6);
+  height: space(6);
+  color: color(text-secondary);
 }
 
 .headingDesc {
-  @apply text-base leading-relaxed text-text-secondary;
+  font-size: font-size(base);
+  line-height: 1.625;
+  color: color(text-secondary);
 }
 
 .blockSection {
-  @apply space-y-4;
+  @include stack(space(4));
 }
 
 .blockHeader {
-  @apply space-y-1 pb-2;
+  padding-bottom: space(2);
+  @include stack(space(1));
 }
 
 .blockTitleWrapper {
-  @apply flex items-end justify-between gap-3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: space(3);
 }
 
 .blockTitle {
-  @apply text-lg font-bold text-text-primary;
+  @include text(lg);
+  font-weight: 700;
+  color: color(text-primary);
 }
 
 .blockAction {
-  @apply shrink-0;
+  flex-shrink: 0;
 }
 
 .blockDesc {
-  @apply text-sm leading-relaxed text-text-secondary;
+  font-size: font-size(sm);
+  line-height: 1.625;
+  color: color(text-secondary);
 }
 
 .blockContent {
-  @apply space-y-4;
+  @include stack(space(4));
+}
+
+.card {
+  border: 1px solid color(border);
+  border-radius: 2px;
+  background-color: color(surface-elevated);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3);
+  padding: space(4);
+}
+
+.cardIcon {
+  flex-shrink: 0;
+  width: space(5);
+  height: space(5);
+  color: color(text-muted);
+}
+
+.cardHeading {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.cardTitle {
+  @include text(sm);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.cardDesc {
+  margin-top: space(0.5);
+  @include text(xs);
+  line-height: 1.5;
+  color: color(text-secondary);
+}
+
+.cardBody {
+  padding: space(4);
+  border-top: 1px solid mix-alpha(color(border), 60%);
+}
+
+.panel {
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+
+  > :not(:last-child) {
+    border-bottom: 1px solid mix-alpha(color(border), 60%);
+  }
+}
+
+.row {
+  padding: space(4);
+  @include stack(space(3));
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: space(3);
+
+  @include viewport-up($bp-sm) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(6);
+  }
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  @include text(sm);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.rowDesc {
+  margin-top: space(0.5);
+  @include text(xs);
+  line-height: 1.5;
+  color: color(text-secondary);
+}
+
+.rowControl {
+  width: 100%;
+
+  @include viewport-up($bp-sm) {
+    flex: none;
+    width: 16rem;
+  }
 }

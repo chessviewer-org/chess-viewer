@@ -1,19 +1,21 @@
-import type { ChessBoard } from '@app-types';
-import type { BoardAnimation } from '../animation';
+import type { BoardAnimation } from '@/engines/animation';
+import type { ChessBoard } from '@/shared/types';
 import { boardToFEN } from '@/shared/utils/boardCells';
 import { parseFEN, positionContext } from '@/shared/utils/fenParser';
+
+import { orthodoxMoveAnimation } from './animation';
+import { positionProblem } from './legality';
 import {
   destinations,
   inCheck,
   legalMoves,
   play,
+  type Position,
   positionFenFields,
   positionFromFen,
-  type Position
+  sanMove
 } from './moves';
-import { positionProblem } from './legality';
 import { hasMoveRules } from './pieces';
-import { orthodoxMoveAnimation } from './animation';
 
 const ORTHODOX = /^[KQRBNPkqrbnp]?$/;
 
@@ -56,6 +58,7 @@ export function moveDestinations(
 }
 
 export type BoardMove = {
+  text: string;
   board: ChessBoard;
   fenMetadata: string;
   animation: BoardAnimation;
@@ -81,6 +84,7 @@ export function boardMove(
   if (!move) return null;
   const next = play(position, move);
   return {
+    text: sanMove(position, move),
     board: next.board,
     fenMetadata: positionFenFields(next),
     animation: orthodoxMoveAnimation(position, move)

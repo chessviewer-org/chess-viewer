@@ -3,6 +3,7 @@ import type {
   LatexPackage
 } from '@chessviewer-org/chess-viewer';
 import { LATEX_COLUMN_RANGE } from '@chessviewer-org/chess-viewer';
+
 import type { StudioSettings } from './latexProject';
 
 const PT_TO_MM = 25.4 / 72;

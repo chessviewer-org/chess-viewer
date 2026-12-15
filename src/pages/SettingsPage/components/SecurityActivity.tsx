@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import { History } from '@/assets/icons';
-
 import {
   type SecurityEvent,
   securityEventsService
 } from '@/auth/security/securityEvents';
+import styles from '@/pages/SettingsPage/styles/security-activity.module.scss';
 
-// Constants
+import { SettingsCard } from './SettingsParts';
+
 const EVENT_LABELS: Record<string, string> = {
   SECURITY_REFRESH: 'Security re-verified',
   RECOVERY_CODES_GENERATED: 'Recovery codes generated',
@@ -20,7 +21,6 @@ const EVENT_LABELS: Record<string, string> = {
   PASSWORD_CHANGE: 'Password changed'
 };
 
-// Helpers
 function formatEventTime(iso: string): string {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return '';
@@ -32,17 +32,10 @@ function formatEventTime(iso: string): string {
   });
 }
 
-export function SecurityActivity({
-  enabled,
-  refreshSignal = 0
-}: {
-  enabled: boolean;
-  refreshSignal?: number;
-}) {
-  const [events, setEvents] = useState<SecurityEvent[]>([]);
+export function SecurityActivity({ refreshSignal }: { refreshSignal: number }) {
+  const [events, setEvents] = useState<SecurityEvent[] | null>(null);
 
   useEffect(() => {
-    if (!enabled) return;
     let cancelled = false;
     void securityEventsService.recent(5).then((recent) => {
       if (!cancelled) setEvents(recent);
@@ -50,36 +43,39 @@ export function SecurityActivity({
     return () => {
       cancelled = true;
     };
-  }, [enabled, refreshSignal]);
+  }, [refreshSignal]);
 
   return (
-    <section className="card-elevated">
-      <h3 className="card-title">
-        <History className="h-4 w-4 text-text-muted" aria-hidden="true" />
-        Recent Security Activity
-      </h3>
-      <p className="mb-3 text-xs text-text-secondary">
-        The latest security-related events on your account.
-      </p>
-      {events.length === 0 ? (
-        <p className="text-xs text-text-muted">No recent activity to show.</p>
+    <SettingsCard
+      icon={History}
+      title="Recent activity"
+      description="The latest security events on your account."
+    >
+      {events === null ? (
+        <p className={styles.empty} aria-busy="true">
+          Loading activity…
+        </p>
+      ) : events.length === 0 ? (
+        <p className={styles.empty}>No recent activity to show.</p>
       ) : (
-        <ul className="divide-y divide-border/60">
+        <ul className={styles.list}>
           {events.map((event) => (
-            <li
-              key={event.id}
-              className="flex items-center justify-between gap-4 py-2.5 text-sm"
-            >
-              <span className="text-text-primary">
+            <li key={event.id} className={styles.item}>
+              <span
+                className={styles.dot}
+                data-failed={event.eventType.endsWith('FAILURE') || undefined}
+                aria-hidden="true"
+              />
+              <span className={styles.eventLabel}>
                 {EVENT_LABELS[event.eventType] ?? event.eventType}
               </span>
-              <span className="shrink-0 text-xs text-text-muted">
+              <span className={styles.eventTime}>
                 {formatEventTime(event.createdAt)}
               </span>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </SettingsCard>
   );
 }

@@ -1,0 +1,61 @@
+@use '@/styles/abstracts' as *;
+
+.dpDropdown {
+  width: space(72);
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+  background-color: color(surface-elevated);
+  box-shadow: shadow(2xl);
+  transform-origin: center center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97) translate3d(0, -6px, 0);
+  transition:
+    opacity 0.16s $ease-in-out,
+    transform 0.16s $ease-in-out;
+}
+
+.dpDropdown[data-state='open'] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.22s $spring-enter;
+}
+
+.dpHeader {
+  padding-block: space(3);
+  padding-inline: space(4);
+  border-bottom: 1px solid color(border);
+  background-image: linear-gradient(
+    to right,
+    alpha(accent, 10%),
+    alpha(accent, 5%)
+  );
+}
+
+.dpHeaderBtn {
+  @include transition;
+  padding: space(1.5);
+  border-radius: radius(lg);
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: alpha(accent, 10%);
+    color: color(text-primary);
+  }
+}
+
+.dpHeaderIcon {
+  width: space(5);
+  height: space(5);
+}
+
+.dpMonthTitle {
+  @include text(sm);
+  font-weight: 700;
+  color: color(text-primary);
+}

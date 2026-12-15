@@ -1,0 +1,25 @@
+@layer components {
+  .main-content-offset {
+    margin-top: calc(var(--navbar-height) + max(0px, env(safe-area-inset-top)));
+  }
+
+  .page-container {
+    --page-max: 96rem;
+    --page-gutter: max(3%, calc((100% - var(--page-max)) / 2));
+    width: 100%;
+    padding-inline: var(--page-gutter);
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1926px) {
+    .page-container {
+      --page-max: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-container {
+      --page-gutter: max(6%, calc((100% - var(--page-max)) / 2));
+    }
+  }
+}

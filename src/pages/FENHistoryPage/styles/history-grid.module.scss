@@ -1,0 +1,117 @@
+@use 'sass:list';
+@use '@/styles/abstracts' as *;
+@use '@/styles/motion/keyframes';
+
+@include keyframes.pulse;
+
+.grid {
+  $gap: space(3);
+  $min-card-width: space(64);
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(#{$min-card-width}, (100% - 3 * #{$gap}) / 4)), 1fr)
+  );
+  align-items: start;
+  gap: $gap;
+}
+
+.sentinel {
+  height: space(1);
+}
+
+.loading {
+  animation: pulse 2.6s ease-in-out infinite;
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  min-height: space(50);
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-bottom-right-radius: radius(xl);
+  border-bottom-left-radius: radius(xl);
+  background-color: color(surface);
+}
+
+.skeletonPreview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: alpha(surface-hover, 60%);
+}
+
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+  padding: space(3);
+}
+
+.skeletonBar {
+  border-radius: radius(sm);
+  background-color: color(surface-hover);
+}
+
+$skeleton-bars: (
+  (space(4), fraction(3, 4)),
+  (space(3), fraction(1, 3)),
+  (space(3), 100%),
+  (space(5), space(16)),
+  (space(3), fraction(1, 2)),
+  (space(8), 100%)
+);
+
+@for $i from 1 through list.length($skeleton-bars) {
+  $bar: list.nth($skeleton-bars, $i);
+
+  .skeletonBar:nth-child(#{$i}) {
+    width: list.nth($bar, 2);
+    height: list.nth($bar, 1);
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: space(16);
+  text-align: center;
+
+  @include viewport-up($bp-sm) {
+    padding-block: space(24);
+  }
+}
+
+.emptyIcon {
+  width: space(10);
+  height: space(10);
+  margin-bottom: space(3);
+  color: alpha(text-muted, 60%);
+
+  @include viewport-up($bp-sm) {
+    width: space(12);
+    height: space(12);
+  }
+}
+
+.emptyTitle {
+  @include text(base);
+  font-weight: 500;
+  color: color(text-secondary);
+
+  @include viewport-up($bp-sm) {
+    @include text(lg);
+  }
+}
+
+.emptyHint {
+  margin-top: space(1.5);
+  @include text(xs);
+  color: color(text-muted);
+
+  @include viewport-up($bp-sm) {
+    @include text(sm);
+  }
+}

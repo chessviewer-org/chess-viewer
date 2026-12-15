@@ -1,3 +1,4 @@
+import { safeJSONParse } from '@chessviewer-org/chess-viewer';
 import {
   useCallback,
   useEffect,
@@ -9,7 +10,11 @@ import {
 import { isHydrating } from '@/shared/utils/hydration';
 import { logger } from '@/shared/utils/logger';
 import { trackPendingWrite } from '@/shared/utils/pendingWrites';
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { reportStorageFailure } from '@/shared/utils/storageHealth';
+import {
+  mirrorWorkspaceValue,
+  readWorkspaceValue
+} from '@/shared/utils/workspaceStore';
 
 function readStoredItem(storageKey: string): string | null {
   try {
@@ -21,16 +26,12 @@ function readStoredItem(storageKey: string): string | null {
 }
 
 function writeToStorage<T>(storageKey: string, value: T) {
+  const serialized = JSON.stringify(value);
+  mirrorWorkspaceValue(storageKey, serialized);
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(value));
+    window.localStorage.setItem(storageKey, serialized);
   } catch (error: unknown) {
-    if (error instanceof Error && error.name === 'QuotaExceededError') {
-      logger.warn(
-        `localStorage quota exceeded for key: ${storageKey}. Data could not be saved. Please clear some space in Settings > Data Management.`
-      );
-    } else {
-      logger.error(`Error saving ${storageKey} to localStorage:`, error);
-    }
+    reportStorageFailure(`Error saving ${storageKey} to localStorage`, error);
   }
 }
 
@@ -42,15 +43,40 @@ export function useLocalStorage<T>(
   const pendingValueRef = useRef<{ value: T } | null>(null);
 
   const loadedKeyRef = useRef(isHydrating() ? null : key);
+  const changedRef = useRef(false);
+  const missingRef = useRef(false);
   const [storedValue, setStoredValue] = useState<T>(() => {
     const item = loadedKeyRef.current === null ? null : readStoredItem(key);
+    missingRef.current = item === null;
     return item === null ? initialValue : safeJSONParse<T>(item, initialValue);
   });
+
+  useEffect(() => {
+    if (!missingRef.current) return;
+    let active = true;
+    readWorkspaceValue(key).then(
+      (item) => {
+        if (!active || item === null || changedRef.current) return;
+        setStoredValue(safeJSONParse<T>(item, initialValue));
+        try {
+          window.localStorage.setItem(key, item);
+        } catch (error: unknown) {
+          reportStorageFailure(`Error restoring ${key}`, error);
+        }
+      },
+      (error: unknown) => logger.error(`Error reading ${key}:`, error)
+    );
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   useLayoutEffect(() => {
     if (loadedKeyRef.current === key) return;
     loadedKeyRef.current = key;
     const item = readStoredItem(key);
+    missingRef.current = item === null;
     if (item !== null) setStoredValue(safeJSONParse<T>(item, initialValue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -78,6 +104,7 @@ export function useLocalStorage<T>(
         const valueToStore = value instanceof Function ? value(prev) : value;
 
         if (Object.is(prev, valueToStore)) return prev;
+        changedRef.current = true;
 
         if (debounceTimeoutRef.current)
           clearTimeout(debounceTimeoutRef.current);

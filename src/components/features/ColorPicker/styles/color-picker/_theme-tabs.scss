@@ -1,0 +1,58 @@
+@use '@/styles/abstracts' as *;
+
+/* --- BoardThemePicker --- */
+.pickerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: space(4);
+  height: 100%;
+  user-select: none;
+}
+
+.tabList {
+  display: flex;
+  align-items: center;
+  padding: space(0.5);
+  border: 1px solid alpha(border, 60%);
+  border-radius: radius(lg);
+  background-color: color(surface);
+}
+
+.tabBtn {
+  @include transition;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(1.5);
+  padding-block: space(1.5);
+  padding-inline: space(3);
+  border-radius: radius(md);
+  @include text(sm);
+  font-weight: 600;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+}
+
+.tabBtnActive {
+  background-color: color(accent);
+  color: color(bg);
+  box-shadow: shadow(sm);
+}
+
+.tabBtnInactive {
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: color(surface-elevated);
+    color: color(text-primary);
+  }
+}
+
+.tabIcon {
+  width: space(3.5);
+  height: space(3.5);
+}

@@ -1,60 +1,31 @@
 import React, { memo, useMemo, useRef } from 'react';
 
-import { Clock, Inbox, Star } from '@/assets/icons';
-
 import {
   ConfirmationModal,
-  HistoryFilters
+  HistoryEntryEditor,
+  HistoryFilters,
+  HistoryToolbar
 } from '@/components/features/History';
-import {
-  type PageTabGroup,
-  PageTabs
-} from '@/components/layout/Sidebar/PageTabs';
 import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
-import { getRouteSeo, SOFTWARE_APP_SCHEMA } from '@constants';
-
+import { PageTabs } from '@/components/layout/Sidebar/PageTabs';
+import { getRouteSeo, SOFTWARE_APP_SCHEMA } from '@/shared/constants';
 import { Seo } from '@/shared/ui/Seo';
+import pageStyles from '@/styles/layout/styles/page.module.scss';
+
 import { FENHistoryEmptyState } from './components/FENHistoryEmptyState';
 import { FENHistoryGrid } from './components/FENHistoryGrid';
+import { FENHistorySkeleton } from './components/FENHistorySkeleton';
 import { type TabType, useFENHistoryPage } from './hooks/useFENHistoryPage';
-
-// Helpers
-const getHistoryGroups = (
-  activeCount: number,
-  favoritesCount: number,
-  archiveCount: number
-): PageTabGroup[] => [
-  {
-    items: [
-      {
-        id: 'active',
-        label: `Active (${activeCount})`,
-        icon: Clock
-      },
-      {
-        id: 'favorites',
-        label: `Favorites (${favoritesCount})`,
-        icon: Star
-      },
-      {
-        id: 'archive',
-        label: `Archive (${archiveCount})`,
-        icon: Inbox
-      }
-    ]
-  }
-];
+import styles from './styles/history-page.module.scss';
+import { getHistoryGroups } from './utils/historyTabs';
 
 const FENHistoryPage: React.FC = memo(() => {
   const {
+    isHydrated,
     activeTab,
     setActiveTab,
-    filters,
-    setFilters,
-    favoritesFilters,
-    setFavoritesFilters,
-    archiveFilters,
-    setArchiveFilters,
+    activeFilters,
+    setActiveFilters,
     showDeleteModal,
     setShowDeleteModal,
     doNotAskAgain,
@@ -63,46 +34,54 @@ const FENHistoryPage: React.FC = memo(() => {
     lightSquare,
     darkSquare,
     pieceStyle,
+    deleteTargetCount,
     handleLoad,
     handleDelete,
     handleToggleFavorite,
     handleReactivate,
+    handleSelect,
+    handleSelectAll,
+    handleClearSelection,
+    handleBulkFavorite,
+    handleBulkArchive,
+    handleBulkReactivate,
+    handleBulkDelete,
+    handleEdit,
+    handleSaveMeta,
+    resolveConflict,
+    handleExport,
+    handleImportFile,
+    closeEditor,
+    editingEntry,
+    knownTags,
+    statusMessage,
+    selectedIds,
+    counts,
+    totalForTab,
     currentData,
-    fenHistory,
-    favoritesData,
-    archive,
     formatDate,
     formatTime
   } = useFENHistoryPage();
 
   const historyGroups = useMemo(
-    () =>
-      getHistoryGroups(fenHistory.length, favoritesData.length, archive.length),
-    [fenHistory.length, favoritesData.length, archive.length]
+    () => getHistoryGroups(counts.active, counts.favorites, counts.archive),
+    [counts.active, counts.favorites, counts.archive]
   );
 
-  const contentRef = useRef<HTMLDivElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
-  const activeFilters =
-    activeTab === 'archive'
-      ? archiveFilters
-      : activeTab === 'favorites'
-        ? favoritesFilters
-        : filters;
-
-  const activeFiltersChange =
-    activeTab === 'archive'
-      ? setArchiveFilters
-      : activeTab === 'favorites'
-        ? setFavoritesFilters
-        : setFilters;
+  const allSelectedFavorite =
+    activeTab !== 'archive' &&
+    currentData.every(
+      (entry) => !selectedIds.has(entry.id) || entry.isFavorite
+    );
 
   return (
-    <div className="flex-1 bg-bg">
+    <div className={pageStyles['page']}>
       <Seo {...getRouteSeo('/fen-history')} schema={SOFTWARE_APP_SCHEMA} />
+      <h1 className="sr-only">FEN History</h1>
 
       <PageSidebarLayout
-        contentRef={contentRef}
         contentLabel="FEN History"
         sidebar={
           <PageTabs
@@ -115,15 +94,42 @@ const FENHistoryPage: React.FC = memo(() => {
       >
         <HistoryFilters
           filters={activeFilters}
-          onFiltersChange={activeFiltersChange}
+          onFiltersChange={setActiveFilters}
           showStatus={activeTab === 'active'}
+          tags={knownTags}
         />
 
-        {currentData.length === 0 ? (
+        <HistoryToolbar
+          activeTab={activeTab}
+          total={totalForTab}
+          shown={currentData.length}
+          selectedCount={selectedIds.size}
+          allFavorite={allSelectedFavorite}
+          onSelectAll={handleSelectAll}
+          onClearSelection={handleClearSelection}
+          onFavorite={handleBulkFavorite}
+          onArchive={handleBulkArchive}
+          onReactivate={handleBulkReactivate}
+          onDelete={handleBulkDelete}
+          onExport={handleExport}
+          onImport={() => importInputRef.current?.click()}
+        />
+
+        {statusMessage && (
+          <p aria-live="polite" className={styles['status']}>
+            {statusMessage}
+          </p>
+        )}
+
+        {!isHydrated ? (
+          <FENHistorySkeleton />
+        ) : currentData.length === 0 ? (
           <FENHistoryEmptyState activeTab={activeTab} />
         ) : (
           <FENHistoryGrid
             data={currentData}
+            resetKey={`${activeTab}:${JSON.stringify(activeFilters)}`}
+            selectedIds={selectedIds}
             activeTab={activeTab}
             lightSquare={lightSquare}
             darkSquare={darkSquare}
@@ -134,16 +140,42 @@ const FENHistoryPage: React.FC = memo(() => {
             handleDelete={handleDelete}
             handleLoad={handleLoad}
             handleToggleFavorite={handleToggleFavorite}
+            handleSelect={handleSelect}
+            handleEdit={handleEdit}
           />
         )}
       </PageSidebarLayout>
+
+      <HistoryEntryEditor
+        entry={editingEntry}
+        knownTags={knownTags}
+        onClose={closeEditor}
+        onSave={handleSaveMeta}
+        onResolveConflict={resolveConflict}
+      />
+
+      <input
+        ref={importInputRef}
+        type="file"
+        accept="application/json,.json"
+        className={styles['fileInput']}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) void handleImportFile(file);
+        }}
+      />
 
       <ConfirmationModal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleConfirmDelete}
         title="Delete from Archive"
-        message="Are you sure you want to permanently delete this position? This action cannot be undone."
+        message={
+          deleteTargetCount > 1
+            ? `Are you sure you want to permanently delete ${deleteTargetCount} positions? This action cannot be undone.`
+            : 'Are you sure you want to permanently delete this position? This action cannot be undone.'
+        }
         confirmText="Delete"
         cancelText="Cancel"
         showDoNotAskAgain={true}

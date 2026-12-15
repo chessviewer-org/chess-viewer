@@ -1,10 +1,11 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { Check, ChevronDown } from '@/assets/icons';
-
+import { useOutsideClick } from '@/shared/hooks/useDOM';
+import { useDropdownPlacement } from '@/shared/hooks/useDropdownPlacement';
 import { useListboxKeyboard } from '@/shared/hooks/useKeyboard';
-import { useOutsideClick, useScrollLock } from '@/shared/hooks/useDOM';
-import styles from '../styles/ui.module.scss';
+
+import styles from './styles/custom-select.module.scss';
 
 interface CustomSelectProps<T extends string | number> {
   value: T;
@@ -12,7 +13,9 @@ interface CustomSelectProps<T extends string | number> {
   options: Array<{ value: T; label: string; icon?: React.ReactNode }>;
   placeholder?: string;
   label?: string;
+  ariaLabel?: string;
   icon?: React.ReactNode;
+  compact?: boolean;
 }
 
 const CustomSelectComponent = <T extends string | number>({
@@ -21,16 +24,19 @@ const CustomSelectComponent = <T extends string | number>({
   options,
   placeholder = 'Select...',
   label,
-  icon
+  ariaLabel,
+  icon,
+  compact = false
 }: CustomSelectProps<T>) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
 
   useOutsideClick(containerRef, () => setIsOpen(false), isOpen);
-  useScrollLock(isOpen);
+  useDropdownPlacement(dropdownRef, isOpen, options.length);
 
   const selectedIndex = options.findIndex((opt) => opt.value === value);
 
@@ -69,7 +75,11 @@ const CustomSelectComponent = <T extends string | number>({
     isOpen && activeIndex >= 0 ? `${baseId}-option-${activeIndex}` : undefined;
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div
+      className={styles['selectRoot']}
+      ref={containerRef}
+      data-compact={compact || undefined}
+    >
       {label && (
         <label id={`${baseId}-label`} className={styles['selectLabel']}>
           {label}
@@ -89,13 +99,20 @@ const CustomSelectComponent = <T extends string | number>({
         aria-controls={listboxId}
         {...(activeOptionId ? { 'aria-activedescendant': activeOptionId } : {})}
         {...(label ? { 'aria-labelledby': `${baseId}-label` } : {})}
+        {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         className={`${styles['selectTrigger']} ${
           isOpen ? styles['selectTriggerOpen'] : styles['selectTriggerClosed']
         }`}
       >
-        <div className="flex items-center gap-2">
-          {displayIcon && <span className="shrink-0">{displayIcon}</span>}
-          <span className={value ? 'text-text-primary' : 'text-text-muted'}>
+        <div className={styles['selectValue']}>
+          {displayIcon && (
+            <span className={styles['selectValueIcon']}>{displayIcon}</span>
+          )}
+          <span
+            className={
+              value ? styles['selectValueText'] : styles['selectPlaceholder']
+            }
+          >
             {selectedOption?.label ?? placeholder}
           </span>
         </div>
@@ -106,6 +123,7 @@ const CustomSelectComponent = <T extends string | number>({
       </button>
 
       <div
+        ref={dropdownRef}
         className={styles['selectDropdown']}
         data-state={isOpen ? 'open' : 'closed'}
       >
@@ -114,6 +132,7 @@ const CustomSelectComponent = <T extends string | number>({
           id={listboxId}
           role="listbox"
           {...(label ? { 'aria-labelledby': `${baseId}-label` } : {})}
+          {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
           className={styles['selectList']}
         >
           {options.map((option, index) => {
@@ -132,14 +151,16 @@ const CustomSelectComponent = <T extends string | number>({
                 onMouseEnter={() => setActiveIndex(index)}
                 className={`${styles['selectOption']} ${isSelected ? styles['selectOptionSelected'] : styles['selectOptionUnselected']} ${isActive ? styles['selectOptionActive'] : ''}`}
               >
-                <div className="flex items-center gap-2">
+                <div className={styles['selectValue']}>
                   {option.icon && (
-                    <span className="shrink-0">{option.icon}</span>
+                    <span className={styles['selectValueIcon']}>
+                      {option.icon}
+                    </span>
                   )}
                   <span>{option.label}</span>
                 </div>
                 {isSelected && (
-                  <Check aria-hidden="true" className="w-4 h-4 text-accent" />
+                  <Check aria-hidden="true" className={styles['selectCheck']} />
                 )}
               </button>
             );

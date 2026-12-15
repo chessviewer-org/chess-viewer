@@ -1,0 +1,100 @@
+@use '@/styles/abstracts' as *;
+
+.dialog {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90vh;
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-radius: radius(2xl);
+  background-color: color(surface);
+  box-shadow: shadow(2xl);
+}
+
+.dialogNarrow {
+  max-width: 28rem;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: space(4);
+  padding-inline: space(4);
+  border-bottom: 1px solid color(border);
+
+  @include viewport-up($bp-sm) {
+    padding-inline: space(6);
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: space(3);
+  min-width: 0;
+}
+
+.headingIcon {
+  flex-shrink: 0;
+  width: space(5);
+  height: space(5);
+  color: color(accent);
+}
+
+.headingIconMuted {
+  color: color(text-secondary);
+}
+
+.title {
+  @include truncate;
+  @include text(base);
+  font-weight: 700;
+  color: color(text-primary);
+
+  @include viewport-up($bp-sm) {
+    @include text(lg);
+  }
+}
+
+.closeButton {
+  @include transition;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: space(11);
+  min-height: space(11);
+  margin-right: space(-1);
+  padding: space(2);
+  border-radius: radius(lg);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}
+
+.closeIconMuted {
+  width: space(5);
+  height: space(5);
+  color: color(text-muted);
+}
+
+.body {
+  min-height: 0;
+  padding: space(4);
+  overflow-y: auto;
+
+  @include viewport-up($bp-sm) {
+    padding: space(6);
+  }
+}

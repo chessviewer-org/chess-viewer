@@ -1,13 +1,16 @@
-interface DatabaseSearchStyles {
-  readonly panel: string;
-  readonly title: string;
-  readonly grid: string;
-  readonly providerRow: string;
-  readonly providerMeta: string;
-  readonly providerLabel: string;
-  readonly providerIcon: string;
+declare const styles: {
+  readonly actionIcon: string;
   readonly found: string;
-}
-
-declare const styles: DatabaseSearchStyles;
+  readonly grid: string;
+  readonly loadingIcon: string;
+  readonly manualAction: string;
+  readonly panel: string;
+  readonly providerIcon: string;
+  readonly providerLabel: string;
+  readonly providerMeta: string;
+  readonly providerRow: string;
+  readonly resultAction: string;
+  readonly searchAction: string;
+  readonly title: string;
+};
 export default styles;

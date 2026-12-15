@@ -1,1 +1,1 @@
-export { type PiecePaletteProps, PiecePalette } from './PiecePalette';
+export { PiecePalette } from './PiecePalette';

@@ -1,0 +1,102 @@
+@use '@/styles/abstracts' as *;
+
+$stacked-board-max: 30rem;
+$board-min: 20rem;
+$board-share: 44%;
+$board-max: 32rem;
+$panel-min: 20rem;
+$column-gap: space(8);
+$split: $board-min + $column-gap + $panel-min;
+$scroll-fade: space(12);
+
+@property --studio-scroll-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes studio-scroll-fade {
+  from {
+    --studio-scroll-fade: #{$scroll-fade};
+  }
+
+  to {
+    --studio-scroll-fade: 0px;
+  }
+}
+
+.root {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: space(6);
+
+  @include container-up($split) {
+    display: grid;
+    grid-template-columns:
+      clamp(#{$board-min}, #{$board-share}, #{$board-max})
+      minmax(0, 1fr);
+    align-items: stretch;
+    gap: $column-gap;
+  }
+}
+
+.board {
+  @include stack(space(4));
+  width: 100%;
+  max-width: $stacked-board-max;
+  margin-inline: auto;
+
+  @include container-up($split) {
+    align-self: start;
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+.panel {
+  min-width: 0;
+
+  @include container-up($split) {
+    position: relative;
+  }
+}
+
+.panelScroll {
+  @include stack(space(6));
+
+  @include container-up($split) {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--studio-scroll-fade)),
+      transparent
+    );
+    animation: studio-scroll-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+.root[data-page-scroll] {
+  .panelScroll {
+    position: static;
+    overflow: visible;
+    animation: none;
+    mask-image: none;
+  }
+
+  .board {
+    @include container-up($split) {
+      position: sticky;
+      top: calc(var(--navbar-height) + #{space(4)});
+    }
+  }
+}

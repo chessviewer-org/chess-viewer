@@ -2,6 +2,7 @@ import { type RefObject, useLayoutEffect } from 'react';
 import { useLocation } from 'wouter';
 
 export const NAVBAR_PINNED_CLASS = 'navbar-pinned';
+const SCROLL_THRESHOLD = 5;
 
 export function useNavbarVisibility(
   menuOpen: boolean,
@@ -19,29 +20,52 @@ export function useNavbarVisibility(
     setHidden(false);
     if (menuOpen) return;
 
+    const scrollPosition = () => Math.max(0, window.scrollY);
+    let scrollAnchor = scrollPosition();
     const update = () => {
       const { classList } = document.documentElement;
       if (classList.contains('modal-open')) return;
-      setHidden(!classList.contains(NAVBAR_PINNED_CLASS) && window.scrollY > 0);
+      const position = scrollPosition();
+      const active = document.activeElement;
+      const keyboardFocused =
+        active?.matches(':focus-visible') && nav.contains(active);
+      if (
+        position === 0 ||
+        keyboardFocused ||
+        classList.contains(NAVBAR_PINNED_CLASS)
+      ) {
+        scrollAnchor = position;
+        setHidden(false);
+      } else if (nav.dataset['hidden'] === 'true') {
+        scrollAnchor = Math.max(scrollAnchor, position);
+        if (scrollAnchor - position >= SCROLL_THRESHOLD) {
+          scrollAnchor = position;
+          setHidden(false);
+        }
+      } else {
+        scrollAnchor = Math.min(scrollAnchor, position);
+        if (position - scrollAnchor >= SCROLL_THRESHOLD) {
+          scrollAnchor = position;
+          setHidden(true);
+        }
+      }
     };
     const revealForKeyboard = (event: FocusEvent) => {
       if (
         event.target instanceof Element &&
         event.target.matches(':focus-visible')
       ) {
+        scrollAnchor = scrollPosition();
         setHidden(false);
       }
     };
 
-    update();
     // Nested textareas and menus must not change the navigation state.
     window.addEventListener('scroll', update, { passive: true });
     nav.addEventListener('focusin', revealForKeyboard);
-    nav.addEventListener('focusout', update);
     return () => {
       window.removeEventListener('scroll', update);
       nav.removeEventListener('focusin', revealForKeyboard);
-      nav.removeEventListener('focusout', update);
     };
   }, [menuOpen, location, navRef]);
 }

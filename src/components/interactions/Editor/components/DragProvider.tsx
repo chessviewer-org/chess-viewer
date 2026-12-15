@@ -1,18 +1,20 @@
 import {
+  type ReactNode,
   useCallback,
   useLayoutEffect,
   useMemo,
-  useRef,
-  type ReactNode
+  useRef
 } from 'react';
-import type { ChessDragData } from '@constants';
+
+import type { ChessDragData } from '@/shared/constants';
 import {
   DRAG_OVER_ATTR,
-  DROP_ID_ATTR,
-  DragApiCtx,
   type DragApi,
-  type DragSession
+  DragApiCtx,
+  type DragSession,
+  DROP_ID_ATTR
 } from '@/shared/hooks/useDragDrop';
+import { useLatestRef } from '@/shared/hooks/useLatestRef';
 
 const CLICK_SUPPRESS_MS = 50;
 
@@ -60,10 +62,8 @@ export function DragProvider({
 
   const sessionRef = useRef<DragSession | null>(null);
   const overIdRef = useRef<string | null>(null);
-  const onDragEndRef = useRef(onDragEnd);
-  onDragEndRef.current = onDragEnd;
-  const onDragStartRef = useRef(onDragStart);
-  onDragStartRef.current = onDragStart;
+  const onDragEndRef = useLatestRef(onDragEnd);
+  const onDragStartRef = useLatestRef(onDragStart);
   const targets = useRef<
     Map<string, { el: HTMLElement; data: Record<string, unknown> }>
   >(new Map());
@@ -145,7 +145,7 @@ export function DragProvider({
       sessionRef.current = null;
       setActive(null);
     };
-  }, [setOver, setActive]);
+  }, [setOver, setActive, onDragEndRef]);
 
   const api = useMemo<DragApi>(
     () => ({
@@ -169,7 +169,7 @@ export function DragProvider({
         targets.current.delete(id);
       }
     }),
-    [setActive]
+    [setActive, onDragStartRef]
   );
 
   return <DragApiCtx.Provider value={api}>{children}</DragApiCtx.Provider>;

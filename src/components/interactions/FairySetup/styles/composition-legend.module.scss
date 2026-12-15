@@ -1,0 +1,114 @@
+@use '@/styles/abstracts' as *;
+
+.legend {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background: color(surface-elevated);
+  color: color(text-secondary);
+  @include text(xs);
+
+  > :not(details) {
+    padding: space(2) space(3);
+  }
+}
+
+.credits {
+  overflow-wrap: anywhere;
+}
+
+.twins {
+  max-height: 6rem;
+  margin-top: 0.375rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: space(1) space(4);
+  overflow-wrap: anywhere;
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 space(1.5);
+  min-width: 0;
+
+  dd {
+    min-width: 0;
+    color: color(text-primary);
+    font-weight: 600;
+  }
+}
+
+.stipulation {
+  font-family: var(--font-data);
+}
+
+.count {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  padding: space(2) space(3);
+  cursor: pointer;
+
+  &:hover {
+    color: color(text-primary);
+    background: color(surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid color(accent);
+    outline-offset: -2px;
+  }
+}
+
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.25rem 1rem;
+  max-height: 9rem;
+  margin-top: 0.375rem;
+  overflow-y: auto;
+}
+
+.piece {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.image {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.squares {
+  color: var(--color-text-primary);
+  font-family: var(--font-data);
+}
+
+.details {
+  min-width: 0;
+  border-block-start: 1px solid color(border);
+
+  > ul {
+    margin: 0;
+    padding: space(2) space(3);
+  }
+}

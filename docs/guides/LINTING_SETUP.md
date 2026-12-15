@@ -1,6 +1,6 @@
 # Code Quality Setup
 
-ESLint, Prettier, Husky, and Commitlint configuration reference for ChessViewer.
+oxlint, ESLint, Stylelint, oxfmt, Husky, lint-staged, commitlint and TypeScript configuration reference for ChessViewer. File layout and templates are in [Code Structure](CODE_STRUCTURE.md).
 
 All tools are already installed and configured in the repository. This document explains what each tool does and how to use it.
 
@@ -8,82 +8,144 @@ All tools are already installed and configured in the repository. This document 
 
 ## Tools
 
-| Tool         | Purpose                                         | Config file         |
-| ------------ | ----------------------------------------------- | ------------------- |
-| ESLint 9     | Static analysis — zero warnings allowed in CI   | `eslint.config.js`  |
-| Prettier 3   | Code formatting                                 | (default config)    |
-| Husky 9      | Git hooks                                       | `.husky/`           |
-| lint-staged  | Run linters only on staged files                | `package.json`      |
-| commitlint   | Enforce Conventional Commits on commit messages | (commitlint config) |
-| TypeScript 7 | Type checking — zero errors required            | `tsconfig.json`     |
+| Tool         | Purpose                                         | Config file            |
+| ------------ | ----------------------------------------------- | ---------------------- |
+| oxlint       | Fast first-pass linter                          | `.oxlintrc.json`       |
+| ESLint 9     | Type-aware and project-specific rules           | `eslint.config.js`     |
+| Stylelint 17 | SCSS linting                                    | `stylelint.config.mjs` |
+| oxfmt        | Code formatting                                 | `.oxfmtrc.json`        |
+| Husky 9      | Git hooks                                       | `.husky/`              |
+| lint-staged  | Run linters only on staged files                | `.lintstagedrc.json`   |
+| commitlint   | Enforce Conventional Commits on commit messages | `.commitlintrc.json`   |
+| TypeScript 7 | Type checking — zero errors required            | `tsconfig.json`        |
 
 ---
 
 ## Daily Commands
 
 ```bash
-# Run all four quality gates (required before every commit)
+# Fix and format everything, then run every gate including the tests
+pnpm check         # lint:fix + format + typecheck + test:coverage
+
+# Run all four quality gates without changing files (required before every push)
 pnpm validate      # typecheck + lint + format:check + test
 
 # Individual gates
 pnpm typecheck     # tsc --noEmit — 0 errors required
-pnpm lint          # ESLint — 0 warnings allowed
-pnpm lint:fix      # auto-fix
-pnpm format        # Prettier write
-pnpm format:check  # Prettier check without writing
-pnpm test          # node:test unit tests
+pnpm lint          # oxlint, ESLint, Stylelint and the structure rules
+pnpm lint:fix      # the same three linters with auto-fix
+pnpm structure     # file and folder rules only
+pnpm format        # oxfmt write
+pnpm format:check  # oxfmt check without writing
+pnpm test          # node:test unit tests in tests/*.test.ts (strict, see below)
+pnpm test:coverage # the same run with the coverage gates CI enforces
 ```
+
+### Test policy
+
+`scripts/run-tests.mjs` runs every `tests/*.test.ts` file through `node:test`
+and treats the suite as one contract. A run is green only when all of the
+following hold; otherwise it exits non-zero and prints a summary that names the
+file, line, test and the exact failure:
+
+| Rule               | What fails                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fail fast          | The first failing test stops the run. Later tests in the same file are not executed and later files are cancelled, so one root cause is reported instead of a cascade.             |
+| Every test asserts | A test that makes no `node:assert` call fails as "made no assertions, so it cannot fail and proves nothing". This also catches loops that iterate over an empty list.              |
+| No silent console  | `console.warn`/`console.error` during a test fails that test with the captured text. Expected output must be mocked and asserted (`captureConsole` in `tests/support/globals.ts`). |
+| No leaked errors   | An unhandled rejection or uncaught exception, including one thrown by a timer after the test returned, fails the test that caused it.                                              |
+| Nothing hidden     | Skipped or todo tests and a run with zero tests fail. ESLint also rejects `.only`, `.skip`, `.todo` and the `skip`/`todo`/`only` options in `tests/`.                              |
+| Bounded time       | Each test has a 60 s timeout.                                                                                                                                                      |
+| Exact locations    | Test files and the source they load are transformed with inline source maps and run with `--enable-source-maps`, so stack traces and coverage point at real TypeScript lines.      |
+
+`pnpm test:coverage` adds the gates CI runs (`COVERAGE_THRESHOLDS` and
+`MAX_UNTESTED_MODULES` in `scripts/run-tests.mjs`): line 87 %, branch 88 % and
+function 83 % over the modules the tests load, and at most 395 modules under
+`src/` that no test loads at all. These numbers are a ratchet set at the
+measured level: coverage may rise, never fall, and a new module without a test
+fails the run. Raise them when coverage improves.
+
+Pass explicit files to run a subset: `node scripts/run-tests.mjs tests/auth.test.ts`.
+Only existing `tests/*.test.ts` paths are accepted.
+
+Tests are grouped by domain (`analysis`, `app`, `auth`, `board`, `export`,
+`history`, `latex`, `pieces`, `popeye`); shared helpers live in `tests/support/`.
+
+---
+
+## oxlint
+
+Configured in `.oxlintrc.json`. It runs first because it checks the whole repository in under a second. The `correctness`, `suspicious` and `perf` categories are errors for the `typescript`, `react`, `jsx-a11y`, `import`, `unicorn`, `promise` and `node` plugins.
+
+Warnings fail the gate (`--deny-warnings`). `jsx-a11y/prefer-tag-over-role` is off because custom ARIA widgets such as `role="dialog"`, `role="gridcell"` and `role="combobox"` are valid and have no drop-in native element. `.oxlintrc.json` lists the nine files that are exempt from `react/set-state-in-effect` because their effects synchronize with an external system (engine sessions, storage, recovery tokens).
 
 ---
 
 ## ESLint
 
-Configured in `eslint.config.js` with:
+Configured in `eslint.config.js` (flat config). It covers what oxlint cannot, and `eslint-plugin-oxlint` turns off the rules oxlint already runs:
 
-- `@typescript-eslint` — TypeScript-aware rules
-- `eslint-plugin-react` — React-specific rules
-- `eslint-plugin-react-hooks` — `react-hooks/exhaustive-deps` is an **error**, not a warning
+- `typescript-eslint` strict rules, without `no-non-null-assertion`, `no-dynamic-delete` and `no-invalid-void-type`
+- Type-aware promise rules in `src/` and `tests/`: `no-floating-promises`, `no-misused-promises` (conditions only), `await-thenable`. Mark an intentional fire-and-forget call with `void`
+- `eslint-plugin-react-hooks` — `rules-of-hooks` and `exhaustive-deps` are errors
+- `eslint-plugin-react` — `jsx-key`, `jsx-no-target-blank`, `no-array-index-key`
 - `eslint-plugin-react-refresh` — Vite HMR compatibility
+- `eslint-plugin-simple-import-sort` — import and export order (see [Import Conventions](../architecture/ARCHITECTURE.md#import-conventions))
+- `no-restricted-imports` and `no-restricted-syntax` — the single `@/` alias: no `..` segments in `src/`, no former aliases, no relative imports of `src/` from tests
 
-Key enforced rules:
+Notable rules:
 
-- No `any`, `@ts-ignore`, or non-null assertions
-- No bare `console.log` in production paths
-- `react/jsx-no-target-blank` — `target="_blank"` requires `rel="noopener noreferrer"`
-- No unused variables or imports
+- `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-unused-vars` (names starting with `_` are ignored)
+- `eqeqeq` (except `== null`), `no-var`, `prefer-const`, `no-debugger`
+- `no-console` is off; use `src/shared/utils/logger.ts` in application code
 
-Zero warnings allowed in CI (`--max-warnings=0`).
+Every rule is an error and `pnpm lint` passes `--max-warnings=0`.
+
+Ignored paths: `dist/`, `build/`, `.wrangler/`, `node_modules/`, `.tmp/`, `supabase/` (Deno code), `archive/` and the generated engine files in `public/wasm/`.
 
 ---
 
-## Prettier
+## Stylelint
 
-Default configuration with the following project preferences:
+Configured in `stylelint.config.mjs` on top of `stylelint-config-standard-scss`. Formatting rules are off because oxfmt owns layout.
 
-- Single quotes
+Rules whose auto-fix changes rendering are off on purpose:
+
+- `selector-not-notation` — merging `:not(a):not(b)` into `:not(a, b)` lowers specificity
+- `length-zero-no-unit` — `@property` `initial-value` and `var()` fallbacks need `0px`
+- `declaration-property-value-keyword-no-deprecated` — it rewrites `appearance: button` in the reset
+- vendor-prefix and color-function notation rules — prefixes are needed by Safari, and `rgba($color, 0.5)` is a Sass function
+
+---
+
+## oxfmt
+
+Configured in `.oxfmtrc.json`:
+
+- Single quotes in code, double quotes in JSX
 - Semicolons required
-- 2-space indentation
-- Trailing commas where valid in ES5
-- Print width: 100 characters
+- 2-space indentation, no tabs
+- No trailing commas
+- Print width: 80 characters
+- LF line endings
 
-Runs automatically on staged files via Husky + lint-staged before every commit.
+`ignorePatterns` excludes generated and vendored files, and oxfmt also honors `.gitignore`. It runs on staged files before every commit.
 
 ---
 
 ## Husky Hooks
 
-**Pre-commit:** Runs `lint-staged` — lints and formats only staged files.
+**Pre-commit:** runs `lint-staged`. Staged `src/`, `tests/` and `scripts/` code is fixed with oxlint and ESLint, staged SCSS with Stylelint, and all of it is formatted with oxfmt, along with staged JSON, CSS, Markdown, YAML and HTML files.
 
-**Commit-msg:** Runs commitlint to validate the commit message format.
+**Commit-msg:** runs commitlint to validate the commit message format.
+
+> The hooks call `node_modules/.bin/lint-staged` and `node_modules/.bin/commitlint` and use the `node` on your `PATH`. If your Git client does not load your shell profile (for example a GUI client with nvm), add the `PATH` export to `~/.config/husky/init.sh`, which Husky 9 reads before every hook.
 
 If a hook fails:
 
 ```bash
-# Fix lint errors manually
-pnpm lint:fix
-
-# Fix formatting
-pnpm format
+# Fix and format everything, then run every gate including the tests
+pnpm check         # lint:fix + format + typecheck + test:coverage
 
 # Re-stage and commit
 git add -p
@@ -94,33 +156,35 @@ git commit -m "fix: your message"
 
 ## Commit Message Format
 
-This project uses a prefix convention (enforced by commitlint):
+This project uses [Conventional Commits](https://www.conventionalcommits.org/), enforced by commitlint:
 
 ```
-<type>: <subject>
+type(scope): subject
 ```
 
-| Type       | Use case                               |
-| ---------- | -------------------------------------- |
-| `feat`     | New feature                            |
-| `fix`      | Bug fix                                |
-| `update`   | Modification to existing functionality |
-| `refactor` | Code cleanup, no behavior change       |
-| `docs`     | Documentation only                     |
-| `perf`     | Performance improvement                |
-| `test`     | Test additions or corrections          |
-| `style`    | Formatting, visual-only changes        |
-| `chore`    | Build config, dependency bumps         |
-| `ci`       | CI/CD changes                          |
-| `revert`   | Revert a previous commit               |
+The scope is optional.
 
-Subject: imperative mood, lowercase start, no trailing period, max 72 characters.
+| Type       | Use case                                  |
+| ---------- | ----------------------------------------- |
+| `feat`     | New feature                               |
+| `fix`      | Bug fix                                   |
+| `docs`     | Documentation only                        |
+| `style`    | Formatting, visual-only changes           |
+| `refactor` | Code cleanup, no behavior change          |
+| `perf`     | Performance improvement                   |
+| `test`     | Test additions or corrections             |
+| `chore`    | Maintenance, dependency bumps             |
+| `ci`       | CI/CD changes                             |
+| `build`    | Build system or external dependency setup |
+| `revert`   | Revert a previous commit                  |
+
+Rules: lowercase type, non-empty subject, no trailing period, header at most 100 characters.
 
 **Valid:**
 
 ```
 feat: add URL-based position sharing
-fix: piece drag offset on touch devices
+fix(board): piece drag offset on touch devices
 refactor: consolidate export dimension calculation
 docs: update export pipeline reference
 ```
@@ -130,22 +194,24 @@ docs: update export pipeline reference
 ```
 Added new feature          # missing type
 FEAT: add dark mode        # type must be lowercase
-feat:add feature           # missing space after colon
-feat: Add feature.         # uppercase start, trailing period
+feat: add feature.         # trailing period
+update: change colours     # "update" is not an allowed type
 ```
 
 ---
 
 ## TypeScript
 
-TypeScript strict mode is enforced via `tsconfig.json`. `tsc` comes from TypeScript 7; ESLint loads the separate TypeScript 6 API package (`typescript` in `package.json` is aliased to `@typescript/typescript6`), following Microsoft's recommended setup:
+TypeScript strict mode is enforced via `tsconfig.json`. `tsc` comes from TypeScript 7 (`@typescript/native`); ESLint loads the separate TypeScript 6 API package (`typescript` in `package.json` is aliased to `@typescript/typescript6`), following Microsoft's recommended setup. Key options:
 
 ```json
 {
   "strict": true,
+  "noImplicitAny": true,
   "noUncheckedIndexedAccess": true,
   "exactOptionalPropertyTypes": true,
-  "noImplicitAny": true
+  "noImplicitReturns": true,
+  "noImplicitOverride": true
 }
 ```
 
@@ -155,7 +221,7 @@ Type check command:
 pnpm typecheck
 ```
 
-Zero errors required. `any`, `@ts-ignore`, and non-null assertions (`!`) are forbidden.
+Zero errors required. Avoid `any`, `@ts-ignore` and non-null assertions (`!`); the pull request checklist asks reviewers to confirm none were introduced.
 
 ---
 
@@ -164,19 +230,11 @@ Zero errors required. `any`, `@ts-ignore`, and non-null assertions (`!`) are for
 Recommended extensions (`.vscode/extensions.json`):
 
 - `dbaeumer.vscode-eslint`
-- `esbenp.prettier-vscode`
+- `oxc.oxc-vscode`
+- `stylelint.vscode-stylelint`
+- `dsznajder.es7-react-js-snippets`
 
-Recommended settings (`.vscode/settings.json`):
-
-```json
-{
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  }
-}
-```
+`.vscode/settings.json` sets oxfmt as the formatter with format-on-save, applies oxc, ESLint and Stylelint fixes on explicit save, updates imports when files move and enables the Deno extension for `supabase/functions`.
 
 ---
 
@@ -199,9 +257,9 @@ rm -rf node_modules/.cache && pnpm lint
 
 ```bash
 # Test your message before committing
-echo "feat: your description" | npx commitlint
+echo "feat: your description" | pnpm exec commitlint
 ```
 
 ---
 
-_Last updated: October 2026_
+_Last updated: November 2026_

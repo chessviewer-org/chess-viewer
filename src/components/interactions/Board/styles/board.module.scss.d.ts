@@ -17,6 +17,7 @@ declare const styles: {
   readonly pieceImage: string;
   readonly shapes: string;
   readonly arrow: string;
+  readonly highlight: string;
   readonly ring: string;
   readonly hint: string;
   readonly threat: string;

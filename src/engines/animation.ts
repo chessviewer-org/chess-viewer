@@ -1,4 +1,4 @@
-import type { BoardCell, ChessBoard } from '@app-types';
+import type { BoardCell, ChessBoard } from '@/shared/types';
 
 export interface PieceMotion {
   id: number;

@@ -1,8 +1,6 @@
-import { useLocation } from 'wouter';
-import { Suspense, memo, useCallback, useEffect, useRef } from 'react';
-import { useEscapeKey } from '@/shared/hooks/useKeyboard';
-import { useSearchParams } from '@/shared/hooks/useSearchParams';
+import { memo, Suspense } from 'react';
 
+import { pageModule } from '@/app/routes/pageModule';
 import {
   Code2,
   Heart,
@@ -13,15 +11,19 @@ import {
   Mail,
   Shield
 } from '@/assets/icons';
-
+import { usePageTab } from '@/components/layout/Sidebar/hooks/usePageTab';
+import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
 import {
   type PageTabGroup,
   PageTabs
 } from '@/components/layout/Sidebar/PageTabs';
-import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
-import { getRouteSeo, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@constants';
-
+import {
+  getRouteSeo,
+  ORGANIZATION_SCHEMA,
+  WEBSITE_SCHEMA
+} from '@/shared/constants';
 import { Seo } from '@/shared/ui/Seo';
+
 import {
   AboutMainSection,
   ContactSection,
@@ -31,11 +33,12 @@ import {
   PrivacySection,
   ThanksSection
 } from './components';
+import styles from './styles/about.module.scss';
 
-import { pageModule } from '@/routes/pageModule';
-
-const ChangelogSection = pageModule(
-  () => import('./components/ChangelogSection')
+const ChangelogSection = pageModule(() =>
+  import('./components/ChangelogSection').then(
+    ({ ChangelogSection: component }) => ({ default: component })
+  )
 ).Component;
 
 // Constants
@@ -65,52 +68,28 @@ const groups: readonly PageTabGroup[] = [
   }
 ];
 
-const VALID_TAB_IDS = new Set(groups.flatMap((g) => g.items).map((s) => s.id));
 const DEFAULT_TAB = 'about';
 
 const AboutPage = memo(function AboutPage() {
-  const [, navigate] = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const activeTab =
-    requestedTab && VALID_TAB_IDS.has(requestedTab)
-      ? requestedTab
-      : DEFAULT_TAB;
-
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (requestedTab && !VALID_TAB_IDS.has(requestedTab)) {
-      setSearchParams({ tab: DEFAULT_TAB }, { replace: true });
-    }
-  }, [requestedTab, setSearchParams]);
-
-  const handleBack = useCallback(() => navigate('/'), [navigate]);
-  useEscapeKey(handleBack);
-
-  const handleSelect = useCallback(
-    (tabId: string) => {
-      setSearchParams({ tab: tabId });
-      window.scrollTo(0, 0);
-    },
-    [setSearchParams]
-  );
+  const { activeTab, selectTab } = usePageTab(groups, DEFAULT_TAB, {
+    transition: true,
+    scrollToTop: true
+  });
 
   return (
-    <div className="flex-1 bg-bg">
+    <div className={styles.page}>
       <Seo
         {...getRouteSeo('/about')}
         schema={[WEBSITE_SCHEMA, ORGANIZATION_SCHEMA]}
       />
       <h1 className="sr-only">About ChessViewer</h1>
       <PageSidebarLayout
-        contentRef={contentRef}
         contentLabel="About content"
         sidebar={
           <PageTabs
             groups={groups}
             activeId={activeTab}
-            onSelect={handleSelect}
+            onSelect={selectTab}
             ariaLabel="About sections"
           />
         }
@@ -119,7 +98,7 @@ const AboutPage = memo(function AboutPage() {
         {activeTab === 'changelog' && (
           <Suspense
             fallback={
-              <p role="status" className="py-8 text-text-secondary">
+              <p role="status" className={styles.status}>
                 Loading changelog…
               </p>
             }

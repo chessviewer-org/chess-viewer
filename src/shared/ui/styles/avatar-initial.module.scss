@@ -1,0 +1,26 @@
+@use '@/styles/abstracts' as *;
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: mix-alpha(color(accent), 10%);
+  @include text(lg);
+  font-weight: 700;
+  color: color(accent);
+  text-transform: uppercase;
+}
+
+.avatarSm {
+  @include size(space(11));
+}
+
+.avatarMd {
+  @include size(space(14));
+}
+
+.icon {
+  @include size(space(8));
+}

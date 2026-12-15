@@ -1,0 +1,21 @@
+declare const styles: {
+  readonly actions: string;
+  readonly form: string;
+  readonly hint: string;
+  readonly historyBoard: string;
+  readonly historyList: string;
+  readonly historyMeta: string;
+  readonly historyRow: string;
+  readonly historyText: string;
+  readonly historyTitle: string;
+  readonly input: string;
+  readonly label: string;
+  readonly labelRow: string;
+  readonly primary: string;
+  readonly secondary: string;
+  readonly shortcuts: string;
+  readonly status: string;
+  readonly tool: string;
+  readonly tools: string;
+};
+export default styles;

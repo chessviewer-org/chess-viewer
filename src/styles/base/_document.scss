@@ -1,0 +1,102 @@
+@layer base {
+  html {
+    min-height: 100%;
+
+    font-size: max(
+      clamp(15px, 0.35vw + 13.6px, 17.5px),
+      min(100vw / 110, 100vh / 62)
+    );
+
+    scroll-behavior: auto;
+    font-synthesis: none;
+  }
+
+  body {
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-family: var(--font-ui);
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    transition: color 0.2s var(--animation-curve);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-data);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  #root {
+    contain: style;
+  }
+
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  summary,
+  label,
+  input,
+  select,
+  textarea,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'] {
+    transition:
+      background-color var(--animation-duration) var(--animation-curve),
+      color var(--animation-duration) var(--animation-curve),
+      border-color var(--animation-duration) var(--animation-curve),
+      box-shadow var(--animation-duration) var(--animation-curve);
+  }
+
+  canvas {
+    max-width: 100%;
+    height: auto;
+    contain: strict;
+  }
+
+  ::selection {
+    background: color-mix(
+      in srgb,
+      var(--color-accent),
+      transparent calc(100% - 0.3 * 100%)
+    );
+    color: var(--color-text-primary);
+  }
+
+  ::-moz-selection {
+    background: color-mix(
+      in srgb,
+      var(--color-accent),
+      transparent calc(100% - 0.3 * 100%)
+    );
+    color: var(--color-text-primary);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) transparent;
+  }
+}

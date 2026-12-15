@@ -1,12 +1,7 @@
-import { useEffect, useState } from 'react';
-
 import { Clock, ShieldCheck, ShieldX } from '@/assets/icons';
+import type { MfaStatus } from '@/auth/mfa/types';
+import styles from '@/pages/SettingsPage/styles/security-overview.module.scss';
 
-import { supabase } from '@/auth/core/Supabase';
-
-import { logger } from '@/shared/utils/logger';
-
-// Helpers
 function formatDateTime(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const ms = Date.parse(iso);
@@ -19,77 +14,43 @@ function formatDateTime(iso: string | null | undefined): string | null {
   });
 }
 
+const STATUS_LABELS: Record<MfaStatus, string> = {
+  loading: 'Checking…',
+  enabled: 'Enabled',
+  disabled: 'Not enabled'
+};
+
 export function SecurityOverview({
+  status,
   lastSignInAt
 }: {
+  status: MfaStatus;
   lastSignInAt: string | null | undefined;
 }) {
-  const [mfaActive, setMfaActive] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void supabase.auth.mfa
-      .listFactors()
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error) {
-          setMfaActive(false);
-          return;
-        }
-        const verified = (data?.totp ?? []).some(
-          (f) => f.status === 'verified'
-        );
-        setMfaActive(verified);
-      })
-      .catch((err) => {
-        logger.warn('Failed to read MFA factors:', err);
-        if (!cancelled) setMfaActive(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const lastSignIn = formatDateTime(lastSignInAt);
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-4">
-        {mfaActive ? (
+    <div className={styles.grid}>
+      <div className={styles.tile}>
+        {status === 'enabled' ? (
           <ShieldCheck
-            className="h-6 w-6 shrink-0 text-success"
+            className={`${styles.icon} ${styles.iconActive}`}
             aria-hidden="true"
           />
         ) : (
-          <ShieldX
-            className="h-6 w-6 shrink-0 text-text-muted"
-            aria-hidden="true"
-          />
+          <ShieldX className={styles.icon} aria-hidden="true" />
         )}
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-            Two-factor
-          </p>
-          <p className="text-sm font-semibold text-text-primary">
-            {mfaActive === null
-              ? 'Checking…'
-              : mfaActive
-                ? 'Enabled'
-                : 'Not enabled'}
-          </p>
+        <div className={styles.text}>
+          <p className={styles.label}>Two-factor</p>
+          <p className={styles.value}>{STATUS_LABELS[status]}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-4">
-        <Clock
-          className="h-6 w-6 shrink-0 text-text-muted"
-          aria-hidden="true"
-        />
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-            Last sign-in
-          </p>
-          <p className="truncate text-sm font-semibold text-text-primary">
+      <div className={styles.tile}>
+        <Clock className={styles.icon} aria-hidden="true" />
+        <div className={styles.text}>
+          <p className={styles.label}>Last sign-in</p>
+          <p className={`${styles.value} ${styles.valueTruncated}`}>
             {lastSignIn ?? 'Unknown'}
           </p>
         </div>

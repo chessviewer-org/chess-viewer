@@ -1,0 +1,12 @@
+.studio {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1rem;
+  margin-bottom: 0.5rem;
+
+  @media (min-width: 640px) {
+    padding-top: 1.5rem;
+  }
+}

@@ -1,4 +1,5 @@
-import { supabase } from '../core/Supabase';
+import { supabase } from '@/auth/core/Supabase';
+
 import { FACTOR_TYPE_TOTP, ISSUER_NAME } from './constants';
 import { getMfaErrorMessage, isProjectMfaDisabledError } from './errors';
 

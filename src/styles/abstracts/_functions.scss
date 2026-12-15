@@ -1,0 +1,57 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use './variables' as v;
+@use './palette' as p;
+
+@function space($steps) {
+  @return $steps * v.$spacing-unit;
+}
+
+@function rem($px) {
+  @return math.div($px, v.$root-font-size) * 1rem;
+}
+
+@function fraction($numerator, $denominator) {
+  @return math.percentage(math.div($numerator, $denominator));
+}
+
+@function color($token) {
+  @return var(--color-#{$token});
+}
+
+@function alpha($token, $opacity) {
+  @if meta.type-of($opacity) == 'number' and math.unit($opacity) == '%' {
+    $opacity: math.div($opacity, 100%);
+  }
+  @return rgb(var(--val-#{$token}) / #{$opacity});
+}
+
+@function mix-alpha($color, $opacity) {
+  @return color-mix(in oklab, #{$color} #{$opacity}, transparent);
+}
+
+@function radius($key) {
+  @return map.get(v.$radii, '#{$key}');
+}
+
+@function shadow($key) {
+  @return map.get(v.$shadows, '#{$key}');
+}
+
+@function font-size($step) {
+  @return list.nth(map.get(v.$type-scale, '#{$step}'), 1);
+}
+
+@function line-height($step) {
+  $pair: map.get(v.$type-scale, '#{$step}');
+  $leading: math.div(list.nth($pair, 2), 1rem);
+  $size: math.div(list.nth($pair, 1), 1rem);
+  @return string.unquote('calc(#{$leading} / #{$size})');
+}
+
+@function palette($name) {
+  @return map.get(p.$palette, '#{$name}');
+}

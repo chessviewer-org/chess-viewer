@@ -13,7 +13,7 @@ for work in progress.
   notation and rules stay separate. See [engine documentation](docs/reference/ENGINES.md).
 - PNG, JPEG and vector SVG export, four 300–1200 DPI raster quality presets,
   physical board sizing, batch ZIP export and LaTeX Studio.
-- 18 self-hosted piece sets with attribution, including generated fairy
+- 20 self-hosted piece sets with attribution, including generated fairy
   variants. Some artwork licenses restrict commercial use; see
   [piece-set attribution](public/piece/ATTRIBUTION.md).
 - Board arrows and square marks for on-screen analysis. Exporting these marks

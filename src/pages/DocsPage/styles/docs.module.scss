@@ -1,0 +1,278 @@
+@use '@/styles/abstracts' as *;
+
+@mixin inline-code {
+  padding-block: space(0.5);
+  padding-inline: space(1.5);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: color(text-primary);
+}
+
+@mixin link {
+  color: color(accent);
+
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+
+.page {
+  flex: 1;
+  background-color: color(bg);
+}
+
+.chapterGroup + .chapterGroup {
+  margin-top: space(3);
+  padding-top: space(3);
+  border-top: 1px solid color(border);
+}
+
+.groupLabel {
+  padding-inline: space(3);
+  padding-bottom: space(1.5);
+  color: color(text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  @include text(xs);
+  font-weight: 700;
+}
+
+.chapterList {
+  display: flex;
+  flex-direction: column;
+  gap: space(0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapterLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  padding-block: space(2);
+  padding-inline: space(3);
+  border-radius: radius(lg);
+  color: color(text-secondary);
+  text-decoration: none;
+
+  @include text(sm);
+  font-weight: 600;
+  @include focus-ring($inset: true);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+      color: color(text-primary);
+    }
+  }
+
+  &[aria-current='page'] {
+    background-color: alpha(accent, 10%);
+    color: color(accent);
+
+    &::before {
+      position: absolute;
+      inset-block: space(1.5);
+      inset-inline-start: 0;
+      width: space(0.5);
+      border-radius: radius(sm);
+      background-color: currentcolor;
+      content: '';
+    }
+  }
+
+  svg {
+    flex: none;
+
+    @include size(1rem);
+  }
+}
+
+.intro {
+  @include stack(space(3));
+
+  margin-bottom: space(5);
+}
+
+.entryLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(2) space(4);
+  padding-block-start: space(2);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: space(2);
+    min-height: 2.5rem;
+    padding-inline: space(3);
+    border: 1px solid color(border);
+    border-radius: radius(sm);
+    color: color(text-primary);
+    text-decoration: none;
+
+    @include text(sm);
+    font-weight: 600;
+    @include focus-ring;
+
+    &:first-child {
+      border-color: color(accent);
+      color: color(accent);
+    }
+
+    @include hover-capable {
+      &:hover {
+        background-color: color(surface-elevated);
+        text-decoration: underline;
+      }
+    }
+  }
+
+  svg {
+    @include size(1em);
+  }
+}
+
+.section {
+  margin-block-start: space(6);
+
+  @include stack(space(8));
+}
+
+.topicHeading {
+  scroll-margin-block-start: calc(var(--navbar-height) + #{space(5)});
+}
+
+.topicBody {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.chapterFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(3);
+}
+
+.sequenceLink {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: space(2);
+  min-height: 3rem;
+  padding: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  color: color(text-primary);
+  text-decoration: none;
+
+  @include text(sm);
+  font-weight: 600;
+  @include focus-ring;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-elevated);
+    }
+  }
+
+  small {
+    display: block;
+    color: color(text-secondary);
+
+    @include text(xs);
+  }
+
+  svg {
+    flex: none;
+
+    @include size(1rem);
+  }
+}
+
+.steps {
+  @include stack(space(2));
+  padding-left: space(5);
+  list-style-type: decimal;
+}
+
+.bullets {
+  @include stack(space(2));
+  padding-left: space(5);
+  list-style-type: disc;
+}
+
+.term {
+  color: color(text-primary);
+}
+
+.kbd {
+  @include inline-code;
+  border: 1px solid color(border);
+}
+
+.code {
+  @include inline-code;
+}
+
+.codeBlock {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: space(4);
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: color(text-primary);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+}
+
+.table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.tableHead {
+  background-color: color(surface-elevated);
+  color: color(text-primary);
+}
+
+.headCell {
+  padding-block: space(2);
+  padding-inline: space(3);
+  font-weight: 600;
+}
+
+.row {
+  border-top: 1px solid color(border);
+}
+
+.cell {
+  padding-block: space(2);
+  padding-inline: space(3);
+  vertical-align: top;
+}
+
+.link {
+  @include link;
+}
+
+.strongLink {
+  @include link;
+  font-weight: 600;
+}

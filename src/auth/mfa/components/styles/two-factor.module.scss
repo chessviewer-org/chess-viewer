@@ -1,0 +1,15 @@
+@use '@/styles/abstracts' as *;
+
+.container {
+  @include stack(space(6));
+}
+
+.error {
+  padding: space(4);
+  border: 1px solid mix-alpha(color(error), 20%);
+  border-radius: 2px;
+  background-color: mix-alpha(color(error), 10%);
+  @include text(sm);
+  font-weight: 500;
+  color: color(error);
+}

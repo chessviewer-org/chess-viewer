@@ -1,4 +1,4 @@
-import { type Zippable, zip } from 'fflate';
+import { zip, type Zippable } from 'fflate';
 
 export interface ZipEntry {
   path: string;

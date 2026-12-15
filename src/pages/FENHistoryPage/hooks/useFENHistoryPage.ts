@@ -1,71 +1,91 @@
-import { isFairyFEN } from '@utils/fenParser';
-import { isPopeye } from '@utils/popeye';
+import { useCallback, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useEffect, useMemo, useState } from 'react';
 
 import type { HistoryFilterState } from '@/components/features/History';
-import { useBoardPieceSet } from '@/shared/hooks/usePiece';
+import {
+  formatDate,
+  formatTime
+} from '@/pages/FENHistoryPage/utils/formatTimestamp';
 import { useEscapeKey } from '@/shared/hooks/useKeyboard';
-import { useFENHistory } from '@/shared/hooks/useFENHistory';
-import { useSyncedBoardColors } from '@/shared/hooks/useTheme';
-import { ActiveHistoryEntry, HistoryFilters } from '@app-types';
+import type { HistoryFilters } from '@/shared/types';
+import { isFairyFEN } from '@/shared/utils/fenParser';
 
-import { logger } from '@/shared/utils/logger';
+import { useArchiveDeletion } from './useArchiveDeletion';
+import { useFENHistory } from './useFENHistory';
+import { useHistoryColors } from './useHistoryColors';
+import { useHistorySelection } from './useHistorySelection';
+import { useHistoryStats } from './useHistoryStats';
+import { useHistoryTransfer } from './useHistoryTransfer';
 
-// Types
 export type TabType = 'active' | 'favorites' | 'archive';
 
 export const useFENHistoryPage = () => {
-  // State
   const [, navigate] = useLocation();
-  const [activeTab, setActiveTab] = useState<TabType>('active');
+  const [activeTab, setActiveTabState] = useState<TabType>('active');
   const [filters, setFilters] = useState<HistoryFilterState>({});
   const [favoritesFilters, setFavoritesFilters] = useState<HistoryFilterState>(
     {}
   );
   const [archiveFilters, setArchiveFilters] = useState<HistoryFilterState>({});
-  const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
-  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
-  const [doNotAskAgain, setDoNotAskAgain] = useState<boolean>(() => {
-    return localStorage.getItem('fen-history-skip-delete-confirm') === 'true';
-  });
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const {
+    isHydrated,
     fenHistory,
+    rawHistory,
+    rawArchive,
     archive,
-    isLoadingArchive,
-    toggleFavorite,
-    loadArchiveData,
-    reactivateArchivedEntry,
+    setFavorite,
+    updateMeta,
+    resolveConflict,
+    importEntries,
+    reactivateArchivedEntries,
     deleteFromArchive,
-    archiveHistoryEntries,
-    setHistoryFilters,
-    setArchiveFilters: setArchiveFiltersHook
-  } = useFENHistory('');
+    archiveHistoryEntries
+  } = useFENHistory(
+    filters as HistoryFilters,
+    archiveFilters as HistoryFilters
+  );
 
-  useEffect(() => {
-    if (activeTab === 'archive' && archive.length === 0 && !isLoadingArchive) {
-      loadArchiveData();
+  const colors = useHistoryColors();
+
+  const { favoritesData, counts, knownTags } = useHistoryStats(
+    rawHistory,
+    rawArchive,
+    favoritesFilters as HistoryFilters
+  );
+
+  const currentData =
+    activeTab === 'archive'
+      ? archive
+      : activeTab === 'favorites'
+        ? favoritesData
+        : fenHistory;
+
+  const totalForTab =
+    activeTab === 'archive' ? counts.archive : counts[activeTab];
+
+  const selection = useHistorySelection(currentData);
+  const { selectedIds } = selection;
+  const deletion = useArchiveDeletion(deleteFromArchive, selection.clear);
+  const transfer = useHistoryTransfer({
+    entries: currentData,
+    selectedIds,
+    onImport: (entries) => {
+      importEntries(entries);
+      setActiveTab('active');
     }
-  }, [activeTab, archive.length, isLoadingArchive, loadArchiveData]);
+  });
 
-  useEffect(() => {
-    setHistoryFilters(filters as HistoryFilters);
-  }, [filters, setHistoryFilters]);
+  const editingEntry =
+    editingId === null
+      ? null
+      : ([...rawHistory, ...rawArchive].find((e) => e.id === editingId) ??
+        null);
 
-  useEffect(() => {
-    setArchiveFiltersHook(archiveFilters as HistoryFilters);
-  }, [archiveFilters, setArchiveFiltersHook]);
-
-  const [lightSquare, setLightSquare] = useState('#f0d9b5');
-  const [darkSquare, setDarkSquare] = useState('#b58863');
-  const [pieceStyle] = useBoardPieceSet();
-
-  useSyncedBoardColors(setLightSquare, setDarkSquare);
-
-  // Handlers
-  function handleBack() {
-    window.history.back();
+  function setActiveTab(tab: TabType) {
+    setActiveTabState(tab);
+    selection.clear();
   }
 
   function handleLoad(fen: string) {
@@ -76,161 +96,98 @@ export const useFENHistoryPage = () => {
     );
   }
 
-  async function handleDelete(id: number) {
-    try {
-      if (activeTab === 'archive') {
-        if (doNotAskAgain) {
-          await deleteFromArchive(id);
-        } else {
-          setDeleteTargetId(id);
-          setShowDeleteModal(true);
-        }
-      } else {
-        await archiveHistoryEntries([id]);
-      }
-    } catch (err: unknown) {
-      logger.error('Failed to delete:', err);
-    }
+  function handleDelete(id: number) {
+    if (activeTab === 'archive') deletion.request([id]);
+    else archiveHistoryEntries([id]);
   }
 
-  async function handleConfirmDelete() {
-    if (!deleteTargetId) return;
-
-    try {
-      await deleteFromArchive(deleteTargetId);
-      setDeleteTargetId(null);
-      setShowDeleteModal(false);
-    } catch (err: unknown) {
-      logger.error('Failed to delete from archive:', err);
-    }
+  function handleToggleFavorite(id: number) {
+    const entry = rawHistory.find((e) => e.id === id);
+    if (entry) setFavorite([id], !entry.isFavorite);
   }
 
-  function handleDoNotAskAgainChange(checked: boolean) {
-    setDoNotAskAgain(checked);
-    localStorage.setItem('fen-history-skip-delete-confirm', checked.toString());
+  function handleReactivate(id: number) {
+    reactivateArchivedEntries([id]);
+    setActiveTab('active');
   }
 
-  async function handleToggleFavorite(id: number) {
-    try {
-      await toggleFavorite(id);
-    } catch (err: unknown) {
-      logger.error('Failed to toggle favorite:', err);
-    }
-  }
-
-  async function handleReactivate(id: number) {
-    try {
-      await reactivateArchivedEntry(id);
-      setActiveTab('active');
-    } catch (err: unknown) {
-      logger.error('Failed to reactivate:', err);
-    }
-  }
-
-  const favoritesData = useMemo(() => {
-    const favorites = fenHistory.filter(
-      (entry: ActiveHistoryEntry) => entry.isFavorite
+  function handleBulkFavorite() {
+    const ids = [...selectedIds];
+    const allFavorite = ids.every(
+      (id) => rawHistory.find((entry) => entry.id === id)?.isFavorite
     );
-    const sorted = [...favorites].sort(
-      (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)
-    );
-    const seen = new Set<string>();
-    const unique: ActiveHistoryEntry[] = [];
-    for (const entry of sorted) {
-      const key = isPopeye(entry.fen)
-        ? entry.fen.trim()
-        : (entry.fen.split(' ')[0] ?? entry.fen);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      unique.push(entry);
-    }
-    return unique;
-  }, [fenHistory]);
+    setFavorite(ids, !allFavorite);
+  }
 
-  const filteredFavorites = useMemo(() => {
-    let filtered = favoritesData;
+  function handleBulkArchive() {
+    archiveHistoryEntries([...selectedIds]);
+    selection.clear();
+  }
 
-    if (favoritesFilters.fenSearch) {
-      filtered = filtered.filter((entry) =>
-        entry.fen
-          .toLowerCase()
-          .includes(favoritesFilters.fenSearch?.toLowerCase() || '')
-      );
-    }
+  function handleBulkReactivate() {
+    reactivateArchivedEntries([...selectedIds]);
+    setActiveTab('active');
+  }
 
-    if (favoritesFilters.source) {
-      filtered = filtered.filter(
-        (entry) => entry.source === favoritesFilters.source
-      );
-    }
+  const handleEdit = useCallback((id: number) => setEditingId(id), []);
 
-    if (favoritesFilters.dateFrom !== undefined) {
-      filtered = filtered.filter(
-        (entry) => entry.createdAt >= (favoritesFilters.dateFrom || 0)
-      );
-    }
+  useEscapeKey(() => {
+    if (editingId !== null) setEditingId(null);
+    else if (deletion.showModal) deletion.setShowModal(false);
+    else if (selection.hasSelection) selection.clear();
+    else window.history.back();
+  });
 
-    if (favoritesFilters.dateTo !== undefined) {
-      filtered = filtered.filter(
-        (entry) => entry.createdAt <= (favoritesFilters.dateTo || Infinity)
-      );
-    }
-
-    return filtered;
-  }, [favoritesData, favoritesFilters]);
-
-  const currentData =
+  const activeFilters =
     activeTab === 'archive'
-      ? archive
+      ? archiveFilters
       : activeTab === 'favorites'
-        ? filteredFavorites
-        : fenHistory;
-
-  function formatDate(timestamp: number) {
-    const date = new Date(timestamp);
-    return date.toLocaleDateString('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  }
-
-  function formatTime(timestamp: number) {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString('de-DE', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
-  }
-
-  useEscapeKey(handleBack);
+        ? favoritesFilters
+        : filters;
+  const setActiveFilters =
+    activeTab === 'archive'
+      ? setArchiveFilters
+      : activeTab === 'favorites'
+        ? setFavoritesFilters
+        : setFilters;
 
   return {
+    isHydrated,
     activeTab,
     setActiveTab,
-    filters,
-    setFilters,
-    favoritesFilters,
-    setFavoritesFilters,
-    archiveFilters,
-    setArchiveFilters,
-    showDeleteModal,
-    setShowDeleteModal,
-    doNotAskAgain,
-    handleDoNotAskAgainChange,
-    handleConfirmDelete,
-    lightSquare,
-    darkSquare,
-    pieceStyle,
+    activeFilters,
+    setActiveFilters,
+    showDeleteModal: deletion.showModal,
+    setShowDeleteModal: deletion.setShowModal,
+    deleteTargetCount: deletion.targetCount,
+    doNotAskAgain: deletion.doNotAskAgain,
+    handleDoNotAskAgainChange: deletion.changeDoNotAskAgain,
+    handleConfirmDelete: deletion.confirm,
+    ...colors,
     handleLoad,
     handleDelete,
     handleToggleFavorite,
     handleReactivate,
+    handleSelect: selection.toggle,
+    handleSelectAll: selection.selectAll,
+    handleClearSelection: selection.clear,
+    handleBulkFavorite,
+    handleBulkArchive,
+    handleBulkReactivate,
+    handleBulkDelete: () => deletion.request([...selectedIds]),
+    handleEdit,
+    handleSaveMeta: updateMeta,
+    resolveConflict,
+    handleExport: transfer.exportHistory,
+    handleImportFile: transfer.importHistoryFile,
+    closeEditor: () => setEditingId(null),
+    editingEntry,
+    knownTags,
+    statusMessage: transfer.statusMessage,
+    selectedIds,
+    counts,
+    totalForTab,
     currentData,
-    fenHistory,
-    favoritesData,
-    archive,
     formatDate,
     formatTime
   };

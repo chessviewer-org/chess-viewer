@@ -1,0 +1,156 @@
+@use '@/styles/abstracts' as *;
+
+@mixin menu-item($color, $hover-background) {
+  @include transition;
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  width: 100%;
+  padding: space(2);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 500;
+  color: $color;
+
+  @include hover-capable {
+    &:hover {
+      background-color: $hover-background;
+    }
+  }
+}
+
+.menuItem {
+  @include menu-item(color(text-primary), color(surface-hover));
+}
+
+.menuItemDanger {
+  @include menu-item(color(error), mix-alpha(color(error), 10%));
+
+  &:active {
+    background-color: mix-alpha(color(error), 20%);
+  }
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: space(3);
+}
+
+.profileInfo {
+  min-width: 0;
+}
+
+.profileName {
+  @include truncate;
+  @include text(base);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.accountWrapper {
+  --account-menu-surface: var(--color-surface-hover);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.accountToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: space(11);
+  min-height: space(11);
+  border-radius: 0;
+  color: color(text-secondary);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+
+  @include hover-capable {
+    &:hover {
+      background: var(--account-menu-surface);
+      color: color(text-primary);
+    }
+  }
+
+  @include focus-ring;
+
+  &[aria-expanded='true'] {
+    color: var(--color-accent);
+    background: var(--account-menu-surface);
+  }
+}
+.accountPanel {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  z-index: 60;
+  width: 17rem;
+  max-width: calc(100vw - 16px);
+  max-height: max(
+    0px,
+    calc(
+      100dvh - var(--navbar-height) - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom) - 0.5rem
+    )
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--account-menu-surface);
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.25);
+  clip-path: inset(0 -1rem -1rem);
+  transform: translateY(-0.25rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 200ms ease,
+    opacity 180ms ease,
+    visibility 0s linear 200ms;
+  &[data-open='true'] {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      transform 200ms ease,
+      opacity 180ms ease;
+  }
+  .menuItem,
+  .menuItemDanger {
+    min-height: 2.75rem;
+    border-radius: 0;
+    padding-inline: 1rem;
+  }
+  @media (hover: hover) {
+    .menuItem:hover {
+      background: var(--color-surface);
+    }
+  }
+}
+.accountHeader {
+  padding: 1rem;
+}
+.accountLinks {
+  padding-block: 0.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.menuIcon {
+  @include size(space(4));
+  color: color(text-secondary);
+}
+
+.menuIconDanger {
+  @include size(space(4));
+  color: color(error);
+}
+
+.menuItemLabelDanger {
+  color: color(error);
+}
+
+.accountIcon {
+  @include size(space(6));
+}

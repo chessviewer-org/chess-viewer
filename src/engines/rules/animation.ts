@@ -1,4 +1,5 @@
-import type { BoardAnimation, PieceMotion } from '../animation';
+import type { BoardAnimation, PieceMotion } from '@/engines/animation';
+
 import type { Move, Position } from './moves';
 
 const index = ([row, col]: readonly [number, number]) => row * 8 + col;

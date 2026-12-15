@@ -1,0 +1,35 @@
+declare const styles: {
+  readonly overlay: string;
+  readonly alertOverlay: string;
+  readonly backdrop: string;
+  readonly alertDialog: string;
+  readonly alertBody: string;
+  readonly alertHeader: string;
+  readonly alertIconWrap: string;
+  readonly alertIconInfo: string;
+  readonly alertIconWarning: string;
+  readonly alertIconDanger: string;
+  readonly alertContent: string;
+  readonly alertTitle: string;
+  readonly alertMessage: string;
+  readonly dismissButton: string;
+  readonly closeIcon: string;
+  readonly alertActions: string;
+  readonly cancelButton: string;
+  readonly confirmButton: string;
+  readonly confirmInfo: string;
+  readonly confirmWarning: string;
+  readonly confirmDanger: string;
+  readonly dialog: string;
+  readonly dialogNarrow: string;
+  readonly header: string;
+  readonly heading: string;
+  readonly headingIcon: string;
+  readonly headingIconMuted: string;
+  readonly title: string;
+  readonly closeButton: string;
+  readonly closeIconMuted: string;
+  readonly body: string;
+};
+
+export default styles;

@@ -1,7 +1,7 @@
 import { validateFEN } from '@chessviewer-org/chess-viewer';
 
-import { getSessionId, invokeProtected } from './protectedFunctions';
 import { verifyHuman } from './humanVerification';
+import { getSessionId, invokeProtected } from './protectedFunctions';
 
 // Types
 export type DatabaseProvider = 'lichess' | 'chessdb';
@@ -123,7 +123,7 @@ export function buildPdbUrl(fen: string): string {
 
 export function buildYacpdbUrl(fen: string): string {
   const board = fen.trim().split(' ')[0] ?? '';
-  const parts: string[] = new Array(YAC_TEXT_FIELDS).fill('') as string[];
+  const parts = Array.from({ length: YAC_TEXT_FIELDS }, () => '');
   parts[0] = board;
   const joined = [...parts, ...YAC_CHECKBOX_DEFAULTS]
     .map((p) => p.replace(/\\/g, '\\\\').replace(/\//g, '\\/'))

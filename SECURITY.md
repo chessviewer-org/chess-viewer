@@ -10,33 +10,46 @@ ChessViewer is a web application — only the code running at [chessvision.org](
 
 ### Client-Side Processing
 
-All board rendering and image export runs in the browser. No position data is sent to any server during normal use.
+Board rendering, image export and engine analysis run in the browser. Stockfish and Popeye run as WebAssembly workers; no position is sent to an analysis server.
 
 - No tracking cookies or telemetry; visits are counted in aggregate with cookieless Cloudflare Web Analytics
-- FEN input is length-capped at 93 characters before any parsing attempt
-- All localStorage and Supabase response parsing uses `safeJSONParse` to prevent prototype pollution
+- Orthodox FEN is capped at 93 characters, Fairy FEN at 93 + 3 characters per square and Popeye compositions at 32,768 characters before parsing
+- localStorage and Supabase responses are parsed with `safeJSONParse` to prevent prototype pollution
 - FEN strings and hex colours are sanitized at input boundaries (`sanitizeInput`, `sanitizeHexColor`)
+- Imported files are size-capped (Popeye/FEN files 1 MB, LaTeX projects 5 MB, history backups 64 MB) and validated before use
+- LaTeX output escapes free text and only lets FEN characters from an allowlist reach the markup
+- Share links keep the position in the URL fragment (`#position=`), which browsers do not send to servers
+
+### Database Search
+
+Searching Lichess and ChessDB is the only feature that sends a position off the device without an account:
+
+- The browser requests a Cloudflare Turnstile token, then calls a Cloudflare Worker (`cloudflare/db-search-proxy.js`) that forwards to a Supabase Edge Function
+- The Edge Function stores the client IP only as an HMAC-SHA-256 hash (with the user agent) to remember verification for 24 hours and to rate-limit requests; unused entries are pruned after 180 days
+- The hash keys come from the `IP_HASH_SECRET` and `SESSION_HASH_SECRET` function secrets. Without them the functions fail the request rather than hash with a public default key
+- Search results are cached by board placement for 7 days and are not linked to an account
+- Fairy and Popeye positions are never sent
 
 ### Optional Cloud Sync
 
 Users may sign in to enable cross-device sync. When cloud sync is active:
 
-- Data is stored in Supabase with row-level security (RLS) enforced on every table — rows are scoped to the authenticated user; one account cannot read another's data
-- Privileged operations (e.g., security session reset) use an RPC function rather than direct table writes, so the application cannot bypass the server-side policy
-- The local localStorage copy is the source of truth; cloud is best-effort sync on top
+- Data is stored in Supabase with row-level security (RLS) enabled on every table — rows are scoped to the authenticated user; one account cannot read another's data
+- History sync, recovery codes and account deletion run through RPC functions that check the caller's identity server-side
+- The local copy is the source of truth; cloud is best-effort sync on top
 
 ### Authentication
 
-- Email/password with optional TOTP-based multi-factor authentication via Supabase
-- A 90-day re-verification gate is enforced for sensitive operations (`useSecurityCheck`) — it defaults to locked and only unlocks on positive server confirmation
-- No custom TOTP logic; the standard Supabase MFA flow is used throughout
+- Email/password with optional TOTP multi-factor authentication through Supabase Auth, plus single-use recovery codes stored as hashes
+- Account deletion is self-service in Settings (`delete_own_account` RPC) or by email request
+- No custom TOTP algorithm; TOTP enrolment and challenges use the Supabase MFA API
 
 ### Browser Security
 
-- Content Security Policy (CSP) prevents XSS and unauthorized script execution
-- HTTPS with HSTS enforced on deployment
-- No inline scripts; all logic is bundled from verified sources
-- `target="_blank"` links always include `rel="noopener noreferrer"`
+- Content Security Policy in `public/_headers`: scripts only from the site itself, Cloudflare Web Analytics and Turnstile
+- The only inline scripts are the boot scripts in `src/app/boot/`; their SHA-256 hashes are written into the CSP at build time, so no other inline script runs
+- HSTS with preload, `X-Frame-Options: DENY`, `frame-ancestors 'none'` and a restrictive `Permissions-Policy`
+- `target="_blank"` links always include `rel="noopener noreferrer"` (enforced by ESLint)
 
 ---
 
@@ -76,4 +89,4 @@ Dependencies are monitored via Dependabot. Run `pnpm audit` locally to check for
 
 ---
 
-_Last updated: June 2026_
+_Last updated: November 2026_

@@ -6,18 +6,19 @@ import {
   type ValidationResult
 } from '@chessviewer-org/chess-viewer';
 
-import type { BoardCell, ChessBoard } from '@app-types';
+import type { BoardCell, ChessBoard } from '@/shared/types';
+
 import { baseCells, boardToFEN } from './boardCells';
 import { isCompositionSymbol, isTurnSymmetric } from './compositionSymbols';
 import { parseNamedCell } from './fairyCells';
 import { memoizeString } from './memoize';
 import {
   DEFAULT_FEN_METADATA,
-  MAX_COMPOSITION_LENGTH,
   isPopeye,
+  MAX_COMPOSITION_LENGTH,
   parsePopeye,
-  serializePopeye,
-  type PopeyeDocument
+  type PopeyeDocument,
+  serializePopeye
 } from './popeye';
 
 // FFEN adds at most three prefix characters to each of the 64 pieces.
@@ -27,10 +28,15 @@ export const MAX_POSITION_LENGTH = MAX_COMPOSITION_LENGTH;
 
 /** Joost de Heer's FFEN: '-' = neutral; '*1', '*2', '*3' = clockwise turns.
  * https://www.janko.at/Retros/d.htm#Fairy_FEN
- * C/X/S/T are diagram circles, crosses, squares and triangles, not walks.
+ * C/X/S/T are diagram marks, plus the FEN Tool A/D extensions.
  */
 export function isFairyFEN(fen: string): boolean {
-  return isPopeye(fen) || /[-*CXSTcxst]/.test(fen.trim().split(/\s+/)[0] ?? '');
+  const placement = fen.trim().split(/\s+/)[0] ?? '';
+  return (
+    isPopeye(fen) ||
+    /[-*CXST]/i.test(placement) ||
+    (placement.includes('/') && /[AD]/i.test(placement))
+  );
 }
 
 function parsePlacement(placement: string): ChessBoard {
@@ -41,10 +47,9 @@ function parsePlacement(placement: string): ChessBoard {
     const cells: BoardCell[] = [];
     let offset = 0;
     while (offset < rank.length) {
-      const token =
-        /^(?:[1-8]|(-)?(?:\*([0-3]))?([KQRBNPCXSTkqrbnpcxst]))/.exec(
-          rank.slice(offset)
-        );
+      const token = /^(?:[1-8]|(-)?(?:\*([0-3]))?([KQRBNPCXSTAD]))/i.exec(
+        rank.slice(offset)
+      );
       if (!token) {
         throw new FENParseError(
           `Invalid FFEN symbol in rank ${index + 1}. Use -B, *1B or -*2r.`
@@ -86,7 +91,7 @@ export function parseFEN(fen: string): ChessBoard {
   if (isPopeye(fen)) {
     const doc = parsePopeye(fen);
     for (const [square, symbol] of Object.entries(doc.symbols)) {
-      if (!/^[wbn][KQRBNPCXST](?:90|180|270)?$/.test(symbol))
+      if (!/^[wbn][KQRBNPCXSTAD](?:90|180|270)?$/.test(symbol))
         throw new FENParseError('Invalid diagram symbol override.');
       const row = 8 - Number(square[1]);
       const col = square.charCodeAt(0) - 97;
@@ -151,12 +156,13 @@ export function normalizePositionFEN(fen: string): string {
 export interface PositionContext {
   fenMetadata: string;
   commands?: PopeyeDocument['commands'];
+  language?: PopeyeDocument['language'];
 }
 
 export function positionContext(source: string): PositionContext {
   if (isPopeye(source)) {
-    const { fenMetadata, commands } = parsePopeye(source);
-    return { fenMetadata, commands };
+    const { fenMetadata, commands, language } = parsePopeye(source);
+    return { fenMetadata, commands, language };
   }
   const fields = source.trim().split(/\s+/);
   return {
@@ -175,7 +181,8 @@ export function serializePosition(
   )
     return serializePopeye(board, {
       commands: context.commands ?? [],
-      fenMetadata: context.fenMetadata
+      fenMetadata: context.fenMetadata,
+      ...(context.language ? { language: context.language } : {})
     });
   return `${boardToFEN(board)} ${context.fenMetadata}`;
 }

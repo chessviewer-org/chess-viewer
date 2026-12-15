@@ -1,0 +1,96 @@
+@mixin focus {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@mixin button {
+  @include focus;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  padding: 0.5rem 0.75rem;
+  font: 600 0.75rem / 1.4 var(--font-ui);
+  cursor: pointer;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+@mixin primary {
+  @include button;
+
+  border-color: transparent;
+  color: var(--color-bg);
+  background: var(--color-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--color-accent);
+  }
+}
+
+@mixin panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  padding: 1rem;
+  background: var(--color-surface);
+
+  @media (min-width: 640px) {
+    padding: 1.25rem;
+  }
+}
+
+@mixin segment {
+  @include focus;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-text-primary);
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 10%,
+      var(--color-surface)
+    );
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

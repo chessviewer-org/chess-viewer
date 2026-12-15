@@ -1,32 +1,38 @@
 import { type ReactNode } from 'react';
 import { Link } from 'wouter';
 
+import type { LucideIcon } from '@/assets/icons';
+import styles from '@/pages/DocsPage/styles/docs.module.scss';
+
+export interface DocSection {
+  intro: ReactNode;
+  topics: readonly { id: string; title: string; body: ReactNode }[];
+}
+
+export interface DocChapter extends DocSection {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+}
+
 export function Steps({ children }: { children: ReactNode }) {
-  return <ol className="list-decimal space-y-2 pl-5">{children}</ol>;
+  return <ol className={styles.steps}>{children}</ol>;
 }
 
 export function Bullets({ children }: { children: ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-5">{children}</ul>;
+  return <ul className={styles.bullets}>{children}</ul>;
 }
 
 export function Term({ children }: { children: ReactNode }) {
-  return <strong className="text-text-primary">{children}</strong>;
+  return <strong className={styles.term}>{children}</strong>;
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-[0.8125rem] text-text-primary">
-      {children}
-    </kbd>
-  );
+  return <kbd className={styles.kbd}>{children}</kbd>;
 }
 
 export function Code({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[0.8125rem] text-text-primary">
-      {children}
-    </code>
-  );
+  return <code className={styles.code}>{children}</code>;
 }
 
 export interface DocRow {
@@ -42,12 +48,12 @@ export function DocTable({
   rows: readonly DocRow[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full text-left text-[0.8125rem]">
-        <thead className="bg-surface-elevated text-text-primary">
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead className={styles.tableHead}>
           <tr>
             {head.map((label) => (
-              <th key={label} scope="col" className="px-3 py-2 font-semibold">
+              <th key={label} scope="col" className={styles.headCell}>
                 {label}
               </th>
             ))}
@@ -55,9 +61,9 @@ export function DocTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-t border-border">
+            <tr key={row.id} className={styles.row}>
               {head.map((label, column) => (
-                <td key={label} className="px-3 py-2 align-top">
+                <td key={label} className={styles.cell}>
                   {row.cells[column]}
                 </td>
               ))}
@@ -77,7 +83,7 @@ export function PageLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className="font-semibold text-accent hover:underline">
+    <Link href={href} className={styles.strongLink}>
       {children}
     </Link>
   );

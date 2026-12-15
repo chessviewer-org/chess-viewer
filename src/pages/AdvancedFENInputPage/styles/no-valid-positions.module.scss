@@ -1,0 +1,59 @@
+@use '@/styles/abstracts' as *;
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: space(24);
+  text-align: center;
+}
+
+.iconBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: space(16);
+  height: space(16);
+  margin-bottom: space(4);
+  border-radius: radius(2xl);
+  background-color: color(surface-elevated);
+}
+
+.icon {
+  width: space(8);
+  height: space(8);
+  color: color(text-muted);
+}
+
+.title {
+  margin-bottom: space(1);
+  font-weight: 500;
+  color: color(text-secondary);
+}
+
+.hint {
+  @include text(sm);
+  color: color(text-muted);
+}
+
+.action {
+  @include transition;
+  margin-top: space(6);
+  padding-block: space(2);
+  padding-inline: space(4);
+  border-radius: radius(lg);
+  background-color: alpha(accent, 10%);
+  @include text(sm);
+  font-weight: 500;
+  color: color(accent);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: alpha(accent, 20%);
+  }
+}

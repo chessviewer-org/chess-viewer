@@ -1,0 +1,7 @@
+@use 'sass:math';
+
+$desktop-root-px: 17.5;
+
+@function scaled($px) {
+  @return max($px * 1px, math.div($px, $desktop-root-px) * 1rem);
+}

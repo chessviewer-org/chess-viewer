@@ -1,44 +1,29 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
 
-import { useFENHistory } from '@/shared/hooks/useFENHistory';
-import { useHomeExport } from '@/shared/hooks/useHomeExport';
+import { useDraftAutosave } from '@/shared/hooks/useDraftAutosave';
+import { useHistoryStore } from '@/shared/hooks/useHistoryStore';
 import { useNotifications } from '@/shared/hooks/useNotifications';
 
+import { useCopyBoardImage } from './useCopyBoardImage';
 import { useHomeBoardState } from './useHomeBoardState';
 
 export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
   // State
   const board = useHomeBoardState(variant);
 
-  const [isFavorite, setIsFavorite] = useState<boolean>(false);
+  const { cardsRef, hydratedRef, setCards, save } = useHistoryStore();
+  const { saveManualFen, notifyDragAction } = useDraftAutosave({
+    fen: board.fen,
+    cardsRef,
+    hydratedRef,
+    setCards,
+    save
+  });
 
-  const {
-    saveManualFen,
-    saveExportFen,
-    notifyDragAction,
-    addCurrentToFavorites
-  } = useFENHistory(board.fen, setIsFavorite);
-
-  const addToFavoritesRef = useRef<(() => void) | null>(null);
-
-  const { notifications, success, error, info, warning, removeNotification } =
+  const { notifications, error, info, warning, removeNotification } =
     useNotifications();
 
-  const exportApi = useHomeExport({
-    fen: board.fen,
-    pieceStyle: board.pieceStyle,
-    fileName: board.fileName,
-    boardSize: board.boardSize,
-    exportQuality: board.exportQuality,
-    showCoords: board.showCoords,
-    showCoordinateBorder: board.showCoordinateBorder,
-    showThinFrame: board.showThinFrame,
-    lightSquare: board.lightSquare,
-    darkSquare: board.darkSquare,
-    flipped: board.flipped,
-    saveExportFen,
-    notify: { error, info, warning }
-  });
+  const handleCopyImage = useCopyBoardImage(board, error);
 
   // Handlers
   const { setFlipped, setFen } = board;
@@ -55,37 +40,24 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
   );
 
   const handleNotification = useCallback(
-    (message: string, type: 'success' | 'error' | 'warning' | 'info') => {
-      if (type === 'success') success(message);
-      else if (type === 'error') error(message);
+    (message: string, type: 'error' | 'warning' | 'info') => {
+      if (type === 'error') error(message);
       else if (type === 'warning') warning(message);
       else info(message);
     },
-    [success, error, warning, info]
+    [error, warning, info]
   );
 
   return {
     ...board,
-    isFavorite,
-    setIsFavorite,
-    addToFavoritesRef,
-    exportState: exportApi.exportState,
     notifications,
     removeNotification,
 
     saveManualFen,
-    saveExportFen,
-    addCurrentToFavorites,
 
-    handlePieceImagesChange: exportApi.handlePieceImagesChange,
-    handleCopyImage: exportApi.handleCopyImage,
     handleFlip,
-    handleCancelExport: exportApi.handleCancelExport,
-    handlePause: exportApi.handlePause,
-    handleResume: exportApi.handleResume,
     handleEditorFenChange,
     handleNotification,
-    toggleProgress: exportApi.toggleProgress,
-    getExportConfig: exportApi.getExportConfig
+    handleCopyImage
   };
 };

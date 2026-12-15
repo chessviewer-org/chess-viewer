@@ -1,0 +1,58 @@
+@use '@/styles/abstracts' as *;
+
+.fallback {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: space(4);
+  padding-block: space(16);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, space(4));
+  grid-auto-rows: space(4);
+  border: 1px solid color(border);
+  border-radius: 2px;
+  overflow: hidden;
+
+  span {
+    background-color: color(surface);
+    animation: square 1.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.3s;
+    }
+
+    &:nth-child(4) {
+      animation-delay: 0.6s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.9s;
+    }
+  }
+}
+
+.label {
+  font-family: var(--font-data);
+  font-size: max(12px, 0.6857rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color(text-muted);
+}
+
+@keyframes square {
+  0%,
+  60%,
+  100% {
+    background-color: color(surface);
+  }
+
+  30% {
+    background-color: color(accent);
+  }
+}

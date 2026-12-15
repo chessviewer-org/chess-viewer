@@ -18,7 +18,7 @@ The interactive board editor is operable end-to-end without a mouse: it exposes 
 - Enter / Space — activate buttons and checkboxes
 - Escape — close modals
 - **Arrow Up/Down, PageUp/PageDown, Home/End, Space — scroll the page on every
-  route.** The document itself scrolls (`#main-content` has no overflow of its
+  route.** The document itself scrolls (`<main>` has no overflow of its
   own), so the browser handles these keys natively. The board grid and range
   sliders keep their own arrow-key behaviour because they consume the keys
   while focused.
@@ -31,15 +31,15 @@ The interactive board editor is operable end-to-end without a mouse: it exposes 
   selected piece · `Escape` clear selection.
 - **Numeric / stepped controls are keyboard-adjustable without the mouse:**
   - The export wizard's **custom board size** (`ExportSettingsStep.tsx`) is a
-    native `<input type="number" step="0.1">` — Arrow Up/Down (and the platform
-    stepper) increment/decrement by the step. It now carries an `aria-label`
-    (field name + 4–16 cm range), `aria-invalid`, and an `aria-describedby` /
-    `role="alert"` link to its validation message.
-  - All other "pick a number" controls (resolution `1x–4x`, board-size presets
-    `4/8/12 cm`, export quality) are real `<button>`s in a group, operated with
+    native `<input type="number" step="0.5" min="4" max="8">` — Arrow Up/Down
+    (and the platform stepper) increment/decrement by the step. It carries an
+    `aria-label` (field name + 4–8 cm range) and `aria-invalid` while its
+    validation message is shown.
+  - The other "pick a number" controls (quality `1×–4×`, board-size presets
+    `4/6/8 cm`) are real `<button>`s with `aria-pressed`, operated with
     Tab + Enter/Space — no mouse required.
-  - Settings choosers (accent colour, board colour preset) are `role="radiogroup"`
-    with roving `tabIndex` and full Arrow / Home / End selection.
+  - Segmented choosers (Settings → Appearance, LaTeX Studio settings, Fairy
+    Chess Studio switches) are `role="radiogroup"`.
 
 ### Interactive Board — Keyboard Piece Placement & Movement (edit mode)
 
@@ -72,19 +72,17 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 
 ### ARIA and Semantic HTML
 
-- `role="dialog"`, `aria-modal`, `aria-labelledby` on modals — including `Modal`, `ModalShell`, `AuthModal`, and `SecurityLockModal`
-- `role="img"` with a descriptive `aria-label` on `ChessBoard`
+- `role="dialog"`, `aria-modal`, `aria-labelledby` on modals — including `Modal`, `ModalShell`, `ShareDialog` and `ConfirmationModal`
 - `aria-describedby` and `aria-invalid` on the FEN input field
-- `role="dialog"` and `aria-valuenow` on the export progress bar
+- `role="progressbar"` with `aria-valuenow`/`aria-valuemin`/`aria-valuemax` on the export progress bar, and labelled pause/resume and cancel buttons
 - `aria-label` on primary action buttons
-- Skip-to-main-content link in `App.tsx`
 - Focus trap in modal components via the shared `useFocusTrap` hook (`src/shared/hooks/useDOM.ts`): moves focus into the dialog on open, cycles Tab/Shift+Tab within it, and restores focus to the previously focused element on close
 - Explicit `<label htmlFor>`/`id` associations on the auth forms (sign in, sign up, MFA verification)
 - Keyboard handling in Navbar: Escape closes mobile menu, scroll lock when menu is open. The collapsed mobile menu is `inert` + `aria-hidden` while closed, so its links/buttons are not in the tab order or the accessibility tree when hidden (WCAG 2.4.3 / 4.1.2)
 - **Every interactive `<button>` carries an explicit `type="button"`** so an enclosing form can never be submitted by an action control (verified by a repo-wide scan)
 - **Icon-only controls have an `aria-label`; every decorative icon is `aria-hidden="true"`** so screen readers announce the control's name once, not the icon glyph (Navbar, modals, export/progress, FEN-history, advanced-FEN, clipboard-history, playback, notifications)
 - **Visible focus on every interactive control**: `focus-visible:ring-accent` (or `outline-accent`) on the Navbar logo/menu/account triggers, all modal buttons, the `Checkbox` (focus ring moved to the wrapping label via `:has(:focus-visible)` after its native outline was suppressed), and the page/wizard/history action buttons
-- **Custom controls expose correct name/role/value**: `Switch` (`role="switch"`), `CustomSelect` / `SearchableSelect` (`role="combobox"` + `role="listbox"`/`option`, `aria-activedescendant`, dedicated `useListboxKeyboard`), `PageTabs` and the auth / FEN-history / advanced-FEN tab strips (`role="tablist"`/`role="tab"` + `aria-selected`), the advanced-FEN wizard stepper (`aria-current="step"`), and popover triggers (`aria-haspopup` + `aria-expanded`)
+- **Custom controls expose correct name/role/value**: `Switch` (`role="switch"`), `CustomSelect` (`role="combobox"` + `role="listbox"`/`option`, `aria-activedescendant`, dedicated `useListboxKeyboard`), `PageTabs` and the auth / FEN-history / advanced-FEN tab strips (`role="tablist"`/`role="tab"` + `aria-selected`), the advanced-FEN wizard stepper (`aria-current="step"`), and popover triggers (`aria-haspopup` + `aria-expanded`)
 - The drop-to-delete `TrashZone` is a pointer-only affordance marked `aria-hidden="true"` (it has no click/keyboard action); its function — removing a piece — is fully available to keyboard/SR users via Delete/Backspace on the board cursor, so it no longer advertises a non-operable `role="button"`
 
 ### Interactive Board Screen-Reader Model (edit mode)
@@ -106,29 +104,40 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
   page instead of dragging it. The dragged piece is drawn 1.4× larger so it stays
   visible under the finger.
 - The movement threshold depends on the pointer type and the drag sensitivity
-  setting in Settings → Accessibility (`dragThreshold` in `a11yUtils.ts`).
-- The grey/blue mobile **tap-highlight flash is suppressed on the board grid and
-  piece palette only** (`-webkit-tap-highlight-color: transparent`, scoped in
-  `src/styles/utilities.css`): each square is click-to-select, so every tap and the first
-  move of a drag previously flashed a highlight box over the square mid-gesture.
-  It is left intact on ordinary links/buttons so sighted touch users keep native
-  tap feedback there.
+  setting in Settings → Appearance & Accessibility (`dragThreshold` in `a11yUtils.ts`).
+- The grey/blue mobile **tap-highlight flash is suppressed everywhere**: the reset
+  sets `-webkit-tap-highlight-color: transparent` on `html` and it is inherited, and
+  `src/styles/base/_interaction.scss` repeats it for the board grid cells. Touch
+  feedback comes from each control's own hover, active and focus styles instead.
 - **Pinch-zoom is preserved**: the viewport meta is
   `width=device-width, initial-scale=1.0` with no `maximum-scale` /
   `user-scalable=no`, so the page can still be zoomed (WCAG 1.4.4 / 1.4.10).
 
+### Display Preferences (Settings → Appearance & Accessibility)
+
+- **High contrast** (`data-contrast="high"`, defined in `src/styles/themes/_palettes.scss`)
+  for light and dark themes. It is a manual setting; the `prefers-contrast`
+  media query is not read.
+- **Colour vision modes**: deuteranopia, protanopia and tritanopia.
+- **Reduced motion**: follow the system (`prefers-reduced-motion`), always
+  reduce, or always animate. View-transition animations are skipped when
+  motion is reduced.
+- **Drag sensitivity**: low, medium or high movement threshold before a drag
+  starts.
+- These preferences sync with an account and hydrate after first paint.
+
 ### Responsive Design
 
-- Tailwind CSS with mobile-first breakpoints
+- Mobile-first breakpoints from the SCSS design system (`viewport-up`, `viewport-down`)
 - Touch-friendly on mobile devices (drag-and-drop and scrolling both work)
 
 ---
 
 ## What Is Not Implemented
 
-- No text alternative for the exported/preview canvas board content (the `ChessBoard` display component) — only the interactive editor board is described to screen readers
-- No `aria-live` regions for export completion or scan/search results (the interactive board position and keyboard actions are announced; export status is not)
-- No high contrast theme or `prefers-contrast` media query support
+- No text alternative for the export preview (`BoardPreviewCanvas`) or the history thumbnails (`MiniPreview`) — only the interactive editor board is described to screen readers
+- No `aria-live` regions for export completion (the interactive board position and keyboard actions are announced; export status is not)
+- The high-contrast mode is manual; the `prefers-contrast` media query is not followed
 - No automated accessibility tests in CI (no axe-core, Pa11y, or Lighthouse CI)
 - No formal WCAG 2.2 AA compliance audit has been completed (the board keyboard/touch work below was verified manually, not by an automated audit)
 
@@ -136,11 +145,11 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 
 ## Known Issues
 
-| Issue                                              | Impact                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------- |
-| Export/preview `ChessBoard` has no text equivalent | Outside the editor, the rendered position is not described     |
-| No status announcements for export completion      | Screen readers are silent during and after export              |
-| Color contrast not verified                        | May not meet WCAG 2.2 AA on some themes / custom board colours |
+| Issue                                         | Impact                                                         |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| Export preview and thumbnails have no text    | Outside the editor, the rendered position is not described     |
+| No status announcements for export completion | Screen readers are silent during and after export              |
+| Color contrast not verified                   | May not meet WCAG 2.2 AA on some themes / custom board colours |
 
 ---
 
@@ -165,11 +174,10 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
   popover triggers use `aria-haspopup`/`aria-expanded`; the collapsed mobile menu
   is `inert`/`aria-hidden`.
 - **4.1.3 Status Messages** — polite `aria-live` regions for the position
-  description and for each keyboard action; the custom-board-size validation
-  message is a `role="alert"`.
+  description and for each keyboard action.
 - **1.3.1 Info and Relationships / 3.3.1 Error Identification** — the custom
-  board-size number input is programmatically labelled (`aria-label`) and links
-  its error via `aria-invalid` + `aria-describedby`.
+  board-size number input is programmatically labelled (`aria-label`) and
+  marked `aria-invalid` while its error message is shown.
 
 ---
 
@@ -187,8 +195,8 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 
 **Medium effort:**
 
-- Extend the board text description to the export/preview `ChessBoard` display component
-- Add `prefers-reduced-motion` support to the remaining framer-motion animations
+- Extend the board text description to the export preview and history thumbnails
+- Follow `prefers-contrast` when the user has not chosen a contrast setting
 
 **High effort:**
 
@@ -202,7 +210,7 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 Priority areas for accessibility contributions:
 
 1. `aria-live` announcements for export progress and completion
-2. Text equivalent for the export/preview `ChessBoard` display component
+2. Text equivalent for the export preview and history thumbnails
 3. Colour-contrast verification on custom board colours
 4. Automated axe-core integration
 
@@ -210,4 +218,4 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for setup instructions.
 
 ---
 
-_Last updated: October 2026 (grid rows for the board and date picker, toolbar names that include their visible text, decorative logo)_
+_Last updated: November 2026_

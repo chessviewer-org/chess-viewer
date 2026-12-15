@@ -1,6 +1,12 @@
-@use '../../../../../styles/variables' as v;
-@use '../../../../../styles/mixins' as m;
+@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/mixins' as m;
 @use 'metrics' as g;
+
+@property --board-col-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 .editorRoot {
   --board-top-inset: #{g.$top-inset};
@@ -9,7 +15,6 @@
   gap: v.$gap-sm;
   width: 100%;
   min-width: 0;
-  overflow-x: hidden;
 }
 
 .editorMainRow {
@@ -19,15 +24,21 @@
   align-items: center;
   width: 100%;
   min-height: 0;
+  --board-col-width: #{g.$stacked-column};
+  --board-coordinate-gutter: calc(var(--board-col-width) * #{g.$gutter-scale});
+  --board-size: calc(
+    var(--board-col-width) - max(var(--board-coordinate-gutter), 20px)
+  );
+  --square-size: calc(var(--board-size) / #{g.$files});
+  --palette-gap: #{g.$palette-gap};
 
   @include m.editor-side-by-side {
-    --board-col-width: #{g.$side-column};
+    --board-col-width: #{g.$board-column};
+    --board-size: calc(var(--board-col-width) - var(--board-coordinate-gutter));
     flex-direction: row;
     align-items: stretch;
-  }
 
-  @include m.editor-desktop {
-    --board-col-width: #{g.$desk-column};
+    --editor-panel-top-offset: calc(var(--board-top-inset) - #{g.$frame-gap});
   }
 }
 
@@ -38,7 +49,7 @@
   margin-bottom: 0.25rem;
   padding-inline: 0.25rem;
 
-  @include m.editor-cmd-in-panel {
+  @container workspace (min-width: #{g.$command-breakpoint}) {
     display: none;
   }
 }
@@ -47,7 +58,7 @@
   display: none;
   flex-shrink: 0;
 
-  @include m.editor-cmd-in-panel {
+  @container workspace (min-width: #{g.$command-breakpoint}) {
     display: block;
   }
 }
@@ -63,4 +74,6 @@
   align-items: center;
   justify-content: flex-end;
   width: 100%;
+
+  container-type: inline-size;
 }

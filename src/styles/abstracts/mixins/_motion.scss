@@ -1,0 +1,11 @@
+@use '@/styles/abstracts/variables' as v;
+
+@mixin transition(
+  $properties: v.$color-transition-props,
+  $duration: v.$duration-base,
+  $easing: v.$ease-base
+) {
+  transition-property: $properties;
+  transition-duration: $duration;
+  transition-timing-function: $easing;
+}

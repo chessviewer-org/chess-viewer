@@ -1,10 +1,9 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const target = new URL(
-      url.pathname + url.search,
-      env.SUPABASE_FUNCTIONS_ORIGIN
-    );
+    const target = new URL(env.SUPABASE_FUNCTIONS_ORIGIN);
+    target.pathname = url.pathname;
+    target.search = url.search;
 
     const headers = new Headers(request.headers);
     headers.delete('x-forwarded-for');

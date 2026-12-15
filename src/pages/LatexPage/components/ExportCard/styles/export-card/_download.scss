@@ -1,0 +1,91 @@
+@use '@/pages/LatexPage/styles/controls';
+
+.fileName {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.fileNameField {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-bg) 40%, transparent);
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.fileNameInput {
+  min-width: 0;
+  flex: 1;
+  padding: 0.625rem 0.75rem;
+  color: var(--color-text-primary);
+  background: transparent;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.fileExtension {
+  padding-inline-end: 0.75rem;
+  color: var(--color-text-muted);
+  font: 400 0.75rem / 1.5 var(--font-data);
+}
+
+.exportActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.downloadButton,
+.copyButton {
+  @include controls.button;
+
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 2px;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.downloadButton {
+  border-color: transparent;
+  color: var(--color-bg);
+  background: var(--color-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--color-accent);
+  }
+}
+
+.copyButton {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-elevated);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+}
+
+.icon,
+.copiedIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.copiedIcon {
+  color: var(--color-success);
+}

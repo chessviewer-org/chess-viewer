@@ -1,28 +1,39 @@
 import { hydrate, render } from 'preact';
 import { StrictMode } from 'react';
 
+import { prefetchOnIntent } from '@/app/routes/loadedLocation';
+import { preloadPage } from '@/app/routes/pages';
 import { AuthProvider } from '@/auth/core/AuthProvider';
-import { loadAnalyticsBeacon } from '@utils/analytics';
+import { ErrorBoundary, ErrorFallback } from '@/shared/ui/ErrorBoundary';
+import { loadAnalyticsBeacon } from '@/shared/utils/analytics';
 import { duringHydration } from '@/shared/utils/hydration';
-import { suppressTransitionsUntilPainted } from '@/shared/utils/viewTransition';
+import { logger } from '@/shared/utils/logger';
 import {
   inlineDocumentPieces,
   restoreSnapshot,
   snapshotOnHide
 } from '@/shared/utils/pageSnapshot';
-import { prefetchOnIntent, prefetchPages, preloadPage } from './routes/pages';
+import { suppressTransitionsUntilPainted } from '@/shared/utils/viewTransition';
 
-import App from './App';
+import { App } from './app/App';
 
-import './index.css';
-import './styles/_patterns.scss';
+import '@/styles/main.scss';
 
-const root = document.getElementById('root') as HTMLElement;
+function mountElement(): HTMLElement {
+  const element = document.getElementById('root');
+  if (!element)
+    throw new Error('index.html must contain the #root mount element');
+  return element;
+}
+
+const root = mountElement();
 const app = (
   <StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </ErrorBoundary>
   </StrictMode>
 );
 
@@ -32,6 +43,36 @@ const PRERENDER_MISMATCH = [
   'prerender-restored'
 ];
 
+const PRELOAD_RELOAD_KEY = 'cv_preload_reload';
+const LATEX_FONT_WAIT_MS = 1000;
+
+function readPreloadReload(): boolean {
+  try {
+    return sessionStorage.getItem(PRELOAD_RELOAD_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function writePreloadReload(pending: boolean) {
+  try {
+    if (pending) sessionStorage.setItem(PRELOAD_RELOAD_KEY, '1');
+    else sessionStorage.removeItem(PRELOAD_RELOAD_KEY);
+  } catch {
+    return;
+  }
+}
+
+function showFatalError(error: unknown) {
+  logger.error('ChessViewer failed to start:', error);
+  document.documentElement.classList.remove(
+    ...PRERENDER_MISMATCH,
+    'latex-font-pending'
+  );
+  root.replaceChildren();
+  render(<ErrorFallback error={error} />, root);
+}
+
 function canHydrate(): boolean {
   const { classList } = document.documentElement;
   return (
@@ -40,8 +81,44 @@ function canHydrate(): boolean {
   );
 }
 
+async function prepareLatexFont() {
+  const { classList } = document.documentElement;
+  if (!classList.contains('latex-font-pending')) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      document.fonts.load('1em "Inter Variable"'),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, LATEX_FONT_WAIT_MS);
+      })
+    ]);
+  } catch {
+    // Allow the fallback font when the font file cannot be loaded.
+  } finally {
+    clearTimeout(timer);
+    classList.remove('latex-font-pending');
+  }
+}
+
 async function mount() {
-  await preloadPage(window.location.pathname).catch(() => {});
+  const path = window.location.pathname;
+  const restoringStockfish =
+    path === '/' &&
+    document.querySelector(
+      '#root-snapshot [data-analysis-panel]:not([hidden])'
+    );
+  await Promise.all([
+    preloadPage(path).catch(() => {}),
+    prepareLatexFont(),
+    restoringStockfish &&
+      import('@/components/interactions/Analysis/session/stockfish')
+        .then(({ stockfishEvaluations }) => stockfishEvaluations.prefetch())
+        .catch(() => {}),
+    path === '/fen-history' &&
+      import('@/shared/utils/historyUtils')
+        .then(({ preloadCards }) => preloadCards())
+        .catch(() => {})
+  ]);
   inlineDocumentPieces();
   const restored = restoreSnapshot(root);
   const prerendered = !restored && canHydrate();
@@ -52,15 +129,17 @@ async function mount() {
   else render(app, root);
   for (const event of ['pointerover', 'focusin', 'touchstart'])
     document.addEventListener(event, prefetchOnIntent, { passive: true });
-  if ('requestIdleCallback' in window)
-    requestIdleCallback(prefetchPages, { timeout: 5000 });
-  else setTimeout(prefetchPages, 2000);
+  writePreloadReload(false);
 }
 
-void mount();
+mount().catch(showFatalError);
 
 if (import.meta.env.PROD) {
-  window.addEventListener('vite:preloadError', () => window.location.reload());
+  window.addEventListener('vite:preloadError', () => {
+    if (readPreloadReload()) return;
+    writePreloadReload(true);
+    window.location.reload();
+  });
   snapshotOnHide(root);
   loadAnalyticsBeacon();
 }

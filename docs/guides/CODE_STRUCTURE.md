@@ -1,0 +1,79 @@
+# Code Structure
+
+Every module in ChessViewer has the same shape. `pnpm new` creates that shape, and `pnpm lint` and `pnpm test` fail when a file leaves it.
+
+---
+
+## Create a Module
+
+```bash
+pnpm new component src/components/features/Foo/FooBar
+pnpm new hook src/components/features/Foo/hooks/useFooBar
+pnpm new util src/shared/utils/fooBar
+pnpm new page src/pages/FooPage/FooPage
+pnpm new test fooBar
+```
+
+The generator refuses paths outside `src/`, names that break the rules below and files that already exist. A new test starts with `assert.fail`, so it stays red until it asserts a real result. A new page also needs its route in `src/app/routes/pages.ts`.
+
+Templates live in `scripts/templates/`.
+
+---
+
+## Rules Checked Automatically
+
+`scripts/check-structure.ts` runs in `pnpm lint`. The rules are in `scripts/structure-rules.ts` and are tested in `tests/structure.test.ts`.
+
+| Rule           | Requirement                                                              |
+| -------------- | ------------------------------------------------------------------------ |
+| `hook-folder`  | A `useX` file is inside a `hooks/` folder                                |
+| `hook-export`  | A `useX` file exports at least one `use*` function                       |
+| `named-export` | Default exports exist only in route pages (`*Page.tsx`)                  |
+| `style-folder` | A `*.module.scss` file is inside a `styles/` folder                      |
+| `style-types`  | A `*.module.scss` file has a `*.module.scss.d.ts` file next to it        |
+| `file-name`    | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase |
+| `file-name`    | A PascalCase `.ts` file declares a class                                 |
+
+`tests/styles.test.ts` also checks that each declaration lists exactly the classes its module defines.
+
+---
+
+## Folder Shape
+
+```
+Feature/
+├── Feature.tsx           # PascalCase component with a named export
+├── hooks/useFeature.ts   # State and effects
+├── utils/featureModel.ts # Pure logic without Preact
+└── styles/feature.module.scss
+    styles/feature.module.scss.d.ts
+```
+
+Imports use `./` inside a folder and `@/` everywhere else. ESLint rejects `..` segments.
+
+---
+
+## File Shape
+
+Keep this order inside a module:
+
+1. Imports, sorted automatically
+2. Types and interfaces
+3. Constants
+4. Private helpers
+5. Exports
+
+Components take one `interface XProps` argument. Code has no comments. These two points and the order above are conventions for review; the tools do not check them.
+
+---
+
+## Tests
+
+| Path                          | Purpose                                     |
+| ----------------------------- | ------------------------------------------- |
+| `tests/<suite>.test.ts`       | One suite per domain                        |
+| `tests/support/dom.ts`        | `renderHook`, `renderHookWithin`, `actSync` |
+| `tests/support/globals.ts`    | `stubGlobal`, `memoryStorage`, `deferred`   |
+| `tests/support/<suite>Env.ts` | Browser fakes used by one suite             |
+
+Test files use static imports. Application modules must load in Node without browser globals, and `.scss` imports resolve to a stub in the test loader.

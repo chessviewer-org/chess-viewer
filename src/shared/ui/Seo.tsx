@@ -3,10 +3,11 @@ import { useLayoutEffect } from 'react';
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
   SITE_NAME,
   SITE_URL,
   TITLE_SEPARATOR
-} from '@constants';
+} from '@/shared/constants';
 
 interface SeoProps {
   name?: string | undefined;
@@ -60,6 +61,7 @@ export const Seo: React.FC<SeoProps> = ({
   const title = name ? `${SITE_NAME}${TITLE_SEPARATOR}${name}` : SITE_NAME;
   const desc = description ?? DEFAULT_DESCRIPTION;
   const ogImage = image ?? DEFAULT_OG_IMAGE;
+  const defaultImage = ogImage === DEFAULT_OG_IMAGE;
   const robots = noindex ? 'noindex, follow' : 'index, follow';
   const canonical = path !== undefined ? `${SITE_URL}${path}` : undefined;
   const schemas = (schema ? (Array.isArray(schema) ? schema : [schema]) : [])
@@ -76,11 +78,23 @@ export const Seo: React.FC<SeoProps> = ({
       ['property', 'og:title', title],
       ['property', 'og:description', desc],
       ['property', 'og:image', ogImage],
+      ['property', 'og:image:width', defaultImage ? '1200' : undefined],
+      ['property', 'og:image:height', defaultImage ? '630' : undefined],
+      [
+        'property',
+        'og:image:alt',
+        defaultImage ? DEFAULT_OG_IMAGE_ALT : undefined
+      ],
       ['property', 'og:url', canonical],
       ['name', 'twitter:card', 'summary_large_image'],
       ['name', 'twitter:title', title],
       ['name', 'twitter:description', desc],
-      ['name', 'twitter:image', ogImage]
+      ['name', 'twitter:image', ogImage],
+      [
+        'name',
+        'twitter:image:alt',
+        defaultImage ? DEFAULT_OG_IMAGE_ALT : undefined
+      ]
     ];
     for (const [keyName, keyValue, content] of meta)
       setHeadElement(
@@ -94,7 +108,7 @@ export const Seo: React.FC<SeoProps> = ({
       canonical === undefined ? null : ['href', canonical]
     );
     setSchemas(schemas ? schemas.split('\n') : []);
-  }, [title, desc, robots, ogImage, canonical, schemas]);
+  }, [title, desc, robots, ogImage, defaultImage, canonical, schemas]);
 
   return null;
 };

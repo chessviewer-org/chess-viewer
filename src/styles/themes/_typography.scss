@@ -1,0 +1,17 @@
+@use 'sass:list';
+@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/functions' as f;
+
+@layer theme {
+  :root {
+    @each $step, $_ in v.$type-scale {
+      --text-#{$step}: #{f.font-size($step)};
+      --text-#{$step}--line-height: #{f.line-height($step)};
+    }
+
+    @each $step, $pair in v.$fluid-type-scale {
+      --text-#{$step}: #{list.nth($pair, 1)};
+      --text-#{$step}--line-height: #{list.nth($pair, 2)};
+    }
+  }
+}

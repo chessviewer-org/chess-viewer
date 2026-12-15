@@ -1,8 +1,12 @@
 import { memo } from 'react';
 
+import type {
+  Brush,
+  Highlight,
+  Shape
+} from '@/components/interactions/Board/hooks/useBoardDrawing';
+import styles from '@/components/interactions/Board/styles/board.module.scss';
 import type { BoardArrow, Square } from '@/engines/core/arrows';
-import type { Brush, Shape } from '../hooks/useBoardDrawing';
-import styles from '../styles/board.module.scss';
 
 const HEAD_LENGTH = 0.32;
 const HEAD_HALF_WIDTH = 0.2;
@@ -23,6 +27,7 @@ const BRUSH_CLASS: Record<Brush, string> = {
 interface BoardShapesProps {
   arrows: readonly BoardArrow[];
   shapes: readonly Shape[];
+  highlights: readonly Highlight[];
   pending: Shape | null;
   flipped: boolean;
 }
@@ -30,10 +35,12 @@ interface BoardShapesProps {
 export const BoardShapes = memo(function BoardShapes({
   arrows,
   shapes,
+  highlights,
   pending,
   flipped
 }: BoardShapesProps) {
-  if (!arrows.length && !shapes.length && !pending) return null;
+  if (!arrows.length && !shapes.length && !highlights.length && !pending)
+    return null;
   const centre = ([row, col]: Square) =>
     [(flipped ? 7 - col : col) + 0.5, (flipped ? 7 - row : row) + 0.5] as const;
 
@@ -94,6 +101,16 @@ export const BoardShapes = memo(function BoardShapes({
 
   return (
     <svg className={styles.shapes} viewBox="0 0 8 8" aria-hidden="true">
+      {highlights.map(({ square: [row, col], brush }) => (
+        <rect
+          key={`${row}-${col}`}
+          x={flipped ? 7 - col : col}
+          y={flipped ? 7 - row : row}
+          width={1}
+          height={1}
+          className={`${styles.highlight} ${BRUSH_CLASS[brush]}`}
+        />
+      ))}
       {arrows.map(({ from, to, rank, tone }) =>
         arrow(
           from,

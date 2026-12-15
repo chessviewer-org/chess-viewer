@@ -50,3 +50,5 @@ supabase/.branches/
 !public/licenses/popeye/popeye-4.103-build-inputs.tar.gz
 *.tgz
 *.zip
+
+responsive

@@ -1,0 +1,73 @@
+@use '@/styles/abstracts' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: space(5);
+  height: 100%;
+
+  @include viewport-up($bp-sm) {
+    gap: space(6);
+  }
+}
+
+.presets {
+  display: flex;
+  gap: space(1.5);
+  width: 100%;
+
+  @include viewport-up($bp-sm) {
+    gap: space(2);
+  }
+}
+
+.sizePresets {
+  display: flex;
+  align-items: center;
+  gap: space(1.5);
+  width: 100%;
+
+  @include viewport-up($bp-sm) {
+    gap: space(2);
+  }
+}
+
+.preset {
+  padding-inline: space(2);
+  @include text(xs);
+
+  @include viewport-up($bp-sm) {
+    @include text(sm);
+  }
+}
+
+.customSize {
+  flex-shrink: 0;
+  width: space(16);
+  padding-inline: space(2);
+  @include text(xs);
+
+  @include viewport-up($bp-sm) {
+    @include text(sm);
+  }
+}
+
+.fileName {
+  position: relative;
+}
+
+.fileHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: space(1.5);
+  padding-inline: space(1);
+  font-size: max(10px, 0.5714rem);
+  color: color(text-secondary);
+}
+
+.fileHintValue {
+  font-family: var(--font-data);
+  font-weight: 500;
+  color: color(accent);
+}

@@ -1,0 +1,75 @@
+@use '@/styles/abstracts/variables' as v;
+
+@mixin viewport-up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin viewport-down($bp) {
+  @media (width < #{$bp}) {
+    @content;
+  }
+}
+
+@mixin container-up($width) {
+  @container (min-width: #{$width}) {
+    @content;
+  }
+}
+
+@mixin container-down($width) {
+  @container (width < #{$width}) {
+    @content;
+  }
+}
+
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin hover-capable {
+  @media (hover: hover) {
+    @content;
+  }
+}
+
+@mixin editor-single-col {
+  @container workspace (width < #{v.$editor-breakpoint-side}) {
+    @content;
+  }
+}
+
+@mixin editor-side-by-side {
+  @container workspace (min-width: #{v.$editor-breakpoint-side}) {
+    @content;
+  }
+}
+
+@mixin editor-tablet {
+  @container workspace (#{v.$editor-breakpoint-side} <= width < #{v.$editor-breakpoint-desk}) {
+    @content;
+  }
+}
+
+@mixin editor-desktop {
+  @container workspace (min-width: #{v.$editor-breakpoint-desk}) {
+    @content;
+  }
+}
+
+@mixin db-single-col {
+  @include container-down(v.$db-breakpoint-2col) {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}

@@ -11,6 +11,7 @@ export const PRERENDERED_ROUTES = [
   '/auth/sign-in',
   '/auth/sign-up',
   '/auth/forgot-password',
+  '/auth/reset-password',
   '/auth/mfa',
   '/404'
 ];

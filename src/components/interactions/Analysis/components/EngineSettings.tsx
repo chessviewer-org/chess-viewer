@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from 'react';
-import { Checkbox } from '@/shared/ui/Checkbox';
-import styles from '../styles/analysis.module.scss';
+import { type ReactNode, useId } from 'react';
+
+import styles from '@/components/interactions/Analysis/styles/analysis.module.scss';
 
 interface RangeProps {
   label: string;
@@ -51,8 +51,6 @@ interface Props {
   memoryMb: number;
   onSecondsChange: (seconds: number) => void;
   onMemoryChange: (memoryMb: number) => void;
-  rules: boolean;
-  onRulesChange: (rules: boolean) => void;
   header?: ReactNode;
   children?: ReactNode;
 }
@@ -64,13 +62,11 @@ export function EngineSettings({
   memoryMb,
   onSecondsChange,
   onMemoryChange,
-  rules,
-  onRulesChange,
   header,
   children
 }: Props) {
   return (
-    <div className={styles.settings} aria-label="Engine settings">
+    <>
       {header}
       <RangeSetting
         label="Time"
@@ -91,13 +87,6 @@ export function EngineSettings({
         onChange={(index) => onMemoryChange(memorySizes[index]!)}
       />
       {children}
-      <div title="Check moves using the active engine's rules. Turn off to edit the diagram freely.">
-        <Checkbox
-          checked={rules}
-          onChange={(event) => onRulesChange(event.currentTarget.checked)}
-          label="Enforce chess rules"
-        />
-      </div>
-    </div>
+    </>
   );
 }

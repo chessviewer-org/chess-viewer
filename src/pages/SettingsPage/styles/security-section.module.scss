@@ -1,0 +1,24 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.root {
+  @include stack(space(5));
+}
+
+.signedOut {
+  padding: space(8);
+  text-align: center;
+  @include elevated-panel;
+}
+
+.signedOutTitle {
+  font-weight: 600;
+  color: color(text-primary);
+}
+
+.signedOutCopy {
+  margin-inline: auto;
+  margin-top: space(2);
+  @include text(sm);
+  color: color(text-secondary);
+}

@@ -1,6 +1,10 @@
-import { useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+
 import { Search, X } from '@/assets/icons';
-import { CONTROL } from './controls';
+import { useElementWidth } from '@/shared/hooks/useElementWidth';
+
+import catalogue from './styles/fairy-catalogue.module.scss';
+import styles from './styles/search-field.module.scss';
 
 interface SearchFieldProps {
   label: string;
@@ -9,6 +13,8 @@ interface SearchFieldProps {
   onChange: (value: string) => void;
 }
 
+const MIN_SEARCH_WIDTH = 108;
+
 export function SearchField({
   label,
   placeholder,
@@ -16,40 +22,89 @@ export function SearchField({
   onChange
 }: SearchFieldProps) {
   const id = useId();
+  const slotRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const width = useElementWidth(slotRef);
+  const compact = width > 0 && width < MIN_SEARCH_WIDTH;
+  const overlay = compact && expanded;
+  useLayoutEffect(() => {
+    const search = searchRef.current;
+    if (!overlay || !search) return;
+    inputRef.current?.focus({ preventScroll: true });
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    };
+    search.addEventListener('keydown', dismiss);
+    return () => search.removeEventListener('keydown', dismiss);
+  }, [overlay]);
+
   return (
-    <div className="relative">
-      <label className="sr-only" htmlFor={id}>
-        {label}
-      </label>
-      <Search
-        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none"
-        aria-hidden="true"
-      />
-      <input
-        ref={inputRef}
-        id={id}
-        type="search"
-        className={`${CONTROL} pl-9 pr-10 [&::-webkit-search-cancel-button]:appearance-none`}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        placeholder={placeholder}
-        autoComplete="off"
-        spellCheck={false}
-      />
-      {value && (
-        <button
-          type="button"
-          className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-9 min-h-9 cursor-pointer rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          aria-label={`Clear ${label.toLowerCase()}`}
-          onClick={() => {
-            onChange('');
-            inputRef.current?.focus();
-          }}
-        >
-          <X className="w-4 h-4 mx-auto" aria-hidden="true" />
-        </button>
-      )}
-    </div>
+    <>
+      <div ref={slotRef} className={`${catalogue.search} ${styles.slot}`}>
+        {compact && (
+          <button
+            ref={triggerRef}
+            type="button"
+            className={styles.trigger}
+            aria-label={value ? `${label}, filter applied` : label}
+            aria-controls={id}
+            aria-expanded={overlay}
+            data-filtered={!!value || undefined}
+            tabIndex={overlay ? -1 : undefined}
+            onClick={() => setExpanded(true)}
+          >
+            <Search aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <search
+        ref={searchRef}
+        className={`${catalogue.search} ${styles.search}`}
+        aria-label={label}
+        data-overlay={overlay || undefined}
+        hidden={compact && !expanded}
+        onBlur={(event) => {
+          if (overlay && !event.currentTarget.contains(event.relatedTarget)) {
+            setExpanded(false);
+          }
+        }}
+      >
+        <label className={styles.label} htmlFor={id}>
+          {label}
+        </label>
+        <Search className={styles.searchIcon} aria-hidden="true" />
+        <input
+          ref={inputRef}
+          id={id}
+          type="search"
+          className={styles.input}
+          value={value}
+          onChange={(event) => onChange(event.currentTarget.value)}
+          placeholder={placeholder}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {value && (
+          <button
+            type="button"
+            className={styles.clear}
+            aria-label={`Clear ${label.toLowerCase()}`}
+            onClick={() => {
+              onChange('');
+              inputRef.current?.focus();
+            }}
+          >
+            <X className={styles.clearIcon} aria-hidden="true" />
+          </button>
+        )}
+      </search>
+    </>
   );
 }

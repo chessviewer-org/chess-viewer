@@ -1,10 +1,12 @@
+import { type SquarePattern } from '@chessviewer-org/chess-viewer';
+
 import {
   readSquarePattern,
   SQUARE_PATTERN_CHANGE_EVENT,
   SQUARE_PATTERN_STORAGE_KEY
 } from '@/shared/utils/boardPattern';
-import { type SquarePattern } from '@chessviewer-org/chess-viewer';
-import { usePreferenceSetting } from './useA11y';
+
+import { usePreferenceSetting } from './usePreferenceSetting';
 
 export function useSquarePatternSetting(): [
   SquarePattern,

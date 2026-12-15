@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+
 import styles from './styles/segmented.module.scss';
 
 interface SegmentedProps<T extends string> {

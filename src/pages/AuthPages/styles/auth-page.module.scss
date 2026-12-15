@@ -1,0 +1,28 @@
+@use '@/styles/abstracts' as *;
+
+$short-height: 30rem;
+
+.page {
+  flex: 1;
+  background-color: color(bg);
+}
+
+.center {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+
+  @include viewport-up($bp-md) {
+    padding: min(12vh, 8rem) space(4) space(4);
+  }
+
+  @media (max-height: $short-height) {
+    padding-block-start: 0;
+  }
+}
+
+.panel {
+  width: 100%;
+  max-width: 24rem;
+}

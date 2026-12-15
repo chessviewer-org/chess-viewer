@@ -1,0 +1,141 @@
+$bp-xs: 480px;
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+$bp-2xl: 1536px;
+
+$editor-breakpoint-side: 564px;
+$editor-breakpoint-desk: 1152px;
+
+$db-breakpoint-2col: 394px;
+
+$navbar-h-base: 4.5rem;
+$navbar-h-sm: 5rem;
+$navbar-h-lg: 5.5rem;
+
+$gap-xs: clamp(0.5rem, 1vw, 0.75rem);
+$gap-sm: clamp(0.75rem, 1.5vw, 1rem);
+$gap-md: clamp(1rem, 2.5vw, 1.5rem);
+
+$z-board: 1;
+$z-overlay: 30;
+
+$bp-3xl: 1920px;
+$bp-4xl: 2560px;
+
+$spacing-unit: 0.25rem;
+$root-font-size: 16px;
+
+$type-scale: (
+  '2xs': (
+    0.625rem,
+    0.875rem
+  ),
+  'xs': (
+    0.75rem,
+    1rem
+  ),
+  'sm': (
+    0.875rem,
+    1.25rem
+  ),
+  'base': (
+    1rem,
+    1.5rem
+  ),
+  'lg': (
+    1.125rem,
+    1.75rem
+  ),
+  'xl': (
+    1.25rem,
+    1.75rem
+  ),
+  '2xl': (
+    1.5rem,
+    2rem
+  ),
+  '3xl': (
+    1.875rem,
+    2.25rem
+  ),
+  '4xl': (
+    2.25rem,
+    2.5rem
+  )
+);
+
+$fluid-type-scale: (
+  'display': (
+    clamp(1.625rem, 4.2vw + 0.6rem, 3rem),
+    1.08
+  ),
+  'h1': (
+    clamp(1.4375rem, 2.6vw + 0.7rem, 2.375rem),
+    1.12
+  ),
+  'h2': (
+    clamp(1.1875rem, 1.6vw + 0.8rem, 1.75rem),
+    1.22
+  ),
+  'h3': (
+    clamp(1.0625rem, 0.9vw + 0.85rem, 1.375rem),
+    1.3
+  ),
+  'fluid-base': (
+    clamp(0.9375rem, 0.3vw + 0.9rem, 1.0625rem),
+    1.55
+  ),
+  'fluid-sm': (
+    clamp(0.8125rem, 0.25vw + 0.79rem, 0.9375rem),
+    1.5
+  ),
+  'fluid-xs': (
+    clamp(0.6875rem, 0.2vw + 0.67rem, 0.8125rem),
+    1.45
+  )
+);
+
+$radii: (
+  'xs': 2px,
+  'sm': 2px,
+  'md': 2px,
+  'lg': 2px,
+  'xl': 2px,
+  '2xl': 2px,
+  '3xl': 2px,
+  'full': 9999px
+);
+
+$shadows: (
+  'xs': 0 1px 2px 0 rgb(0 0 0 / 0.05),
+  'sm': (
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1)
+  ),
+  'md': (
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1)
+  ),
+  'lg': (
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1)
+  ),
+  'xl': (
+    0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1)
+  ),
+  '2xl': 0 25px 50px -12px rgb(0 0 0 / 0.25)
+);
+
+$duration-base: 220ms;
+$ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+$ease-out: cubic-bezier(0, 0, 0.2, 1);
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+$spring-enter: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+$color-transition-props:
+  color, background-color, border-color, outline-color, text-decoration-color,
+  fill, stroke;

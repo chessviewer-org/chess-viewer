@@ -1,93 +1,97 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { transformSync } from 'esbuild';
 
+import { pathAliases } from './path-aliases.mjs';
+
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
-
-const ALIASES = [
-  { prefix: '@/', dir: 'src' },
-  { prefix: '@shared/', dir: 'src/shared' },
-  { prefix: '@components/', dir: 'src/components' },
-  { prefix: '@pages/', dir: 'src/pages' },
-  { prefix: '@contexts/', dir: 'src/shared/contexts', bare: '@contexts' },
-  { prefix: '@hooks/', dir: 'src/shared/hooks', bare: '@hooks' },
-  { prefix: '@utils/', dir: 'src/shared/utils', bare: '@utils' },
-  { prefix: '@constants/', dir: 'src/shared/constants', bare: '@constants' },
-  { prefix: '@app-types/', dir: 'src/shared/types', bare: '@app-types' }
-];
-
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.json'];
+const RAW_QUERY = '?raw';
+const PREACT_COMPAT = {
+  react: 'preact/compat',
+  'react-dom': 'preact/compat',
+  'react/jsx-runtime': 'preact/jsx-runtime',
+  'react/jsx-dev-runtime': 'preact/jsx-runtime'
+};
+
+const isFile = (file) => existsSync(file) && statSync(file).isFile();
 
 function resolveFile(absPath) {
-  if (existsSync(absPath) && statSync(absPath).isFile()) return absPath;
-  for (const ext of EXTENSIONS) {
-    const withExt = `${absPath}${ext}`;
-    if (existsSync(withExt) && statSync(withExt).isFile()) return withExt;
-  }
-  if (existsSync(absPath) && statSync(absPath).isDirectory()) {
-    for (const ext of EXTENSIONS) {
-      const indexFile = `${absPath}/index${ext}`;
-      if (existsSync(indexFile) && statSync(indexFile).isFile())
-        return indexFile;
-    }
-  }
-  return null;
+  if (isFile(absPath)) return absPath;
+  const candidates = [
+    ...EXTENSIONS.map((ext) => `${absPath}${ext}`),
+    ...EXTENSIONS.map((ext) => path.join(absPath, `index${ext}`))
+  ];
+  return candidates.find(isFile) ?? null;
 }
 
 function mapAlias(specifier) {
-  for (const alias of ALIASES) {
-    if (alias.bare && specifier === alias.bare)
-      return `${projectRoot}${alias.dir}`;
-    if (specifier.startsWith(alias.prefix)) {
-      return `${projectRoot}${alias.dir}/${specifier.slice(alias.prefix.length)}`;
-    }
+  for (const [name, dir] of Object.entries(pathAliases)) {
+    if (specifier === name) return dir;
+    if (specifier.startsWith(`${name}/`))
+      return path.join(dir, specifier.slice(name.length + 1));
   }
   return null;
 }
 
-function resolveRelative(specifier, context) {
-  if (!specifier.startsWith('./') && !specifier.startsWith('../')) return null;
-  const parent = context.parentURL;
-  if (parent === undefined || !parent.startsWith('file:')) return null;
-  const absPath = fileURLToPath(new URL(specifier, parent));
-  return resolveFile(absPath);
+function resolvePath(specifier, parentURL) {
+  if (specifier.startsWith('/')) return path.join(projectRoot, specifier);
+  if (specifier.startsWith('./') || specifier.startsWith('../')) {
+    if (!parentURL?.startsWith('file:')) return null;
+    return fileURLToPath(new URL(specifier, parentURL));
+  }
+  return mapAlias(specifier);
 }
 
 export function resolve(specifier, context, nextResolve) {
-  const mapped = mapAlias(specifier);
-  if (mapped !== null) {
-    const file = resolveFile(mapped);
-    if (file !== null)
-      return { url: pathToFileURL(file).href, shortCircuit: true };
-  }
-  const relative = resolveRelative(specifier, context);
-  if (relative !== null)
-    return { url: pathToFileURL(relative).href, shortCircuit: true };
-  return nextResolve(specifier, context);
+  if (Object.hasOwn(PREACT_COMPAT, specifier))
+    return nextResolve(PREACT_COMPAT[specifier], context);
+  const raw = specifier.endsWith(RAW_QUERY);
+  const bare = raw ? specifier.slice(0, -RAW_QUERY.length) : specifier;
+  const target = resolvePath(bare, context.parentURL);
+  const file = target === null ? null : resolveFile(target);
+  if (file === null) return nextResolve(specifier, context);
+  return {
+    url: `${pathToFileURL(file).href}${raw ? RAW_QUERY : ''}`,
+    shortCircuit: true
+  };
 }
 
 export function load(url, context, nextLoad) {
+  if (url.endsWith('.scss'))
+    return {
+      format: 'module',
+      source: 'export default new Proxy({}, { get: (_, key) => String(key) });',
+      shortCircuit: true
+    };
+  if (url.endsWith(RAW_QUERY)) {
+    const text = readFileSync(
+      fileURLToPath(url.slice(0, -RAW_QUERY.length)),
+      'utf8'
+    );
+    return {
+      format: 'module',
+      source: `export default ${JSON.stringify(text)};`,
+      shortCircuit: true
+    };
+  }
   const isProjectTs =
     url.startsWith('file:') &&
-    (url.endsWith('.ts') || url.endsWith('.tsx') || url.endsWith('.mts')) &&
+    /\.(ts|tsx|mts)$/.test(url) &&
     !url.includes('/node_modules/');
-
   if (!isProjectTs) return nextLoad(url, context);
 
   const filePath = fileURLToPath(url);
-  const source = readFileSync(filePath, 'utf8');
-  const { code } = transformSync(source, {
+  const { code } = transformSync(readFileSync(filePath, 'utf8'), {
     loader: url.endsWith('.tsx') ? 'tsx' : 'ts',
     format: 'esm',
     target: 'es2022',
     jsx: 'automatic',
     jsxImportSource: 'react',
-    sourcefile: filePath
+    sourcefile: filePath,
+    sourcemap: 'inline',
+    define: { 'import.meta.env': 'globalThis.__VITE_TEST_ENV__' }
   });
-
-  return {
-    format: 'module',
-    source: code.replaceAll('import.meta.env', 'globalThis.__VITE_TEST_ENV__'),
-    shortCircuit: true
-  };
+  return { format: 'module', source: code, shortCircuit: true };
 }

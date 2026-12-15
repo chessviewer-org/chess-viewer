@@ -1,61 +1,40 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-
-import type { BoardCell } from '@app-types';
-
-import { cellName } from '@/shared/utils/boardCells';
 import { indicesToSquare as squareName } from '@chessviewer-org/chess-viewer';
+import { useCallback, useMemo, useState } from 'react';
 
-interface Cell {
-  row: number;
-  col: number;
-}
+import { useLatestRef } from '@/shared/hooks/useLatestRef';
+import type { BoardCell } from '@/shared/types';
+import { cellName } from '@/shared/utils/boardCells';
 
-interface HeldPiece {
-  piece: BoardCell;
-  from: Cell | null;
-}
+import type {
+  Cell,
+  HeldPiece,
+  UseBoardKeyboardParams,
+  UseBoardKeyboardResult
+} from './boardKeyboardTypes';
 
-export interface UseBoardKeyboardParams {
-  board: BoardCell[][];
-  flipped: boolean;
-  onPieceDrop?: (
-    piece: BoardCell,
-    fromRow: number | undefined,
-    fromCol: number | undefined,
-    toRow: number,
-    toCol: number,
-    isFromPalette: boolean
-  ) => void;
-  onPieceRemove?: ((row: number, col: number) => void) | undefined;
-  onInteract?: () => void;
-}
+export type { UseBoardKeyboardParams, UseBoardKeyboardResult };
 
-export interface UseBoardKeyboardResult {
-  cursor: Cell | null;
-  heldFrom: Cell | null;
-  activeDescendantId: string | undefined;
-  announcement: string;
-  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
-  onBlur: () => void;
-  pickUpFromPalette: (piece: BoardCell) => void;
-  clearHeld: () => void;
-}
+const ARROW_STEPS: Record<string, [number, number]> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1]
+};
 
 export function useBoardKeyboard({
   board,
   flipped,
   onPieceDrop,
   onPieceRemove,
+  onActivateSquare,
   onInteract
 }: UseBoardKeyboardParams): UseBoardKeyboardResult {
   const [cursor, setCursor] = useState<Cell | null>(null);
   const [held, setHeld] = useState<HeldPiece | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
-  const heldRef = useRef<HeldPiece | null>(null);
-  heldRef.current = held;
-  const cursorRef = useRef<Cell | null>(cursor);
-  cursorRef.current = cursor;
+  const heldRef = useLatestRef(held);
+  const cursorRef = useLatestRef(cursor);
 
   const announce = useCallback((msg: string) => {
     setAnnouncement((prev) => (prev.endsWith(' ') ? msg : `${msg} `));
@@ -63,25 +42,22 @@ export function useBoardKeyboard({
 
   const moveCursor = useCallback(
     (dRow: number, dCol: number) => {
-      setCursor((cur) => {
-        if (cur === null) {
-          const row = flipped ? 7 : 0;
-          const col = flipped ? 7 : 0;
-          const piece = board[row]?.[col] || '';
-          const name = piece ? `${cellName(piece)}, ` : '';
-          announce(`${name}${squareName(row, col)}`);
-          return { row, col };
-        }
-        const dispRow = flipped ? 7 - cur.row : cur.row;
-        const dispCol = flipped ? 7 - cur.col : cur.col;
-        const nextDispRow = Math.min(7, Math.max(0, dispRow + dRow));
-        const nextDispCol = Math.min(7, Math.max(0, dispCol + dCol));
-        const row = flipped ? 7 - nextDispRow : nextDispRow;
-        const col = flipped ? 7 - nextDispCol : nextDispCol;
-        if (row === cur.row && col === cur.col) return cur;
+      const announceSquare = (row: number, col: number) => {
         const piece = board[row]?.[col] || '';
         const name = piece ? `${cellName(piece)}, ` : '';
         announce(`${name}${squareName(row, col)}`);
+      };
+      setCursor((cur) => {
+        if (cur === null) {
+          const corner = flipped ? 7 : 0;
+          announceSquare(corner, corner);
+          return { row: corner, col: corner };
+        }
+        const toBoard = (display: number) => (flipped ? 7 - display : display);
+        const row = toBoard(Math.min(7, Math.max(0, toBoard(cur.row) + dRow)));
+        const col = toBoard(Math.min(7, Math.max(0, toBoard(cur.col) + dCol)));
+        if (row === cur.row && col === cur.col) return cur;
+        announceSquare(row, col);
         return { row, col };
       });
     },
@@ -91,6 +67,7 @@ export function useBoardKeyboard({
   const activate = useCallback(() => {
     const cur = cursorRef.current;
     if (cur === null) return;
+    if (onActivateSquare?.(cur.row, cur.col)) return;
     const carried = heldRef.current;
     if (carried) {
       onPieceDrop?.(
@@ -116,14 +93,14 @@ export function useBoardKeyboard({
     announce(
       `${cellName(piece)} picked up from ${squareName(cur.row, cur.col)}. Move with arrow keys, press Enter to place, Escape to cancel.`
     );
-  }, [board, onPieceDrop, announce]);
+  }, [board, onActivateSquare, onPieceDrop, announce, cursorRef, heldRef]);
 
   const cancel = useCallback(() => {
     if (heldRef.current) {
       announce('Cancelled');
       setHeld(null);
     }
-  }, [announce]);
+  }, [announce, heldRef]);
 
   const removeAtCursor = useCallback(() => {
     const cur = cursorRef.current;
@@ -132,36 +109,26 @@ export function useBoardKeyboard({
     if (!piece) return;
     onPieceRemove?.(cur.row, cur.col);
     announce(`${cellName(piece)} removed from ${squareName(cur.row, cur.col)}`);
-  }, [board, onPieceRemove, announce]);
+  }, [board, onPieceRemove, announce, cursorRef]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.nativeEvent?.isComposing || e.ctrlKey || e.metaKey || e.altKey)
+        return;
+      const step = ARROW_STEPS[e.key];
+      if (step) {
+        onInteract?.();
+        e.preventDefault();
+        moveCursor(step[0], step[1]);
+        return;
+      }
       switch (e.key) {
-        case 'ArrowUp':
-          onInteract?.();
-          e.preventDefault();
-          moveCursor(-1, 0);
-          break;
-        case 'ArrowDown':
-          onInteract?.();
-          e.preventDefault();
-          moveCursor(1, 0);
-          break;
-        case 'ArrowLeft':
-          onInteract?.();
-          e.preventDefault();
-          moveCursor(0, -1);
-          break;
-        case 'ArrowRight':
-          onInteract?.();
-          e.preventDefault();
-          moveCursor(0, 1);
-          break;
         case 'Enter':
         case ' ':
         case 'Spacebar':
-          onInteract?.();
           e.preventDefault();
+          if (e.repeat) break;
+          onInteract?.();
           activate();
           break;
         case 'Escape':
@@ -173,7 +140,6 @@ export function useBoardKeyboard({
           break;
         case 'Delete':
         case 'Backspace':
-          // Pointer selection is handled by the editor's Delete shortcut.
           if (cursorRef.current === null) return;
           onInteract?.();
           e.preventDefault();
@@ -183,14 +149,22 @@ export function useBoardKeyboard({
           break;
       }
     },
-    [moveCursor, activate, cancel, removeAtCursor, onInteract]
+    [
+      moveCursor,
+      activate,
+      cancel,
+      removeAtCursor,
+      onInteract,
+      cursorRef,
+      heldRef
+    ]
   );
 
   const onBlur = useCallback(() => {
     setCursor(null);
     const carried = heldRef.current;
     if (carried && carried.from !== null) setHeld(null);
-  }, []);
+  }, [heldRef]);
 
   const pickUpFromPalette = useCallback(
     (piece: BoardCell) => {

@@ -68,7 +68,9 @@ const SVG_FETCH_TIMEOUTS_MS = [3000, 6000, 12000] as const;
 const SVG_FETCH_RETRY_DELAY_MS = 250;
 
 type SvgFetchResult =
-  { kind: 'text'; text: string } | { kind: 'retry' } | { kind: 'missing' };
+  | { kind: 'text'; text: string }
+  | { kind: 'retry' }
+  | { kind: 'missing' };
 
 async function fetchSvgTextOnce(
   src: string,
@@ -92,7 +94,7 @@ async function fetchSvgTextOnce(
 
 async function fetchSvgText(src: string): Promise<string | null> {
   for (const [attempt, timeoutMs] of SVG_FETCH_TIMEOUTS_MS.entries()) {
-    if (attempt > 0)
+    if (attempt > 99)
       await new Promise((resolve) =>
         setTimeout(resolve, SVG_FETCH_RETRY_DELAY_MS * attempt)
       );

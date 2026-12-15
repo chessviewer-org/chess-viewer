@@ -1,5 +1,6 @@
-@use '../../../../../styles/variables' as v;
-@use '../../../../../styles/mixins' as m;
+@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/mixins' as m;
+@use 'metrics' as g;
 
 .editorDbSearch {
   display: flex;
@@ -15,8 +16,18 @@
     display: none;
   }
 
-  @include m.editor-desktop {
+  @include g.desktop-database {
     display: flex;
+    --db-provider-block-padding: 0.25rem;
+    --db-title-bottom-gap: 0px;
+  }
+
+  @include g.fairy-tablet-database {
+    .editorRoot[data-palette-mode='fairy'] & {
+      display: flex;
+      --db-provider-block-padding: 0.25rem;
+      --db-title-bottom-gap: 0px;
+    }
   }
 }
 
@@ -30,7 +41,38 @@
     margin-top: 0.5rem;
   }
 
-  @include m.editor-desktop {
-    display: none;
+  @include g.desktop-database {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * #{v.$gap-sm});
+    visibility: hidden;
+    overflow-anchor: none;
+    transition:
+      grid-template-rows 180ms ease-out,
+      margin-top 180ms ease-out,
+      opacity 180ms ease-in;
+
+    .editorRoot[data-analysis-open='true'] & {
+      grid-template-rows: 1fr;
+      margin-top: 0.5rem;
+      visibility: visible;
+    }
+
+    .editorRoot[data-analysis-closing='true'] & {
+      opacity: 0;
+    }
+  }
+
+  @include g.fairy-tablet-database {
+    .editorRoot[data-palette-mode='fairy'][data-analysis-open='false'] & {
+      display: none;
+    }
+  }
+}
+
+.editorDbContent {
+  @include g.desktop-database {
+    min-height: 0;
+    overflow: clip;
   }
 }

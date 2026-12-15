@@ -1,0 +1,61 @@
+@use '@/styles/abstracts' as *;
+@use '@/pages/LatexPage/styles/controls';
+.root {
+  display: grid;
+  gap: space(2);
+  padding: space(3);
+  border-block-end: 1px solid var(--color-border);
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: space(2);
+  font-size: 0.75rem;
+  color: color(text-secondary);
+  button {
+    color: color(accent);
+    cursor: pointer;
+    @include focus-ring;
+  }
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(2);
+  button {
+    @include controls.button;
+    min-height: 2rem;
+    padding: space(1) space(2);
+    background: transparent;
+    color: color(text-secondary);
+  }
+}
+.form {
+  display: grid;
+  gap: space(4);
+  p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: color(text-secondary);
+  }
+  button[type='submit'] {
+    @include controls.primary;
+  }
+}
+.field {
+  display: grid;
+  gap: space(2);
+  font-size: 0.8125rem;
+  color: color(text-secondary);
+  input {
+    min-width: 0;
+    width: 100%;
+    padding: space(2);
+    border: 1px solid var(--color-border);
+    border-radius: radius(sm);
+    background: var(--color-bg);
+    color: color(text-primary);
+    @include focus-ring;
+  }
+}

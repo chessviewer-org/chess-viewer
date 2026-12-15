@@ -1,5 +1,5 @@
-import { readDevice, recommendedHash } from '../core/device';
-import { SEARCH_TIMES } from '../core/limits';
+import { readDevice, recommendedHash } from '@/engines/core/device';
+import { SEARCH_TIMES } from '@/engines/core/limits';
 
 export const MAX_LINES = 3;
 export const HASH_SIZES = [16, 32, 64, 128, 256] as const;
@@ -42,7 +42,6 @@ export interface AnalysisSettings {
   memoryMb: number;
   threads: number;
   lines: number;
-  rules: boolean;
 }
 
 export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
@@ -50,8 +49,7 @@ export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
   seconds: 10,
   memoryMb: recommendedMemory(),
   threads: recommendedThreads(),
-  lines: 3,
-  rules: false
+  lines: 3
 };
 
 export const modelById = (id: ModelId) =>
@@ -60,7 +58,7 @@ export const modelById = (id: ModelId) =>
 export function analysisSettings(value: unknown): AnalysisSettings {
   const saved: Partial<Record<keyof AnalysisSettings, unknown>> =
     value && typeof value === 'object' ? value : {};
-  const { model, seconds, memoryMb, threads, lines, rules } = saved;
+  const { model, seconds, memoryMb, threads, lines } = saved;
   return {
     model:
       MODELS.find((entry) => entry.id === model)?.id ??
@@ -84,7 +82,6 @@ export function analysisSettings(value: unknown): AnalysisSettings {
       lines >= 1 &&
       lines <= MAX_LINES
         ? lines
-        : DEFAULT_ANALYSIS_SETTINGS.lines,
-    rules: typeof rules === 'boolean' ? rules : DEFAULT_ANALYSIS_SETTINGS.rules
+        : DEFAULT_ANALYSIS_SETTINGS.lines
   };
 }

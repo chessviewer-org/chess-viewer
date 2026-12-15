@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 
+import { useValueChange } from '@/shared/hooks/useValueChange';
 import { withViewTransition } from '@/shared/utils/viewTransition';
 
 export function useSearchParams() {
@@ -13,17 +14,16 @@ export function useSearchParams() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  useEffect(() => {
-    setSearch(window.location.search);
-  }, [path]);
+  useValueChange(path, () => setSearch(window.location.search));
 
   const searchParams = new URLSearchParams(search);
 
   const setSearchParams = useCallback(
     (
       params:
-        Record<string, string> | ((prev: URLSearchParams) => URLSearchParams),
-      options?: { replace?: boolean }
+        | Record<string, string>
+        | ((prev: URLSearchParams) => URLSearchParams),
+      options?: { replace?: boolean; transition?: boolean }
     ) => {
       const nextParams =
         typeof params === 'function'
@@ -41,10 +41,12 @@ export function useSearchParams() {
         setSearch(newSearch);
         return;
       }
-      withViewTransition(() => {
+      const update = () => {
         window.history.pushState(null, '', newUrl);
         setSearch(newSearch);
-      });
+      };
+      if (options?.transition === false) update();
+      else withViewTransition(update);
     },
     []
   );

@@ -1,7 +1,3 @@
-import { useCallback, useMemo, useState } from 'react';
-
-import { BOARD_THEMES } from '@constants';
-
 import {
   hexToRgb,
   hsvToRgb,
@@ -10,8 +6,13 @@ import {
   sanitizeHexColor,
   sanitizeInput
 } from '@chessviewer-org/chess-viewer';
+import { useCallback, useMemo, useState } from 'react';
+
+import styles from '@/components/features/ColorPicker/styles/color-picker.module.scss';
+import { BOARD_THEMES } from '@/shared/constants';
+import { focusOnMount } from '@/shared/utils/a11yUtils';
+
 import { SaturationField } from './SaturationField';
-import styles from '../styles/color-picker.module.scss';
 
 // Constants
 const MAX_NAME_LEN = 10;
@@ -83,6 +84,7 @@ export function ColorPickerPanel({
             <button
               key={side}
               type="button"
+              aria-label={`${label} ${hex}`}
               onClick={() => setActive(side)}
               className={`${styles['squareBtn']} ${
                 active === side
@@ -136,7 +138,7 @@ export function ColorPickerPanel({
         <div className={styles['saveContainer']}>
           <input
             id="board-theme-name"
-            autoFocus
+            ref={focusOnMount}
             value={name}
             maxLength={MAX_NAME_LEN}
             onChange={(e) => setName(e.target.value)}

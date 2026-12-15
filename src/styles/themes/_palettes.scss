@@ -1,0 +1,99 @@
+@use 'sass:map';
+
+$palettes: (
+  dark: (
+    bg: 15 15 20,
+    surface: 24 24 30,
+    surface-elevated: 30 30 38,
+    surface-hover: 36 36 44,
+    border: 50 50 60,
+    border-subtle: 38 38 46,
+    text-primary: 245 245 250,
+    text-secondary: 180 180 195,
+    text-muted: 130 130 150,
+    accent: 198 156 48,
+    accent-hover: 218 176 68,
+    accent-muted: 158 126 38,
+    focus-ring: 100 105 120,
+    success: 75 180 140,
+    error: 220 70 90,
+    warning: 230 170 50,
+    info: 100 130 230
+  ),
+  light: (
+    bg: 248 249 252,
+    surface: 255 255 255,
+    surface-elevated: 255 255 255,
+    surface-hover: 245 246 250,
+    border: 210 215 225,
+    border-subtle: 230 232 238,
+    text-primary: 20 25 35,
+    text-secondary: 60 65 80,
+    text-muted: 100 105 120,
+    accent: 160 120 25,
+    accent-hover: 140 100 15,
+    accent-muted: 180 145 55,
+    focus-ring: 130 135 150,
+    success: 35 145 100,
+    error: 195 45 60,
+    warning: 180 130 20,
+    info: 50 90 180
+  )
+);
+
+$high-contrast: (
+  dark: (
+    border: 110 110 130,
+    border-subtle: 80 80 96,
+    text-secondary: 215 215 228,
+    text-muted: 175 175 195
+  ),
+  light: (
+    border: 140 148 164,
+    border-subtle: 180 186 198,
+    text-secondary: 36 42 56,
+    text-muted: 64 70 84
+  )
+);
+
+$elevation: (
+  dark: (
+    md: (
+      0 4px 10px rgba(0, 0, 0, 0.4),
+      0 2px 5px rgba(0, 0, 0, 0.3)
+    )
+  ),
+  light: (
+    md: 0 2px 8px rgba(0, 0, 0, 0.04)
+  )
+);
+
+@mixin channels($values) {
+  @each $name, $rgb in $values {
+    --val-#{$name}: #{$rgb};
+  }
+}
+
+@mixin palette($theme) {
+  @include channels(map.get($palettes, $theme));
+
+  @each $name, $shadow in map.get($elevation, $theme) {
+    --shadow-#{$name}: #{$shadow};
+  }
+}
+
+:root {
+  @include palette(dark);
+}
+
+[data-theme='light'] {
+  @include palette(light);
+}
+
+[data-contrast='high'] {
+  @include channels(map.get($high-contrast, dark));
+}
+
+[data-theme='light'][data-contrast='high'] {
+  @include channels(map.get($high-contrast, light));
+}

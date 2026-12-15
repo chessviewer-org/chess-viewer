@@ -1,0 +1,49 @@
+@use '@/styles/abstracts' as *;
+
+.root {
+  display: grid;
+  gap: space(5);
+}
+
+.note {
+  @include text(sm);
+  color: color(text-secondary);
+}
+
+.rights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space(3);
+  min-inline-size: 0;
+
+  legend {
+    margin-block-end: space(2);
+    @include text(sm);
+    font-weight: 600;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: space(3);
+  padding-block-start: space(4);
+  border-block-start: 1px solid color(border);
+
+  button {
+    flex: 1;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.actions .cancel {
+  border-color: color(border);
+  background-color: color(surface-elevated);
+  color: color(text-primary);
+}

@@ -10,27 +10,7 @@ $$ LANGUAGE plpgsql
    SECURITY DEFINER
    SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION public.constant_time_eq(a TEXT, b TEXT)
-RETURNS BOOLEAN AS $$
-DECLARE
-    result BOOLEAN := TRUE;
-    i      INT;
-    len_a  INT;
-    len_b  INT;
-BEGIN
-    len_a := length(a);
-    len_b := length(b);
-    FOR i IN 1..GREATEST(len_a, len_b) LOOP
-        IF i > len_a OR i > len_b OR substr(a, i, 1) != substr(b, i, 1) THEN
-            result := FALSE;
-        END IF;
-    END LOOP;
-    RETURN result AND (len_a = len_b);
-END;
-$$ LANGUAGE plpgsql
-   IMMUTABLE
-   SECURITY DEFINER
-   SET search_path = public, pg_temp;
+DROP FUNCTION IF EXISTS public.constant_time_eq(TEXT, TEXT);
 
 CREATE OR REPLACE FUNCTION public.validate_fen_list(arr TEXT[])
 RETURNS BOOLEAN AS $$
@@ -226,11 +206,15 @@ CREATE TABLE IF NOT EXISTS public.user_data (
     id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     key        TEXT        NOT NULL CHECK (char_length(key) <= 255),
-    value      TEXT        NOT NULL CHECK (char_length(value) <= 10000),
+    value      TEXT        NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (user_id, key)
 );
+
+ALTER TABLE public.user_data
+    DROP CONSTRAINT IF EXISTS user_data_value_check,
+    ADD CONSTRAINT user_data_value_check CHECK (char_length(value) <= 1000000);
 
 CREATE INDEX IF NOT EXISTS idx_user_data_user_id ON public.user_data(user_id);
 
@@ -262,6 +246,162 @@ DROP TRIGGER IF EXISTS set_user_data_updated_at ON public.user_data;
 CREATE TRIGGER set_user_data_updated_at
     BEFORE UPDATE ON public.user_data
     FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+CREATE SEQUENCE IF NOT EXISTS public.history_cards_seq;
+
+CREATE TABLE IF NOT EXISTS public.history_cards (
+    user_id    UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    card_id    BIGINT      NOT NULL,
+    card       JSONB       NOT NULL,
+    version    BIGINT      NOT NULL DEFAULT 1 CHECK (version > 0),
+    seq        BIGINT      NOT NULL DEFAULT nextval('public.history_cards_seq'),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, card_id),
+    CONSTRAINT history_cards_card_object CHECK (jsonb_typeof(card) = 'object'),
+    CONSTRAINT history_cards_card_size CHECK (octet_length(card::text) <= 4194304)
+);
+
+CREATE INDEX IF NOT EXISTS idx_history_cards_user_seq
+    ON public.history_cards(user_id, seq);
+
+ALTER TABLE public.history_cards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.history_cards FORCE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view own history cards" ON public.history_cards;
+CREATE POLICY "Users can view own history cards"
+    ON public.history_cards FOR SELECT
+    USING (auth.uid() = user_id);
+
+REVOKE INSERT, UPDATE, DELETE ON public.history_cards FROM anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.push_history_cards(p_cards JSONB)
+RETURNS TABLE (
+    out_id      BIGINT,
+    out_status  TEXT,
+    out_version BIGINT,
+    out_seq     BIGINT,
+    out_card    JSONB
+) AS $$
+DECLARE
+    v_user UUID := auth.uid();
+    v_item JSONB;
+    v_id   BIGINT;
+    v_base BIGINT;
+    v_card JSONB;
+BEGIN
+    IF v_user IS NULL THEN
+        RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501';
+    END IF;
+    IF NOT public.mfa_session_satisfied() THEN
+        RAISE EXCEPTION 'MFA verification required.' USING ERRCODE = '42501';
+    END IF;
+    IF jsonb_typeof(p_cards) IS DISTINCT FROM 'array'
+       OR jsonb_array_length(p_cards) > 100 THEN
+        RAISE EXCEPTION 'Invalid history batch' USING ERRCODE = '22023';
+    END IF;
+
+    PERFORM pg_advisory_xact_lock(hashtextextended(v_user::TEXT, 0));
+
+    FOR v_item IN SELECT value FROM jsonb_array_elements(p_cards) LOOP
+        IF jsonb_typeof(v_item) IS DISTINCT FROM 'object'
+           OR jsonb_typeof(v_item->'id') IS DISTINCT FROM 'number'
+           OR jsonb_typeof(v_item->'base') IS DISTINCT FROM 'number'
+           OR jsonb_typeof(v_item->'card') IS DISTINCT FROM 'object' THEN
+            RAISE EXCEPTION 'Invalid history card' USING ERRCODE = '22023';
+        END IF;
+
+        v_id   := (v_item->>'id')::BIGINT;
+        v_base := (v_item->>'base')::BIGINT;
+        v_card := v_item->'card';
+
+        IF (v_card->>'id') IS DISTINCT FROM v_id::TEXT OR v_base < 0 THEN
+            RAISE EXCEPTION 'Invalid history card' USING ERRCODE = '22023';
+        END IF;
+
+        out_id := v_id;
+        out_card := NULL;
+
+        IF octet_length(v_card::TEXT) > 4194304 THEN
+            out_status := 'too-large';
+            out_version := NULL;
+            out_seq := NULL;
+            RETURN NEXT;
+            CONTINUE;
+        END IF;
+
+        IF v_base = 0 THEN
+            INSERT INTO public.history_cards (user_id, card_id, card)
+            VALUES (v_user, v_id, v_card)
+            ON CONFLICT (user_id, card_id) DO NOTHING
+            RETURNING version, seq INTO out_version, out_seq;
+        ELSE
+            UPDATE public.history_cards h
+            SET card       = v_card,
+                version    = h.version + 1,
+                seq        = nextval('public.history_cards_seq'),
+                updated_at = NOW()
+            WHERE h.user_id = v_user
+              AND h.card_id = v_id
+              AND h.version = v_base
+            RETURNING h.version, h.seq INTO out_version, out_seq;
+        END IF;
+
+        IF FOUND THEN
+            out_status := 'ok';
+        ELSE
+            SELECT h.version, h.seq, h.card
+            INTO out_version, out_seq, out_card
+            FROM public.history_cards h
+            WHERE h.user_id = v_user AND h.card_id = v_id;
+
+            IF FOUND THEN
+                out_status := 'conflict';
+            ELSE
+                INSERT INTO public.history_cards (user_id, card_id, card)
+                VALUES (v_user, v_id, v_card)
+                RETURNING version, seq INTO out_version, out_seq;
+                out_status := 'ok';
+            END IF;
+        END IF;
+
+        RETURN NEXT;
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql
+   SECURITY DEFINER
+   SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION public.pull_history_cards(
+    p_since BIGINT,
+    p_limit INT DEFAULT 500
+)
+RETURNS TABLE (
+    out_id      BIGINT,
+    out_version BIGINT,
+    out_seq     BIGINT,
+    out_card    JSONB
+) AS $$
+BEGIN
+    IF NOT public.mfa_session_satisfied() THEN
+        RAISE EXCEPTION 'MFA verification required.' USING ERRCODE = '42501';
+    END IF;
+    RETURN QUERY
+    SELECT h.card_id, h.version, h.seq, h.card
+    FROM public.history_cards h
+    WHERE h.user_id = auth.uid()
+      AND h.seq > GREATEST(COALESCE(p_since, 0), 0)
+    ORDER BY h.seq
+    LIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 1), 1000);
+END;
+$$ LANGUAGE plpgsql
+   STABLE
+   SECURITY INVOKER
+   SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.push_history_cards(JSONB) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.pull_history_cards(BIGINT, INT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.push_history_cards(JSONB) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pull_history_cards(BIGINT, INT) TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.rate_limit_ledger (
     id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -417,85 +557,9 @@ $$ LANGUAGE plpgsql
    SECURITY DEFINER
    SET search_path = public, pg_temp;
 
-CREATE TABLE IF NOT EXISTS public.trusted_devices (
-    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id       UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-    device_hash   TEXT        NOT NULL CHECK (char_length(device_hash) <= 255),
-    label         TEXT        CHECK (label IS NULL OR char_length(label) <= 100),
-    last_seen_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (user_id, device_hash)
-);
-
-CREATE INDEX IF NOT EXISTS idx_trusted_devices_user ON public.trusted_devices(user_id);
-
-ALTER TABLE public.trusted_devices ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Users can view own devices" ON public.trusted_devices;
-CREATE POLICY "Users can view own devices"
-    ON public.trusted_devices FOR SELECT
-    USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can revoke own devices" ON public.trusted_devices;
-CREATE POLICY "Users can revoke own devices"
-    ON public.trusted_devices FOR DELETE
-    USING (auth.uid() = user_id);
-
-REVOKE INSERT, UPDATE ON public.trusted_devices FROM anon, authenticated;
-
-CREATE OR REPLACE FUNCTION public.register_trusted_device(p_token TEXT, p_label TEXT DEFAULT NULL)
-RETURNS VOID AS $$
-DECLARE
-    hashed TEXT;
-BEGIN
-    IF auth.uid() IS NULL THEN
-        RAISE EXCEPTION 'Not authenticated';
-    END IF;
-    IF p_token IS NULL OR char_length(p_token) < 16 OR char_length(p_token) > 256 THEN
-        RAISE EXCEPTION 'Invalid device token.';
-    END IF;
-    IF public.is_mfa_enabled() AND (auth.jwt() ->> 'aal') != 'aal2' THEN
-        RAISE EXCEPTION 'MFA verification required to trust a device.';
-    END IF;
-
-    hashed := crypt(p_token, gen_salt('bf', 12));
-
-    INSERT INTO public.trusted_devices (user_id, device_hash, label, last_seen_at)
-    VALUES (auth.uid(), hashed, left(p_label, 100), NOW())
-    ON CONFLICT (user_id, device_hash) DO UPDATE
-        SET last_seen_at = NOW();
-END;
-$$ LANGUAGE plpgsql
-   SECURITY DEFINER
-   SET search_path = public, pg_temp;
-
-CREATE OR REPLACE FUNCTION public.is_device_trusted(p_token TEXT)
-RETURNS BOOLEAN AS $$
-DECLARE
-    rec     public.trusted_devices;
-    matched BOOLEAN := FALSE;
-BEGIN
-    IF auth.uid() IS NULL OR p_token IS NULL OR char_length(p_token) > 256 THEN
-        RETURN FALSE;
-    END IF;
-
-    FOR rec IN
-        SELECT * FROM public.trusted_devices WHERE user_id = auth.uid()
-    LOOP
-        IF rec.device_hash = crypt(p_token, rec.device_hash) THEN
-            matched := TRUE;
-            UPDATE public.trusted_devices
-            SET last_seen_at = NOW()
-            WHERE id = rec.id;
-            EXIT;
-        END IF;
-    END LOOP;
-
-    RETURN matched;
-END;
-$$ LANGUAGE plpgsql
-   SECURITY DEFINER
-   SET search_path = public, pg_temp;
+DROP FUNCTION IF EXISTS public.register_trusted_device(TEXT, TEXT);
+DROP FUNCTION IF EXISTS public.is_device_trusted(TEXT);
+DROP TABLE IF EXISTS public.trusted_devices;
 
 CREATE OR REPLACE FUNCTION public.is_mfa_enabled()
 RETURNS BOOLEAN AS $$
@@ -507,8 +571,90 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql
+   STABLE
    SECURITY DEFINER
    SET search_path = auth, public, pg_temp;
+
+CREATE TABLE IF NOT EXISTS public.mfa_recovery_sessions (
+    session_id UUID        PRIMARY KEY,
+    user_id    UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_mfa_recovery_sessions_user
+    ON public.mfa_recovery_sessions(user_id);
+
+ALTER TABLE public.mfa_recovery_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mfa_recovery_sessions NO FORCE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.mfa_recovery_sessions FROM anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.mfa_session_satisfied()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN (auth.jwt() ->> 'aal') IS NOT DISTINCT FROM 'aal2'
+        OR NOT public.is_mfa_enabled()
+        OR EXISTS (
+            SELECT 1 FROM public.mfa_recovery_sessions r
+            WHERE r.user_id = auth.uid()
+              AND r.session_id::TEXT = (auth.jwt() ->> 'session_id')
+        );
+END;
+$$ LANGUAGE plpgsql
+   STABLE
+   SECURITY DEFINER
+   SET search_path = auth, public, pg_temp;
+
+REVOKE EXECUTE ON FUNCTION public.mfa_session_satisfied() FROM PUBLIC, anon;
+GRANT  EXECUTE ON FUNCTION public.mfa_session_satisfied() TO authenticated;
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.profiles;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.profiles AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.fen_batches;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.fen_batches AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.user_data;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.user_data AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.history_cards;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.history_cards AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.user_security;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.user_security AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.security_events;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.security_events AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.rate_limit_ledger;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.rate_limit_ledger AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
+
+DROP POLICY IF EXISTS "Require MFA when enrolled" ON public.auth_audit_log;
+CREATE POLICY "Require MFA when enrolled"
+    ON public.auth_audit_log AS RESTRICTIVE FOR ALL TO authenticated
+    USING ((SELECT public.mfa_session_satisfied()))
+    WITH CHECK ((SELECT public.mfa_session_satisfied()));
 
 CREATE OR REPLACE FUNCTION public.refresh_security_session()
 RETURNS BOOLEAN AS $$
@@ -613,9 +759,15 @@ DECLARE
     norm_code      TEXT;
     curr_security  public.user_security;
     cmp            BOOLEAN;
+    v_session      UUID;
 BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Not authenticated';
+    END IF;
+
+    v_session := NULLIF(auth.jwt() ->> 'session_id', '')::UUID;
+    IF v_session IS NULL THEN
+        RAISE EXCEPTION 'Session not eligible for recovery.';
     END IF;
 
     IF code IS NULL OR char_length(code) > 64 THEN
@@ -670,6 +822,10 @@ BEGIN
 
         DELETE FROM public.rate_limit_ledger
         WHERE user_id = auth.uid() AND action = 'backup_code_fail';
+
+        INSERT INTO public.mfa_recovery_sessions (session_id, user_id)
+        VALUES (v_session, auth.uid())
+        ON CONFLICT (session_id) DO NOTHING;
 
         INSERT INTO public.security_events (user_id, event_type)
         VALUES (auth.uid(), 'RECOVERY_CODE_SUCCESS');
@@ -732,15 +888,8 @@ CREATE INDEX IF NOT EXISTS idx_db_search_cache_checked
 ALTER TABLE public.db_search_cache ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.db_search_cache FROM anon, authenticated;
-GRANT SELECT ON public.db_search_cache TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Allow public read access" ON public.db_search_cache;
-CREATE POLICY "Allow public read access"
-    ON public.db_search_cache
-    FOR SELECT
-    TO public
-    USING (true);
-
 DROP POLICY IF EXISTS "Allow service_role to insert cache" ON public.db_search_cache;
 CREATE POLICY "Allow service_role to insert cache"
     ON public.db_search_cache
@@ -877,13 +1026,9 @@ REVOKE EXECUTE ON FUNCTION public.prune_search_rate_limit(INTERVAL)
 REVOKE EXECUTE ON FUNCTION public.refresh_security_session()                       FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.generate_recovery_codes()                        FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.verify_recovery_code(TEXT)                       FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.register_trusted_device(TEXT, TEXT)              FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.is_device_trusted(TEXT)                          FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.refresh_security_session()                       TO authenticated;
 GRANT  EXECUTE ON FUNCTION public.generate_recovery_codes()                        TO authenticated;
 GRANT  EXECUTE ON FUNCTION public.verify_recovery_code(TEXT)                       TO authenticated;
-GRANT  EXECUTE ON FUNCTION public.register_trusted_device(TEXT, TEXT)              TO authenticated;
-GRANT  EXECUTE ON FUNCTION public.is_device_trusted(TEXT)                          TO authenticated;
 
 REVOKE EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INT, INTERVAL)            FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.is_rate_limited(TEXT, INT, INTERVAL)             FROM PUBLIC, anon, authenticated;
@@ -904,11 +1049,15 @@ BEGIN
         RAISE EXCEPTION 'Not authenticated';
     END IF;
 
+    IF public.is_mfa_enabled() AND (auth.jwt() ->> 'aal') IS DISTINCT FROM 'aal2' THEN
+        RAISE EXCEPTION 'MFA verification required.' USING ERRCODE = '42501';
+    END IF;
+
     PERFORM public.record_audit('account_deleted_self', true, jsonb_build_object('user_id', v_user_id));
 
     DELETE FROM auth.users WHERE id = v_user_id;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = auth, public;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = auth, public, pg_temp;
 
 REVOKE EXECUTE ON FUNCTION public.delete_own_account()                          FROM PUBLIC, anon, authenticated;
 GRANT  EXECUTE ON FUNCTION public.delete_own_account()                          TO authenticated;

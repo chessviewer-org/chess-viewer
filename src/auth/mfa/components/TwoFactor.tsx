@@ -1,22 +1,25 @@
 import { useState } from 'react';
-import { useMfa } from '../useMfa';
+
+import type { useMfa } from '@/auth/mfa/hooks/useMfa';
 import { logger } from '@/shared/utils/logger';
+
+import { BackupCodesCard } from './BackupCodesCard';
+import { ScanQrCard } from './ScanQrCard';
+import styles from './styles/two-factor.module.scss';
 import {
-  BackupCodesCard,
   EnabledCard,
   LoadingCard,
-  ScanQrCard,
   SetupStartCard
-} from './TwoFactorSteps';
+} from './TwoFactorStatusCards';
 
-export function TwoFactor() {
+export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
   const {
     status,
     isMfaUnavailable,
     startEnrollment,
     verifyAndEnable,
     disableMfa
-  } = useMfa();
+  } = mfa;
 
   // State
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -121,12 +124,8 @@ export function TwoFactor() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      {error && (
-        <div className="rounded-lg bg-error/10 border border-error/20 p-4 text-sm text-error font-medium">
-          {error}
-        </div>
-      )}
+    <div className={styles.container}>
+      {error && <div className={styles.error}>{error}</div>}
 
       {step === 1 && (
         <SetupStartCard

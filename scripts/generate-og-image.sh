@@ -3,24 +3,24 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LOGO="$ROOT/public/knight.png"
-OUT="$ROOT/public/og-image.png"
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+OUT="${1:-$ROOT/public/og-image.png}"
+FONT="$ROOT/public/fonts/inter/inter-latin-wght-normal.woff2"
+BOLD_FONT="$(fc-match -f '%{file}' 'sans-serif:weight=bold')"
 
-magick -size 1200x630 gradient:'#12121a'-'#0a0a0f' "$TMP/bg.png"
-magick "$LOGO" -trim +repage -gravity center -background none -extent 1000x1000 -resize 380x380 "$TMP/knight.png"
-
-magick "$TMP/bg.png" "$TMP/knight.png" \
-  -gravity West -geometry +80+0 \
-  -composite \
-  -font Adwaita-Sans-Bold -pointsize 96 -fill '#ffffff' \
-  -gravity West -annotate +500+-80 'ChessViewer' \
-  -font Adwaita-Sans -pointsize 36 -fill '#c9a84c' \
-  -gravity West -annotate +505+20 'Chess diagram editor & export' \
-  -font Adwaita-Sans -pointsize 28 -fill '#9aa0ad' \
-  -gravity West -annotate +505+90 'Free · Open-source · Privacy-first' \
+magick -size 1200x630 gradient:'#141419'-'#0d0d10' \
+  \( -size 650x650 radial-gradient:'rgba(161,119,29,0.19)'-'rgba(161,119,29,0)' \) \
+  -geometry -50-10 -composite \
+  \( "$ROOT/public/knight.png" -trim +repage -resize x360 \) \
+  -geometry +150+135 -composite \
+  -font "$BOLD_FONT" -pointsize 95 -fill '#f4f3fb' \
+  -draw "text 500,248 'ChessViewer'" \
+  -font "$FONT" -pointsize 34 -fill '#c9a12f' \
+  -draw "text 500,312 'Chess diagram editor and export'" \
+  -pointsize 24 -fill '#b4b3c2' \
+  -draw "text 500,362 'Standard, fairy chess and LaTeX diagrams,' text 500,396 'made in your browser.'" \
+  -stroke '#34333e' -draw 'line 500,446 1060,446' +stroke \
+  -pointsize 22 -fill '#f4f3fb' -draw "text 500,486 'chessvision.org'" \
+  -pointsize 20 -fill '#87869a' -draw "text 852,486 'Free and open source'" \
   -depth 8 -strip "$OUT"
 
-echo "Wrote $OUT"
-magick identify -format '  %wx%h, %B bytes\n' "$OUT"
+magick identify -format '%f: %wx%h, %B bytes\n' "$OUT"

@@ -1,16 +1,25 @@
 import { parseFEN, validateFENDetailed } from '@/shared/utils/fenParser';
 import { isPopeye, parsePopeye, serializePopeye } from '@/shared/utils/popeye';
-import { assertNativePieces, popeyeFenOptions } from './input';
+import { keywordSegments, OPTION_GRAMMAR } from '@/shared/utils/popeyeKeywords';
+
 import { PopeyeClient } from './client';
+import { assertNativePieces, popeyeFenOptions } from './input';
 import type { PopeyeMove } from './output';
 import { DEFAULT_ANALYSIS_SETTINGS } from './settings';
+
+const LEGALITY_OPTIONS = new Set([
+  'NoCastling',
+  'EnPassant',
+  'CastlingMutuallyExclusive',
+  'NoWk',
+  'NoBk'
+]);
 
 export interface PreviousMove {
   from: number;
   to: number;
 }
 
-/** A native one-ply search. Search/output options never alter legal move generation. */
 export function buildMoveInput(fen: string, side: 'w' | 'b'): string {
   if (!validateFENDetailed(fen).isValid)
     throw new Error('Enter a valid position first.');
@@ -24,17 +33,10 @@ export function buildMoveInput(fen: string, side: 'w' | 'b'): string {
       keyword,
       value:
         keyword === 'option'
-          ? value
-              .replace(/\bNonTrivial\s+\d+\s+\d+\b/gi, '')
-              .replace(
-                /\b(?:MaxSolutions|MaxTime|Defence|Threat|MaxFlightsquares|StartMoveNumber|UpToMoveNumber|Intelligent|Beep)\s+\d+\b/gi,
-                ''
-              )
-              .replace(
-                /\b(?:Try|TrivialTriesAvoid|SetPlay|WhiteToPlay|Variation|MoveNumbers|NoThreat|NoShortVariations|Duplex|HalfDuplex|PostKeyPlay|Intelligent|StopOnShortSolutions|Beep|Quodlibet)\b/gi,
-                ''
-              )
-              .trim()
+          ? keywordSegments(value, OPTION_GRAMMAR)
+              .filter(({ keyword }) => keyword && LEGALITY_OPTIONS.has(keyword))
+              .flatMap(({ tokens }) => tokens)
+              .join(' ')
           : value
     }))
     .filter(({ value }) => value.length > 0);

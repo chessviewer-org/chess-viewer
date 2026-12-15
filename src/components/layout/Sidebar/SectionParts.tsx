@@ -1,5 +1,7 @@
 import { type ReactNode, useState } from 'react';
+
 import { ChevronDown, type LucideIcon } from '@/assets/icons';
+
 import styles from './styles/section-parts.module.scss';
 
 export function SectionHeading({
@@ -34,10 +36,6 @@ export function InfoCard({
       <div className={styles['infoCardBody']}>{children}</div>
     </section>
   );
-}
-
-export function Callout({ children }: { children: ReactNode }) {
-  return <section className={styles['callout']}>{children}</section>;
 }
 
 export function FactRow({
@@ -86,7 +84,7 @@ export function ExternalLinkButton({
       rel="noopener noreferrer"
       className={`${styles['btn']} ${variantClass} ${className}`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className={styles['btnIcon']} aria-hidden="true" />
       {children}
     </a>
   );
@@ -113,7 +111,7 @@ export function MailButton({
       href={href}
       className={`${styles['btn']} ${styles['btnNeutral']} ${className}`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className={styles['btnIcon']} aria-hidden="true" />
       {children}
     </a>
   );

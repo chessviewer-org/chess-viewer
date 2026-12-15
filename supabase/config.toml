@@ -2,7 +2,7 @@ project_id = "exhlxcigncuqaichgbmy"
 
 [api]
 port = 54321
-schemas = ["public", "auth"]
+schemas = ["public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 

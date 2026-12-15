@@ -8,52 +8,54 @@
   - changed-files:
       - any-glob-to-any-file:
           - 'src/shared/utils/fenParser.ts'
-          - 'src/shared/utils/fenParser.test.ts'
+          - 'src/shared/utils/popeye*.ts'
           - 'src/components/features/Fen/**'
-          - 'src/components/features/FenToolbar/**'
+          - 'tests/fenParsing.test.ts'
+          - 'tests/fairyFen.test.ts'
+          - 'tests/popeye*.test.ts'
 
 'area: export':
   - changed-files:
       - any-glob-to-any-file:
           - 'src/shared/utils/canvas*.ts'
           - 'src/shared/utils/svgExporter.ts'
-          - 'src/shared/utils/svgPieceLoader.ts'
-          - 'src/shared/utils/workerRasterExport.ts'
-          - 'src/shared/utils/exportRaster.ts'
+          - 'src/shared/utils/pieceSvg.ts'
+          - 'src/shared/utils/export*.ts'
           - 'src/shared/utils/imageOptimizer.ts'
-          - 'src/shared/utils/exportState.ts'
-          - 'src/shared/utils/dpiEncoder.ts'
-          - 'src/shared/utils/archiveManager.ts'
-          - 'src/shared/workers/**'
+          - 'src/shared/utils/saveBlob.ts'
+          - 'src/shared/utils/saveToFolder.ts'
+          - 'src/shared/utils/zipFiles.ts'
+          - 'src/pages/ExportPage/**'
           - 'src/pages/AdvancedFENInputPage/**'
           - 'src/components/features/Export/**'
 
 'area: auth':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/features/auth/**'
+          - 'src/auth/**'
           - 'supabase/**'
+          - 'cloudflare/**'
 
 'area: history':
   - changed-files:
       - any-glob-to-any-file:
           - 'src/pages/FENHistoryPage/**'
+          - 'src/components/features/History/**'
           - 'src/shared/hooks/useFENHistory*'
-          - 'src/shared/utils/historyUtils.ts'
+          - 'src/shared/utils/history*.ts'
+          - 'src/shared/utils/cloudSync.ts'
 
 'area: ui':
   - changed-files:
       - any-glob-to-any-file:
           - 'src/components/layout/**'
           - 'src/shared/ui/**'
-          - 'src/contexts/ThemeSettingsContext.tsx'
-          - 'src/pages/settings/**'
-          - 'src/index.css'
+          - 'src/styles/**'
 
 'area: settings':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/pages/settings/**'
+          - 'src/pages/SettingsPage/**'
 
 dependencies:
   - changed-files:

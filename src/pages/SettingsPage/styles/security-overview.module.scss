@@ -1,0 +1,51 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.grid {
+  display: grid;
+  gap: space(3);
+
+  @include viewport-up($bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: space(3);
+  padding: space(4);
+  @include elevated-panel;
+}
+
+.icon {
+  @include size(space(6));
+  flex-shrink: 0;
+  color: color(text-muted);
+}
+
+.iconActive {
+  color: color(success);
+}
+
+.text {
+  min-width: 0;
+}
+
+.label {
+  @include text(xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(text-secondary);
+}
+
+.value {
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+}
+
+.valueTruncated {
+  @include truncate;
+}

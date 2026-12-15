@@ -103,7 +103,7 @@ local development measurements, not browser runtime timings.
 - Selecting a LaTeX diagram does not regenerate document markup. Swipe coordinates
   use a ref instead of rendering twice for each gesture.
 - No active service worker or Workbox precache remains. `public/sw.js` retires
-  legacy workers; the inline boot script `src/boot/retire-service-worker.js`
+  legacy workers; the inline boot script `src/app/boot/retire-service-worker.js`
   unregisters old registrations without reloading an active editor or racing
   cache deletions in the page.
 - The shell and navbar retain their viewport width when a menu locks scrolling,
@@ -111,7 +111,7 @@ local development measurements, not browser runtime timings.
 
 ### Toolchain
 
-Preact 11.0.2, Vite 8.3.5, Tailwind 4.3.3, wouter 3.13.0, pnpm 12.15.0,
+Preact 11.0.2, Vite 8.3.5, wouter 3.13.0, pnpm 12.15.0,
 Puppeteer 25.16.0, PostCSS 8.5.31, and the other compatible direct tools were
 updated. pnpm settings now live in `pnpm-workspace.yaml`; clean frozen-lockfile
 installation passes its supply-chain checks. The recently published Preact

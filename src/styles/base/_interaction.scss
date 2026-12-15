@@ -1,0 +1,38 @@
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+[role='grid'],
+[role='grid'] [role='gridcell'],
+[role='grid'] [role='gridcell'] * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
+
+*:not(input):not(textarea):not(select):not([role='combobox']):not(
+    [role='listbox']
+  ):focus,
+*:not(input):not(textarea):not(select):not([role='combobox']):not(
+    [role='listbox']
+  ):focus-visible {
+  box-shadow: none !important;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  box-shadow: 0 0 0 1px var(--color-focus-ring);
+  border-color: var(--color-focus-ring) !important;
+}

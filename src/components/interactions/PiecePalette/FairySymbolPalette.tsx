@@ -1,83 +1,60 @@
-import { memo, useId } from 'react';
-import { ArrowLeft, ArrowUp } from '@/assets/icons';
+import { memo, useId, useState } from 'react';
+
+import { ChevronDown } from '@/assets/icons';
+import { FairyCatalogue } from '@/components/interactions/FairySetup/FairyCatalogue';
+import { Segmented } from '@/components/interactions/FairySetup/Segmented';
+import styles from '@/components/interactions/FairySetup/styles/fairy-catalogue.module.scss';
 import {
   FAIRY_ROTATIONS,
   type FairyColor,
-  type FairyPieceType,
   type FairyRotation
-} from '@constants/fairyPieces';
-import type { BoardCell } from '@app-types';
-import { cellName, parseCellCode, symbolCell } from '@/shared/utils/boardCells';
+} from '@/shared/constants/fairyPieces';
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
+import { usePagination } from '@/shared/hooks/usePagination';
+import { usePieceImages } from '@/shared/hooks/usePieceImages';
+import { useVisited } from '@/shared/hooks/useVisited';
+import type { BoardCell } from '@/shared/types';
+import { parseCellCode, symbolCell } from '@/shared/utils/boardCells';
 import { parseNamedCell } from '@/shared/utils/fairyCells';
 import { getPieceKey } from '@/shared/utils/pieceUtils';
-import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
-import { usePieceImages } from '@/shared/hooks/usePieceImages';
-import { FairyCatalogue } from '../FairySetup/FairyCatalogue';
-import { Segmented } from '../FairySetup/Segmented';
-import { PiecePalette, type PaletteGroup } from './PiecePalette';
-import styles from '../FairySetup/styles/fairy-catalogue.module.scss';
-import palette from './styles/fairy-palette.module.scss';
 
-interface FairySymbolPaletteProps {
+import {
+  asColor,
+  COLOR_OPTIONS,
+  entry,
+  MARKERS,
+  type PaletteTab,
+  pieceGroups
+} from './fairyPaletteModel';
+import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';
+import { PaletteTabs } from './PaletteTabs';
+import type { PaletteGroup } from './PiecePalette';
+import palette from './styles/fairy-palette.module.scss';
+import { SymbolPages } from './SymbolPages';
+
+export interface FairySymbolPaletteProps {
   pieceStyle: string;
   selectedPiece: BoardCell | null;
   onSelect: (piece: BoardCell) => void;
   onKeyboardPick: (piece: BoardCell) => void;
 }
 
-const PIECES: readonly FairyPieceType[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
-const MARKERS: readonly FairyPieceType[] = ['C', 'X', 'S', 'T'];
-const COLORS: readonly { color: FairyColor; label: string }[] = [
-  { color: 'w', label: 'White' },
-  { color: 'b', label: 'Black' },
-  { color: 'n', label: 'Neutral' }
-];
-const COLOR_OPTIONS = COLORS.map(({ color, label }) => ({
-  value: color,
-  label
-}));
-const TABS = [
-  { id: 'symbols', label: 'Symbols' },
-  { id: 'named', label: 'Named pieces' }
-] as const;
-type PaletteTab = (typeof TABS)[number]['id'];
-const ROTATION_LABELS: Record<FairyRotation, string> = {
-  0: 'Up, upright (0°)',
-  90: 'Right, clockwise (90°)',
-  180: 'Down, upside down (180°)',
-  270: 'Left, clockwise (270°)'
-};
-const ROTATION_OPTIONS = FAIRY_ROTATIONS.map((value) => ({
-  value: String(value) as `${FairyRotation}`,
-  label: <ArrowUp className={styles.orientationArrow} data-rotation={value} />,
-  title: ROTATION_LABELS[value],
-  ariaLabel: ROTATION_LABELS[value]
-}));
-
-function entry(
-  color: FairyColor,
-  type: FairyPieceType,
-  rotation: FairyRotation
-) {
-  const piece = symbolCell(color, type, rotation);
-  return { piece, name: cellName(piece) };
-}
-
-const asColor = (value: unknown): FairyColor =>
-  value === 'b' || value === 'n' ? value : 'w';
-
-const DOTS: Record<FairyColor, string> = {
+const swatches = {
   w: palette.dotWhite,
   b: palette.dotBlack,
   n: palette.dotNeutral
 };
-
-function pieceGroups(rotation: FairyRotation): PaletteGroup[] {
-  return COLORS.map(({ color, label }) => ({
-    label,
-    entries: PIECES.map((type) => entry(color, type, rotation))
-  }));
-}
+const colorOptions = COLOR_OPTIONS.map(({ value, label }) => ({
+  value,
+  label: (
+    <span
+      className={`${palette.colorSwatch} ${swatches[value]}`}
+      aria-hidden="true"
+    />
+  ),
+  ariaLabel: label,
+  title: label
+}));
 
 export const FairySymbolPalette = memo(function FairySymbolPalette({
   pieceStyle,
@@ -86,6 +63,7 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
   onKeyboardPick
 }: FairySymbolPaletteProps) {
   const id = useId();
+  const pager = usePagination(4, 2);
   const [storedTab, setTab] = useLocalStorage<string>(
     'fairy-palette-tab',
     'symbols'
@@ -103,156 +81,170 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
     'w'
   );
   const tab: PaletteTab = storedTab === 'named' ? 'named' : 'symbols';
+  const visited = useVisited(tab);
   const rotation =
     FAIRY_ROTATIONS.find((value) => value === storedRotation) ?? 0;
   const markerColor = asColor(storedMarkerColor);
   const namedColor = asColor(storedNamedColor);
-  const groups: PaletteGroup[] = [
-    ...pieceGroups(rotation),
-    {
-      label: 'Markers',
-      entries: MARKERS.map((type) => entry(markerColor, type, rotation)),
-      trail: (
-        <>
-          <span className={palette.markerArrow} aria-hidden="true">
-            <ArrowLeft className={palette.markerArrowIcon} />
-          </span>
-          <div
-            role="group"
-            aria-label="Marker colour"
-            className={palette.markerColors}
-          >
-            {COLORS.map(({ color, label }) => (
-              <button
-                key={color}
-                type="button"
-                title={`${label} markers`}
-                aria-label={`${label} markers`}
-                aria-pressed={markerColor === color}
-                onClick={() => restyle(color, rotation)}
-                className={palette.markerDot}
-              >
-                <span className={`${palette.dot} ${DOTS[color]}`} />
-              </button>
-            ))}
-          </div>
-        </>
-      )
+
+  const keyboardPick = (piece: BoardCell) => {
+    const code = parseCellCode(getPieceKey(piece) ?? '');
+    if (code) {
+      pager.goTo(code.color === 'n' || MARKERS.includes(code.type) ? 1 : 0);
+      setRotation(code.rotation);
+      setMarkerColor(code.color);
+      setNamedColor(code.color);
     }
-  ];
-  const visibleBoard = groups.map(({ entries }) =>
-    entries.map(({ piece }) => piece)
-  );
-  const { pieceImages, error } = usePieceImages(pieceStyle, {
-    board: visibleBoard
+    onKeyboardPick(piece);
+  };
+  const namedKeyboardPick = usePaletteKeyboard({
+    selected: selectedPiece,
+    fairy: true,
+    enabled: tab === 'named',
+    onPick: keyboardPick
   });
+
   function restyle(nextMarkerColor: FairyColor, nextRotation: FairyRotation) {
     setMarkerColor(nextMarkerColor);
     setRotation(nextRotation);
     if (!selectedPiece || parseNamedCell(selectedPiece)) return;
     const code = parseCellCode(getPieceKey(selectedPiece) ?? '');
     if (!code) return;
-    const marker = MARKERS.includes(code.type);
     const next = symbolCell(
-      marker ? nextMarkerColor : code.color,
+      MARKERS.includes(code.type) ? nextMarkerColor : code.color,
       code.type,
       nextRotation
     );
     if (next !== selectedPiece) onSelect(next);
   }
 
+  const groups: PaletteGroup[] = [
+    ...pieceGroups(rotation),
+    {
+      label: 'Markers',
+      entries: MARKERS.map((type) => entry(markerColor, type, rotation))
+    }
+  ];
+  const { pieceImages, error } = usePieceImages(pieceStyle, {
+    board: groups.map(({ entries }) => entries.map(({ piece }) => piece))
+  });
+  const named = tab === 'named';
+  const [rotationDraft, setRotationDraft] = useState<string | null>(null);
+  const rotationIndex = FAIRY_ROTATIONS.indexOf(rotation);
+
   return (
     <div
-      className={tab === 'named' ? styles.named : palette.root}
-      onClick={(event) => event.stopPropagation()}
+      className={palette.root}
+      data-keep-selection=""
+      data-named-palette={named || undefined}
     >
-      <div className={tab === 'named' ? styles.namedLayout : undefined}>
-        <div className={tab === 'named' ? palette.contents : palette.header}>
-          <div
-            role="tablist"
-            aria-label="Fairy pieces"
-            className={`${palette.tablist} ${tab === 'named' ? styles.tabs : ''}`}
-          >
-            {TABS.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                id={`${id}-${item.id}-tab`}
-                aria-controls={`${id}-${item.id}-panel`}
-                aria-selected={tab === item.id}
-                tabIndex={tab === item.id ? 0 : -1}
-                className={palette.tab}
-                onClick={() => setTab(item.id)}
-                onKeyDown={(event) => {
-                  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')
-                    return;
-                  event.preventDefault();
-                  const next = TABS[(index + 1) % TABS.length];
-                  if (!next) return;
-                  setTab(next.id);
-                  document.getElementById(`${id}-${next.id}-tab`)?.focus();
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
+      <div className={palette.header}>
+        <PaletteTabs id={id} active={tab} onSelect={setTab} />
+        {named ? (
+          <Segmented
+            label="Named piece colour"
+            value={namedColor}
+            options={colorOptions}
+            onChange={setNamedColor}
+          />
+        ) : (
+          <div className={palette.rotation}>
+            <input
+              aria-label="Rotation in degrees"
+              type="number"
+              min={FAIRY_ROTATIONS[0]}
+              max={FAIRY_ROTATIONS.at(-1)}
+              step={FAIRY_ROTATIONS[1]}
+              value={rotationDraft ?? rotation}
+              onInput={(event) => {
+                const { value, valueAsNumber } = event.currentTarget;
+                const next = FAIRY_ROTATIONS.find(
+                  (angle) => angle === valueAsNumber
+                );
+                setRotationDraft(next === undefined ? value : null);
+                if (next !== undefined) restyle(markerColor, next);
+              }}
+              onBlur={(event) => {
+                const { valueAsNumber } = event.currentTarget;
+                setRotationDraft(null);
+                if (!Number.isFinite(valueAsNumber)) return;
+                const step = 360 / FAIRY_ROTATIONS.length;
+                const snapped = FAIRY_ROTATIONS.find(
+                  (angle) =>
+                    angle ===
+                    (((Math.round(valueAsNumber / step) * step) % 360) + 360) %
+                      360
+                );
+                if (snapped !== undefined && snapped !== rotation)
+                  restyle(markerColor, snapped);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+              }}
+            />
+            <span aria-hidden="true">°</span>
+            <div className={palette.rotationSteps}>
+              {[1, -1].map((direction) => {
+                const next = FAIRY_ROTATIONS[rotationIndex + direction];
+                return (
+                  <button
+                    key={direction}
+                    type="button"
+                    aria-label={
+                      direction === 1
+                        ? 'Increase rotation'
+                        : 'Decrease rotation'
+                    }
+                    disabled={next === undefined}
+                    onClick={() => {
+                      setRotationDraft(null);
+                      if (next !== undefined) restyle(markerColor, next);
+                    }}
+                  >
+                    <ChevronDown aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          {tab === 'symbols' ? (
-            <Segmented
-              label="Rotation, clockwise"
-              value={String(rotation) as `${FairyRotation}`}
-              options={ROTATION_OPTIONS}
-              onChange={(value) =>
-                restyle(markerColor, Number(value) as FairyRotation)
-              }
-              className={styles.orientation}
-            />
-          ) : (
-            <Segmented
-              label="Named piece colour"
-              value={namedColor}
-              options={COLOR_OPTIONS}
-              onChange={setNamedColor}
-              className={styles.colour}
-            />
-          )}
-        </div>
-        <div
-          role="tabpanel"
-          id={`${id}-symbols-panel`}
-          aria-labelledby={`${id}-symbols-tab`}
-          hidden={tab !== 'symbols'}
-        >
-          <PiecePalette
-            adaptive
-            pairedGroups
-            pieceImages={pieceImages}
-            groups={groups}
-            selectedPiece={selectedPiece}
-            onSelect={onSelect}
-            onKeyboardPick={onKeyboardPick}
+        )}
+      </div>
+      <SymbolPages
+        id={id}
+        hidden={named}
+        pager={pager}
+        groups={groups}
+        markerControls={
+          <Segmented
+            label="Marker colour"
+            value={markerColor}
+            options={colorOptions}
+            onChange={(color) => restyle(color, rotation)}
           />
-          {error && (
-            <p role="alert" className={palette.error}>
-              {error}. Reload to try again.
-            </p>
-          )}
-        </div>
-        <div
-          role="tabpanel"
-          id={`${id}-named-panel`}
-          aria-labelledby={`${id}-named-tab`}
-          hidden={tab !== 'named'}
-          className={tab === 'named' ? palette.contents : undefined}
-        >
-          <FairyCatalogue
-            color={namedColor}
-            selectedPiece={selectedPiece}
-            onSelect={onSelect}
-            onKeyboardPick={onKeyboardPick}
-          />
-        </div>
+        }
+        error={error}
+        pieceImages={pieceImages}
+        selectedPiece={selectedPiece}
+        onSelect={onSelect}
+        onKeyboardPick={keyboardPick}
+      />
+      <div
+        role="tabpanel"
+        id={`${id}-named-panel`}
+        aria-labelledby={`${id}-named-tab`}
+        hidden={!named}
+        className={palette.namedPanel}
+      >
+        {visited('named') && (
+          <div className={styles.namedLayout}>
+            <FairyCatalogue
+              color={namedColor}
+              selectedPiece={selectedPiece}
+              onSelect={onSelect}
+              onKeyboardPick={namedKeyboardPick}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

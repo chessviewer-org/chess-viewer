@@ -1,0 +1,60 @@
+@use '@/styles/abstracts' as *;
+
+.btnPrimary,
+.btnSecondary,
+.btnDanger {
+  @include transition;
+  min-height: space(10);
+  padding-block: space(2);
+  padding-inline: space(4);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 600;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.btnPrimary {
+  background-color: color(accent);
+  color: color(bg);
+  box-shadow: shadow(md);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: alpha(accent, 90%);
+    box-shadow: shadow(lg);
+  }
+}
+
+.btnSecondary {
+  color: color(text-secondary);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.btnDanger {
+  background-color: color(error);
+  color: #fff;
+  box-shadow: shadow(md);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px color(error);
+  }
+
+  @include hover {
+    background-color: alpha(error, 90%);
+    box-shadow: shadow(lg);
+  }
+}

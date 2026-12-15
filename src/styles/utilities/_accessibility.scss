@@ -1,0 +1,7 @@
+@use '@/styles/abstracts' as *;
+
+@layer utilities {
+  .sr-only {
+    @include visually-hidden;
+  }
+}

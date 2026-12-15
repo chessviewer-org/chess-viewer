@@ -1,21 +1,17 @@
-import { logger } from '@utils/logger';
-import { supabase } from '../core/Supabase';
+import { supabase } from '@/auth/core/Supabase';
+import { logger } from '@/shared/utils/logger';
 
 // Types
 export type SyncSetResult = 'ok' | 'too-large' | 'skipped' | 'error';
 
 // Constants
-export const SAFE_SYNC_PLAINTEXT_BUDGET = 7_000;
-
-const MAX_VALUE_LENGTH = 10_000;
+// Keep this in sync with public.user_data's value-length constraint.
+export const MAX_SYNC_VALUE_LENGTH = 1_000_000;
 const TABLE_MISSING_ERROR = '42P01';
 
 // Helpers
 async function getUserId(): Promise<string | null> {
-  const {
-    data: { session }
-  } = await supabase.auth.getSession();
-  return session?.user?.id ?? null;
+  return supabase.auth.getVerifiedSession()?.user.id ?? null;
 }
 
 function isTableMissing(code: string | undefined): boolean {
@@ -68,7 +64,7 @@ export const syncStorage = {
     if (!userId) return 'skipped';
     pendingReads.delete(JSON.stringify([userId, key]));
 
-    if (value.length > MAX_VALUE_LENGTH) return 'too-large';
+    if (value.length > MAX_SYNC_VALUE_LENGTH) return 'too-large';
 
     try {
       const { error } = await supabase.from('user_data').upsert(

@@ -1,0 +1,19 @@
+@use '@/styles/abstracts' as *;
+
+@mixin hit-target {
+  @include viewport-down($bp-sm) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+}
+
+@mixin small-text {
+  font-size: max(11px, 0.6286rem);
+
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+}

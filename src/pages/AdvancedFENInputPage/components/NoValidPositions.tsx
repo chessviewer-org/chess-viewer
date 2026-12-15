@@ -1,27 +1,24 @@
 import { Eye } from '@/assets/icons';
+import styles from '@/pages/AdvancedFENInputPage/styles/no-valid-positions.module.scss';
 
 interface NoValidPositionsProps {
   onGoToPositions: () => void;
 }
 
-export default function NoValidPositions({
-  onGoToPositions
-}: NoValidPositionsProps) {
+export function NoValidPositions({ onGoToPositions }: NoValidPositionsProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-surface-elevated flex items-center justify-center mb-4">
-        <Eye className="w-8 h-8 text-text-muted" aria-hidden="true" />
+    <div className={styles['empty']}>
+      <div className={styles['iconBadge']}>
+        <Eye className={styles['icon']} aria-hidden="true" />
       </div>
-      <p className="text-text-secondary font-medium mb-1">
-        No valid positions to preview
-      </p>
-      <p className="text-text-muted text-sm">
+      <p className={styles['title']}>No valid positions to preview</p>
+      <p className={styles['hint']}>
         Add valid FEN positions in the Positions tab
       </p>
       <button
         type="button"
         onClick={onGoToPositions}
-        className="mt-6 px-4 py-2 bg-accent/10 hover:bg-accent/20 text-accent rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className={styles['action']}
       >
         Go to Positions
       </button>

@@ -1,0 +1,89 @@
+@use '@/pages/LatexPage/styles/controls';
+
+.listHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-block: 1px solid var(--color-border);
+  padding: 0.625rem var(--navigator-inset);
+  color: var(--color-text-muted);
+  background: var(--color-surface-elevated);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+
+  > :first-child {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+}
+
+.listArea {
+  max-height: clamp(
+    14rem,
+    calc(100dvh - var(--navbar-height) - 21rem),
+    38.75rem
+  );
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.listFooter {
+  border-top: 1px solid var(--color-border);
+  padding: 0.375rem var(--navigator-inset);
+}
+
+.empty {
+  display: flex;
+  min-height: 14rem;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  color: var(--color-text-muted);
+  text-align: center;
+
+  > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  > span {
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  button {
+    @include controls.button;
+
+    margin-top: 0.25rem;
+    color: var(--color-text-primary);
+    background: var(--color-surface-elevated);
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:active {
+      background: var(--color-surface);
+    }
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

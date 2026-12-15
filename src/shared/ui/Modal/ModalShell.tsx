@@ -1,17 +1,18 @@
-import React, { memo, useRef } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 
 import { LucideIcon, X } from '@/assets/icons';
-
 import { useFocusTrap, useScrollLock } from '@/shared/hooks/useDOM';
+
+import styles from './styles/modal.module.scss';
 
 interface ModalShellProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
   icon?: LucideIcon;
-  iconColor?: string;
+  iconTone?: 'accent' | 'muted';
   children: React.ReactNode;
-  maxWidth?: string;
+  size?: 'md' | 'lg';
   showCloseButton?: boolean;
   disableBackdropClick?: boolean;
 }
@@ -22,22 +23,40 @@ const ModalShell = memo(
     onClose,
     title,
     icon: Icon,
-    iconColor = 'text-accent',
+    iconTone = 'accent',
     children,
-    maxWidth = 'max-w-lg',
+    size = 'lg',
     showCloseButton = true,
     disableBackdropClick = false
   }: ModalShellProps) => {
     const dialogRef = useRef<HTMLDivElement>(null);
     useFocusTrap(dialogRef, isOpen);
     useScrollLock(isOpen);
+    useEffect(() => {
+      const dialog = dialogRef.current;
+      if (!isOpen || disableBackdropClick || !dialog) return;
+      const closeOnEscape = (event: KeyboardEvent) => {
+        if (
+          event.key !== 'Escape' ||
+          event.isComposing ||
+          event.defaultPrevented
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      };
+      dialog.addEventListener('keydown', closeOnEscape);
+      return () => dialog.removeEventListener('keydown', closeOnEscape);
+    }, [isOpen, disableBackdropClick, onClose]);
 
     if (!isOpen) return null;
 
     return (
-      <div className="fixed inset-0 z-90 h-dvh flex items-center justify-center p-4">
+      <div className={styles['overlay']}>
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          role="presentation"
+          className={styles['backdrop']}
           onClick={disableBackdropClick ? undefined : onClose}
         />
         <div
@@ -45,20 +64,18 @@ const ModalShell = memo(
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-shell-title"
-          className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden`}
+          tabIndex={-1}
+          className={`${styles['dialog']} ${size === 'md' ? styles['dialogNarrow'] : ''}`}
         >
-          <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-border shrink-0">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className={styles['header']}>
+            <div className={styles['heading']}>
               {Icon && (
                 <Icon
-                  className={`w-5 h-5 shrink-0 ${iconColor}`}
+                  className={`${styles['headingIcon']} ${iconTone === 'muted' ? styles['headingIconMuted'] : ''}`}
                   aria-hidden="true"
                 />
               )}
-              <h3
-                id="modal-shell-title"
-                className="text-base sm:text-lg font-bold text-text-primary truncate"
-              >
+              <h3 id="modal-shell-title" className={styles['title']}>
                 {title}
               </h3>
             </div>
@@ -67,13 +84,13 @@ const ModalShell = memo(
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-2 -mr-1 min-h-11 min-w-11 flex items-center justify-center hover:bg-surface-hover rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className={styles['closeButton']}
               >
-                <X className="w-5 h-5 text-text-muted" aria-hidden="true" />
+                <X className={styles['closeIconMuted']} aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="p-4 sm:p-6 overflow-y-auto min-h-0">{children}</div>
+          <div className={styles['body']}>{children}</div>
         </div>
       </div>
     );

@@ -1,0 +1,59 @@
+name: Container
+
+on:
+  push:
+    branches: [master]
+    paths: &container-paths
+      - 'infra/**'
+      - '.dockerignore'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/container.yml'
+  pull_request:
+    branches: [master, develop]
+    paths: *container-paths
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build & smoke-test image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build production image
+        run: docker build --file infra/Dockerfile --target production --tag chess-viewer:ci .
+
+      - name: Start hardened container
+        run: >-
+          docker run --detach --name chess-viewer-ci
+          --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,size=16m
+          --cap-drop ALL --security-opt no-new-privileges
+          --publish 127.0.0.1:8080:8080 chess-viewer:ci
+
+      - name: Wait for health
+        run: |
+          for attempt in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' chess-viewer-ci)"
+            [ "$status" = healthy ] && exit 0
+            [ "$(docker inspect --format '{{.State.Running}}' chess-viewer-ci)" = true ] || break
+            sleep 2
+          done
+          docker logs chess-viewer-ci
+          exit 1
+
+      - name: Smoke test
+        run: infra/smoke-test.sh http://127.0.0.1:8080
+
+      - name: Container logs
+        if: always()
+        run: docker logs chess-viewer-ci

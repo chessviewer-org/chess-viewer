@@ -1,69 +1,68 @@
 import React, { useCallback } from 'react';
-
 import { useLocation } from 'wouter';
 
-import { ExportProgress } from '@/components/features/Export/ExportProgress';
 import { FenToolbar } from '@/components/features/Fen/components/FenToolbar';
 import { ChessEditor } from '@/components/interactions/Editor/components/ChessEditor';
+import type { FairySymbolPaletteProps } from '@/components/interactions/PiecePalette/FairySymbolPalette';
+import { saveExportPageConfig } from '@/pages/ExportPage/utils/exportConfig';
+import type { useHome } from '@/pages/HomePage/hooks/useHome';
 import {
   getRouteSeo,
   HOME_FAQ_SCHEMA,
   SOFTWARE_APP_SCHEMA,
   WEBSITE_SCHEMA
-} from '@constants';
-
+} from '@/shared/constants';
 import { NotificationContainer } from '@/shared/ui/NotificationContainer';
 import { Seo } from '@/shared/ui/Seo';
-import { isFairyFEN, validateFENDetailed } from '@utils/fenParser';
-import type { useHome } from '@/pages/HomePage/hooks/useHome';
+import { isFairyFEN, validateFENDetailed } from '@/shared/utils/fenParser';
+
+import styles from './styles/workspace.module.scss';
 
 interface DiagramWorkspaceProps {
+  fairyPalette?: React.ComponentType<FairySymbolPaletteProps>;
   home: ReturnType<typeof useHome>;
   variant?: 'standard' | 'fairy';
   header?: React.ReactNode;
   children?: React.ReactNode;
+  active?: boolean;
+  editorHidden?: boolean;
 }
 
-const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
+export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
   home,
+  fairyPalette,
   variant = 'standard',
   header,
-  children
+  children,
+  active = true,
+  editorHidden = false
 }) => {
   const isFairyPage = variant === 'fairy';
   const [, setLocation] = useLocation();
 
   const handleDownloadClick = useCallback(() => {
-    sessionStorage.setItem(
-      'cv_export_config',
-      JSON.stringify({
-        fen: home.fen,
-        pieceStyle: home.pieceStyle,
-        showCoords: home.showCoords,
-        showCoordinateBorder: home.showCoordinateBorder,
-        showThinFrame: home.showThinFrame,
-        lightSquare: home.lightSquare,
-        darkSquare: home.darkSquare,
-        exportQuality: home.exportQuality,
-        boardSize: home.boardSize,
-        flipped: home.flipped,
-        fileName: home.fileName
-      })
-    );
-    setLocation('/export');
+    saveExportPageConfig({
+      fen: home.fen,
+      pieceStyle: home.pieceStyle,
+      showCoords: true,
+      showCoordinateBorder: true,
+      showThinFrame: true,
+      lightSquare: home.lightSquare,
+      darkSquare: home.darkSquare,
+      exportQuality: home.exportQuality,
+      boardSize: home.boardSize,
+      flipped: home.flipped,
+      fileName: home.fileName
+    });
   }, [
     home.fen,
     home.pieceStyle,
-    home.showCoords,
-    home.showCoordinateBorder,
-    home.showThinFrame,
     home.lightSquare,
     home.darkSquare,
     home.exportQuality,
     home.boardSize,
     home.flipped,
-    home.fileName,
-    setLocation
+    home.fileName
   ]);
 
   const { setFen } = home;
@@ -90,39 +89,35 @@ const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
             : [WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA, HOME_FAQ_SCHEMA]
         }
       />
-      <h1 className="sr-only">
-        {isFairyPage
-          ? 'Fairy Chess Diagram Editor'
-          : 'Free Chess Diagram Generator — FEN to PNG, JPEG & SVG'}
-      </h1>
+      {!header && (
+        <h1 className={styles.pageTitle}>
+          {isFairyPage
+            ? 'Fairy Chess Diagram Editor'
+            : 'Free Chess Diagram Generator — FEN to PNG, JPEG & SVG'}
+        </h1>
+      )}
       <div
-        className={`page-container w-full bg-bg py-2 overflow-x-clip flex-1 flex flex-col ${isFairyPage ? '' : 'home-workspace'}`}
+        className={`page-container ${styles.workspace} ${isFairyPage ? '' : styles.homeWorkspace}`}
       >
-        <div className="flex flex-col shrink-0 gap-fluid-xs md:gap-3 pt-1.5 md:pt-0">
+        <div className={styles.content}>
           {header}
-          <div className="min-w-0">
+          <div className={styles.fenToolbar} hidden={editorHidden}>
             <FenToolbar
               fen={home.fen}
               setFen={handleFenInput}
-              addToFavoritesRef={home.addToFavoritesRef}
-              onFavoriteStatusChange={home.setIsFavorite}
               saveManualFen={home.saveManualFen}
-              saveExportFen={home.saveExportFen}
-              addCurrentToFavorites={home.addCurrentToFavorites}
               onNotification={home.handleNotification}
             />
           </div>
-          <div className="w-full">
-            <div className="workspace-container bg-surface border border-border/40 rounded-xl p-fluid-xs sm:p-fluid-sm overflow-x-hidden">
+          <div className={styles.editorArea} hidden={editorHidden}>
+            <div className={styles.editorSurface}>
               <ChessEditor
+                fairyPalette={fairyPalette}
                 variant={variant}
+                workspaceActive={active}
                 fen={home.fen}
                 onFenChange={home.handleEditorFenChange}
                 pieceStyle={home.pieceStyle}
-                showCoords={home.showCoords}
-                setShowCoords={home.setShowCoords}
-                showThinFrame={home.showThinFrame}
-                setShowThinFrame={home.setShowThinFrame}
                 lightSquare={home.lightSquare}
                 darkSquare={home.darkSquare}
                 flipped={home.flipped}
@@ -130,7 +125,6 @@ const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
                 onNotify={home.handleNotification}
                 onDownload={handleDownloadClick}
                 onCopyImage={home.handleCopyImage}
-                onPieceImagesChange={home.handlePieceImagesChange}
               />
             </div>
           </div>
@@ -141,24 +135,7 @@ const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
           notifications={home.notifications}
           onRemove={home.removeNotification}
         />
-
-        {home.exportState.showProgress && (
-          <ExportProgress
-            isExporting={home.exportState.isExporting}
-            progress={home.exportState.exportProgress}
-            currentFormat={home.exportState.currentFormat || ''}
-            config={home.getExportConfig()}
-            isPaused={home.exportState.isPaused}
-            actualBytes={home.exportState.actualBytes}
-            onClose={home.toggleProgress}
-            onPause={home.handlePause}
-            onResume={home.handleResume}
-            onCancel={home.handleCancelExport}
-          />
-        )}
       </div>
     </>
   );
 };
-
-export default DiagramWorkspace;

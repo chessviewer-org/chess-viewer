@@ -1,5 +1,6 @@
 import React, { memo, useId } from 'react';
-import styles from '../styles/ui.module.scss';
+
+import styles from './styles/checkbox.module.scss';
 
 interface CheckboxProps {
   checked: boolean;
@@ -8,6 +9,7 @@ interface CheckboxProps {
   className?: string;
   id?: string;
   disabled?: boolean;
+  'aria-describedby'?: string;
 }
 
 const Checkbox = memo(function Checkbox({
@@ -16,14 +18,15 @@ const Checkbox = memo(function Checkbox({
   label,
   className = '',
   id: providedId,
-  disabled = false
+  disabled = false,
+  'aria-describedby': describedBy
 }: CheckboxProps) {
   const generatedId = useId();
   const checkboxId = providedId || generatedId;
   return (
     <label
       htmlFor={checkboxId}
-      className={`group ${styles['checkboxLabel']} ${disabled ? styles['checkboxLabelDisabled'] : ''} ${className}`}
+      className={`${styles['checkboxLabel']} ${disabled ? styles['checkboxLabelDisabled'] : ''} ${className}`}
     >
       <input
         id={checkboxId}
@@ -31,6 +34,7 @@ const Checkbox = memo(function Checkbox({
         checked={checked}
         onChange={onChange}
         disabled={disabled}
+        aria-describedby={describedBy}
         className={styles['checkboxInput']}
       />
       <span className={styles['checkboxText']}>{label}</span>

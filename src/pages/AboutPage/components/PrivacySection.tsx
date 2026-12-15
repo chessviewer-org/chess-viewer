@@ -1,39 +1,39 @@
 import { Shield } from '@/assets/icons';
-
-import { CONTACT_EMAIL } from '../utils/aboutConstants';
 import {
   InfoCard,
   Lead,
   SectionHeading
 } from '@/components/layout/Sidebar/SectionParts';
+import styles from '@/pages/AboutPage/styles/about.module.scss';
+import { CONTACT_EMAIL } from '@/shared/constants/projectLinks';
 
-export default function PrivacySection() {
+export function PrivacySection() {
   return (
-    <div className="space-y-8 stagger-children">
-      <div className="space-y-3">
+    <div className={styles.section}>
+      <div className={styles.intro}>
         <SectionHeading icon={Shield} title="Privacy" />
         <Lead>
           ChessViewer is built on a simple, transparent idea: your personal
           information and what you do here is absolutely none of our business.
           Everything happens right in your browser. There are no ads, no
-          tracking cookies and no advertising pixels on the site. If you never
-          sign up for an account, not a single scrap of data about the positions
-          you build ever leaves your device.
+          tracking cookies and no advertising pixels on the site. Without an
+          account, the positions you build stay on your device — the only
+          exception is a database search you start yourself.
         </Lead>
       </div>
 
       <InfoCard title="What stays on your device (local)?">
         <p>
-          The positions you build, your FEN history, your favorites, the board
-          colors you pick, and all your style settings are stored entirely in
-          your browser&apos;s local storage. When you change something on the
-          board or export an image, that happens using your own computer&apos;s
-          memory and processor. No image or data gets sent to an outside server
-          to be rendered.
+          The positions you build, your move trees, favorites, board colors and
+          style settings are stored in your browser&apos;s local storage. Your
+          FEN history and saved engine results are stored in your browser&apos;s
+          IndexedDB. Editing, exporting and computer analysis all run on your
+          own device; no image, position or result is sent to an outside server
+          to be rendered or analysed.
         </p>
         <p>
-          In short, as long as you do not create an account, nothing you do ever
-          leaves your browser.
+          In short, as long as you do not create an account or press a database
+          search button, nothing you do leaves your browser.
         </p>
       </InfoCard>
 
@@ -64,14 +64,15 @@ export default function PrivacySection() {
         </p>
         <p>
           When you sign in, your data syncs to the cloud through Supabase. Every
-          table in Supabase is protected by row-level security. That means only
-          you can read your own data — not other users, and not us either. The
-          architecture is built so nobody can reach anyone else&apos;s data.
+          table is protected by row-level security, so other users cannot read
+          or change your data. Like any hosted service, the database itself is
+          run by Supabase and administered by the project.
         </p>
         <p>
           Remember, the copy in your browser is always the primary one. The
-          cloud is just a convenience layered on top. Even if your internet
-          drops, your local data stays intact and you keep working offline.
+          cloud is just a convenience layered on top. If your connection drops
+          while the page is open, your local data stays intact and syncs again
+          later.
         </p>
       </InfoCard>
 
@@ -85,29 +86,35 @@ export default function PrivacySection() {
 
       <InfoCard title="External database searches">
         <p>
-          If you use the &quot;database search&quot; feature on the site, only
-          the FEN code of the position you are looking up gets sent, on your
-          behalf, to external databases like Lichess and ChessDB. The ONLY thing
-          that leaves your device is that short FEN code — not your history, not
-          your account details, nothing else. And this only ever happens when
-          you press the search button yourself. The site never searches those
-          databases on its own in the background.
+          If you press <strong>Search</strong> under the board, the FEN of that
+          standard position is sent to ChessViewer&apos;s search service, which
+          asks Lichess and ChessDB on your behalf. Your history and account
+          details are never included, and fairy positions are never sent. The
+          site never searches on its own in the background.
+        </p>
+        <p>
+          To keep bots out, a search may first ask for a Cloudflare Turnstile
+          check. The service stores your IP address only as a one-way hash,
+          together with your browser&apos;s user agent, to remember that check
+          for 24 hours and to limit the number of requests; unused entries are
+          deleted after 180 days. Search results are cached for 7 days by board
+          position, without any link to you. <strong>Open</strong> on PDB and
+          YACPDB simply opens their site in a new tab.
         </p>
       </InfoCard>
 
       <InfoCard title="Your data, your call">
         <p>
-          You can download a full backup of all your local data from the
-          &quot;Data Management&quot; section in Settings, restore it whenever
-          you want, or wipe it completely with one click. If you want your
-          account and all your cloud data deleted for good, email us at{' '}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="font-semibold text-accent hover:underline"
-          >
+          You can download a backup of your local data from the &quot;Data
+          Management&quot; section in Settings, restore it whenever you want, or
+          wipe it completely with one click. Saved engine results are a cache:
+          they are cleared with your data but not included in the backup. To
+          delete your account and all your cloud data for good, use{' '}
+          <strong>Delete Account</strong> in Settings, or email us at{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.strongLink}>
             {CONTACT_EMAIL}
           </a>{' '}
-          and we will remove everything right away.
+          and we will remove it for you.
         </p>
       </InfoCard>
     </div>

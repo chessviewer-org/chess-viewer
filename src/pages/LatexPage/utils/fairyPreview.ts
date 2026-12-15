@@ -1,25 +1,29 @@
 import {
-  EMPTY_FEN,
   boardOutlineWidth,
-  generateDiagram,
-  getPieceSVG,
-  type DiagramOptions
+  type DiagramOptions,
+  EMPTY_FEN,
+  generateDiagram
 } from '@chessviewer-org/chess-viewer';
 
-import { parseNamedCell, fairyLetterSVG } from '@utils/fairyCells';
-import { cellToFenPiece, parseCellCode } from '@utils/boardCells';
-import { isFairyFEN, parseFEN } from '@utils/fenParser';
-import { standInBoard } from '@utils/standInGlyphs';
+import { cellToFenPiece, parseCellCode } from '@/shared/utils/boardCells';
 import {
   compositionSymbolSVG,
   isCompositionSymbol
-} from '@utils/compositionSymbols';
+} from '@/shared/utils/compositionSymbols';
+import { fairyLetterSVG, parseNamedCell } from '@/shared/utils/fairyCells';
+import { isFairyFEN, parseFEN } from '@/shared/utils/fenParser';
+import { standInBoard } from '@/shared/utils/standInGlyphs';
 
-/** The studio uses fixed problem-font artwork rather than the editor's selected set. */
-export function generatePositionPreview(options: DiagramOptions): string {
-  if (!isFairyFEN(options.fen)) return generateDiagram(options);
-  const board = standInBoard(parseFEN(options.fen));
+import { type PreviewGlyphs, withPreviewPieces } from './previewPieces';
+
+export function generatePositionPreview(
+  options: DiagramOptions,
+  glyphs: PreviewGlyphs
+): string {
   const size = options.size ?? 400;
+  if (!isFairyFEN(options.fen))
+    return withPreviewPieces(generateDiagram(options), size, glyphs);
+  const board = standInBoard(parseFEN(options.fen));
   const square = size / 8;
   const inset = boardOutlineWidth(size);
   const background = generateDiagram({
@@ -28,10 +32,7 @@ export function generatePositionPreview(options: DiagramOptions): string {
     showCoords: false,
     showFrame: false
   });
-  const glyph = (piece: string) =>
-    getPieceSVG(piece)
-      ?.replace(/^<svg[^>]*>/, '')
-      .replace(/<\/svg>$/, '') ?? '';
+  const glyph = (piece: string) => glyphs.pieces.get(piece) ?? '';
   const pieces: string[] = [];
   board.forEach((rank, row) =>
     rank.forEach((cell, col) => {
@@ -61,9 +62,13 @@ export function generatePositionPreview(options: DiagramOptions): string {
       const hatched =
         options.squarePattern === 'hatched' && (row + col) % 2 === 1;
       pieces.push(
-        `<svg x="${inset + displayCol * square}" y="${inset + displayRow * square}" width="${square}" height="${square}" viewBox="0 0 45 45">${hatched ? `<g filter="url(#cv-halo)">${rotated}</g>` : rotated}</svg>`
+        `<svg x="${inset + displayCol * square}" y="${inset + displayRow * square}" width="${square}" height="${square}" viewBox="0 0 45 45">${hatched ? `<g class="cv-halo">${rotated}</g>` : ''}${rotated}</svg>`
       );
     })
   );
-  return background.replace(/<\/svg>$/, `${pieces.join('')}</svg>`);
+  return withPreviewPieces(
+    background.replace(/<\/svg>$/, `${pieces.join('')}</svg>`),
+    size,
+    glyphs
+  );
 }

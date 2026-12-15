@@ -1,7 +1,11 @@
 {
-  "{src,tests}/**/*.{js,jsx,ts,tsx}": [
+  "{src,tests,scripts}/**/*.{js,mjs,jsx,ts,tsx}": [
+    "oxlint --fix",
     "eslint --max-warnings=0 --fix",
-    "prettier --write"
+    "oxfmt --no-error-on-unmatched-pattern"
   ],
-  "*.{json,jsonc,css,scss,md,yml,yaml,html}": ["prettier --write"]
+  "*.scss": ["stylelint --fix", "oxfmt --no-error-on-unmatched-pattern"],
+  "*.{json,jsonc,css,md,yml,yaml,html}": [
+    "oxfmt --no-error-on-unmatched-pattern"
+  ]
 }

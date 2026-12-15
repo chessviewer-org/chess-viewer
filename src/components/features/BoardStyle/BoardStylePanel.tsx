@@ -4,10 +4,11 @@ import {
   BoardThemePicker,
   PieceGridShared
 } from '@/components/features/ColorPicker';
+import { PIECE_SORT_OPTIONS } from '@/shared/constants';
 import { usePieceSort } from '@/shared/hooks/usePiece';
-import { PIECE_SORT_OPTIONS } from '@constants';
-
 import { CustomSelect } from '@/shared/ui/CustomSelect';
+
+import styles from './styles/board-style-panel.module.scss';
 
 export interface BoardStylePanelProps {
   lightSquare: string;
@@ -33,7 +34,7 @@ export const BoardStylePanel = memo(function BoardStylePanel({
   const { pieceSort, setPieceSort, sortedPieceSets } = usePieceSort();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={styles['panel']}>
       <BoardThemePicker
         lightSquare={lightSquare}
         darkSquare={darkSquare}
@@ -41,16 +42,17 @@ export const BoardStylePanel = memo(function BoardStylePanel({
         maxRows={themeRows}
       />
 
-      <div className="border-t border-border lg:hidden" />
+      <div className={styles['divider']} />
 
       <div>
-        <div className="mb-2 flex items-end justify-between gap-3 shrink-0">
-          <span className="block section-eyebrow">Piece set</span>
-          <div className="w-40 shrink-0">
+        <div className={styles['pieceHeader']}>
+          <span className={styles['eyebrow']}>Piece set</span>
+          <div className={styles['sort']}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}
               options={PIECE_SORT_OPTIONS}
+              ariaLabel="Sort piece sets"
             />
           </div>
         </div>

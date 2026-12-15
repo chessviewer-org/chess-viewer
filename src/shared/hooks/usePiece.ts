@@ -1,12 +1,15 @@
-import { useCallback, useMemo, useRef, useEffect } from 'react';
+import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+
+import { syncStorage } from '@/auth/storage/syncStorage';
+import { logger } from '@/shared/utils/logger';
 import {
   AVAILABLE_PIECE_SETS,
-  sortPieceSets,
-  type PieceSort
+  type PieceSort,
+  sortPieceSets
 } from '@/shared/utils/pieceUtils';
 import { hydrateFromSync } from '@/shared/utils/syncHydration';
-import { logger } from '@/shared/utils/logger';
-import { syncStorage } from '@/auth/storage/syncStorage';
+
 import { useLocalStorage } from './useLocalStorage';
 
 export function usePieceSort() {
@@ -29,34 +32,45 @@ function normalizePieceId(value: unknown): string {
     : DEFAULT_PIECE_STYLE;
 }
 
-export function useBoardPieceSet(): [string, (id: string) => void] {
+export function useBoardPieceSet(
+  accountId: string | null
+): [string, (id: string) => void] {
   const [pieceStyle, setPieceStyle] = useLocalStorage<string>(
     PIECE_STYLE_KEY,
     DEFAULT_PIECE_STYLE
   );
 
-  const didHydrate = useRef(false);
+  const selectionVersion = useRef(0);
   useEffect(() => {
-    if (didHydrate.current) return;
-    didHydrate.current = true;
+    if (accountId === null) return;
+    const version = selectionVersion.current;
     let cancelled = false;
     void hydrateFromSync(
       PIECE_STYLE_KEY,
-      (decoded) => {
-        const id = normalizePieceId(decoded);
-        if (id !== pieceStyle) setPieceStyle(id);
-      },
-      () => cancelled,
+      (decoded) => setPieceStyle(normalizePieceId(decoded)),
+      () => cancelled || selectionVersion.current !== version,
       'piece set'
     );
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [accountId, setPieceStyle]);
+
+  useEffect(() => {
+    const restore = (event: StorageEvent) => {
+      if (event.key !== PIECE_STYLE_KEY && event.key !== null) return;
+      selectionVersion.current++;
+      setPieceStyle(
+        normalizePieceId(safeJSONParse(event.newValue ?? 'null', null))
+      );
+    };
+    window.addEventListener('storage', restore);
+    return () => window.removeEventListener('storage', restore);
+  }, [setPieceStyle]);
 
   const select = useCallback(
     (id: string) => {
+      selectionVersion.current++;
       const valid = normalizePieceId(id);
       setPieceStyle(valid);
       try {
@@ -69,5 +83,5 @@ export function useBoardPieceSet(): [string, (id: string) => void] {
     [setPieceStyle]
   );
 
-  return [pieceStyle, select];
+  return [normalizePieceId(pieceStyle), select];
 }

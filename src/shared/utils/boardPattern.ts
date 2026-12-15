@@ -6,6 +6,7 @@ import {
   type SquareBounds,
   type SquarePattern
 } from '@chessviewer-org/chess-viewer';
+
 import { readPreference } from './a11yUtils';
 
 export interface SquareFill {
@@ -57,16 +58,19 @@ export function isHatchedSquare(isLight: boolean, fill: SquareFill): boolean {
 function silhouette(
   img: CanvasImageSource,
   size: number,
-  color: string
+  color: string,
+  scale: number
 ): HTMLCanvasElement {
+  const pixels = Math.max(1, Math.ceil(size * scale));
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = Math.max(1, Math.ceil(size));
+  canvas.width = canvas.height = pixels;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
-  ctx.drawImage(img, 0, 0, size, size);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, pixels, pixels);
   ctx.globalCompositeOperation = 'source-in';
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, pixels, pixels);
   return canvas;
 }
 
@@ -85,7 +89,13 @@ export function drawBoardPiece(
 ): void {
   if (halo) {
     const { square } = halo;
-    const shape = silhouette(img, size, halo.color);
+    const { a: scaleX, d: scaleY } = ctx.getTransform();
+    const shape = silhouette(
+      img,
+      size,
+      halo.color,
+      Math.max(1, Math.abs(scaleX), Math.abs(scaleY))
+    );
     const radius = pieceHaloRadius(square.width);
     ctx.save();
     ctx.beginPath();

@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, RefObject } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export function useOutsideClick(
   ref:
-    React.RefObject<HTMLElement | null> | React.RefObject<HTMLElement | null>[],
+    | React.RefObject<HTMLElement | null>
+    | React.RefObject<HTMLElement | null>[],
   handler: (event: MouseEvent | TouchEvent | KeyboardEvent) => void,
   enabled: boolean = true
 ): void {
@@ -67,8 +68,8 @@ export function useScrollLock(isLocked: boolean): void {
     const root = document.documentElement;
     const previousGutter = root.style.scrollbarGutter;
     const previousWidth = root.style.getPropertyValue('--shell-viewport-width');
-    // A stable gutter changes vw units. Keep the shell at its pre-lock width.
-    root.style.setProperty('--shell-viewport-width', `${window.innerWidth}px`);
+    const viewportWidth = root.offsetWidth;
+    root.style.setProperty('--shell-viewport-width', `${viewportWidth}px`);
     if (window.innerWidth > root.clientWidth)
       root.style.scrollbarGutter = 'stable';
     document.documentElement.classList.add('modal-open');
@@ -115,7 +116,7 @@ export function useFocusTrap(
 ): void {
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isActive) return;
 
     const container = ref.current;

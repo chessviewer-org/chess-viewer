@@ -1,8 +1,8 @@
 import { memo } from 'react';
 
 import { BoardStylePanel } from '@/components/features/BoardStyle/BoardStylePanel';
-
-import type { useAdvancedFEN } from '../hooks/useAdvancedFEN';
+import type { useAdvancedFEN } from '@/pages/AdvancedFENInputPage/hooks/useAdvancedFEN';
+import styles from '@/pages/AdvancedFENInputPage/styles/advanced-fen-layout.module.scss';
 
 // Types
 type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
@@ -12,12 +12,12 @@ interface WizardVisualSetupProps {
   handlers: AdvancedFENReturn['handlers'];
 }
 
-const WizardVisualSetup = memo(function WizardVisualSetup({
+export const WizardVisualSetup = memo(function WizardVisualSetup({
   state,
   handlers
 }: WizardVisualSetupProps) {
   return (
-    <div className="flex flex-col gap-6 h-full">
+    <div className={styles['visualSetup']}>
       <BoardStylePanel
         lightSquare={state.theme.lightSquare}
         darkSquare={state.theme.darkSquare}
@@ -30,4 +30,3 @@ const WizardVisualSetup = memo(function WizardVisualSetup({
 });
 
 WizardVisualSetup.displayName = 'WizardVisualSetup';
-export default WizardVisualSetup;

@@ -1,136 +1,265 @@
-import {
-  type ComponentType,
-  memo,
-  useCallback,
-  useEffect,
-  useRef
-} from 'react';
-import { useLocation } from 'wouter';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { Link, useSearch } from 'wouter';
+import { useHistoryState } from 'wouter/use-browser-location';
 
 import {
+  ArrowLeft,
   BookOpen,
+  ChevronRight,
   Code2,
   Cpu,
   Download,
+  HelpCircle,
   History,
   Layers,
+  List,
   MousePointer,
   Settings,
   Sparkles,
   Zap
 } from '@/assets/icons';
 import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
-import {
-  type PageTabGroup,
-  PageTabs
-} from '@/components/layout/Sidebar/PageTabs';
-import { getRouteSeo } from '@constants';
-import { useEscapeKey } from '@/shared/hooks/useKeyboard';
-import { useSearchParams } from '@/shared/hooks/useSearchParams';
+import { Lead } from '@/components/layout/Sidebar/SectionParts';
+import sectionStyles from '@/components/layout/Sidebar/styles/section-parts.module.scss';
+import { getRouteSeo } from '@/shared/constants';
 import { Seo } from '@/shared/ui/Seo';
 
-import BatchSection from './components/BatchSection';
-import EditorSection from './components/EditorSection';
-import EnginesSection from './components/EnginesSection';
-import ExportSection from './components/ExportSection';
-import FairyChessSection from './components/FairyChessSection';
-import HistorySection from './components/HistorySection';
-import LatexSection from './components/LatexSection';
-import OverviewSection from './components/OverviewSection';
-import SettingsSection from './components/SettingsSection';
-import ShortcutsSection from './components/ShortcutsSection';
+import { batchSection } from './components/BatchSection';
+import type { DocChapter } from './components/DocsParts';
+import { DocsSearch } from './components/DocsSearch';
+import { editorSection } from './components/EditorSection';
+import { enginesSection } from './components/EnginesSection';
+import { exportSection } from './components/ExportSection';
+import { fairyChessSection } from './components/FairyChessSection';
+import { historySection } from './components/HistorySection';
+import { latexSection } from './components/LatexSection';
+import { notationSection } from './components/NotationSection';
+import { overviewSection } from './components/OverviewSection';
+import { settingsSection } from './components/SettingsSection';
+import { shortcutsSection } from './components/ShortcutsSection';
+import { troubleshootingSection } from './components/TroubleshootingSection';
+import styles from './styles/docs.module.scss';
+import { docHref } from './utils/docHref';
 
-const GROUPS: readonly PageTabGroup[] = [
+const GROUPS: readonly { label: string; chapters: readonly DocChapter[] }[] = [
   {
-    label: 'Getting started',
-    items: [
-      { id: 'overview', label: 'Overview', icon: BookOpen },
-      { id: 'editor', label: 'Standard editor', icon: MousePointer },
-      { id: 'engines', label: 'Computer analysis', icon: Cpu },
-      { id: 'export', label: 'Export images', icon: Download },
-      { id: 'batch', label: 'Batch export', icon: Layers }
+    label: 'Start here',
+    chapters: [
+      { id: 'overview', title: 'Overview', icon: BookOpen, ...overviewSection },
+      {
+        id: 'editor',
+        title: 'Standard editor',
+        icon: MousePointer,
+        ...editorSection
+      },
+      {
+        id: 'engines',
+        title: 'Computer analysis',
+        icon: Cpu,
+        ...enginesSection
+      }
     ]
   },
   {
-    label: 'Studios',
-    items: [
-      { id: 'fairy-chess', label: 'Fairy chess', icon: Sparkles },
-      { id: 'latex', label: 'LaTeX Studio', icon: Code2 }
+    label: 'Compose & publish',
+    chapters: [
+      {
+        id: 'fairy-chess',
+        title: 'Fairy Chess Studio',
+        icon: Sparkles,
+        ...fairyChessSection
+      },
+      { id: 'export', title: 'Image export', icon: Download, ...exportSection },
+      { id: 'batch', title: 'Batch export', icon: Layers, ...batchSection },
+      { id: 'latex', title: 'LaTeX Studio', icon: Code2, ...latexSection }
     ]
   },
   {
-    label: 'Your data',
-    items: [
-      { id: 'history', label: 'History and favourites', icon: History },
-      { id: 'settings', label: 'Settings and account', icon: Settings },
-      { id: 'shortcuts', label: 'Keyboard shortcuts', icon: Zap }
+    label: 'Manage your work',
+    chapters: [
+      {
+        id: 'history',
+        title: 'History and favorites',
+        icon: History,
+        ...historySection
+      },
+      {
+        id: 'settings',
+        title: 'Settings and account',
+        icon: Settings,
+        ...settingsSection
+      }
+    ]
+  },
+  {
+    label: 'Reference',
+    chapters: [
+      {
+        id: 'notation',
+        title: 'Position notation',
+        icon: List,
+        ...notationSection
+      },
+      {
+        id: 'shortcuts',
+        title: 'Keyboard and touch',
+        icon: Zap,
+        ...shortcutsSection
+      },
+      {
+        id: 'troubleshooting',
+        title: 'Troubleshooting',
+        icon: HelpCircle,
+        ...troubleshootingSection
+      }
     ]
   }
 ];
 
-const SECTIONS = new Map<string, ComponentType>([
-  ['overview', OverviewSection],
-  ['editor', EditorSection],
-  ['engines', EnginesSection],
-  ['export', ExportSection],
-  ['batch', BatchSection],
-  ['fairy-chess', FairyChessSection],
-  ['latex', LatexSection],
-  ['history', HistorySection],
-  ['settings', SettingsSection],
-  ['shortcuts', ShortcutsSection]
-]);
+const CHAPTERS = GROUPS.flatMap(({ chapters }) => chapters);
 
-const DEFAULT_TAB = 'overview';
-
-const DocsPage = memo(function DocsPage() {
-  const [, navigate] = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const activeTab =
-    requestedTab && SECTIONS.has(requestedTab) ? requestedTab : DEFAULT_TAB;
-  const Section = SECTIONS.get(activeTab) ?? OverviewSection;
-
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (requestedTab && !SECTIONS.has(requestedTab)) {
-      setSearchParams({ tab: DEFAULT_TAB }, { replace: true });
-    }
-  }, [requestedTab, setSearchParams]);
-
-  const handleBack = useCallback(() => navigate('/'), [navigate]);
-  useEscapeKey(handleBack);
-
-  const handleSelect = useCallback(
-    (tabId: string) => {
-      setSearchParams({ tab: tabId });
-      window.scrollTo(0, 0);
-    },
-    [setSearchParams]
+function ChapterLinks({ active }: { active: DocChapter }) {
+  return (
+    <nav aria-label="Documentation chapters">
+      {GROUPS.map(({ label, chapters }) => (
+        <div key={label} className={styles.chapterGroup}>
+          <p className={styles.groupLabel}>{label}</p>
+          <ul className={styles.chapterList}>
+            {chapters.map(({ id, title, icon: Icon }) => (
+              <li key={id}>
+                <Link
+                  href={docHref(id)}
+                  aria-current={active.id === id ? 'page' : undefined}
+                  className={styles.chapterLink}
+                >
+                  <Icon aria-hidden="true" />
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
+}
+
+function ChapterFooter({ index }: { index: number }) {
+  const previous = CHAPTERS[index - 1];
+  const next = CHAPTERS[index + 1];
+  return (
+    <nav aria-label="Page sequence" className={styles.chapterFooter}>
+      {previous && (
+        <Link className={styles.sequenceLink} href={docHref(previous.id)}>
+          <ArrowLeft aria-hidden="true" />
+          <span>
+            <small>Previous chapter</small>
+            {previous.title}
+          </span>
+        </Link>
+      )}
+      {next && (
+        <Link className={styles.sequenceLink} href={docHref(next.id)}>
+          <span>
+            <small>Next chapter</small>
+            {next.title}
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+function ChapterTopic({
+  id,
+  title,
+  body
+}: {
+  id: string;
+  title: string;
+  body: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={sectionStyles.infoCard}>
+      <h2
+        id={id}
+        tabIndex={-1}
+        className={`${sectionStyles.infoCardTitle} ${styles.topicHeading}`}
+      >
+        {title}
+      </h2>
+      <div className={`${sectionStyles.infoCardBody} ${styles.topicBody}`}>
+        {body}
+      </div>
+    </section>
+  );
+}
+
+export default function DocsPage() {
+  const requested = new URLSearchParams(useSearch()).get('tab');
+  const index = Math.max(
+    0,
+    CHAPTERS.findIndex(({ id }) => id === requested)
+  );
+  const chapter = CHAPTERS[index]!;
+  const ChapterIcon = chapter.icon;
+  const selection = useHistoryState<{ docsTopic?: string } | null>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(chapter.id);
+
+  useLayoutEffect(() => {
+    const topic = selection?.docsTopic;
+    const target =
+      topic && chapter.topics.some(({ id }) => id === topic)
+        ? document.getElementById(topic)
+        : null;
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    } else if (topic === '' || previous.current !== chapter.id) {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    previous.current = chapter.id;
+  }, [chapter, selection]);
 
   return (
-    <div className="flex-1 bg-bg">
+    <div className={styles.page}>
       <Seo {...getRouteSeo('/docs')} />
-      <h1 className="sr-only">ChessViewer documentation</h1>
       <PageSidebarLayout
-        contentRef={contentRef}
+        stableSidebar
         contentLabel="Documentation"
-        sidebar={
-          <PageTabs
-            groups={GROUPS}
-            activeId={activeTab}
-            onSelect={handleSelect}
-            ariaLabel="Documentation sections"
-          />
-        }
+        sidebar={<ChapterLinks active={chapter} />}
       >
-        <Section />
+        <header className={styles.intro}>
+          <h1 ref={heading} tabIndex={-1} className={sectionStyles.heading}>
+            <ChapterIcon
+              className={sectionStyles.headingIcon}
+              aria-hidden="true"
+            />
+            {index === 0 ? 'ChessViewer handbook' : chapter.title}
+          </h1>
+          <Lead>{chapter.intro}</Lead>
+          {index === 0 && (
+            <div className={styles.entryLinks}>
+              <Link href="/docs?tab=editor">
+                Read the editor guide <ChevronRight aria-hidden="true" />
+              </Link>
+              <Link href="/">
+                Open the editor <ChevronRight aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </header>
+        <DocsSearch chapters={CHAPTERS} key={chapter.id} />
+        <article className={styles.section} aria-label={chapter.title}>
+          {chapter.topics.map((topic) => (
+            <ChapterTopic key={topic.id} {...topic} />
+          ))}
+          <ChapterFooter index={index} />
+        </article>
       </PageSidebarLayout>
     </div>
   );
-});
-
-DocsPage.displayName = 'DocsPage';
-export default DocsPage;
+}

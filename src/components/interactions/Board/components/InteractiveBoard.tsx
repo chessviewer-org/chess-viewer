@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  type KeyboardEvent,
   memo,
   useCallback,
   useEffect,
@@ -8,53 +9,52 @@ import {
   useRef
 } from 'react';
 
-import type { BoardCell } from '@app-types';
-
-import { useSquarePatternSetting } from '@/shared/hooks/useSquarePattern';
-import { describeBoardPosition } from '@/shared/utils/boardCells';
 import type { BoardArrow } from '@/engines/core/arrows';
+import { useSquarePatternSetting } from '@/shared/hooks/useSquarePattern';
+import type { BoardCell } from '@/shared/types';
+import { describeBoardPosition } from '@/shared/utils/boardCells';
+
+import type {
+  BoardKeyboardApi,
+  InteractiveBoardProps
+} from './interactiveBoardTypes';
+
+export type { BoardKeyboardApi };
+import { useBoardDrawing } from '@/components/interactions/Board/hooks/useBoardDrawing';
+import { useBoardKeyboard } from '@/components/interactions/Board/hooks/useBoardKeyboard';
+import { useBoardRootStyle } from '@/components/interactions/Board/hooks/useBoardRootStyle';
+import styles from '@/components/interactions/Board/styles/board.module.scss';
+
+import { BoardAnnouncements } from './BoardAnnouncements';
 import { BoardBackdrop } from './BoardBackdrop';
 import { BoardRank } from './BoardRank';
 import { BoardShapes } from './BoardShapes';
-import { useBoardDrawing } from '../hooks/useBoardDrawing';
-import { hintColor, threatColor } from '@/shared/utils/color/accent';
-import styles from '../styles/board.module.scss';
-import { useBoardKeyboard } from '../hooks/useBoardKeyboard';
 
 const BOARD_INDICES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 const EMPTY_RANK: readonly BoardCell[] = Array<BoardCell>(8).fill('');
 
-// Types
-export interface BoardKeyboardApi {
-  pickUpFromPalette: (piece: BoardCell) => void;
-  clearHeld: () => void;
-}
-
-interface InteractiveBoardProps {
-  board: BoardCell[][];
-  lightSquare: string;
-  darkSquare: string;
-  pieceImages: Record<string, HTMLImageElement | null>;
-  flipped: boolean;
-  onPieceDrop?: (
-    piece: BoardCell,
-    fromRow: number | undefined,
-    fromCol: number | undefined,
-    toRow: number,
-    toCol: number,
-    isFromPalette: boolean
-  ) => void;
-  onSquareSelect?: ((row: number, col: number) => void) | undefined;
-  selectedSquare?: readonly [number, number] | null | undefined;
-  arrows?: readonly BoardArrow[] | undefined;
-  destinations?:
-    ReadonlyArray<{ to: [number, number]; capture: boolean }> | undefined;
-  onPieceRemove?: ((row: number, col: number) => void) | undefined;
-  onKeyboardApi?: ((api: BoardKeyboardApi) => void) | undefined;
-  onKeyboardInteraction?: (() => void) | undefined;
-}
-
 const NO_ARROWS: readonly BoardArrow[] = [];
+
+const BOARD_LABEL =
+  'Chess board, edit mode. Click a piece, then its destination to move it; click the selected piece again to cancel. Or use arrow keys to move, Enter or Space to pick up and place a piece, Delete to remove, Escape to cancel.';
+
+const TOOL_LABELS = {
+  erase:
+    'Erase mode. Use the arrow keys to move, then Enter or Space to remove the piece.',
+  highlight:
+    'Highlight mode. Use the arrow keys to move, then Enter or Space to toggle the square highlight.',
+  arrow:
+    'Arrow mode. Use the arrow keys to move, then Enter or Space to choose the start and end squares. Escape cancels the current arrow.'
+};
+
+function groupDestinations(
+  destinations: InteractiveBoardProps['destinations']
+) {
+  const rows = new Map<number, Map<number, boolean>>();
+  for (const { to, capture } of destinations ?? [])
+    rows.set(to[0], (rows.get(to[0]) ?? new Map()).set(to[1], capture));
+  return rows;
+}
 
 export const InteractiveBoard = memo(function InteractiveBoard({
   board,
@@ -62,9 +62,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   darkSquare,
   pieceImages,
   flipped,
+  drawingEnabled = true,
+  squarePattern: patternOverride,
   onPieceDrop,
   onSquareSelect,
   selectedSquare,
+  tool,
+  onMarksChange,
   arrows,
   destinations,
   onPieceRemove,
@@ -76,10 +80,46 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   useLayoutEffect(() => {
     onSquareSelectRef.current = onSquareSelect;
   }, [onSquareSelect]);
-  const selectSquare = useCallback((row: number, col: number) => {
-    onSquareSelectRef.current?.(row, col);
-  }, []);
-  const [squarePattern] = useSquarePatternSetting();
+  const selectSquare = useCallback(
+    (row: number, col: number) => onSquareSelectRef.current?.(row, col),
+    []
+  );
+  const [preferredPattern] = useSquarePatternSetting();
+  const squarePattern = patternOverride ?? preferredPattern;
+  const {
+    shapes,
+    highlights,
+    anchor,
+    pending,
+    clear,
+    clearMarks,
+    markSquare,
+    markArrow,
+    cancelArrow,
+    handlers
+  } = useBoardDrawing(boardRef, flipped, tool ?? null);
+  const toolRef = useRef(tool);
+  useLayoutEffect(() => {
+    toolRef.current = tool;
+  }, [tool]);
+  useEffect(() => {
+    if (!toolRef.current) clear();
+  }, [board, clear]);
+  const markCount = shapes.length + highlights.length + Number(anchor !== null);
+  useEffect(() => {
+    onMarksChange?.(markCount);
+  }, [markCount, onMarksChange]);
+  const applyTool = useCallback(
+    (row: number, col: number) => {
+      if (!tool) return false;
+      if (tool === 'erase') {
+        if (board[row]?.[col]) onPieceRemove?.(row, col);
+      } else if (tool === 'highlight') markSquare([row, col]);
+      else markArrow([row, col]);
+      return true;
+    },
+    [tool, board, onPieceRemove, markSquare, markArrow]
+  );
   const {
     cursor,
     heldFrom,
@@ -94,6 +134,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     flipped,
     ...(onPieceDrop ? { onPieceDrop } : {}),
     ...(onPieceRemove ? { onPieceRemove } : {}),
+    onActivateSquare: applyTool,
     ...(onKeyboardInteraction ? { onInteract: onKeyboardInteraction } : {})
   });
 
@@ -104,16 +145,16 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         pickUpFromPalette(piece);
         boardRef.current?.focus();
       },
-      clearHeld
+      clearHeld,
+      clearMarks,
+      focus: () => boardRef.current?.focus({ preventScroll: true })
     });
-  }, [onKeyboardApi, pickUpFromPalette, clearHeld]);
+  }, [onKeyboardApi, pickUpFromPalette, clearHeld, clearMarks]);
 
-  const destinationsByRow = useMemo(() => {
-    const rows = new Map<number, Map<number, boolean>>();
-    for (const { to, capture } of destinations ?? [])
-      rows.set(to[0], (rows.get(to[0]) ?? new Map()).set(to[1], capture));
-    return rows;
-  }, [destinations]);
+  const destinationsByRow = useMemo(
+    () => groupDestinations(destinations),
+    [destinations]
+  );
 
   const ranks = useMemo(
     () =>
@@ -127,7 +168,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
             flipped={flipped}
             hatched={squarePattern === 'hatched'}
             pieceImages={pieceImages}
-            onSelect={selectSquare}
             selectedCol={
               selectedSquare?.[0] === row ? selectedSquare[1] : undefined
             }
@@ -142,7 +182,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       squarePattern,
       flipped,
       pieceImages,
-      selectSquare,
       selectedSquare,
       cursor,
       heldFrom,
@@ -155,54 +194,63 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [board, flipped]
   );
 
-  const setRef = useCallback((node: HTMLDivElement | null) => {
-    boardRef.current = node;
-  }, []);
+  const rootStyle = useBoardRootStyle(
+    lightSquare,
+    darkSquare,
+    squarePattern === 'hatched'
+  );
 
-  const drawing = useBoardDrawing(boardRef, flipped);
-  const { shapes, pending, clear } = drawing;
-  useEffect(clear, [board, clear]);
-  const visibleSquares = useMemo(
-    () =>
-      squarePattern === 'hatched' ? [lightSquare] : [lightSquare, darkSquare],
-    [squarePattern, lightSquare, darkSquare]
-  );
-  const rootStyle = useMemo(
-    () =>
-      ({
-        '--hint-color': hintColor(...visibleSquares),
-        '--threat-color': threatColor(...visibleSquares)
-      }) as CSSProperties,
-    [visibleSquares]
-  );
+  const onGridClick = (event: React.MouseEvent) => {
+    if (!(event.target instanceof Element)) return;
+    const square = event.target.closest<HTMLElement>('[data-row][data-col]');
+    if (!square) return;
+    event.stopPropagation();
+    const row = Number(square.dataset['row']);
+    const col = Number(square.dataset['col']);
+    if (!applyTool(row, col)) selectSquare(row, col);
+  };
+
+  const onGridKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.nativeEvent?.isComposing) return;
+    if (tool === 'arrow') {
+      if (
+        (event.key === 'Escape' && (event.repeat || cancelArrow())) ||
+        event.key === 'Delete' ||
+        event.key === 'Backspace'
+      ) {
+        event.preventDefault();
+        return;
+      }
+    }
+    onKeyDown(event);
+  };
 
   return (
-    <div className={styles.root} style={rootStyle} {...drawing.handlers}>
+    <div
+      className={styles.root}
+      style={rootStyle}
+      {...(drawingEnabled ? handlers : {})}
+    >
+      <BoardAnnouncements
+        description={boardDescription}
+        announcement={announcement}
+      />
       <div
-        className={styles.visuallyHidden}
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {boardDescription}
-      </div>
-      <div
-        className={styles.visuallyHidden}
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {announcement}
-      </div>
-      <div
-        ref={setRef}
+        ref={boardRef}
         role="grid"
         tabIndex={0}
-        aria-label="Chess board, edit mode. Click a piece, then its destination to move it; click the selected piece again to cancel. Or use arrow keys to move, Enter or Space to pick up and place a piece, Delete to remove, Escape to cancel."
+        aria-label={tool ? `Chess board. ${TOOL_LABELS[tool]}` : BOARD_LABEL}
         {...(activeDescendantId
           ? { 'aria-activedescendant': activeDescendantId }
           : {})}
         data-square-pattern={squarePattern}
-        onKeyDown={onKeyDown}
-        onBlur={onBlur}
+        data-tool={tool ?? undefined}
+        onClick={onGridClick}
+        onKeyDown={onGridKeyDown}
+        onBlur={() => {
+          onBlur();
+          if (tool === 'arrow') cancelArrow();
+        }}
         className={styles.grid}
         style={
           {
@@ -220,7 +268,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       <BoardShapes
         arrows={arrows ?? NO_ARROWS}
         shapes={shapes}
-        pending={pending}
+        highlights={highlights}
+        pending={pending ?? anchor}
         flipped={flipped}
       />
     </div>

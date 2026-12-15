@@ -1,9 +1,10 @@
-import { memo, type CSSProperties } from 'react';
-import type { BoardCell } from '@app-types';
+import { type CSSProperties, memo, useLayoutEffect, useRef } from 'react';
+
+import styles from '@/components/interactions/Board/styles/move-animation.module.scss';
 import type { BoardAnimation } from '@/engines/animation';
-import { getPieceKey } from '@/shared/utils/pieceUtils';
 import { useSquarePatternSetting } from '@/shared/hooks/useSquarePattern';
-import styles from '../styles/move-animation.module.scss';
+import type { BoardCell } from '@/shared/types';
+import { getPieceKey } from '@/shared/utils/pieceUtils';
 
 interface Props {
   id: number;
@@ -31,6 +32,20 @@ export const MoveAnimation = memo(function MoveAnimation({
   lightSquare,
   onDone
 }: Props) {
+  const layer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    let active = true;
+    // Empty or cancelled animations must also release the underlying board.
+    const animations = layer.current?.getAnimations({ subtree: true }) ?? [];
+    void Promise.allSettled(
+      animations.map((animation) => animation.finished)
+    ).then(() => {
+      if (active) onDone(id);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id, onDone]);
   const [pattern] = useSquarePatternSetting();
   const stages = Math.min(
     3,
@@ -47,6 +62,8 @@ export const MoveAnimation = memo(function MoveAnimation({
   };
   return (
     <div
+      ref={layer}
+      data-move-animation=""
       className={styles.layer}
       aria-hidden="true"
       data-stages={stages}
@@ -107,7 +124,6 @@ export const MoveAnimation = memo(function MoveAnimation({
                   '--segment-index': index
                 } as CSSProperties
               }
-              onAnimationEnd={last ? () => onDone(id) : undefined}
             >
               <img src={src} alt="" draggable={false} />
             </span>

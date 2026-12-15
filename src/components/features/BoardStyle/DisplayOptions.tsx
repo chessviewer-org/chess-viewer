@@ -2,6 +2,8 @@ import { memo } from 'react';
 
 import { Checkbox } from '@/shared/ui/Checkbox';
 
+import styles from './styles/display-options.module.scss';
+
 interface DisplayOptionsProps {
   showCoords: boolean;
   setShowCoords: (show: boolean) => void;
@@ -24,12 +26,8 @@ function DisplayOptionsComponent({
   setApplyToAll
 }: DisplayOptionsProps) {
   return (
-    <div className="space-y-1">
-      {!hideLabel && (
-        <label className="block text-sm font-semibold text-text-secondary mb-3">
-          Display Options
-        </label>
-      )}
+    <div className={styles['options']}>
+      {!hideLabel && <span className={styles['label']}>Display Options</span>}
 
       <Checkbox
         checked={showCoords}

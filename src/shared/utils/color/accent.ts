@@ -1,14 +1,14 @@
 import {
-  CVD_KINDS,
   contrastRatio,
+  CVD_KINDS,
   distance,
   fromOklch,
   hueChroma,
   parseColor,
+  type Rgb,
   simulate,
   toHex,
-  toLab,
-  type Rgb
+  toLab
 } from './space';
 
 interface Palette {
@@ -69,7 +69,7 @@ function mood(palette: Palette, hue: number) {
 interface Backdrop {
   rgb: Rgb;
   lab: ReturnType<typeof toLab>;
-  seen: Rgb[];
+  seen: ReturnType<typeof toLab>[];
 }
 
 function measure(color: Rgb, backdrops: readonly Backdrop[]) {
@@ -81,7 +81,7 @@ function measure(color: Rgb, backdrops: readonly Backdrop[]) {
   const colourBlind = Math.min(
     ...CVD_KINDS.flatMap((kind, i) => {
       const seen = toLab(simulate(color, kind));
-      return backdrops.map((b) => distance(seen, toLab(b.seen[i]!)));
+      return backdrops.map((b) => distance(seen, b.seen[i]!));
     })
   );
   return { labs, contrast, apart, colourBlind };
@@ -94,7 +94,7 @@ function choose(palette: Palette, squares: readonly string[]): string {
     .map((rgb) => ({
       rgb,
       lab: toLab(rgb),
-      seen: CVD_KINDS.map((kind) => simulate(rgb, kind))
+      seen: CVD_KINDS.map((kind) => toLab(simulate(rgb, kind)))
     }));
   if (!backdrops.length) return palette.fallback;
 

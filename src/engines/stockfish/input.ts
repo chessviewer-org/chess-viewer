@@ -1,10 +1,15 @@
-import { parseFEN, normalizePositionFEN } from '@/shared/utils/fenParser';
+import {
+  inCheck,
+  legalMoves,
+  type Move,
+  type Position
+} from '@/engines/rules/moves';
 import {
   checkedPosition,
   isOrthodoxBoard,
   positionFen
-} from '../rules/position';
-import { inCheck, legalMoves, type Move, type Position } from '../rules/moves';
+} from '@/engines/rules/position';
+import { normalizePositionFEN, parseFEN } from '@/shared/utils/fenParser';
 
 export interface SearchInput {
   fen: string;

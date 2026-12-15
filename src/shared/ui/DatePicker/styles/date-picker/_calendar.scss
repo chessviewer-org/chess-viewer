@@ -1,0 +1,58 @@
+@use '@/styles/abstracts' as *;
+
+.dpWeekDay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: space(8);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-muted);
+}
+
+.dpGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: space(1);
+}
+
+.dpDayCell {
+  @include transition((all));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: space(8);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 500;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: color(accent) solid 2px;
+    outline-offset: 2px;
+  }
+}
+
+.dpDaySelected {
+  background-color: color(accent);
+  color: color(bg);
+  box-shadow: shadow(md);
+  scale: 1.05;
+}
+
+.dpDayToday {
+  background-color: alpha(accent, 20%);
+  font-weight: 700;
+  color: color(accent);
+}
+
+.dpDayNormal {
+  color: color(text-primary);
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}

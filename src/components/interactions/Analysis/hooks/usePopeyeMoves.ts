@@ -1,26 +1,27 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import type { ChessBoard } from '@app-types';
-import type { Notify, PreviewMove } from '@/engines/core/types';
-import type { PopeyeMove } from '@/engines/popeye/output';
+
+import type { Notify } from '@/engines/core/types';
 import type { PopeyeMoveResolver, PreviousMove } from '@/engines/popeye/moves';
-import { positionContext, serializePosition } from '@/shared/utils/fenParser';
+import type { PopeyeMove } from '@/engines/popeye/output';
+import type { ChessBoard } from '@/shared/types';
 import { parseCellCode } from '@/shared/utils/boardCells';
 import { parseNamedCell } from '@/shared/utils/fairyCells';
+import { positionContext, serializePosition } from '@/shared/utils/fenParser';
 
 interface Props {
+  previousMove?: PreviousMove | undefined;
   active: boolean;
   fen: string;
   board: ChessBoard;
-  preview: PreviewMove | null;
   onCommit: (move: PopeyeMove, fen: string) => void;
   onNotify?: Notify | undefined;
 }
 
 export function usePopeyeMoves({
+  previousMove,
   active,
   fen,
   board,
-  preview,
   onCommit,
   onNotify
 }: Props) {
@@ -65,12 +66,7 @@ export function usePopeyeMoves({
       const code = parseNamedCell(piece) ?? parseCellCode(piece);
       const color = code?.color ?? (piece === piece.toUpperCase() ? 'w' : 'b');
       const source = serializePosition(board, positionContext(fen));
-      const context =
-        preview && 'intent' in preview
-          ? (preview as PopeyeMove).intent
-          : previous?.fen === fen
-            ? previous.move
-            : undefined;
+      const context = previous?.fen === fen ? previous.move : previousMove;
       setPending(true);
       try {
         const { PopeyeMoveResolver } = await import('@/engines/popeye/moves');
@@ -114,7 +110,7 @@ export function usePopeyeMoves({
         if (request.current === version) setPending(false);
       }
     },
-    [active, fen, board, preview, previous, cancel, commit, onNotify]
+    [active, fen, board, previous, previousMove, cancel, commit, onNotify]
   );
 
   return {
@@ -123,6 +119,6 @@ export function usePopeyeMoves({
     choices,
     choose: commit,
     cancel,
-    previousMove: previous?.fen === fen ? previous.move : undefined
+    previousMove: previous?.fen === fen ? previous.move : previousMove
   };
 }

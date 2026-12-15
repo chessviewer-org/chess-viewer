@@ -1,98 +1,183 @@
-@use '../../../../styles/variables' as v;
-@use '../../../../styles/mixins' as m;
-@reference "../../../../index.css";
+@use '@/styles/abstracts/mixins' as m;
+@use '@/styles/abstracts' as *;
 
 .tabsNav {
-  @apply w-full;
+  width: 100%;
 }
 
 .tabsList {
-  @apply flex flex-col gap-0.5 w-full;
-
-  @include m.viewport-down(v.$bp-md) {
-    > :last-child :is(.tabBtn, .groupToggleBtn):last-child {
-      margin-bottom: 5px;
-    }
-  }
+  display: flex;
+  flex-direction: column;
+  gap: space(0.5);
+  width: 100%;
 }
 
 .groupContainer {
-  @apply mt-3 border-t border-border pt-3 w-full;
+  width: 100%;
+  margin-top: space(3);
+  padding-top: space(3);
+  border-top: 1px solid color(border);
 }
 
 .groupContainerFirst {
-  @apply w-full;
+  width: 100%;
 }
 
 .groupToggleBtn {
-  @apply relative flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset;
+  @include transition;
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 700;
+  text-align: left;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px color(accent);
+  }
 }
 
 .groupToggleActive {
-  @apply text-accent;
+  color: color(accent);
 }
 
 .groupToggleInactive {
-  @apply text-text-secondary hover:bg-surface-hover hover:text-text-primary;
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
 }
 
 .groupToggleLabel {
-  @apply flex items-center gap-2.5;
+  display: flex;
+  align-items: center;
+  gap: space(2.5);
 }
 
 .groupIcon {
-  @apply h-4 w-4 shrink-0;
+  flex-shrink: 0;
+  width: space(4);
+  height: space(4);
 }
 
 .groupChevron {
-  @apply h-4 w-4 text-text-muted shrink-0;
+  flex-shrink: 0;
+  width: space(4);
+  height: space(4);
+  color: color(text-muted);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .groupHeading {
-  @apply block px-3 pb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted;
+  display: block;
+  padding-inline: space(3);
+  padding-bottom: space(1.5);
+  @include text(xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(text-muted);
 }
 
 .groupItems {
-  @apply flex flex-col gap-0.5 w-full;
+  display: flex;
+  flex-direction: column;
+  gap: space(0.5);
+  width: 100%;
 }
 
 .groupItemsCollapsible {
-  @apply mt-1 flex flex-col gap-0.5 w-full;
+  display: flex;
+  flex-direction: column;
+  gap: space(0.5);
+  width: 100%;
+  margin-top: space(1);
+}
+
+.groupItemsCollapsed {
+  display: none;
 }
 
 .tabBtn {
-  @apply relative flex shrink-0 items-center gap-2 rounded-lg py-2 pr-3 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset w-full;
+  @include transition;
+  display: flex;
+  position: relative;
+  flex-shrink: 0;
+  align-items: center;
+  gap: space(2);
+  width: 100%;
+  padding-block: space(2);
+  padding-right: space(3);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 600;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px color(accent);
+  }
 }
 
 .tabBtnCollapsible {
-  @apply pl-8;
+  padding-left: space(8);
 }
 
 .tabBtnNormal {
-  @apply pl-3;
+  padding-left: space(3);
 }
 
 .tabBtnActive {
-  @apply bg-accent/10 text-accent;
+  background-color: alpha(accent, 10%);
+  color: color(accent);
 }
 
 .tabBtnInactive {
-  @apply text-text-secondary hover:bg-surface-hover hover:text-text-primary;
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
 }
 
 .tabIndicator {
-  @apply absolute inset-y-1.5 left-0 w-0.5 rounded-full transition-colors;
+  @include transition;
+  position: absolute;
+  inset-block: space(1.5);
+  left: 0;
+  width: space(0.5);
+  border-radius: 2px;
 }
 
 .tabIndicatorActive {
-  @apply bg-accent;
+  background-color: color(accent);
 }
 
 .tabIndicatorInactive {
-  @apply bg-transparent;
+  background-color: transparent;
 }
 
 .tabIcon {
-  @apply h-4 w-4 shrink-0;
+  flex-shrink: 0;
+  width: space(4);
+  height: space(4);
+}
+
+:global([data-stable-sidebar]) {
+  .tabBtn,
+  .tabIndicator,
+  .tabIcon {
+    transition: none;
+  }
 }

@@ -53,7 +53,7 @@ rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
 | 5     | Halfmove clock                | `0`, `5`                                      |
 | 6     | Fullmove number               | `1`, `20`                                     |
 
-ChessViewer accepts FEN strings with 1–6 fields. A position-only FEN (field 1 only) is valid for display purposes.
+ChessViewer accepts a placement-only FEN (field 1 only) for diagrams and fills in `w - - 0 1`. When more fields are present, they are validated as a full FEN.
 
 **Maximum length enforced before parsing: 93 characters.**
 
@@ -269,65 +269,33 @@ Philidor Position:
 
 **Source files:**
 
-- Parse and validate: `@chessviewer-org/chess-viewer`, wrapped by `src/shared/utils/fenParser.ts`
+- Orthodox parsing and validation: `@chessviewer-org/chess-viewer`
+- App entry points: `src/shared/utils/fenParser.ts` (`parseFEN`, `validateFEN`, `validateFENDetailed`, `normalizePositionFEN`, `serializePosition`)
 - Board-to-FEN: `src/shared/utils/boardCells.ts`
 
-Fairy FEN (neutral pieces such as `-B`, rotations such as `*2N`) goes through the same entry points. It has its own length limit, `MAX_FFEN_LENGTH` (93 + 3 characters per square = 285), and is described in [FAIRY_CHESS.md](FAIRY_CHESS.md).
+`parseFEN` accepts three inputs and returns an 8×8 `ChessBoard` of `BoardCell` values (`''` for an empty square):
 
-### FEN to Board Array (`parseFEN`)
+| Input                                      | Handling                                                                                                                              | Length limit                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Orthodox FEN                               | Delegated to the domain package; cells are FEN letters                                                                                | `MAX_FEN_LENGTH` = 93           |
+| Fairy FEN (`-B`, `*2N`, markers `C X S T`) | Parsed in `fenParser.ts`; neutral, rotated and marker cells hold image keys such as `nB` or `wN180`, ordinary pieces stay FEN letters | `MAX_FFEN_LENGTH` = 93 + 64 × 3 |
+| Popeye problem (`BeginProblem` …)          | Parsed by `src/shared/utils/popeye/`; named walks are stored as named cells                                                           | `MAX_POSITION_LENGTH` = 32,768  |
 
-Returns an 8×8 array of strings. Empty square = `''`. Piece = piece letter (`'K'`, `'p'`, etc.).
-
-```typescript
-export function parseFEN(fenString: string): BoardMatrix {
-  const parts = fenString.trim().split(/\s+/);
-  const position = parts[0];
-  const rows = position.split('/');
-
-  return rows.map((row) => {
-    const boardRow: string[] = [];
-    for (const char of row) {
-      if (VALID_DIGITS.has(char)) {
-        for (let i = 0; i < parseInt(char, 10); i++) {
-          boardRow.push('');
-        }
-      } else {
-        boardRow.push(char);
-      }
-    }
-    return boardRow;
-  });
-}
-```
+Validation (`validateFENDetailed`) parses the input, reduces every cell to its base orthodox glyph and validates the resulting placement plus metadata with the domain package's validator. A placement-only input is validated with `w - - 0 1`. Results are memoized per input string. Fairy FEN is described in [FAIRY_CHESS.md](FAIRY_CHESS.md).
 
 ### Board Array to FEN (`boardToFEN`)
 
-Converts an 8×8 board array back to a FEN piece-placement string and appends the default suffix `w - - 0 1`.
+Converts an 8×8 board back to the **placement field only**. Neutral and rotated cells are written as Fairy FEN prefixes (`-`, `*1`, `*2`, `*3`). Named fairy walks cannot be expressed in FEN, so `boardToFEN` throws for them; `serializePosition` writes a Popeye problem instead.
 
 ```typescript
-export function boardToFEN(board: BoardMatrix): string {
-  const ranks = board.map((row) => {
-    let rankStr = '';
-    let emptyCount = 0;
-    for (const square of row) {
-      if (square === '') {
-        emptyCount++;
-      } else {
-        if (emptyCount > 0) {
-          rankStr += emptyCount;
-          emptyCount = 0;
-        }
-        rankStr += square;
-      }
-    }
-    if (emptyCount > 0) rankStr += emptyCount;
-    return rankStr;
-  });
-  return ranks.join('/') + ' w - - 0 1';
+export function boardToFEN(board: ChessBoard): string {
+  if (board.some((rank) => rank.some((cell) => parseNamedCell(cell))))
+    throw new Error('Named fairy pieces require Popeye notation.');
+  // … empty-square runs become digits, fairy cells get - and *n prefixes
 }
 ```
 
-Used by `useInteractiveBoard` to convert drag-and-drop board state back to a FEN string.
+The metadata fields (side to move, castling, en passant, counters) are kept separately and appended by `serializePosition` and `normalizePositionFEN`.
 
 ---
 
@@ -363,4 +331,4 @@ e3    ← correct (rank 3 or 6 only)
 
 ---
 
-_Last updated: October 2026_
+_Last updated: November 2026_
