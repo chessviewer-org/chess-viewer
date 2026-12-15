@@ -1,22 +1,18 @@
 @use '@/styles/abstracts/mixins' as m;
 
-$tile-max: 1.25;
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--square-size), 1fr));
+  grid-template-columns: repeat(auto-fill, var(--square-size));
+  justify-content: space-between;
   gap: var(--palette-gap);
   touch-action: pan-y;
 
   @include m.editor-side-by-side {
-    grid-template-columns: repeat(
-      12,
-      minmax(0, calc(#{$tile-max} * var(--square-size)))
-    );
+    grid-template-columns: repeat(12, minmax(0, var(--square-size)));
   }
 
   @include m.editor-tablet {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, var(--square-size)));
   }
 
   &:focus-visible {

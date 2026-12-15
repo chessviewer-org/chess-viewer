@@ -1,43 +1,36 @@
 @use '@/styles/abstracts' as *;
 
 $columns: 6;
-$tile-min: 0.6;
-$tile-floor: 2.25rem;
-$tile-max: 1.25;
-
-@function group-width($tile) {
-  @return calc(#{$columns} * #{$tile} + #{$columns - 1} * var(--palette-gap));
-}
-
-$group-min: group-width(
-  max(calc(#{$tile-min} * var(--square-size)), #{$tile-floor})
+$group-width: calc(
+  #{$columns} * var(--square-size) + #{$columns - 1} * var(--palette-gap)
 );
 
 .root {
   display: grid;
   grid-template-columns: repeat(
     auto-fit,
-    minmax(min(100%, #{$group-min}), 1fr)
+    minmax(min(100%, #{$group-width}), 1fr)
   );
   align-items: start;
   gap: space(2);
   width: 100%;
 
   @include editor-side-by-side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    justify-content: space-between;
   }
 
   @include editor-tablet {
     grid-template-columns: minmax(0, 1fr);
-    gap: space(1);
+    gap: var(--palette-gap);
   }
 }
 
 .group {
   display: grid;
-  grid-template-columns: repeat($columns, minmax(0, 1fr));
+  grid-template-columns: repeat($columns, minmax(0, var(--square-size)));
+  justify-content: space-between;
   gap: var(--palette-gap);
-  max-inline-size: group-width(calc(#{$tile-max} * var(--square-size)));
 }
 
 .pieceButton::after {

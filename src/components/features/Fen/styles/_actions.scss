@@ -49,7 +49,7 @@
   }
   @include viewport-up($bp-sm) {
     padding-inline: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
 }
 .toolbarBtnNeutral,
@@ -84,8 +84,8 @@
   color: var(--color-error);
 }
 .toolbarBtnIcon {
-  width: 1rem;
-  height: 1rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .toggleLabel {
   display: inline-grid;

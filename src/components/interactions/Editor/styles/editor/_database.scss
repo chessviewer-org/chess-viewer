@@ -17,18 +17,10 @@
     display: none;
   }
 
-  @include g.desktop-database {
+  @include g.panel-database {
     display: flex;
     --db-provider-block-padding: #{panel-rem(0.25)};
     --db-title-bottom-gap: 0px;
-  }
-
-  @include g.fairy-tablet-database {
-    .editorRoot[data-palette-mode='fairy'] & {
-      display: flex;
-      --db-provider-block-padding: #{panel-rem(0.25)};
-      --db-title-bottom-gap: 0px;
-    }
   }
 }
 
@@ -42,7 +34,7 @@
     margin-top: 0.5rem;
   }
 
-  @include g.desktop-database {
+  @include g.panel-database {
     display: grid;
     grid-template-rows: 0fr;
     margin-top: calc(-1 * #{v.$gap-sm});
@@ -63,16 +55,10 @@
       opacity: 0;
     }
   }
-
-  @include g.fairy-tablet-database {
-    .editorRoot[data-palette-mode='fairy'][data-analysis-open='false'] & {
-      display: none;
-    }
-  }
 }
 
 .editorDbContent {
-  @include g.desktop-database {
+  @include g.panel-database {
     min-height: 0;
     overflow: clip;
   }

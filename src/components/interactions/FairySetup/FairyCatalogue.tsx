@@ -29,6 +29,7 @@ interface FairyCatalogueProps {
   onKeyboardPick: (piece: BoardCell) => void;
 }
 
+const SINGLE_ROW_COLUMNS = 12;
 const byCode = new Intl.Collator('en', { numeric: true }).compare;
 const WALKS = [...FAIRY_WALKS]
   .sort((a, b) => byCode(a.code, b.code))
@@ -74,7 +75,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
   const [familyId, setFamilyId] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
   const columns = useGridColumns(gridRef);
-  const pageSize = columns * 2;
+  const pageSize = columns >= SINGLE_ROW_COLUMNS ? columns : columns * 2;
   const matches = useMemo(() => {
     const term = query.trim().toLowerCase();
     const family = FAIRY_FAMILIES.find(({ id }) => id === familyId);

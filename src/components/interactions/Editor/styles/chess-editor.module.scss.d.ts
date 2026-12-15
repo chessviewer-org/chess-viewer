@@ -14,6 +14,7 @@ declare const styles: {
   readonly editorBoardInner: string;
   readonly editorBoardContainer: string;
   readonly editorBoardSquare: string;
+  readonly editorPosition: string;
   readonly editorPositionDetails: string;
   readonly editorPositionDetailsLabel: string;
   readonly editorSideToMove: string;

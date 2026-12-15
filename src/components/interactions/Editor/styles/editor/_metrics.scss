@@ -14,36 +14,18 @@ $frame-gap: 2.5px;
 $frame-line: 2px;
 $frame-hairline: 0.5px;
 
-$side-ratio: 0.52;
-$side-cap: 460px;
 $single-cap: 520px;
 $single-panel-min: 20rem;
-$wide-max: 48rem;
-$wide-chrome: 18rem;
-$panel-min: 26rem;
+$page-chrome: 16rem;
 
 $palette-columns: 6;
 $palette-gap: 5px;
 $palette-gaps: ($palette-columns - 1) * $palette-gap;
-$column-gap-max: 16px;
-$palette-board-share: 1 + math.div($palette-columns * $board-scale, $files);
-
-$side-column: min(#{$side-ratio * 100}cqi, #{$side-cap});
-$palette-fit-column: calc(
-  (100cqi - #{v.$gap-sm} - #{$palette-gaps}) / #{$palette-board-share}
-);
-$board-column: max(
-  #{$side-column},
-  min(
-    100dvh - #{$wide-chrome},
-    100cqi - #{$panel-min} - #{v.$gap-sm},
-    #{$palette-fit-column},
-    #{$wide-max}
-  )
-);
 $stacked-column: min(100cqi, 70vh, #{$single-cap});
 
 $command-breakpoint: 780px;
+$database-breakpoint: 960px;
+$roomy-breakpoint: 1400px;
 $command-buttons: 7;
 $command-dividers: 2;
 $command-gaps: 7;
@@ -58,46 +40,18 @@ $command-fixed: $command-dividers * $command-divider + $command-gaps *
 $label-min: 12px;
 $label-max: 1.25rem;
 $label-scale: 0.2;
-$min-square: 34px;
 $narrowest-container: 283px;
 
 @function rem($px) {
   @return math.div($px, $rem) * 1rem;
 }
 
-@function column-width($container, $ratio, $cap) {
-  @return math.min($container * $ratio, $cap);
-}
-
-@function square-size($container, $ratio, $cap) {
-  @return math.div(
-    column-width($container, $ratio, $cap) * $board-scale,
-    $files
-  );
-}
-
 @function command-size($container) {
   @return math.div($container - $command-fixed, $command-buttons);
 }
 
-@if square-size(v.$editor-breakpoint-side, $side-ratio, $side-cap) <
-  $min-square
-{
-  @error 'Side breakpoint #{v.$editor-breakpoint-side} gives squares below #{$min-square}.';
-}
-
 @function palette-width($square) {
   @return $square * $palette-columns + $palette-gaps;
-}
-
-@if palette-width(
-    square-size(v.$editor-breakpoint-side, $side-ratio, $side-cap)
-  ) >
-  v.$editor-breakpoint-side -
-  column-width(v.$editor-breakpoint-side, $side-ratio, $side-cap) -
-  $column-gap-max
-{
-  @error 'Six palette squares do not fit beside the board at #{v.$editor-breakpoint-side}.';
 }
 
 @if palette-width(math.div($narrowest-container * $board-scale, $files)) >
@@ -110,82 +64,50 @@ $narrowest-container: 283px;
   @error 'The command bar does not fit the narrowest container.';
 }
 
-$panel-scale-min: 1.05;
-$panel-scale-max: 1.3;
-$panel-scale-tallest: 0.95;
-$palette-tile-max: 1.25;
+$panel-scale-min: 0.96;
 
 $tiles-single: (
   lines: 1,
   columns: 12,
-  inset: calc(1.5rem + 52px)
+  inset: calc(1.5rem + 2px + #{2 * $palette-gaps})
 );
 $tiles-double: (
   lines: 2,
   columns: 6,
-  inset: calc(1rem + 27px)
-);
-$tiles-named: (
-  lines: 2,
-  columns: 12,
-  inset: calc(1rem + 61px)
+  inset: calc(1rem + 2px + #{$palette-gaps})
 );
 
-@function tile-width($tiles) {
-  @return calc(
-    (
-        100cqi - var(--board-col-width) - #{v.$gap-sm} -
-          #{map.get($tiles, inset)}
-      ) /
-      #{map.get($tiles, columns)}
-  );
+@function free-squares($tiles) {
+  @return $files - map.get($tiles, lines);
 }
 
-@function board-for($scale, $content, $tiles) {
-  $lines: map.get($tiles, lines);
-  $share: math.div($lines, map.get($tiles, columns));
-  $fixed: calc(
-    #{$scale * map.get($content, rows)} * 1rem + #{map.get($content, fixed)}
+@mixin board-column($content, $tiles) {
+  $fit-width: calc(
+    (100cqi - #{v.$gap-sm} - #{map.get($tiles, inset)}) /
+      #{math.div($files, $board-scale) + map.get($tiles, columns)}
   );
-  $fluid: calc(
+  $fit-height: calc(
+    (100dvh - #{$page-chrome}) * #{math.div($board-scale, $files)}
+  );
+  $fit-panel: calc(
     (
-        #{$fixed} + (100cqi - #{v.$gap-sm} - #{map.get($tiles, inset)}) *
-          #{$share}
+        #{$panel-scale-min * map.get($content, rows)} * 1rem +
+          #{map.get($content, fixed)}
       ) /
-      #{1 + math.div($share, $board-scale)}
+      #{free-squares($tiles)}
   );
-  $capped: calc(
-    #{$fixed} / #{1 - math.div($lines * $palette-tile-max, $files)}
-  );
-  @return min(#{$fluid}, #{$capped});
-}
-
-@mixin board-column($content, $tiles, $tallest: null, $tallest-tiles: $tiles) {
-  $smallest: board-for($panel-scale-min, $content, $tiles);
-
-  @if $tallest {
-    $smallest: max(
-      #{$smallest},
-      #{board-for($panel-scale-tallest, $tallest, $tallest-tiles)}
-    );
-  }
 
   --board-col-width: calc(
-    clamp(
-        #{$smallest},
-        #{$board-column} * #{$board-scale},
-        #{board-for($panel-scale-max, $content, $tiles)}
-      ) /
-      #{$board-scale}
+    min(#{$fit-width}, max(#{$fit-height}, #{$fit-panel})) *
+      #{math.div($files, $board-scale)}
   );
 }
 
 @mixin panel-unit($content, $tiles) {
   --panel-unit: calc(
     (
-        var(--board-size) - #{map.get($content, fixed)} -
-          #{map.get($tiles, lines)} *
-          min(#{tile-width($tiles)}, var(--square-size) * #{$palette-tile-max})
+        var(--square-size) * #{free-squares($tiles)} -
+          #{map.get($content, fixed)}
       ) /
       #{map.get($content, rows)}
   );
@@ -204,18 +126,14 @@ $tiles-named: (
   }
 }
 
-@mixin desktop-database {
-  @media (min-height: 850px) {
-    @container workspace (min-width: #{v.$editor-breakpoint-desk}) {
-      @content;
-    }
+@mixin panel-database {
+  @container workspace (min-width: #{$database-breakpoint}) {
+    @content;
   }
 }
 
-@mixin fairy-tablet-database {
-  @media (min-height: 900px) {
-    @container workspace (1024px <= width < #{v.$editor-breakpoint-desk}) {
-      @content;
-    }
+@mixin position-inline {
+  @container workspace (#{v.$editor-breakpoint-desk} <= width < #{$roomy-breakpoint}) {
+    @content;
   }
 }

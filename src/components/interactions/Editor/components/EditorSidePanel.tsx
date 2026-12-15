@@ -118,15 +118,17 @@ export function EditorSidePanel({
               )}
             </div>
             {boardTools}
-            <Checkbox
-              checked={analysisProps.rulesEnabled}
-              onChange={(event) =>
-                analysisProps.onRulesChange(event.currentTarget.checked)
-              }
-              label="Enforce chess rules"
-              className={styles.editorRules}
-            />
-            {positionDetails}
+            <div className={styles.editorPosition}>
+              <Checkbox
+                checked={analysisProps.rulesEnabled}
+                onChange={(event) =>
+                  analysisProps.onRulesChange(event.currentTarget.checked)
+                }
+                label="Enforce chess rules"
+                className={styles.editorRules}
+              />
+              {positionDetails}
+            </div>
             <div className={styles.editorDbSearch}>{databaseSearch}</div>
           </>
         )}

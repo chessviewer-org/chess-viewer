@@ -18,6 +18,10 @@
   @return calc(var(--panel-unit) * #{$rem});
 }
 
+@function panel-text($rem) {
+  @return calc((1rem + max(0px, var(--panel-unit) - 1rem) * 0.4) * #{$rem});
+}
+
 @function fraction($numerator, $denominator) {
   @return math.percentage(math.div($numerator, $denominator));
 }

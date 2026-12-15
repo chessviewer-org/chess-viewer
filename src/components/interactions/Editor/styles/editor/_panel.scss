@@ -70,11 +70,24 @@
 
 .editorPaletteTitle {
   flex-shrink: 0;
-  font-size: panel-rem(0.75);
+  font-size: panel-text(0.75);
+  line-height: panel-rem(1.125);
   font-weight: 700;
   letter-spacing: 0.075em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
+}
+
+.editorPosition {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: inherit;
+
+  @include g.position-inline {
+    flex-direction: row;
+    align-items: center;
+  }
 }
 
 .editorRules {
@@ -82,7 +95,7 @@
   flex-shrink: 0;
 
   @include m.editor-side-by-side {
-    --text-sm: #{panel-rem(0.875)};
+    --text-sm: #{panel-text(0.875)};
     gap: panel-rem(0.625);
     padding: panel-rem(0.375) panel-rem(0.5);
 
@@ -98,6 +111,13 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+
+  @include g.position-inline {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
   min-block-size: panel-rem(2.75);
   gap: panel-rem(0.75);
   padding-inline: panel-rem(0.75);
@@ -106,7 +126,7 @@
   color: color(text-secondary);
   white-space: nowrap;
   cursor: pointer;
-  font-size: panel-rem(0.8125);
+  font-size: panel-text(0.8125);
   @include focus-ring;
 
   &:hover:not(:disabled) {
@@ -120,7 +140,7 @@
   }
 
   svg {
-    @include size(panel-rem(1));
+    @include size(panel-text(1));
   }
 }
 

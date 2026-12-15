@@ -25,14 +25,15 @@
 }
 
 .count {
-  font-size: panel-rem(0.75);
+  font-size: panel-text(0.75);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: color(text-secondary);
 }
 
 .title {
-  font-size: panel-rem(0.75);
+  font-size: panel-text(0.75);
+  line-height: panel-rem(1.125);
   font-weight: 700;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -73,7 +74,7 @@ $labels-min: 30rem;
   border-radius: 2px;
   color: var(--color-text-secondary);
   background-color: var(--color-surface);
-  font-size: panel-rem(0.75);
+  font-size: panel-text(0.75);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -84,8 +85,8 @@ $labels-min: 30rem;
 
   svg {
     flex: none;
-    width: panel-rem(0.9375);
-    height: panel-rem(0.9375);
+    width: panel-text(0.9375);
+    height: panel-text(0.9375);
   }
 
   @include viewport-down($bp-sm) {
@@ -145,7 +146,7 @@ $labels-min: 30rem;
   padding-block: 0;
   padding-inline: panel-rem(0.5);
   gap: panel-rem(0.375);
-  font-size: panel-rem(0.75);
+  font-size: panel-text(0.75);
   white-space: nowrap;
   cursor: pointer;
 
@@ -156,8 +157,8 @@ $labels-min: 30rem;
 
   svg {
     flex: none;
-    width: panel-rem(0.9375);
-    height: panel-rem(0.9375);
+    width: panel-text(0.9375);
+    height: panel-text(0.9375);
   }
 
   @include container-down($labels-min) {
@@ -207,8 +208,8 @@ $labels-min: 30rem;
   cursor: help;
 
   svg {
-    width: panel-rem(0.875);
-    height: panel-rem(0.875);
+    width: panel-text(0.875);
+    height: panel-text(0.875);
   }
 }
 

@@ -129,7 +129,7 @@ $marker-column: 5.5rem;
   border-radius: 2px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: panel-rem(1);
+  font-size: panel-text(1);
 
   input {
     width: panel-rem(2.75);
@@ -150,8 +150,8 @@ $marker-column: 5.5rem;
 
   button {
     display: grid;
-    width: panel-rem(1.5);
-    height: panel-rem(0.875);
+    width: panel-text(1.5);
+    height: panel-text(0.875);
     place-items: center;
     border: 1px solid transparent;
     cursor: pointer;
@@ -171,8 +171,8 @@ $marker-column: 5.5rem;
   }
 
   svg {
-    width: panel-rem(0.75);
-    height: panel-rem(0.75);
+    width: panel-text(0.75);
+    height: panel-text(0.75);
   }
 
   button:first-child svg {
@@ -200,6 +200,9 @@ $marker-column: 5.5rem;
 }
 
 @include m.editor-side-by-side {
+  .namedPanel {
+    padding-inline: 0;
+  }
   .footer {
     min-height: panel-rem(1.75);
     margin-top: panel-rem(0.375);
@@ -214,7 +217,7 @@ $marker-column: 5.5rem;
   }
   .header .tab {
     height: panel-rem(1.5);
-    font-size: panel-rem(0.75);
+    font-size: panel-text(0.75);
   }
   :is(.header, .footer) [role='radiogroup'] {
     gap: 0.125rem;
