@@ -1,0 +1,167 @@
+@use 'sass:map';
+@use '@/styles/abstracts/mixins' as m;
+@use 'metrics' as g;
+
+$standard: (
+  rows: 16.7,
+  fixed: 16px
+);
+$standard-database: (
+  rows: 24.4,
+  fixed: 14px
+);
+$fairy: (
+  rows: 19.8,
+  fixed: 16px
+);
+$fairy-database: (
+  rows: 25.1,
+  fixed: 12px
+);
+$fairy-tablet-database: (
+  rows: 24.4,
+  fixed: 12px
+);
+$named-extra: (
+  rows: 0.45,
+  fixed: 30px
+);
+$command-bar: (
+  rows: -3.2,
+  fixed: -1px
+);
+
+@function adjust($content, $change) {
+  @return (
+    rows: map.get($content, rows) + map.get($change, rows),
+    fixed: map.get($content, fixed) + map.get($change, fixed)
+  );
+}
+
+@function named($content) {
+  @return adjust($content, $named-extra);
+}
+
+@function without-command-bar($content) {
+  @return adjust($content, $command-bar);
+}
+
+@mixin board-fit {
+  @include g.board-column($standard, g.$tiles-double);
+
+  @include g.commandbar-above {
+    @include g.board-column(without-command-bar($standard), g.$tiles-double);
+  }
+
+  @include m.editor-desktop {
+    @include g.board-column($standard, g.$tiles-single);
+  }
+
+  @include g.desktop-database {
+    @include g.board-column($standard-database, g.$tiles-single);
+  }
+
+  .editorRoot[data-palette-mode='fairy'] & {
+    @include g.board-column(
+      $fairy,
+      g.$tiles-double,
+      named($fairy),
+      g.$tiles-double
+    );
+
+    @include g.commandbar-above {
+      @include g.board-column(
+        without-command-bar($fairy),
+        g.$tiles-double,
+        without-command-bar(named($fairy)),
+        g.$tiles-double
+      );
+    }
+
+    @include g.fairy-tablet-database {
+      @include g.board-column(
+        $fairy-tablet-database,
+        g.$tiles-double,
+        named($fairy-tablet-database),
+        g.$tiles-double
+      );
+    }
+
+    @include m.editor-desktop {
+      @include g.board-column(
+        $fairy,
+        g.$tiles-single,
+        named($fairy),
+        g.$tiles-named
+      );
+    }
+
+    @include g.desktop-database {
+      @include g.board-column(
+        $fairy-database,
+        g.$tiles-single,
+        named($fairy-database),
+        g.$tiles-named
+      );
+    }
+  }
+}
+
+@mixin panel-fit {
+  @include g.panel-unit($standard, g.$tiles-double);
+
+  @include g.commandbar-above {
+    @include g.panel-unit(without-command-bar($standard), g.$tiles-double);
+  }
+
+  @include m.editor-desktop {
+    @include g.panel-unit($standard, g.$tiles-single);
+  }
+
+  @include g.desktop-database {
+    @include g.panel-unit($standard-database, g.$tiles-single);
+  }
+
+  .editorRoot[data-palette-mode='fairy'] & {
+    @include g.panel-unit($fairy, g.$tiles-double);
+
+    @include g.commandbar-above {
+      @include g.panel-unit(without-command-bar($fairy), g.$tiles-double);
+    }
+
+    @include g.fairy-tablet-database {
+      @include g.panel-unit($fairy-tablet-database, g.$tiles-double);
+    }
+
+    @include m.editor-desktop {
+      @include g.panel-unit($fairy, g.$tiles-single);
+    }
+
+    @include g.desktop-database {
+      @include g.panel-unit($fairy-database, g.$tiles-single);
+    }
+  }
+
+  .editorRoot[data-palette-mode='fairy'] &:has([data-named-palette]) {
+    @include g.panel-unit(named($fairy), g.$tiles-double);
+
+    @include g.commandbar-above {
+      @include g.panel-unit(
+        without-command-bar(named($fairy)),
+        g.$tiles-double
+      );
+    }
+
+    @include g.fairy-tablet-database {
+      @include g.panel-unit(named($fairy-tablet-database), g.$tiles-double);
+    }
+
+    @include m.editor-desktop {
+      @include g.panel-unit(named($fairy), g.$tiles-named);
+    }
+
+    @include g.desktop-database {
+      @include g.panel-unit(named($fairy-database), g.$tiles-named);
+    }
+  }
+}

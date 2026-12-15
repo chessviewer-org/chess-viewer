@@ -5,7 +5,7 @@ $bp-lg: 1024px;
 $bp-xl: 1280px;
 $bp-2xl: 1536px;
 
-$editor-breakpoint-side: 564px;
+$editor-breakpoint-side: 680px;
 $editor-breakpoint-desk: 1152px;
 
 $db-breakpoint-2col: 394px;
@@ -88,11 +88,11 @@ $fluid-type-scale: (
     1.55
   ),
   'fluid-sm': (
-    clamp(0.8125rem, 0.25vw + 0.79rem, 0.9375rem),
+    clamp(0.875rem, 0.25vw + 0.82rem, 1rem),
     1.5
   ),
   'fluid-xs': (
-    clamp(0.6875rem, 0.2vw + 0.67rem, 0.8125rem),
+    clamp(0.75rem, 0.2vw + 0.72rem, 0.875rem),
     1.45
   )
 );

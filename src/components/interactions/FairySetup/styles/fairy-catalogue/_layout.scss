@@ -1,3 +1,4 @@
+@use '@/styles/abstracts/functions' as *;
 @use '@/styles/abstracts/mixins' as m;
 @use '@/components/interactions/FairySetup/styles/controls';
 
@@ -73,24 +74,20 @@ $family-width: 10.5rem;
 }
 
 @include m.editor-side-by-side {
-  .namedLayout {
-    flex: 1;
-  }
-
   .attributesButton {
-    height: 2rem;
+    height: panel-rem(2);
   }
 
   .family {
-    --select-compact-height: 2rem;
+    --select-compact-height: panel-rem(2);
   }
 
   .search {
-    --named-search-height: 2rem;
+    --named-search-height: panel-rem(2);
 
     button {
-      min-width: 2rem;
-      min-height: 2rem;
+      min-width: panel-rem(2);
+      min-height: panel-rem(2);
     }
   }
 

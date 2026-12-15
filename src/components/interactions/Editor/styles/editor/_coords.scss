@@ -1,8 +1,12 @@
 @use 'metrics' as g;
 
 .editorBoardSquare {
-  --coordinate-gap: 6px;
-  --coordinate-font-size: min(#{g.$label-max}, #{g.$label-fluid});
+  --coordinate-gap: clamp(3px, var(--square-size) * 0.08, 8px);
+  --coordinate-font-size: clamp(
+    #{g.$label-min},
+    var(--square-size) * #{g.$label-scale},
+    #{g.$label-max}
+  );
   display: grid;
   grid-template-columns: max-content var(--board-size);
   grid-template-rows: var(--board-size) minmax(0, 1fr);

@@ -129,7 +129,7 @@
   display: inline-flex;
   align-items: center;
   padding-inline: space(3);
-  @include text(xs);
+  @include text(sm);
   font-weight: 500;
   color: color(text-secondary);
   position: relative;

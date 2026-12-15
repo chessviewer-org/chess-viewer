@@ -1,5 +1,7 @@
+@use '@/styles/abstracts/functions' as *;
 @use '@/styles/abstracts/variables' as v;
 @use '@/styles/abstracts/mixins' as m;
+@use 'balance' as b;
 @use 'metrics' as g;
 
 @property --board-col-width {
@@ -40,7 +42,7 @@
   --palette-gap: #{g.$palette-gap};
 
   @include m.editor-side-by-side {
-    --board-col-width: #{g.$board-column};
+    @include b.board-fit;
     --board-size: calc(var(--board-col-width) - var(--board-coordinate-gutter));
     flex-direction: row;
     align-items: stretch;
@@ -73,7 +75,7 @@
 .editorCommandbarSeparator {
   height: 1px;
   background: rgb(var(--val-border) / 0.6);
-  margin-top: 0.5rem;
+  margin-top: panel-rem(0.5);
 }
 
 .editorCommandbarRow {

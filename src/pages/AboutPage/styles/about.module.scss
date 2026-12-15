@@ -8,13 +8,6 @@
   }
 }
 
-@mixin readable-column {
-  p,
-  ul {
-    max-width: 72ch;
-  }
-}
-
 .page {
   flex: 1;
   background-color: color(bg);
@@ -27,12 +20,10 @@
 
 .section {
   @include stack(space(8));
-  @include readable-column;
 }
 
 .sectionWide {
   @include stack(space(10));
-  @include readable-column;
 }
 
 .intro {

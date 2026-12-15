@@ -1,5 +1,6 @@
 @use '@/styles/abstracts/mixins' as m;
 @use '@/styles/abstracts' as *;
+@use 'balance' as b;
 @use 'metrics' as g;
 
 .editorPanel {
@@ -12,7 +13,9 @@
   min-width: 0;
 
   @include m.editor-side-by-side {
-    --panel-unit: #{g.$panel-unit};
+    @include b.panel-fit;
+
+    gap: panel-rem(0.5);
     flex: 1;
     width: 0;
     max-width: none;
@@ -46,12 +49,6 @@
   @include m.editor-side-by-side {
     gap: panel-rem(0.375);
   }
-
-  @include m.editor-tablet {
-    .editorRoot[data-analysis-open='false'] & {
-      gap: space(1);
-    }
-  }
 }
 
 .editorPalette {
@@ -66,9 +63,8 @@
   background-color: var(--color-surface-elevated);
 
   @include m.editor-side-by-side {
-    flex: 1 0 auto;
     gap: panel-rem(0.25);
-    padding: panel-rem(0.375) panel-rem(0.5);
+    padding-block: panel-rem(0.375);
   }
 }
 
@@ -102,7 +98,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-block-size: panel-rem(2.5);
+  min-block-size: panel-rem(2.75);
   gap: panel-rem(0.75);
   padding-inline: panel-rem(0.75);
   border: 1px solid color(border);

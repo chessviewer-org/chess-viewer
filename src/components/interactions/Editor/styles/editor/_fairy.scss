@@ -9,16 +9,4 @@
       @include g.panel-height(min-height);
     }
   }
-
-  &[data-analysis-open='false'] {
-    @include m.editor-tablet {
-      .editorRules {
-        padding-block: space(1);
-      }
-
-      .editorPalette {
-        padding-block: space(1);
-      }
-    }
-  }
 }

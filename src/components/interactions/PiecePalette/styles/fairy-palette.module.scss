@@ -200,15 +200,9 @@ $marker-column: 5.5rem;
 }
 
 @include m.editor-side-by-side {
-  .root,
-  .symbols,
-  .namedPanel,
-  .pages {
-    flex: 1;
-  }
-  .pages {
-    display: flex;
-    flex-direction: column;
+  .footer {
+    min-height: panel-rem(1.75);
+    margin-top: panel-rem(0.375);
   }
   .header {
     flex-shrink: 0;

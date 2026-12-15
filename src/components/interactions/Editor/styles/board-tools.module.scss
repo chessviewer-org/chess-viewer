@@ -11,6 +11,10 @@
   border-radius: 2px;
   background-color: var(--color-surface-elevated);
   container-type: inline-size;
+
+  @include editor-side-by-side {
+    flex-grow: 1;
+  }
 }
 
 .header {
@@ -41,6 +45,11 @@ $labels-min: 30rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
+
+  @include editor-side-by-side {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
 }
 
 .group {
@@ -205,5 +214,13 @@ $labels-min: 30rem;
 
 .button,
 .menuHost .menuButton {
-  height: max(28px, #{panel-rem(1.6)});
+  height: max(28px, #{panel-rem(1.875)});
+}
+
+@include editor-side-by-side {
+  .button,
+  .menuHost .menuButton {
+    height: 100%;
+    min-height: panel-rem(1.875);
+  }
 }
