@@ -882,3 +882,102 @@ describe('stored sessions', () => {
     assert.deepEqual(state.auth.getVerifiedSession(), session);
   });
 });
+
+describe('account requests follow the Supabase Auth API', () => {
+  test('a new password is sent with PUT, the only method the server accepts', async () => {
+    const before = makeSession('u1');
+    const state = fixture(before);
+    state.respond(() => json({ ...before.user, email: 'new@example.test' }));
+    const { error } = await state.auth.updateUser({ password: 'new-password' });
+    assert.equal(error, null);
+    assert.deepEqual(
+      state.requests.map(({ method, url, body }) => [method, url, body]),
+      [
+        [
+          'PUT',
+          'https://auth.test/auth/v1/user',
+          JSON.stringify({ password: 'new-password' })
+        ]
+      ]
+    );
+    const after = state.client.getSession();
+    assert.equal(after?.user.email, 'new@example.test');
+    assert.notEqual(after, before);
+    assert.deepEqual(state.calls, [['USER_UPDATED', after]]);
+  });
+
+  test('a reset link returns to the reset page through redirect_to', async () => {
+    const state = fixture(null);
+    await state.auth.resetPasswordForEmail('a@example.test', {
+      redirectTo: 'https://chessvision.org/auth/reset-password'
+    });
+    assert.equal(
+      state.requests[0]?.url,
+      'https://auth.test/auth/v1/recover?redirect_to=https%3A%2F%2Fchessvision.org%2Fauth%2Freset-password'
+    );
+  });
+
+  test('signing out everywhere reports a failure and keeps the session', async () => {
+    const session = makeSession('u1');
+    const state = fixture(session);
+    state.respond(() => json({ message: 'down' }, 500));
+    const { error } = await state.auth.signOut({ scope: 'global' });
+    assert.equal(error?.status, 500);
+    assert.equal(state.client.getSession(), session);
+    assert.deepEqual(state.calls, []);
+  });
+
+  test('signing out of this browser works even when the server fails', async () => {
+    const state = fixture(makeSession('u1'));
+    state.respond(() => json({ message: 'down' }, 500));
+    const { error } = await state.auth.signOut();
+    assert.equal(error, null);
+    assert.equal(state.client.getSession(), null);
+    assert.deepEqual(state.calls, [['SIGNED_OUT', null]]);
+  });
+});
+
+describe('failed token refresh', () => {
+  async function refreshWith(response: () => Response) {
+    mock.method(console, 'warn', () => {});
+    mock.method(console, 'error', () => {});
+    const expired = makeSession('u1', { exp: 1 });
+    const state = fixture(expired);
+    state.respond(response);
+    const document = globalThis.document as unknown as EventTarget;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await nextTask();
+    await nextTask();
+    return { state, expired };
+  }
+
+  for (const [reason, response] of [
+    [
+      'the device is offline',
+      () => {
+        throw new TypeError('Failed to fetch');
+      }
+    ],
+    ['the server is down', () => json({ message: 'down' }, 503)],
+    ['requests are limited', () => json({ message: 'slow down' }, 429)]
+  ] as [string, () => Response][])
+    test(`keeps the user signed in and retries when ${reason}`, async () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      const { state, expired } = await refreshWith(response);
+      assert.equal(state.client.getSession(), expired);
+      assert.deepEqual(state.calls, []);
+      assert.equal(state.requests.length, 1);
+      mock.timers.tick(30_000);
+      await nextTask();
+      assert.equal(state.requests.length, 2);
+      mock.timers.reset();
+    });
+
+  test('signs out when the server rejects the refresh token', async () => {
+    const { state } = await refreshWith(() =>
+      json({ message: 'Invalid Refresh Token' }, 400)
+    );
+    assert.equal(state.client.getSession(), null);
+    assert.deepEqual(state.calls, [['SIGNED_OUT', null]]);
+  });
+});

@@ -13,11 +13,16 @@ async function deleteOwnAccount(
   password: string,
   mfaCode: string | null
 ) {
-  const { error: authError, data } = await supabase.auth.signInWithPassword({
+  const { error: authError, data } = await supabase.auth.confirmPassword({
     email,
     password
   });
-  if (authError) throw new Error('Invalid password. Please try again.');
+  if (authError)
+    throw new Error(
+      authError.name === 'AuthApiError' || authError.status === 400
+        ? 'Invalid password. Please try again.'
+        : authError.message
+    );
 
   if (mfaCode !== null) {
     const factor = data.user?.factors?.find((f) => f.status === 'verified');

@@ -100,7 +100,7 @@ export class FetchClient {
       return {
         data: null,
         error: { message, status: 0, code: '', details: '', hint: '' },
-        response: new Response(null, { status: 0 })
+        response: Response.error()
       };
     }
   }
@@ -113,8 +113,8 @@ export class FetchClient {
     return this.request<T>(path, 'POST', body, headers);
   }
 
-  patch<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {
-    return this.request<T>(path, 'PATCH', body, headers);
+  put<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {
+    return this.request<T>(path, 'PUT', body, headers);
   }
 
   delete<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {

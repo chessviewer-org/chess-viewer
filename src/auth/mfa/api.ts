@@ -76,7 +76,10 @@ export const mfaApi = {
   },
 
   async generateRecoveryCodes(): Promise<string[]> {
-    const { data } = await supabase.rpc<string[]>('generate_recovery_codes');
-    return data || [];
+    const { data, error } = await supabase.rpc<string[]>(
+      'generate_recovery_codes'
+    );
+    if (error) throw new Error(getMfaErrorMessage(error));
+    return data ?? [];
   }
 };

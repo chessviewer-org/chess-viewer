@@ -144,7 +144,10 @@ export class AuthClient {
   }): Promise<{ error: AuthError | null }> {
     if (this.sessions.current?.access_token) {
       const scope = options?.scope === 'global' ? 'global' : 'local';
-      await this.fetchClient.post(`/auth/v1/logout?scope=${scope}`);
+      const { error } = await this.fetchClient.post(
+        `/auth/v1/logout?scope=${scope}`
+      );
+      if (error && scope === 'global') return { error: toAuthError(error) };
     }
     this.sessions.update(null, 'SIGNED_OUT');
     return { error: null };
@@ -154,10 +157,12 @@ export class AuthClient {
     email: string,
     options?: { redirectTo?: string }
   ): Promise<{ data: unknown; error: AuthError | null }> {
+    const query = options?.redirectTo
+      ? `?${new URLSearchParams({ redirect_to: options.redirectTo })}`
+      : '';
     const { data, error } = await this.fetchClient.post(
-      '/auth/v1/recover',
-      { email, gotrue_meta_security: {} },
-      options?.redirectTo ? { 'redirect-to': options.redirectTo } : undefined
+      `/auth/v1/recover${query}`,
+      { email, gotrue_meta_security: {} }
     );
     return { data, error: toAuthError(error) };
   }
@@ -167,17 +172,15 @@ export class AuthClient {
     password?: string;
     data?: JsonObject;
   }): Promise<UserResponse> {
-    const { data, error } = await this.fetchClient.patch<User>(
+    const { data, error } = await this.fetchClient.put<User>(
       '/auth/v1/user',
       attributes
     );
     if (error) return { data: { user: null }, error: toAuthError(error) };
 
     const session = this.sessions.current;
-    if (session && data) {
-      session.user = data;
-      this.sessions.update(session, 'USER_UPDATED');
-    }
+    if (session && data)
+      this.sessions.update({ ...session, user: data }, 'USER_UPDATED');
     return { data: { user: data }, error: null };
   }
 }

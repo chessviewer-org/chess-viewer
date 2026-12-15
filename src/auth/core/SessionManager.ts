@@ -9,11 +9,21 @@ import {
 } from './authUtils';
 import type { FetchClient } from './FetchClient';
 import { isSealed, seal, unseal } from './sessionVault';
-import type { AuthStateChangeCallback, Session, TokenResponse } from './types';
+import type {
+  AuthStateChangeCallback,
+  PostgrestError,
+  Session,
+  TokenResponse
+} from './types';
 
 const STORAGE_KEY = 'sb-chess-vision-auth-token';
 const REFRESH_MARGIN_MS = 60000;
 const RECOVERY_TIMEOUT_MS = 3000;
+const REFRESH_RETRY_MS = 30000;
+
+function isTemporaryFailure({ status = 0 }: PostgrestError): boolean {
+  return status === 0 || status === 429 || status >= 500;
+}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -221,11 +231,16 @@ export class SessionManager {
         0,
         payload.exp * 1000 - Date.now() - REFRESH_MARGIN_MS
       );
-      this.refreshTimer = setTimeout(
-        () => void this.checkAndRefreshSession(),
-        delay
-      );
+      this.refreshIn(delay);
     }
+  }
+
+  private refreshIn(delay: number) {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(
+      () => void this.checkAndRefreshSession(),
+      delay
+    );
   }
 
   private checkAndRefreshSession(): Promise<void> {
@@ -253,6 +268,12 @@ export class SessionManager {
     );
 
     if (this.current !== session) return;
+
+    if (error && isTemporaryFailure(error)) {
+      logger.warn('Token refresh postponed', error);
+      this.refreshIn(REFRESH_RETRY_MS);
+      return;
+    }
 
     if (error || !data?.access_token) {
       logger.warn('Token refresh failed', error);

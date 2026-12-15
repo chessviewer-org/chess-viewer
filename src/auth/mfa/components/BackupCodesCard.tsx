@@ -15,6 +15,23 @@ export function BackupCodesCard({
   onDownload: () => void;
   onDone: () => void;
 }) {
+  if (backupCodes.length === 0)
+    return (
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <h3 className={styles.title}>Backup codes were not created</h3>
+          <p role="alert" className={styles.description}>
+            Two-factor authentication is on, but you have no backup codes. Turn
+            it off and set it up again so you can still sign in if you lose your
+            device.
+          </p>
+        </div>
+        <button onClick={onDone} className={styles.doneButton}>
+          Continue
+        </button>
+      </div>
+    );
+
   return (
     <div className={styles.card}>
       <div className={styles.header}>
