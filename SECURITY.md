@@ -41,6 +41,7 @@ Users may sign in to enable cross-device sync. When cloud sync is active:
 ### Authentication
 
 - Email/password with optional TOTP multi-factor authentication through Supabase Auth, plus single-use recovery codes stored as hashes
+- The signed-in session is kept in localStorage only as AES-GCM ciphertext. Its key is a non-extractable WebCrypto key in IndexedDB, so copied browser storage does not reveal the tokens; without key storage the session stays in memory. Encryption does not stop a script already running on the site from using the session, which is what the Content Security Policy guards against
 - Account deletion is self-service in Settings (`delete_own_account` RPC) or by email request
 - No custom TOTP algorithm; TOTP enrolment and challenges use the Supabase MFA API
 

@@ -8,10 +8,12 @@ import {
   verifiedSession
 } from './authUtils';
 import type { FetchClient } from './FetchClient';
+import { isSealed, seal, unseal } from './sessionVault';
 import type { AuthStateChangeCallback, Session, TokenResponse } from './types';
 
 const STORAGE_KEY = 'sb-chess-vision-auth-token';
 const REFRESH_MARGIN_MS = 60000;
+const RECOVERY_TIMEOUT_MS = 3000;
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -49,10 +51,30 @@ function parseStoredSession(raw: string | null): Session | null {
   return session as unknown as Session;
 }
 
+async function unsealInTime(raw: string): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      unseal(raw),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Session storage did not respond.')),
+          RECOVERY_TIMEOUT_MS
+        );
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export class SessionManager {
+  readonly recovered: Promise<void>;
   private listeners = new Set<AuthStateChangeCallback>();
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
   private refreshPending: Promise<void> | null = null;
+  private recovering = false;
+  private revision = 0;
 
   constructor(private fetchClient: FetchClient) {
     if (typeof window !== 'undefined') {
@@ -62,10 +84,10 @@ export class SessionManager {
       });
       window.addEventListener('storage', (event) => {
         if (event.key === null || event.key === STORAGE_KEY)
-          this.adopt(parseStoredSession(event.newValue));
+          void this.receive(event.newValue);
       });
     }
-    this.recover();
+    this.recovered = this.recover();
   }
 
   get current(): Session | null {
@@ -79,6 +101,19 @@ export class SessionManager {
     this.notify(event, session);
   }
 
+  private async receive(raw: string | null) {
+    const revision = ++this.revision;
+    if (!isSealed(raw)) {
+      this.adopt(parseStoredSession(raw));
+      return;
+    }
+    const opened = await unseal(raw).catch((error: unknown) => {
+      logger.error('Failed to open the session from another tab:', error);
+      return null;
+    });
+    if (revision === this.revision) this.adopt(parseStoredSession(opened));
+  }
+
   private adopt(incoming: Session | null) {
     const previousId = verifiedSession(this.current)?.user.id ?? null;
     this.fetchClient.setSession(incoming);
@@ -90,7 +125,7 @@ export class SessionManager {
 
   subscribe(callback: AuthStateChangeCallback) {
     this.listeners.add(callback);
-    callback('INITIAL_SESSION', this.current);
+    if (!this.recovering) callback('INITIAL_SESSION', this.current);
     return () => {
       this.listeners.delete(callback);
     };
@@ -98,23 +133,61 @@ export class SessionManager {
 
   private persist(session: Session | null) {
     if (typeof window === 'undefined') return;
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    const revision = ++this.revision;
+    if (session) void this.store(JSON.stringify(session), revision);
     else localStorage.removeItem(STORAGE_KEY);
   }
 
-  private recover() {
+  private async store(text: string, revision: number) {
+    try {
+      const sealed = await seal(text);
+      if (revision !== this.revision) return;
+      if (sealed === null) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, sealed);
+    } catch (error) {
+      logger.error('Failed to store the encrypted session:', error);
+      if (revision === this.revision) localStorage.removeItem(STORAGE_KEY);
+    }
+  }
+
+  private async recover() {
     if (typeof window === 'undefined') return;
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return;
+    if (isSealed(stored)) await this.recoverSealed(stored);
+    else this.recoverPlain(stored);
+  }
 
+  private async recoverSealed(stored: string) {
+    const { revision } = this;
+    this.recovering = true;
+    try {
+      const session = parseStoredSession(await unsealInTime(stored));
+      if (revision === this.revision) {
+        if (session) this.restore(session);
+        else localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (error) {
+      logger.error('Failed to open the stored session:', error);
+    } finally {
+      this.recovering = false;
+      this.notify('INITIAL_SESSION', this.current);
+    }
+  }
+
+  private recoverPlain(stored: string) {
     const session = parseStoredSession(stored);
     if (!session) {
       logger.error('Failed to parse stored session');
+      localStorage.removeItem(STORAGE_KEY);
       return;
     }
+    this.restore(session);
+    this.persist(session);
+  }
 
+  private restore(session: Session) {
     this.fetchClient.setSession(session);
-    this.notify('INITIAL_SESSION', session);
     this.scheduleRefresh(session);
     void this.checkAndRefreshSession();
   }

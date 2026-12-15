@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { prefetchOnIntent } from '@/app/routes/loadedLocation';
 import { preloadPage } from '@/app/routes/pages';
 import { AuthProvider } from '@/auth/core/AuthProvider';
+import { supabase } from '@/auth/core/Supabase';
 import { ErrorBoundary, ErrorFallback } from '@/shared/ui/ErrorBoundary';
 import { loadAnalyticsBeacon } from '@/shared/utils/analytics';
 import { duringHydration } from '@/shared/utils/hydration';
@@ -107,7 +108,9 @@ async function mount() {
     document.querySelector(
       '#root-snapshot [data-analysis-panel]:not([hidden])'
     );
+  const { recovered } = supabase.auth;
   await Promise.all([
+    recovered,
     preloadPage(path).catch(() => {}),
     prepareLatexFont(),
     restoringStockfish &&
@@ -115,7 +118,8 @@ async function mount() {
         .then(({ stockfishEvaluations }) => stockfishEvaluations.prefetch())
         .catch(() => {}),
     path === '/fen-history' &&
-      import('@/shared/utils/historyUtils')
+      recovered
+        .then(() => import('@/shared/utils/historyUtils'))
         .then(({ preloadCards }) => preloadCards())
         .catch(() => {})
   ]);

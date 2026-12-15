@@ -30,12 +30,17 @@ export class AuthClient {
     });
   }
 
+  get recovered(): Promise<void> {
+    return this.sessions.recovered;
+  }
+
   onAuthStateChange(callback: AuthStateChangeCallback) {
     const unsubscribe = this.sessions.subscribe(callback);
     return { data: { subscription: { unsubscribe } } };
   }
 
   async getSession(): Promise<SessionResponse> {
+    await this.recovered;
     return { data: { session: this.sessions.current }, error: null };
   }
 
