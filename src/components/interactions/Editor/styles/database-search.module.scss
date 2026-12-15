@@ -1,4 +1,4 @@
-@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/functions' as *;
 @use '@/styles/abstracts/mixins' as m;
 
 .panel {
@@ -8,27 +8,27 @@
   border: 1px solid rgb(var(--val-border) / 0.4);
   border-radius: 2px;
   background-color: var(--color-surface-elevated);
-  padding: 0.5rem;
-  gap: 0.375rem;
+  padding: panel-rem(0.5);
+  gap: panel-rem(0.375);
 }
 
 .title {
   display: block;
   flex-shrink: 0;
-  font-size: max(12px, 0.6857rem);
+  font-size: max(12px, #{panel-rem(0.6857)});
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.075em;
   color: var(--color-text-secondary);
-  padding-inline: 0.25rem;
-  margin-bottom: var(--db-title-bottom-gap, 0.25rem);
+  padding-inline: panel-rem(0.25);
+  margin-bottom: var(--db-title-bottom-gap, panel-rem(0.25));
 }
 
 .grid {
   display: grid;
   min-height: 0;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.25rem;
+  gap: panel-rem(0.25);
 
   @include m.db-single-col {
     grid-template-columns: 1fr;
@@ -40,9 +40,9 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 0.375rem;
+  gap: panel-rem(0.375);
   min-width: 0;
-  padding: var(--db-provider-block-padding, 0.5rem) 0.625rem;
+  padding: var(--db-provider-block-padding, panel-rem(0.5)) panel-rem(0.625);
   border-radius: 2px;
   border: 1px solid rgb(var(--val-border) / 0.4);
   background-color: var(--color-surface);
@@ -51,12 +51,12 @@
 .providerMeta {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: panel-rem(0.375);
   min-width: 0;
 }
 
 .providerLabel {
-  font-size: max(14px, 0.8rem);
+  font-size: max(14px, #{panel-rem(0.8)});
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -70,8 +70,8 @@
 }
 
 .providerIcon {
-  width: 1rem;
-  height: 1rem;
+  width: panel-rem(1);
+  height: panel-rem(1);
   flex-shrink: 0;
   transition: color 0.3s ease;
   color: var(--color-text-muted);
@@ -88,11 +88,11 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  gap: panel-rem(0.25);
   border: 1px solid;
   border-radius: 2px;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
+  padding: panel-rem(0.25) panel-rem(0.5);
+  font-size: panel-rem(0.75);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -141,8 +141,8 @@
   }
 }
 .actionIcon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: panel-rem(0.875);
+  height: panel-rem(0.875);
 }
 .loadingIcon {
   animation: search-spin 1s linear infinite;

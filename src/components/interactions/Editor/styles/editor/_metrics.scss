@@ -27,6 +27,19 @@ $palette-gaps: ($palette-columns - 1) * $palette-gap;
 $column-gap-max: 16px;
 $palette-board-share: 1 + math.div($palette-columns * $board-scale, $files);
 
+$panel-scale-from: 35rem;
+$panel-scale-rate: 0.05;
+$panel-scale-max: 1.35rem;
+$panel-unit-columns: 34;
+$panel-unit: clamp(
+  1rem,
+  min(
+    1rem + (var(--board-size) - #{$panel-scale-from}) * #{$panel-scale-rate},
+    (100cqi - var(--board-col-width) - #{v.$gap-sm}) / #{$panel-unit-columns}
+  ),
+  #{$panel-scale-max}
+);
+
 $side-column: min(#{$side-ratio * 100}cqi, #{$side-cap});
 $palette-fit-column: calc(
   (100cqi - #{v.$gap-sm} - #{$palette-gaps}) / #{$palette-board-share}

@@ -73,6 +73,10 @@ $family-width: 10.5rem;
 }
 
 @include m.editor-side-by-side {
+  .namedLayout {
+    flex: 1;
+  }
+
   .attributesButton {
     height: 2rem;
   }

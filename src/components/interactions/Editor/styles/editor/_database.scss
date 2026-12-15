@@ -1,3 +1,4 @@
+@use '@/styles/abstracts/functions' as *;
 @use '@/styles/abstracts/variables' as v;
 @use '@/styles/abstracts/mixins' as m;
 @use 'metrics' as g;
@@ -18,14 +19,14 @@
 
   @include g.desktop-database {
     display: flex;
-    --db-provider-block-padding: 0.25rem;
+    --db-provider-block-padding: #{panel-rem(0.25)};
     --db-title-bottom-gap: 0px;
   }
 
   @include g.fairy-tablet-database {
     .editorRoot[data-palette-mode='fairy'] & {
       display: flex;
-      --db-provider-block-padding: 0.25rem;
+      --db-provider-block-padding: #{panel-rem(0.25)};
       --db-title-bottom-gap: 0px;
     }
   }

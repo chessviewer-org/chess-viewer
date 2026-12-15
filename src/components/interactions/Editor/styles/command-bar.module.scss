@@ -1,4 +1,6 @@
+@use 'sass:math';
 @use 'editor/metrics' as g;
+@use '@/styles/abstracts/functions' as *;
 @use '@/styles/motion/keyframes';
 
 @include keyframes.pop-in;
@@ -8,7 +10,7 @@
   --cmd-size: clamp(
     #{g.rem(g.$command-min)},
     calc((100cqi - #{g.rem(g.$command-fixed)}) / #{g.$command-buttons}),
-    #{g.rem(g.$command-max)}
+    #{panel-rem(math.div(g.$command-max, 16px))}
   );
   display: flex;
   align-items: center;
@@ -75,8 +77,8 @@
 }
 
 .icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: panel-rem(1.25);
+  height: panel-rem(1.25);
 }
 
 .checkIcon {

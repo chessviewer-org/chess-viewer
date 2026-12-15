@@ -16,15 +16,19 @@ $group-min: group-width(
 .root {
   display: grid;
   grid-template-columns: repeat(
-    var(--palette-group-count, auto-fit),
+    auto-fit,
     minmax(min(100%, #{$group-min}), 1fr)
   );
   align-items: start;
   gap: space(2);
   width: 100%;
 
-  @include editor-tablet {
-    gap: space(1);
+  @include editor-side-by-side {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: var(--palette-gap);
   }
 }
 
@@ -33,6 +37,10 @@ $group-min: group-width(
   grid-template-columns: repeat($columns, minmax(0, 1fr));
   gap: var(--palette-gap);
   max-inline-size: group-width(calc(#{$tile-max} * var(--square-size)));
+
+  @include editor-side-by-side {
+    max-inline-size: none;
+  }
 }
 
 .pieceButton::after {
@@ -58,6 +66,12 @@ $group-min: group-width(
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+
+  @include editor-side-by-side {
+    height: 100%;
+    min-height: $tile-floor;
+    aspect-ratio: auto;
+  }
 
   &:disabled {
     cursor: not-allowed;

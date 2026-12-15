@@ -1,10 +1,19 @@
 @use '@/styles/abstracts/mixins' as m;
 
+$visible-rows: 2;
+$tile-floor: 2.25rem;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--square-size), 1fr));
   gap: var(--palette-gap);
   touch-action: pan-y;
+
+  @include m.editor-side-by-side {
+    flex: 1;
+    grid-template-rows: repeat($visible-rows, minmax($tile-floor, 1fr));
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
@@ -33,6 +42,11 @@
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+
+  @include m.editor-side-by-side {
+    height: 100%;
+    aspect-ratio: auto;
+  }
 
   @include m.hover-capable {
     &:hover {

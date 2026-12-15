@@ -8,8 +8,15 @@
   initial-value: 0px;
 }
 
+@property --panel-unit {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 16px;
+}
+
 .editorRoot {
   --board-top-inset: #{g.$top-inset};
+  --panel-unit: 1rem;
   display: flex;
   flex-direction: column;
   gap: v.$gap-sm;

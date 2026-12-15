@@ -4,9 +4,9 @@
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: panel-rem(0.25);
   width: 100%;
-  padding: 0.25rem 0.5rem 0.375rem;
+  padding: panel-rem(0.25) panel-rem(0.5) panel-rem(0.375);
   border: 1px solid rgb(var(--val-border) / 0.4);
   border-radius: 2px;
   background-color: var(--color-surface-elevated);
@@ -17,18 +17,18 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: space(2);
+  gap: panel-rem(0.5);
 }
 
 .count {
-  @include text(xs);
+  font-size: panel-rem(0.75);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: color(text-secondary);
 }
 
 .title {
-  font-size: 0.75rem;
+  font-size: panel-rem(0.75);
   font-weight: 700;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -58,13 +58,13 @@ $labels-min: 30rem;
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  padding-inline: 0.5rem;
+  gap: panel-rem(0.375);
+  padding-inline: panel-rem(0.5);
   border: 1px solid var(--color-border);
   border-radius: 2px;
   color: var(--color-text-secondary);
   background-color: var(--color-surface);
-  font-size: 0.75rem;
+  font-size: panel-rem(0.75);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -75,8 +75,8 @@ $labels-min: 30rem;
 
   svg {
     flex: none;
-    width: 0.9375rem;
-    height: 0.9375rem;
+    width: panel-rem(0.9375);
+    height: panel-rem(0.9375);
   }
 
   @include viewport-down($bp-sm) {
@@ -134,9 +134,9 @@ $labels-min: 30rem;
 
 .menuHost .menuButton {
   padding-block: 0;
-  padding-inline: space(2);
-  gap: space(1.5);
-  @include text(xs);
+  padding-inline: panel-rem(0.5);
+  gap: panel-rem(0.375);
+  font-size: panel-rem(0.75);
   white-space: nowrap;
   cursor: pointer;
 
@@ -147,8 +147,8 @@ $labels-min: 30rem;
 
   svg {
     flex: none;
-    width: 0.9375rem;
-    height: 0.9375rem;
+    width: panel-rem(0.9375);
+    height: panel-rem(0.9375);
   }
 
   @include container-down($labels-min) {
@@ -198,12 +198,12 @@ $labels-min: 30rem;
   cursor: help;
 
   svg {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: panel-rem(0.875);
+    height: panel-rem(0.875);
   }
 }
 
 .button,
 .menuHost .menuButton {
-  height: max(28px, 1.6rem);
+  height: max(28px, #{panel-rem(1.6)});
 }
