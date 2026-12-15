@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+
+import { useValueChange } from '@/shared/hooks/useValueChange';
 import { validateFENDetailed } from '@/shared/utils/fenParser';
 
 export function useFenValidation(
@@ -8,14 +10,15 @@ export function useFenValidation(
   const [error, setError] = useState<string | null>(null);
   const [isValid, setIsValid] = useState(false);
 
-  useEffect(() => {
-    const trimmed = localFen.trim();
+  const trimmed = localFen.trim();
 
-    if (!trimmed) {
-      setError(null);
-      setIsValid(false);
-      return;
-    }
+  useValueChange(!trimmed, () => {
+    setError(null);
+    setIsValid(false);
+  });
+
+  useEffect(() => {
+    if (!trimmed) return;
 
     const timer = setTimeout(() => {
       const result = validateFENDetailed(trimmed);
@@ -29,7 +32,7 @@ export function useFenValidation(
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [localFen, onValidFen]);
+  }, [trimmed, onValidFen]);
 
   return { error, isValid };
 }

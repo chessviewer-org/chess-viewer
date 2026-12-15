@@ -41,6 +41,17 @@ export function getSessionId(): string {
   return sessionId;
 }
 
+function parseJsonObject(text: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = text ? JSON.parse(text) : null;
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 // Service
 export async function invokeProtected<T>(
   name: string,
@@ -57,8 +68,7 @@ export async function invokeProtected<T>(
       body: JSON.stringify(body)
     });
 
-    const text = await res.text();
-    const data = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+    const data = parseJsonObject(await res.text());
 
     if (!res.ok) {
       const message =
@@ -72,6 +82,12 @@ export async function invokeProtected<T>(
       }
       return { data: null, error: { status: res.status, message } };
     }
+
+    if (!data)
+      return {
+        data: null,
+        error: { status: res.status, message: 'invalid_response' }
+      };
 
     return { data: data as T, error: null };
   } catch (err) {

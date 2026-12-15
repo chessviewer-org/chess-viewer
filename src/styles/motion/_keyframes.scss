@@ -1,0 +1,43 @@
+@mixin spin {
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@mixin pulse {
+  @keyframes pulse {
+    50% {
+      opacity: 0.75;
+    }
+  }
+}
+
+@mixin pop-in {
+  @keyframes pop-in {
+    from {
+      transform: scale(0.6);
+    }
+  }
+}
+
+@mixin draw-check {
+  @keyframes draw-check {
+    from {
+      stroke-dashoffset: 24;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@mixin shrink-x {
+  @keyframes shrink-x {
+    to {
+      transform: scaleX(0);
+    }
+  }
+}

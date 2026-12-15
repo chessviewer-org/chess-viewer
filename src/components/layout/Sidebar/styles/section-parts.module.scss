@@ -1,89 +1,193 @@
-@reference "../../../../index.css";
+@use '@/styles/abstracts' as *;
+
+@mixin prose($size) {
+  font-size: $size;
+  line-height: 1.625;
+  color: color(text-secondary);
+}
 
 .heading {
-  @apply mb-2 flex items-center gap-2.5 font-display text-[1.375rem] font-bold text-text-primary sm:text-[1.75rem];
+  display: flex;
+  align-items: center;
+  gap: space(2.5);
+  margin-bottom: space(2);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: color(text-primary);
+
+  @include viewport-up($bp-sm) {
+    font-size: 1.75rem;
+  }
 }
 
 .headingIcon {
-  @apply h-6 w-6 text-text-secondary sm:h-7 sm:w-7;
+  @include size(space(6));
+  color: color(text-secondary);
+
+  @include viewport-up($bp-sm) {
+    @include size(space(7));
+  }
 }
 
 .lead {
-  @apply text-[1rem] leading-relaxed text-text-secondary;
+  @include prose(1rem);
 }
 
 .infoCard {
-  @apply space-y-3;
+  @include stack(space(3));
 }
 
 .infoCardTitle {
-  @apply border-b border-border pb-2 text-[1.125rem] font-bold text-text-primary;
+  padding-bottom: space(2);
+  border-bottom: 1px solid color(border);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: color(text-primary);
 }
 
 .infoCardBody {
-  @apply space-y-3 text-[0.875rem] leading-relaxed text-text-secondary;
-}
-
-.callout {
-  @apply rounded-2xl border border-border bg-surface-elevated p-5 sm:p-6;
+  @include stack(space(3));
+  @include prose(0.875rem);
 }
 
 .factRow {
-  @apply flex flex-col items-start gap-1 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: space(1);
+  padding-block: space(3.5);
+  padding-inline: space(4);
+
+  @include viewport-up($bp-sm) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(4);
+    padding-block: space(4);
+    padding-inline: space(6);
+  }
 }
 
 .factLabel {
-  @apply flex items-center gap-2.5 text-base text-text-secondary;
+  display: flex;
+  align-items: center;
+  gap: space(2.5);
+  @include text(base);
+  color: color(text-secondary);
 }
 
 .factIcon {
-  @apply h-5 w-5 text-text-muted;
+  @include size(space(5));
+  color: color(text-muted);
 }
 
 .factValue {
-  @apply min-w-0 wrap-break-word text-left text-base font-medium text-text-primary sm:text-right;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-align: left;
+  @include text(base);
+  font-weight: 500;
+  color: color(text-primary);
+
+  @include viewport-up($bp-sm) {
+    text-align: right;
+  }
 }
 
 .factList {
-  @apply divide-y divide-border/60 rounded-2xl border border-border bg-surface-elevated;
+  border: 1px solid color(border);
+  border-radius: radius(2xl);
+  background-color: color(surface-elevated);
+
+  :where(& > :not(:last-child)) {
+    border-bottom: 1px solid mix-alpha(color(border), 60%);
+  }
 }
 
 .btn {
-  @apply inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+  @include transition;
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  padding-block: space(2.5);
+  padding-inline: space(4);
+  border-radius: radius(xl);
+  @include text(sm);
+  font-weight: 600;
+  @include focus-ring($offset: 2px);
+}
+
+.btnIcon {
+  @include size(space(4));
 }
 
 .btnPrimary {
-  @apply bg-accent text-bg hover:bg-accent-hover;
+  background-color: color(accent);
+  color: color(bg);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(accent-hover);
+    }
+  }
 }
 
 .btnNeutral {
-  @apply border border-border bg-surface text-text-primary hover:bg-surface-hover;
+  border: 1px solid color(border);
+  background-color: color(surface);
+  color: color(text-primary);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+    }
+  }
 }
 
 .faqItem {
-  @apply rounded-xl border border-border transition-colors duration-200;
+  @include transition($duration: 200ms);
+  border: 1px solid color(border);
+  border-radius: radius(xl);
 }
 
 .faqButton {
-  @apply flex w-full items-center justify-between px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset rounded-xl;
+  @include transition($duration: 200ms);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: space(4);
+  padding-inline: space(5);
+  border-radius: radius(xl);
+  text-align: left;
+  @include focus-ring($inset: true);
 }
 
 .faqText {
-  @apply pr-4 text-[1rem] font-semibold text-text-primary;
+  padding-right: space(4);
+  font-size: 1rem;
+  font-weight: 600;
+  color: color(text-primary);
 }
 
 .faqIcon {
-  @apply h-5 w-5 shrink-0 text-text-muted transition-transform duration-200;
+  @include transition((transform, translate, scale, rotate), 200ms);
+  @include size(space(5));
+  flex-shrink: 0;
+  color: color(text-muted);
 }
 
 .faqIconOpen {
-  @apply rotate-180;
+  rotate: 180deg;
 }
 
 .faqBody {
-  @apply overflow-hidden;
+  overflow: hidden;
 }
 
 .faqBodyText {
-  @apply px-5 pb-4 text-[0.875rem] leading-relaxed text-text-secondary;
+  padding-inline: space(5);
+  padding-bottom: space(4);
+  @include prose(0.875rem);
 }

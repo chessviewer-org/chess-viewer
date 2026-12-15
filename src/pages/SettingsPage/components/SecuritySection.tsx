@@ -1,268 +1,61 @@
 import { memo, useState } from 'react';
 
-import { KeyRound, LogOut, RotateCcw, ShieldCheck } from '@/assets/icons';
-
-import { supabase } from '@/auth/core/Supabase';
+import { ShieldCheck } from '@/assets/icons';
+import { useAuth } from '@/auth/core/hooks/useAuth';
 import { TwoFactor } from '@/auth/mfa/components/TwoFactor';
-import { useAuth } from '@/auth/core/useAuth';
-import { useModal } from '@/shared/contexts/ModalContext';
-import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
+import { useMfa } from '@/auth/mfa/hooks/useMfa';
+import styles from '@/pages/SettingsPage/styles/security-section.module.scss';
 
-import { logger } from '@/shared/utils/logger';
-import { Switch } from '@/shared/ui/Switch';
-import { SettingsHeading } from './parts';
+import { ActiveSessions } from './security/ActiveSessions';
+import { ChangePassword } from './security/ChangePassword';
 import { SecurityActivity } from './SecurityActivity';
 import { SecurityOverview } from './SecurityOverview';
+import { SettingsCard, SettingsHeading } from './SettingsParts';
 
-const MIN_PASSWORD = 8;
-const MAX_PASSWORD = 128;
-
-const SecuritySection = memo(function SecuritySection() {
-  const { user, isAuthenticated } = useAuth();
-  const { showAlert, showConfirm } = useModal();
-
-  const [confirmDestructive, setConfirmDestructive] = useLocalStorage<boolean>(
-    'cv_security_confirm_destructive',
-    true
-  );
-  const [hideSensitive, setHideSensitive] = useLocalStorage<boolean>(
-    'cv_security_hide_sensitive',
-    false
-  );
-
-  const [sendingReset, setSendingReset] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [signingOutAll, setSigningOutAll] = useState(false);
+function SignedInSecurity() {
+  const { user } = useAuth();
+  const mfa = useMfa();
   const [activityRefresh, setActivityRefresh] = useState(0);
 
-  const handlePasswordReset = async () => {
-    if (!user?.email || sendingReset) return;
-    setSendingReset(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-        redirectTo: `${window.location.origin}/settings?tab=security`
-      });
-      if (error) throw error;
-      showAlert(
-        'Check your inbox',
-        `We sent a password reset link to ${user.email}.`,
-        'info'
-      );
-    } catch (error: unknown) {
-      logger.warn('Password reset request failed:', error);
-      showAlert(
-        'Could not send reset email',
-        'Something went wrong. Please try again in a moment.',
-        'danger'
-      );
-    } finally {
-      setSendingReset(false);
-    }
-  };
+  return (
+    <>
+      <SecurityOverview
+        status={mfa.status}
+        lastSignInAt={user?.last_sign_in_at}
+      />
+      <SettingsCard
+        icon={ShieldCheck}
+        title="Two-factor authentication"
+        description="Use a one-time code from an authenticator app as a second step when you sign in."
+      >
+        <TwoFactor mfa={mfa} />
+      </SettingsCard>
+      <ChangePassword
+        email={user?.email}
+        onChanged={() => setActivityRefresh((n) => n + 1)}
+      />
+      <ActiveSessions />
+      <SecurityActivity refreshSignal={activityRefresh} />
+    </>
+  );
+}
 
-  const passwordValid =
-    newPassword.length >= MIN_PASSWORD &&
-    newPassword.length <= MAX_PASSWORD &&
-    newPassword === confirmPassword;
-
-  const handlePasswordChange = async () => {
-    if (!passwordValid || changingPassword) return;
-    setChangingPassword(true);
-    try {
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword
-      });
-      if (error) throw error;
-      setNewPassword('');
-      setConfirmPassword('');
-      showAlert(
-        'Password updated',
-        'Your password has been changed. Use it the next time you sign in.',
-        'info'
-      );
-      setActivityRefresh((n) => n + 1);
-    } catch (error: unknown) {
-      logger.warn('Password change failed:', error);
-      showAlert(
-        'Could not change password',
-        'We could not update your password. You may need to re-authenticate, then try again.',
-        'danger'
-      );
-    } finally {
-      setChangingPassword(false);
-    }
-  };
-
-  const handleSignOutAll = async () => {
-    if (signingOutAll) return;
-    const confirmed = await showConfirm(
-      'Sign out everywhere',
-      'This signs you out on every device and browser where you are logged in. You will need to sign in again. Continue?',
-      'warning'
-    );
-    if (!confirmed) return;
-    setSigningOutAll(true);
-    try {
-      const { error } = await supabase.auth.signOut({ scope: 'global' });
-      if (error) throw error;
-    } catch (error: unknown) {
-      logger.warn('Global sign-out failed:', error);
-      showAlert(
-        'Could not sign out everywhere',
-        'Something went wrong. Please try again in a moment.',
-        'danger'
-      );
-      setSigningOutAll(false);
-    }
-  };
+export const SecuritySection = memo(function SecuritySection() {
+  const { isAuthenticated } = useAuth();
 
   return (
-    <div className="space-y-5 stagger-children">
-      <SettingsHeading icon={ShieldCheck} title="Security" />
-
+    <div className={styles.root}>
+      <SettingsHeading
+        icon={ShieldCheck}
+        title="Security"
+        description="Control how you sign in and review recent activity on your account."
+      />
       {isAuthenticated ? (
-        <>
-          <SecurityOverview lastSignInAt={user?.last_sign_in_at} />
-
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface-elevated">
-            <div className="border-b border-border/50 p-5">
-              <h3 className="mb-1 text-sm font-bold text-text-primary">
-                Two-Factor Authentication
-              </h3>
-              <p className="mb-3 text-xs text-text-secondary">
-                Use a time-based one-time passcode (TOTP) from an authenticator
-                app as a second factor when you sign in.
-              </p>
-              <TwoFactor />
-            </div>
-
-            <div className="p-5">
-              <h3 className="card-title">
-                <KeyRound
-                  className="h-4 w-4 text-text-muted"
-                  aria-hidden="true"
-                />
-                Change Password
-              </h3>
-              <p className="mb-3 text-xs text-text-secondary">
-                Set a new password (at least {MIN_PASSWORD} characters). It
-                applies immediately on this device.
-              </p>
-              <div className="flex flex-col gap-2 sm:max-w-md">
-                <label htmlFor="security-new-password" className="sr-only">
-                  New password
-                </label>
-                <input
-                  id="security-new-password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  maxLength={MAX_PASSWORD}
-                  disabled={changingPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="New password"
-                  className="input-field"
-                />
-                <label htmlFor="security-confirm-password" className="sr-only">
-                  Confirm new password
-                </label>
-                <input
-                  id="security-confirm-password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  maxLength={MAX_PASSWORD}
-                  disabled={changingPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') void handlePasswordChange();
-                  }}
-                  placeholder="Confirm new password"
-                  aria-invalid={
-                    confirmPassword.length > 0 &&
-                    confirmPassword !== newPassword
-                  }
-                  className="input-field"
-                />
-                {confirmPassword.length > 0 &&
-                  confirmPassword !== newPassword && (
-                    <p className="text-xs text-error">
-                      Passwords do not match.
-                    </p>
-                  )}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => void handlePasswordChange()}
-                    disabled={!passwordValid || changingPassword}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover focus-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {changingPassword ? 'Updating…' : 'Update Password'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePasswordReset}
-                    disabled={sendingReset}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    {sendingReset ? 'Sending…' : 'Email a reset link'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="card-elevated">
-            <h3 className="card-title">
-              <LogOut className="h-4 w-4 text-text-muted" aria-hidden="true" />
-              Active Sessions
-            </h3>
-            <p className="mb-3 text-xs text-text-secondary">
-              Sign out of every device and browser at once. Use this if you
-              suspect your account is signed in somewhere you don&apos;t
-              recognise.
-            </p>
-            <button
-              type="button"
-              onClick={handleSignOutAll}
-              disabled={signingOutAll}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-error/30 bg-error/10 px-4 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {signingOutAll ? 'Signing out…' : 'Sign out everywhere'}
-            </button>
-          </section>
-
-          <SecurityActivity
-            enabled={isAuthenticated}
-            refreshSignal={activityRefresh}
-          />
-
-          <section className="space-y-4 card-elevated">
-            <h3 className="text-sm font-bold text-text-primary">Preferences</h3>
-            <Switch
-              label="Confirm destructive actions"
-              description="Require a confirmation prompt before deleting data or your account."
-              checked={confirmDestructive}
-              onChange={setConfirmDestructive}
-            />
-            <div className="h-px bg-border/50" />
-            <Switch
-              label="Hide sensitive details"
-              description="Mask your email and security identifiers on shared screens."
-              checked={hideSensitive}
-              onChange={setHideSensitive}
-            />
-          </section>
-        </>
+        <SignedInSecurity />
       ) : (
-        <div className="rounded-2xl border border-border bg-surface-elevated p-8 text-center">
-          <p className="font-semibold text-text-primary">
-            Sign in to manage security
-          </p>
-          <p className="mx-auto mt-2 text-sm text-text-secondary">
+        <div className={styles.signedOut}>
+          <p className={styles.signedOutTitle}>Sign in to manage security</p>
+          <p className={styles.signedOutCopy}>
             Two-factor authentication and password management are available once
             you&apos;re signed in.
           </p>
@@ -273,4 +66,3 @@ const SecuritySection = memo(function SecuritySection() {
 });
 
 SecuritySection.displayName = 'SecuritySection';
-export default SecuritySection;

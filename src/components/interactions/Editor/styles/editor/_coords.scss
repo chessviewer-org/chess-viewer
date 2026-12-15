@@ -1,10 +1,16 @@
-@use 'sass:math';
 @use 'metrics' as g;
 
 .editorBoardSquare {
-  position: relative;
+  --coordinate-gap: 6px;
+  --coordinate-font-size: min(#{g.$label-max}, #{g.$label-fluid});
+  display: grid;
+  grid-template-columns: max-content var(--board-size);
+  grid-template-rows: var(--board-size) minmax(0, 1fr);
+  column-gap: calc(#{g.$frame-gap} + var(--coordinate-gap));
+  justify-content: center;
   width: 100%;
   aspect-ratio: 1;
+  padding-right: g.$frame-gap;
 }
 
 .editorBoardFrame {
@@ -18,24 +24,19 @@
 }
 
 .editorRanks {
-  position: absolute;
-  top: 0;
-  left: 0;
   display: flex;
+  grid-area: 1 / 1;
   flex-direction: column;
-  width: math.percentage(g.$gutter-scale);
-  height: math.percentage(g.$board-scale);
-  padding-right: 0.25rem;
 }
 
 .editorFiles {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+  --coordinate-text-overhang: 0px;
   display: flex;
-  width: math.percentage(g.$board-scale);
-  height: math.percentage(g.$gutter-scale);
-  padding-top: 0.25rem;
+  grid-area: 2 / 2;
+  align-self: start;
+  padding-top: calc(
+    #{g.$frame-gap} + var(--coordinate-gap) + var(--coordinate-text-overhang)
+  );
 }
 
 .editorCoord {
@@ -43,14 +44,18 @@
   align-items: center;
   justify-content: center;
   color: var(--color-text-secondary);
-  font-size: min(#{g.$label-max}, #{g.$label-fluid});
-  font-weight: 700;
+  font-size: var(--coordinate-font-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .editorRank {
   height: g.$square-share;
+  justify-content: flex-end;
 }
 
 .editorFile {
   flex: 1;
+  align-items: flex-start;
 }

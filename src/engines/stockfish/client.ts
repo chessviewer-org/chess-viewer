@@ -1,34 +1,12 @@
-import type { AnalysisStatus, SolutionLine } from '../core/types';
-import { buildSearchInput, gameEndMessage, type SearchInput } from './input';
-import { parseInfo, scoreText, searchLine } from './output';
-import { modelById, threadedEngine, type AnalysisSettings } from './settings';
+import { type AnalysisState, EMPTY_ANALYSIS } from './analysisState';
+import { watchDownload } from './downloadProgress';
+import { buildSearchInput, gameEndMessage } from './input';
+import { parseInfo } from './output';
+import { applyUnread, newSearch, recordInfo, type Search } from './search';
+import { type AnalysisSettings, modelById, threadedEngine } from './settings';
+import { UciOptions } from './uciOptions';
 
-export interface AnalysisState {
-  status: AnalysisStatus;
-  lines: SolutionLine[];
-  score: string;
-  depth: number;
-  download: number;
-  message: string;
-  elapsedMs: number;
-}
-
-export const EMPTY_ANALYSIS: AnalysisState = {
-  status: 'idle',
-  lines: [],
-  score: '',
-  depth: 0,
-  download: 0,
-  message: '',
-  elapsedMs: 0
-};
-
-interface Search {
-  input: SearchInput;
-  settings: AnalysisSettings;
-  fullmove: number;
-  lines: Map<number, SolutionLine>;
-}
+export { type AnalysisState, EMPTY_ANALYSIS };
 
 const LOAD_TIMEOUT_MS = 30_000;
 const GRACE_MS = 5_000;
@@ -46,24 +24,21 @@ export class StockfishClient {
   private pending: Search | null = null;
   private active: Search | null = null;
   private awaiting = 0;
-  private hash = 0;
-  private threads = 0;
-  private multiPv = 0;
-  private readonly update: (state: AnalysisState) => void;
-  private readonly createWorker: (file: string) => Worker;
-
+  private readonly options = new UciOptions();
   constructor(
-    update: (state: AnalysisState) => void,
-    createWorker: (file: string) => Worker = (file) =>
+    private readonly update: (state: AnalysisState) => void,
+    private readonly createWorker: (file: string) => Worker = (file) =>
       new Worker(`/wasm/stockfish/${file}`, { name: 'stockfish' })
-  ) {
-    this.update = update;
-    this.createWorker = createWorker;
+  ) {}
+
+  private readUnread() {
+    if (this.active) this.state = applyUnread(this.state, this.active);
   }
 
   private publish(patch: Partial<AnalysisState>) {
     clearTimeout(this.flushTimer);
     this.flushTimer = undefined;
+    this.readUnread();
     this.state = {
       ...this.state,
       ...patch,
@@ -90,6 +65,7 @@ export class StockfishClient {
   }
 
   stop() {
+    this.readUnread();
     this.halt();
     this.publish({
       status: 'stopped',
@@ -127,9 +103,7 @@ export class StockfishClient {
     const worker = this.createWorker(file);
     this.worker = worker;
     this.model = file;
-    this.hash = 0;
-    this.threads = 0;
-    this.multiPv = 0;
+    this.options.reset();
     this.awaiting = 1;
     worker.onerror = (event) => {
       if (this.worker !== worker) return;
@@ -146,35 +120,20 @@ export class StockfishClient {
 
   private watchDownload(worker: Worker) {
     this.progressPort?.close();
-    const channel = new MessageChannel();
-    this.progressPort = channel.port1;
-    channel.port1.onmessage = (event: MessageEvent<{ percent?: number }>) => {
-      const percent = event.data?.percent;
-      if (this.worker !== worker || typeof percent !== 'number') return;
-      const download = Math.min(1, Math.max(0, percent));
+    this.progressPort = watchDownload(worker, (download) => {
+      if (this.worker !== worker) return;
       if (this.pending) this.armLoadTimer();
       if (download - this.state.download >= DOWNLOAD_STEP || download === 1)
         this.publish({ download });
-    };
-    worker.postMessage('setoption name CanOutputEngineDownloadProgress');
-    worker.postMessage({ progressPort: channel.port2 }, [channel.port2]);
+    });
   }
 
   private configure(search: Search) {
-    const { memoryMb, lines } = search.settings;
-    const multiPv = Math.min(lines, search.input.moves.length);
-    if (memoryMb !== this.hash) {
-      this.send(`setoption name Hash value ${memoryMb}`);
-      this.hash = memoryMb;
-    }
-    if (threadedEngine() && search.settings.threads !== this.threads) {
-      this.send(`setoption name Threads value ${search.settings.threads}`);
-      this.threads = search.settings.threads;
-    }
-    if (multiPv !== this.multiPv) {
-      this.send(`setoption name MultiPV value ${multiPv}`);
-      this.multiPv = multiPv;
-    }
+    for (const command of this.options.commands(
+      search.settings,
+      search.input.moves.length
+    ))
+      this.send(command);
     this.awaiting++;
     this.send('isready');
   }
@@ -189,6 +148,7 @@ export class StockfishClient {
     } else if (this.awaiting || !this.active) {
       return;
     } else if (text.startsWith('bestmove')) {
+      this.readUnread();
       this.reset();
       this.publish({ status: 'complete' });
     } else {
@@ -211,22 +171,12 @@ export class StockfishClient {
   }
 
   private collect(text: string) {
-    const search = this.active;
     const info = parseInfo(text);
-    if (!search || !info) return;
-    search.lines.set(
-      info.multipv,
-      searchLine(search.input.position, search.fullmove, info)
-    );
-    this.state = {
-      ...this.state,
-      lines: [...search.lines.values()].sort((a, b) => a.id - b.id),
-      depth: info.depth,
-      ...(info.multipv === 1 && {
-        score: scoreText(info, search.input.position.turn)
-      })
-    };
-    this.flushTimer ??= setTimeout(() => this.publish({}), FLUSH_MS);
+    if (!this.active || !info) return;
+    const first = this.active.lines.size === 0;
+    recordInfo(this.active, info);
+    if (first) this.publish({});
+    else this.flushTimer ??= setTimeout(() => this.publish({}), FLUSH_MS);
   }
 
   start(source: string, settings: AnalysisSettings, hypothetical = false) {
@@ -240,12 +190,7 @@ export class StockfishClient {
       return;
     }
     this.publish({ status: 'loading' });
-    const search: Search = {
-      input,
-      settings,
-      fullmove: Number(input.fen.split(' ')[5]) || 1,
-      lines: new Map()
-    };
+    const search = newSearch(input, settings);
     const model = modelById(settings.model);
     const file = threadedEngine() ? model.threadedFile : model.file;
     try {

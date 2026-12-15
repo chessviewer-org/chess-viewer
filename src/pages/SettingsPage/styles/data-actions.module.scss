@@ -1,0 +1,8 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.root {
+  overflow: hidden;
+  @include elevated-panel;
+  @include divided-rows;
+}

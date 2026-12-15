@@ -1,4 +1,27 @@
 declare const styles: {
+  readonly history: string;
+  readonly historyAnnotation: string;
+  readonly historyEvaluation: string;
+  readonly moveMenu: string;
+  readonly moveMenuValue: string;
+  readonly moveMenuChevron: string;
+  readonly moveMenuCheck: string;
+  readonly moveSubmenu: string;
+  readonly moveAnnotationSymbol: string;
+  readonly historyScroll: string;
+  readonly historyLine: string;
+  readonly historyInlineLine: string;
+  readonly historyInlineMove: string;
+  readonly historyVariationNumber: string;
+  readonly historyRow: string;
+  readonly historyMove: string;
+  readonly historyNumber: string;
+  readonly historyBranch: string;
+  readonly historyDraft: string;
+  readonly historyDraftNumber: string;
+  readonly historyDraftText: string;
+  readonly historyDraftCancel: string;
+  readonly historyControls: string;
   readonly panel: string;
   readonly moveChoices: string;
   readonly engineAnchor: string;
@@ -6,6 +29,9 @@ declare const styles: {
   readonly progress: string;
   readonly score: string;
   readonly engineName: string;
+  readonly engineFullName: string;
+  readonly engineShortName: string;
+  readonly engineBadge: string;
   readonly iconButton: string;
   readonly active: string;
   readonly threatButton: string;
@@ -16,6 +42,12 @@ declare const styles: {
   readonly results: string;
   readonly solution: string;
   readonly solutionHeader: string;
+  readonly solutionScored: string;
+  readonly solutionExpanded: string;
+  readonly wrapToggle: string;
+  readonly lineScore: string;
+  readonly solutionTwin: string;
+  readonly twinLabel: string;
   readonly chevron: string;
   readonly variations: string;
   readonly variation: string;
@@ -25,7 +57,6 @@ declare const styles: {
   readonly moveButton: string;
   readonly preview: string;
   readonly miniBoard: string;
-  readonly empty: string;
   readonly notice: string;
   readonly hint: string;
   readonly retry: string;

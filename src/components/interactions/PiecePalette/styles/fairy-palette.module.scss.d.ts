@@ -1,14 +1,19 @@
 declare const styles: {
   readonly root: string;
-  readonly contents: string;
+  readonly symbols: string;
+  readonly pages: string;
+  readonly footer: string;
+  readonly pager: string;
+  readonly colorSwatch: string;
+  readonly namedPanel: string;
+  readonly rotation: string;
+  readonly rotationSteps: string;
   readonly header: string;
   readonly tablist: string;
+  readonly tabSeparator: string;
   readonly tab: string;
-  readonly markerArrow: string;
-  readonly markerArrowIcon: string;
-  readonly markerColors: string;
-  readonly markerDot: string;
-  readonly dot: string;
+  readonly tabLabelFull: string;
+  readonly tabLabelShort: string;
   readonly dotWhite: string;
   readonly dotBlack: string;
   readonly dotNeutral: string;

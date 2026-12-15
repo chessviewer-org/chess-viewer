@@ -1,43 +1,27 @@
-import { useLocation } from 'wouter';
-import { memo, Ref, useCallback, useImperativeHandle } from 'react';
+import { memo, useCallback } from 'react';
+import { Link, useLocation } from 'wouter';
 
 import { History, ListPlus } from '@/assets/icons';
+import styles from '@/components/features/Fen/styles/fen-toolbar.module.scss';
+import { MAX_POSITION_LENGTH } from '@/shared/utils/fenParser';
+import { isPopeye } from '@/shared/utils/popeye';
 
 import { FENInputField, type NotificationType } from './FENInputField';
-import { useFENHistory } from '@/shared/hooks/useFENHistory';
-
-import { isPopeye } from '@/shared/utils/popeye';
-import { MAX_POSITION_LENGTH } from '@/shared/utils/fenParser';
-import styles from '../styles/fen-toolbar.module.scss';
 
 interface FenToolbarProps {
   fen: string;
   setFen: (fen: string) => void;
-  addToFavoritesRef?: Ref<() => void>;
-  onFavoriteStatusChange?: (status: boolean) => void;
   onNotification?: (message: string, type: NotificationType) => void;
-  saveManualFen?: (fen: string) => void;
-  saveExportFen?: (fen: string) => void;
-  addCurrentToFavorites?: (
-    fen: string,
-    notify?: (message: string, type: NotificationType) => void
-  ) => void;
+  saveManualFen: (fen: string) => void;
 }
 
 export const FenToolbar = memo(function FenToolbar({
   fen,
   setFen,
-  addToFavoritesRef,
-  onFavoriteStatusChange,
   onNotification,
-  saveManualFen: externalSaveManualFen,
-  addCurrentToFavorites: externalAddCurrentToFavorites
+  saveManualFen
 }: FenToolbarProps) {
   const [, navigate] = useLocation();
-
-  const localHistory = useFENHistory(fen, onFavoriteStatusChange);
-  const addCurrentToFavorites =
-    externalAddCurrentToFavorites ?? localHistory.addCurrentToFavorites;
 
   const handleFenChange = useCallback(
     (nextValue: string) => {
@@ -51,10 +35,8 @@ export const FenToolbar = memo(function FenToolbar({
   );
 
   const handleFenBlur = useCallback(() => {
-    if (externalSaveManualFen && fen && fen.trim()) {
-      externalSaveManualFen(fen.trim());
-    }
-  }, [fen, externalSaveManualFen]);
+    if (fen.trim()) saveManualFen(fen.trim());
+  }, [fen, saveManualFen]);
 
   const handlePasteFEN = useCallback(async () => {
     try {
@@ -67,28 +49,19 @@ export const FenToolbar = memo(function FenToolbar({
             : rawFen;
 
         setFen(pastedFen);
-        if (externalSaveManualFen) {
-          externalSaveManualFen(pastedFen);
-        }
+        saveManualFen(pastedFen);
 
         if (rawFen.length > MAX_POSITION_LENGTH) {
           onNotification?.(
             `FEN too long — truncated to ${MAX_POSITION_LENGTH} chars`,
             'warning'
           );
-        } else {
-          onNotification?.('FEN pasted successfully', 'success');
         }
       }
     } catch {
       onNotification?.('Failed to paste from clipboard', 'error');
     }
-  }, [setFen, externalSaveManualFen, onNotification]);
-
-  useImperativeHandle(
-    addToFavoritesRef,
-    () => () => addCurrentToFavorites(fen, onNotification)
-  );
+  }, [setFen, saveManualFen, onNotification]);
 
   return (
     <div className={styles['toolbarContainer']}>
@@ -98,16 +71,15 @@ export const FenToolbar = memo(function FenToolbar({
             {isPopeye(fen) ? 'Fairy position · Popeye' : 'FEN Notation'}
           </label>
           <div className={styles['toolbarActions']}>
-            <button
-              type="button"
-              onClick={() => navigate('/advanced-fen')}
+            <Link
+              href="/advanced-fen"
               className={styles['actionBtn']}
               aria-label="Advanced FEN Input"
               title="Advanced FEN Input"
             >
               <ListPlus className={styles['actionIcon']} aria-hidden="true" />
               <span className={styles['actionLabel']}>Advanced</span>
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => navigate('/fen-history')}

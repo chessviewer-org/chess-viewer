@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { safeJSONParse } from '@chessviewer-org/chess-viewer';
 import React, {
   createContext,
   useCallback,
@@ -9,9 +10,7 @@ import React, {
   useState
 } from 'react';
 
-import { ADVANCED_FEN_CONFIG } from '@constants';
-
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { ADVANCED_FEN_CONFIG } from '@/shared/constants';
 
 // Types
 export interface FENBatchContextValue {

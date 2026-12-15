@@ -1,0 +1,10 @@
+@use '@/styles/abstracts' as *;
+
+.page {
+  flex: 1;
+  background-color: color(bg);
+}
+
+.dataTab {
+  @include stack(space(4));
+}

@@ -1,8 +1,10 @@
 import { memo } from 'react';
 
 import { AlertTriangle, X } from '@/assets/icons';
+import styles from '@/components/features/History/styles/confirmation-modal.module.scss';
 import { useScrollLock } from '@/shared/hooks/useDOM';
 import uiStyles from '@/shared/styles/ui.module.scss';
+import checkboxStyles from '@/shared/ui/styles/checkbox.module.scss';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -36,22 +38,25 @@ export const ConfirmationModal = memo(function ConfirmationModal({
     onConfirm();
     onClose();
   };
-  const handleBackdropClick = () => {
-    onClose();
+  const handleBackdropClick = (event: React.MouseEvent) => {
+    if (event.target === event.currentTarget) onClose();
   };
   return (
-    <div className={uiStyles['modalBackdrop']} onClick={handleBackdropClick}>
+    <div
+      role="presentation"
+      className={uiStyles['modalBackdrop']}
+      onClick={handleBackdropClick}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirmation-modal-title"
         className={uiStyles['modalContainer']}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className={uiStyles['modalHeaderDanger']}>
           <div className={uiStyles['modalTitleContainer']}>
             <div className={uiStyles['modalTitleIconDanger']}>
-              <AlertTriangle className="w-5 h-5 text-error" />
+              <AlertTriangle className={styles['titleIcon']} />
             </div>
             <h2
               id="confirmation-modal-title"
@@ -66,23 +71,23 @@ export const ConfirmationModal = memo(function ConfirmationModal({
             className={uiStyles['modalCloseBtn']}
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-text-muted" />
+            <X className={styles['closeIcon']} />
           </button>
         </div>
 
         <div className={uiStyles['modalBody']}>
-          <p className="text-text-secondary leading-relaxed">{message}</p>
+          <p className={styles['message']}>{message}</p>
 
           {showDoNotAskAgain && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <label className={uiStyles['checkboxLabel']}>
+            <div className={styles['optOut']}>
+              <label className={checkboxStyles['checkboxLabel']}>
                 <input
                   type="checkbox"
                   checked={doNotAskAgain}
                   onChange={(e) => onDoNotAskAgainChange?.(e.target.checked)}
-                  className={uiStyles['checkboxInput']}
+                  className={checkboxStyles['checkboxInput']}
                 />
-                <span className={uiStyles['checkboxText']}>
+                <span className={checkboxStyles['checkboxText']}>
                   Do not show this again
                 </span>
               </label>

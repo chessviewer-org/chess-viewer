@@ -1,0 +1,52 @@
+@use '@/styles/abstracts' as *;
+@use 'check-box' as *;
+
+.checkboxLabel {
+  @include transition((opacity), $duration: 200ms);
+  display: flex;
+  align-items: center;
+  gap: space(2.5);
+  padding: space(2);
+  border-radius: radius(xl);
+  opacity: 0.8;
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    opacity: 1;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    opacity: 1;
+  }
+}
+
+.checkboxLabelDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkboxInput {
+  @include check-box;
+  width: space(4);
+  height: space(4);
+
+  @include viewport-up($bp-sm) {
+    width: space(5);
+    height: space(5);
+  }
+}
+
+.checkboxText {
+  @include transition;
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-secondary);
+  user-select: none;
+
+  @media (hover: hover) {
+    .checkboxLabel:hover & {
+      color: color(text-primary);
+    }
+  }
+}

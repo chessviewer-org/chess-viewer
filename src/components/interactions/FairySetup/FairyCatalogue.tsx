@@ -1,18 +1,24 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal, X } from '@/assets/icons';
+import { memo, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+import { SlidersHorizontal } from '@/assets/icons';
 import {
   FAIRY_ATTRIBUTES,
-  FAIRY_WALKS,
-  type FairyWalk
-} from '@constants/fairyCatalogue';
-import type { FairyColor } from '@constants/fairyPieces';
-import type { BoardCell } from '@app-types';
-import { fairyDiscSVG, namedCell } from '@/shared/utils/fairyCells';
+  FAIRY_FAMILIES,
+  FAIRY_WALKS
+} from '@/shared/constants/fairyCatalogue';
+import type { FairyColor } from '@/shared/constants/fairyPieces';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import { usePagination } from '@/shared/hooks/usePagination';
+import type { BoardCell } from '@/shared/types';
+import { CustomSelect } from '@/shared/ui/CustomSelect';
+import { ModalShell } from '@/shared/ui/Modal/ModalShell';
 import { Pagination } from '@/shared/ui/Pagination/Pagination';
-import { DraggablePiece } from '../Board';
-import { BUTTON, CHIP } from './controls';
+import { fairyDiscSVG, namedCell } from '@/shared/utils/fairyCells';
+
+import { AttributeFilter } from './AttributeFilter';
+import { useGridColumns } from './hooks/useGridColumns';
+import { NamedPieceTile } from './NamedPieceTile';
 import { SearchField } from './SearchField';
 import styles from './styles/fairy-catalogue.module.scss';
 
@@ -27,12 +33,18 @@ const byCode = new Intl.Collator('en', { numeric: true }).compare;
 const WALKS = [...FAIRY_WALKS]
   .sort((a, b) => byCode(a.code, b.code))
   .map((walk) => ({ walk, search: `${walk.code} ${walk.name}`.toLowerCase() }));
-const PAGE_ROWS = 2;
 const COLOR_NAMES: Record<FairyColor, string> = {
   w: 'white',
   b: 'black',
   n: 'neutral'
 };
+const FAMILY_OPTIONS = [
+  { value: '', label: 'All families' },
+  ...FAIRY_FAMILIES.map(({ id, label, codes }) => ({
+    value: id,
+    label: `${label} (${codes.length})`
+  }))
+];
 
 function discImage(color: FairyColor, code: string): HTMLImageElement {
   const image = new Image();
@@ -59,29 +71,18 @@ export const FairyCatalogue = memo(function FairyCatalogue({
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [familyId, setFamilyId] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(8);
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    let previousWidth = 0;
-    const measure = (width: number) => {
-      if (!width || width === previousWidth) return;
-      previousWidth = width;
-      setColumns(getComputedStyle(grid).gridTemplateColumns.split(' ').length);
-    };
-    measure(grid.clientWidth);
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) measure(entry.contentRect.width);
-    });
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, []);
-  const pageSize = columns * PAGE_ROWS;
+  const columns = useGridColumns(gridRef);
+  const pageSize = columns * 2;
   const matches = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return WALKS.filter(({ search }) => search.includes(term));
-  }, [query]);
+    const family = FAIRY_FAMILIES.find(({ id }) => id === familyId);
+    return WALKS.filter(
+      ({ walk, search }) =>
+        search.includes(term) && (!family || family.codes.includes(walk.code))
+    );
+  }, [query, familyId]);
   const { page, pageCount, goTo, next, prev, swipeHandlers } = usePagination(
     matches.length,
     pageSize
@@ -120,135 +121,76 @@ export const FairyCatalogue = memo(function FairyCatalogue({
     goTo(0);
   };
 
-  const renderEntry = ({
-    walk,
-    piece
-  }: {
-    walk: FairyWalk;
-    piece: BoardCell;
-  }) => {
-    return (
-      <button
-        key={walk.code}
-        type="button"
-        title={`${prefix}${walk.name} (${walk.code})`}
-        aria-label={`Place ${COLOR_NAMES[color]} ${prefix}${walk.name} (${walk.code})`}
-        aria-pressed={selectedPiece === piece}
-        className={styles.tile}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(piece);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            event.stopPropagation();
-            onKeyboardPick(piece);
-          }
-        }}
-      >
-        {attributes.length > 0 && (
-          <span className={styles.badge} aria-hidden="true" />
-        )}
-        <DraggablePiece
-          piece={piece}
-          pieceImage={discs[walk.code] ?? null}
-          isFromPalette
-          size="100%"
-        />
-      </button>
-    );
-  };
-
   return (
-    <section aria-label="Named pieces" className="contents">
+    <section aria-label="Named pieces" className={styles.catalogue}>
       <div className={styles.attributes}>
         <button
           type="button"
           aria-expanded={menuOpen}
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           onClick={() => setMenuOpen((open) => !open)}
-          className={`${BUTTON} ${styles.attributesButton} ${attributes.length ? 'border-accent/60 text-accent' : ''}`}
+          className={styles.attributesButton}
+          data-selected={attributes.length > 0 || undefined}
         >
-          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-          Attributes
+          <SlidersHorizontal className={styles.filterIcon} aria-hidden="true" />
+          <span className={styles.attributesLabel}>Attributes</span>
           {attributes.length > 0 && (
             <span className={styles.count}>{attributes.length}</span>
           )}
         </button>
       </div>
-      <div className={styles.search}>
-        <SearchField
-          label="Search named pieces"
-          placeholder="Search name or code…"
-          value={query}
-          onChange={searchPieces}
+      <div className={styles.family}>
+        <CustomSelect
+          ariaLabel="Piece family"
+          value={familyId}
+          options={FAMILY_OPTIONS}
+          compact
+          onChange={(value) => {
+            setFamilyId(value);
+            goTo(0);
+          }}
         />
       </div>
+      <SearchField
+        label="Search named pieces"
+        placeholder="Search name or code…"
+        value={query}
+        onChange={searchPieces}
+      />
       <div className={styles.body}>
-        {!menuOpen && attributes.length > 0 && (
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
-            {attributes.map((attribute) => (
-              <button
-                key={attribute}
-                type="button"
-                aria-label={`Remove ${attribute}`}
-                className={`${CHIP} h-7 border-accent/60 bg-accent/10 px-2.5 text-accent`}
-                onClick={() => toggleAttribute(attribute)}
-              >
-                {attribute}
-                <X className="size-3" aria-hidden="true" />
-              </button>
-            ))}
-            <button
-              type="button"
-              className="h-7 cursor-pointer rounded px-1.5 text-xs text-text-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              onClick={() => setAttributes([])}
-            >
-              Clear
-            </button>
-          </div>
-        )}
-
-        {menuOpen && (
-          <div
-            role="group"
-            aria-label="Attributes for named pieces"
-            className="mb-2 flex flex-wrap gap-1.5 rounded-lg border border-border/60 bg-bg/30 p-2"
-          >
-            {FAIRY_ATTRIBUTES.map((attribute) => (
-              <button
-                key={attribute}
-                type="button"
-                aria-pressed={attributes.includes(attribute)}
-                className={`${CHIP} h-7 px-2.5`}
-                onClick={() => toggleAttribute(attribute)}
-              >
-                {attribute}
-              </button>
-            ))}
-          </div>
-        )}
-
         <div
           ref={gridRef}
-          role="group"
+          role="toolbar"
           aria-label="Named fairy pieces"
+          tabIndex={0}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
             event.preventDefault();
+            event.currentTarget.focus();
             if (event.key === 'ArrowRight') next();
             else prev();
           }}
           {...swipeHandlers}
           className={styles.grid}
         >
-          {entries.map(renderEntry)}
+          {entries.map(({ walk, piece }) => (
+            <NamedPieceTile
+              key={walk.code}
+              piece={piece}
+              title={`${prefix}${walk.name} (${walk.code})`}
+              label={`Place ${COLOR_NAMES[color]} ${prefix}${walk.name} (${walk.code})`}
+              selected={selectedPiece === piece}
+              hasAttributes={attributes.length > 0}
+              image={discs[walk.code] ?? null}
+              onSelect={onSelect}
+              onKeyboardPick={onKeyboardPick}
+            />
+          ))}
         </div>
         {matches.length === 0 && (
-          <div className="py-4 text-center text-xs text-text-secondary">
+          <div className={styles.noResults}>
             <p>No pieces match “{query}”.</p>
-            <p className="mt-1">
+            <p className={styles.searchHint}>
               Try another name or code, or clear the search.
             </p>
           </div>
@@ -258,9 +200,24 @@ export const FairyCatalogue = memo(function FairyCatalogue({
           pageCount={pageCount}
           onChange={goTo}
           label="Named pieces pages"
-          className="mt-3"
+          className={styles.pagination}
         />
       </div>
+      {menuOpen &&
+        createPortal(
+          <ModalShell
+            isOpen
+            title="Named piece attributes"
+            onClose={() => setMenuOpen(false)}
+          >
+            <AttributeFilter
+              attributes={attributes}
+              onToggle={toggleAttribute}
+              onClear={() => setAttributes([])}
+            />
+          </ModalShell>,
+          document.body
+        )}
     </section>
   );
 });

@@ -1,0 +1,37 @@
+declare const styles: {
+  readonly badge: string;
+  readonly badgeIcon: string;
+  readonly bodyText: string;
+  readonly challenge: string;
+  readonly challengeError: string;
+  readonly challengeHeader: string;
+  readonly challengeLinks: string;
+  readonly challengeText: string;
+  readonly codeInput: string;
+  readonly field: string;
+  readonly fieldError: string;
+  readonly footer: string;
+  readonly forgotRow: string;
+  readonly form: string;
+  readonly formError: string;
+  readonly intro: string;
+  readonly label: string;
+  readonly link: string;
+  readonly mutedLink: string;
+  readonly passwordWrap: string;
+  readonly smallLink: string;
+  readonly spinner: string;
+  readonly statusTitle: string;
+  readonly submitButton: string;
+  readonly subtitle: string;
+  readonly successBadge: string;
+  readonly successCard: string;
+  readonly successLink: string;
+  readonly successTitle: string;
+  readonly title: string;
+  readonly underlinedLink: string;
+  readonly visibilityIcon: string;
+  readonly visibilityToggle: string;
+};
+
+export default styles;

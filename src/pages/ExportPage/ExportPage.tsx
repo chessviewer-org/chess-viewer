@@ -1,39 +1,43 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { ArrowLeft, Download, LayoutGrid } from '@/assets/icons';
+import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { useCallback, useState } from 'react';
 import { Link } from 'wouter';
 
+import { Download, LayoutGrid } from '@/assets/icons';
+import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
 import {
   type PageTabGroup,
   PageTabs
 } from '@/components/layout/Sidebar/PageTabs';
-import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
-import {
-  loadFormatExporter,
-  useHomeExport
-} from '@/shared/hooks/useHomeExport';
-import { useNotifications } from '@/shared/hooks/useNotifications';
-import { usePieceImages } from '@/shared/hooks/usePieceImages';
-import { useSearchParams } from '@/shared/hooks/useSearchParams';
-import { withViewTransition } from '@/shared/utils/viewTransition';
-
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
 import {
   EXPORT_BREADCRUMB_SCHEMA,
   EXPORT_HOWTO_SCHEMA,
   getRouteSeo
-} from '@constants';
+} from '@/shared/constants';
+import { useBoardAppearance } from '@/shared/contexts/BoardAppearanceContext';
+import { useNotifications } from '@/shared/hooks/useNotifications';
 import { NotificationContainer } from '@/shared/ui/NotificationContainer';
+import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Seo } from '@/shared/ui/Seo';
-import BoardStyleStep from './components/BoardStyleStep';
-import ExportSettingsStep from './components/ExportSettingsStep';
+import { DEFAULT_EXPORT_FILE_NAME } from '@/shared/utils/exportJobs';
+import { isPopeye } from '@/shared/utils/popeye';
+
+import { BoardStyleStep } from './components/BoardStyleStep';
+import { ExportSettingsStep } from './components/ExportSettingsStep';
+import { useBatchExport } from './hooks/useBatchExport';
+import { type ExportTab, useExportTab } from './hooks/useExportTab';
+import { useExportWizard } from './hooks/useExportWizard';
+import styles from './styles/export-page.module.scss';
+import {
+  EXPORT_BOARD_SIZE_MAX_CM,
+  EXPORT_CONFIG_KEY,
+  type ExportPageConfig,
+  parseExportPageConfig
+} from './utils/exportConfig';
 import {
   type BatchExportOverrides,
   type HomeStateForExport
-} from './utils/ExportPage.types';
-import { useExportWizard } from './hooks/useExportWizard';
+} from './utils/exportPageTypes';
 
-// Constants
 const TABS: PageTabGroup[] = [
   {
     items: [
@@ -43,63 +47,23 @@ const TABS: PageTabGroup[] = [
   }
 ];
 
-// Types
-export interface ExportPageConfig {
-  fen: string;
-  pieceStyle: string;
-  showCoords: boolean;
-  showCoordinateBorder: boolean;
-  showThinFrame: boolean;
-  lightSquare: string;
-  darkSquare: string;
-  exportQuality: number;
-  boardSize: number;
-  flipped: boolean;
-  fileName: string;
-}
-
-const SESSION_KEY = 'cv_export_config';
-
 const ExportPage = () => {
-  const initialState: ExportPageConfig | null =
-    safeJSONParse<ExportPageConfig | null>(
-      sessionStorage.getItem(SESSION_KEY),
-      null
-    );
-
-  if (!initialState) {
-    return (
-      <>
-        <Seo
-          {...getRouteSeo('/export')}
-          schema={[EXPORT_HOWTO_SCHEMA, EXPORT_BREADCRUMB_SCHEMA]}
-        />
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center px-4">
-          <div className="flex flex-col items-center gap-3">
-            <Download
-              className="w-12 h-12 text-text-secondary/40"
-              strokeWidth={1.5}
-            />
-            <h1 className="sr-only">Export Chess Diagram</h1>
-            <p className="text-xl font-semibold text-text-primary">
-              No board loaded
-            </p>
-            <p className="text-text-secondary text-sm max-w-xs">
-              Open a position from the editor to export it as a high-resolution
-              image.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-accent text-bg hover:bg-accent-hover transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Editor
-          </Link>
-        </div>
-      </>
-    );
-  }
+  const { pieceStyle, lightSquare, darkSquare } = useBoardAppearance();
+  const initialState = parseExportPageConfig(
+    sessionStorage.getItem(EXPORT_CONFIG_KEY)
+  ) ?? {
+    fen: STARTING_FEN,
+    pieceStyle,
+    showCoords: true,
+    showCoordinateBorder: true,
+    showThinFrame: true,
+    lightSquare,
+    darkSquare,
+    exportQuality: 2,
+    boardSize: EXPORT_BOARD_SIZE_MAX_CM,
+    flipped: false,
+    fileName: DEFAULT_EXPORT_FILE_NAME
+  };
 
   return (
     <>
@@ -114,66 +78,22 @@ const ExportPage = () => {
 
 const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
   const wizard = useExportWizard();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTabState] = useState<
-    'board-style' | 'export-settings'
-  >(
-    (searchParams.get('tab') as 'board-style' | 'export-settings') ||
-      'board-style'
-  );
-
-  const setActiveTab = useCallback(
-    (tab: 'board-style' | 'export-settings') =>
-      withViewTransition(() => {
-        setActiveTabState(tab);
-        setSearchParams(
-          (prev) => {
-            prev.set('tab', tab);
-            return prev;
-          },
-          { replace: true }
-        );
-      }),
-    [setSearchParams]
-  );
-
-  useEffect(() => {
-    const tab = searchParams.get('tab') as 'board-style' | 'export-settings';
-    if (tab && tab !== activeTab) {
-      setActiveTabState(tab);
-    }
-  }, [searchParams, activeTab]);
+  const [activeTab, setActiveTab] = useExportTab();
 
   const { notifications, error, info, warning, removeNotification } =
     useNotifications();
 
   const [boardConfig, setBoardConfig] = useState(config);
-  const updateConfig = <K extends keyof ExportPageConfig>(
-    key: K,
-    value: ExportPageConfig[K]
-  ) => setBoardConfig((prev) => ({ ...prev, [key]: value }));
+  const updateConfig = useCallback(
+    <K extends keyof ExportPageConfig>(key: K, value: ExportPageConfig[K]) =>
+      setBoardConfig((prev) => ({ ...prev, [key]: value })),
+    []
+  );
 
-  useEffect(() => {
-    void loadFormatExporter().catch(() => undefined);
-  }, []);
-
-  const exportApi = useHomeExport({
+  const exportBatch = useBatchExport({
     ...boardConfig,
-    fileName: config.fileName,
-    saveExportFen: () => {},
     notify: { error, info, warning }
   });
-
-  const { pieceImages, isLoading } = usePieceImages(boardConfig.pieceStyle, {
-    positions: boardConfig.fen
-  });
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isLoading && pieceImages) {
-      exportApi.handlePieceImagesChange(pieceImages);
-    }
-  }, [pieceImages, isLoading, exportApi]);
 
   const homeState: HomeStateForExport = {
     ...boardConfig,
@@ -184,8 +104,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
     setLightSquare: (v) => updateConfig('lightSquare', v),
     setDarkSquare: (v) => updateConfig('darkSquare', v),
     setExportQuality: (v) => updateConfig('exportQuality', v),
-    setBoardSize: (v) => updateConfig('boardSize', v),
-    handleBatchExport: exportApi.handleBatchExport
+    setBoardSize: (v) => updateConfig('boardSize', v)
   };
 
   const handleFinish = useCallback(
@@ -200,40 +119,60 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
       };
       updateConfig('boardSize', wizard.activeBoardSize);
       updateConfig('exportQuality', wizard.resolution);
-      void exportApi.handleBatchExport(selectedFormats, names, overrides, {
+      void exportBatch(selectedFormats, names, overrides, {
         zip: asZip,
         ...(wizard.folderEnabled && { folder: wizard.resolvedFolderName })
       });
     },
-    [exportApi, wizard]
+    [
+      exportBatch,
+      updateConfig,
+      wizard.selectedFormats,
+      wizard.resolvedFileNames,
+      wizard.activeBoardSize,
+      wizard.resolution,
+      wizard.folderEnabled,
+      wizard.resolvedFolderName
+    ]
   );
 
   return (
-    <div className="flex flex-1 flex-col bg-bg">
+    <div className={styles['page']}>
       <PageSidebarLayout
-        contentRef={contentRef}
         contentLabel="Export Studio"
         sidebar={
           <PageTabs
             groups={TABS}
             activeId={activeTab}
-            onSelect={(id) =>
-              setActiveTab(id as 'board-style' | 'export-settings')
-            }
+            onSelect={(id) => setActiveTab(id as ExportTab)}
             ariaLabel="Export Studio sections"
           />
         }
       >
-        {activeTab === 'board-style' && (
-          <div className="workspace-container h-full">
+        <div className={styles.workspace}>
+          <PageHeader
+            title="Export Chess Diagram"
+            description={
+              <>
+                Download a print-ready PNG, JPEG or SVG. To change the position,
+                open the{' '}
+                <Link href="/" className={styles.editorLink}>
+                  chess diagram editor
+                </Link>
+                .
+              </>
+            }
+          />
+          {activeTab === 'board-style' ? (
             <BoardStyleStep homeState={homeState} />
-          </div>
-        )}
-        {activeTab === 'export-settings' && (
-          <div className="h-full">
-            <ExportSettingsStep wizard={wizard} onExport={handleFinish} />
-          </div>
-        )}
+          ) : (
+            <ExportSettingsStep
+              wizard={wizard}
+              onExport={handleFinish}
+              isComposition={isPopeye(homeState.fen)}
+            />
+          )}
+        </div>
       </PageSidebarLayout>
       <NotificationContainer
         notifications={notifications}

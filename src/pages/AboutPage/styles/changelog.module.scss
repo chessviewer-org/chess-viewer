@@ -1,0 +1,213 @@
+@use '@/styles/abstracts' as *;
+
+@mixin prose-text {
+  @include text(sm);
+  line-height: 1.625;
+  color: color(text-secondary);
+
+  @include viewport-up($bp-sm) {
+    @include text(base);
+    line-height: 1.625;
+  }
+}
+
+.code {
+  padding-block: space(0.5);
+  padding-inline: space(1);
+  border-radius: radius(sm);
+  background-color: color(surface-hover);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: color(text-primary);
+}
+
+.entry {
+  @include prose-text;
+  display: flex;
+  align-items: flex-start;
+  gap: space(2.5);
+  padding-block: space(1);
+}
+
+.bullet {
+  @include size(space(1.5));
+  flex-shrink: 0;
+  margin-top: 0.6em;
+  border-radius: radius(full);
+  background-color: color(text-muted);
+}
+
+.entryBody {
+  min-width: 0;
+}
+
+.scope {
+  margin-right: space(1.5);
+  font-family: var(--font-mono);
+  color: color(warning);
+}
+
+.commitLink {
+  font-family: var(--font-mono);
+  color: color(accent);
+
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+
+.issueLink {
+  font-family: var(--font-mono);
+  color: color(warning);
+
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+
+.month {
+  margin-bottom: space(6);
+  list-style-type: none;
+
+  @include viewport-up($bp-sm) {
+    margin-bottom: space(8);
+  }
+}
+
+.monthTitle {
+  @include text(lg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: color(text-primary);
+
+  @include viewport-up($bp-sm) {
+    @include text(xl);
+  }
+}
+
+.monthRule {
+  margin-top: space(2);
+  margin-bottom: space(4);
+  border-top: 1px solid color(warning);
+
+  @include viewport-up($bp-sm) {
+    margin-bottom: space(6);
+  }
+}
+
+.summary {
+  @include prose-text;
+  margin-bottom: space(4);
+}
+
+.group {
+  margin-bottom: space(6);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.groupTitle {
+  @include text(sm);
+  margin-bottom: space(1.5);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: color(text-muted);
+  text-transform: uppercase;
+
+  @include viewport-up($bp-sm) {
+    @include text(base);
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+  padding-top: space(2);
+
+  @include viewport-up($bp-sm) {
+    gap: space(4);
+  }
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+}
+
+.navButton {
+  @include transition;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(1.5);
+  height: space(9);
+  min-width: space(9);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+  background-color: color(surface);
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  @include viewport-up($bp-sm) {
+    padding-inline: space(4);
+  }
+}
+
+.navIcon {
+  @include size(space(4));
+}
+
+.navLabel {
+  @include viewport-down($bp-sm) {
+    @include visually-hidden;
+  }
+}
+
+.yearButton {
+  @include transition;
+  @include text(sm);
+  min-width: space(11);
+  padding-block: space(1.5);
+  padding-inline: space(3);
+  border-radius: radius(lg);
+  font-weight: 700;
+}
+
+.yearButtonActive {
+  background-color: color(accent);
+  color: color(bg);
+}
+
+.yearButtonIdle {
+  border: 1px solid color(border);
+  background-color: color(surface);
+  color: color(text-secondary);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+    }
+  }
+}

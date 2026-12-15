@@ -1,14 +1,16 @@
-import { LogIn, UserPlus } from '@/assets/icons';
-import { useRef, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 
-import { getRouteSeo } from '@constants';
+import { LogIn, UserPlus } from '@/assets/icons';
 import { PageSidebarLayout } from '@/components/layout/Sidebar/PageSidebarLayout';
 import {
-  PageTabs,
-  type PageTabGroup
+  type PageTabGroup,
+  PageTabs
 } from '@/components/layout/Sidebar/PageTabs';
+import { getRouteSeo } from '@/shared/constants';
 import { Seo } from '@/shared/ui/Seo';
+
+import styles from './styles/auth-page.module.scss';
 
 // Constants
 const GROUPS: PageTabGroup[] = [
@@ -20,6 +22,8 @@ const GROUPS: PageTabGroup[] = [
   }
 ];
 
+const SIGN_IN_ROUTES = ['sign-in', 'mfa', 'forgot-password', 'reset-password'];
+
 // Types
 interface AuthPageProps {
   children: ReactNode;
@@ -27,22 +31,16 @@ interface AuthPageProps {
 
 export function AuthPage({ children }: AuthPageProps) {
   const [pathname, navigate] = useLocation();
-  const contentRef = useRef<HTMLDivElement>(null);
 
   let activeId = '';
-  if (
-    pathname.includes('sign-in') ||
-    pathname.includes('mfa') ||
-    pathname.includes('forgot-password')
-  )
+  if (SIGN_IN_ROUTES.some((route) => pathname.includes(route)))
     activeId = 'sign-in';
   else if (pathname.includes('sign-up')) activeId = 'sign-up';
 
   return (
-    <div className="flex-1 bg-bg">
+    <div className={styles.page}>
       <Seo {...getRouteSeo(pathname)} />
       <PageSidebarLayout
-        contentRef={contentRef}
         contentLabel="Authentication"
         sidebar={
           <PageTabs
@@ -53,8 +51,8 @@ export function AuthPage({ children }: AuthPageProps) {
           />
         }
       >
-        <div className="flex w-full h-full items-center justify-center md:p-4">
-          <div className="w-full max-w-sm">{children}</div>
+        <div className={styles.center}>
+          <div className={styles.panel}>{children}</div>
         </div>
       </PageSidebarLayout>
     </div>

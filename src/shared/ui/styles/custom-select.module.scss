@@ -1,0 +1,191 @@
+@use '@/styles/abstracts' as *;
+
+.selectLabel {
+  display: block;
+  margin-bottom: space(1.5);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.selectTrigger {
+  @include transition;
+  display: flex;
+  position: relative;
+  z-index: 10;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: color(accent) solid 2px;
+    outline-offset: 2px;
+  }
+}
+
+.selectTriggerOpen {
+  border-radius: radius(lg) radius(lg) 0 0;
+  background-color: color(surface-hover);
+}
+
+.selectTriggerClosed {
+  border-radius: radius(lg);
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}
+
+.selectIcon {
+  @include transition((transform, translate, scale, rotate), $duration: 200ms);
+  width: space(4);
+  height: space(4);
+  color: color(text-muted);
+}
+
+.selectIconOpen {
+  rotate: 180deg;
+}
+
+.selectDropdown {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-top-width: 0;
+  border-bottom-right-radius: radius(lg);
+  border-bottom-left-radius: radius(lg);
+  background-color: color(surface-elevated);
+  box-shadow: shadow(2xl);
+  transform-origin: top center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97) translate3d(0, -6px, 0);
+  transition:
+    opacity 0.16s $ease-in-out,
+    transform 0.16s $ease-in-out;
+}
+
+.selectDropdown[data-side='above'] {
+  inset-block: auto 100%;
+  border-top-width: 1px;
+  border-bottom-width: 0;
+  transform-origin: bottom center;
+}
+
+.selectDropdown[data-state='open'] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.22s $spring-enter;
+}
+
+.selectList {
+  flex: 1;
+  min-height: 0;
+  max-height: space(64);
+  padding-block: space(1);
+  overflow-y: auto;
+}
+
+.selectOption {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  @include text(sm);
+}
+
+.selectOptionSelected {
+  background-color: alpha(accent, 10%);
+  color: color(accent);
+}
+
+.selectOptionUnselected {
+  color: color(text-primary);
+}
+
+.selectOptionActive {
+  background-color: color(surface-hover);
+}
+
+.selectRoot {
+  position: relative;
+}
+
+.selectRoot[data-compact] {
+  .selectTrigger {
+    height: var(--select-compact-height, #{space(9)});
+    gap: space(1);
+    padding-block: 0;
+    padding-inline: space(2);
+    @include text(xs);
+    cursor: pointer;
+
+    .selectValue {
+      display: block;
+      min-width: 0;
+      @include truncate;
+    }
+  }
+
+  .selectIcon,
+  .selectCheck {
+    flex-shrink: 0;
+    @include size(space(3));
+  }
+
+  .selectOption {
+    gap: space(1);
+    padding-inline: space(2);
+    @include text(xs);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+}
+
+.selectValue {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+}
+
+.selectValueIcon {
+  flex-shrink: 0;
+}
+
+.selectValueText {
+  color: color(text-primary);
+}
+
+.selectPlaceholder {
+  color: color(text-muted);
+}
+
+.selectCheck {
+  width: space(4);
+  height: space(4);
+  color: color(accent);
+}

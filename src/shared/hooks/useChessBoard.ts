@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
-import type { ChessBoard } from '@app-types';
 import { createEmptyBoard } from '@chessviewer-org/chess-viewer';
-import { logger } from '@/shared/utils/logger';
+import { useMemo } from 'react';
+
+import type { ChessBoard } from '@/shared/types';
 import { parseFEN } from '@/shared/utils/fenParser';
+import { logger } from '@/shared/utils/logger';
 
 export interface UseChessBoardResult {
   board: ChessBoard;

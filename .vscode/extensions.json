@@ -1,8 +1,8 @@
 {
-    "recommendations": [
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode",
-        "bradlc.vscode-tailwindcss",
-        "dsznajder.es7-react-js-snippets"
-    ]
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "oxc.oxc-vscode",
+    "stylelint.vscode-stylelint",
+    "dsznajder.es7-react-js-snippets"
+  ]
 }

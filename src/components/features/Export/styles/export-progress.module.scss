@@ -1,0 +1,99 @@
+@use '@/styles/abstracts' as *;
+
+.body {
+  @include stack(space(5));
+}
+
+.status {
+  @include text(sm);
+  color: color(text-secondary);
+}
+
+.details {
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface-elevated);
+  @include text(xs);
+  color: color(text-muted);
+  @include stack(space(1));
+}
+
+.warning {
+  margin-top: space(1);
+  color: color(warning);
+}
+
+.progress {
+  @include stack(space(3));
+}
+
+.track {
+  position: relative;
+  height: space(2);
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: color(surface-elevated);
+}
+
+.bar {
+  @include transition((all), $duration: 150ms, $easing: linear);
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: color(accent);
+}
+
+.percent {
+  @include text(sm);
+  font-weight: 600;
+  text-align: center;
+  color: color(text-primary);
+}
+
+.actions {
+  display: flex;
+  gap: space(3);
+}
+
+.actionButton {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+}
+
+.cancelButton {
+  @include transition;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  padding-block: space(2.5);
+  padding-inline: space(4);
+  border: 1px solid alpha(error, 30%);
+  border-radius: radius(lg);
+  background-color: alpha(error, 10%);
+  @include text(sm);
+  font-weight: 600;
+  color: color(error);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: alpha(error, 20%);
+  }
+}
+
+.icon {
+  width: space(4);
+  height: space(4);
+}

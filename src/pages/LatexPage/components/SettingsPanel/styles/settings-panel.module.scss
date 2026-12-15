@@ -1,0 +1,156 @@
+@use '@/styles/abstracts' as *;
+@use '@/pages/LatexPage/styles/controls';
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: space(4);
+
+  @include viewport-up($bp-sm) {
+    gap: space(6);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.packages {
+  display: grid;
+  gap: 0.5rem;
+
+  @container (min-width: 22.5rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.packageOption {
+  @include controls.focus;
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  padding: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.packageTitle {
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.packageName {
+  color: var(--color-text-muted);
+  font: 400 0.625rem / 1.5 var(--font-data);
+}
+
+.packageSummary {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.375;
+}
+
+.optionColumns {
+  display: grid;
+  gap: 1rem;
+
+  @container (min-width: 36rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fitStatus {
+  color: var(--color-success);
+  font-size: 0.6875rem;
+}
+
+.fitWarning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
+  border-radius: 2px;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--color-warning) 5%, transparent);
+  font-size: 0.6875rem;
+  line-height: 1.625;
+}
+
+.fitAction {
+  @include controls.focus;
+
+  align-self: start;
+  border: 1px solid color-mix(in srgb, var(--color-warning) 50%, transparent);
+  border-radius: 2px;
+  padding: 0.25rem 0.625rem;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+  }
+}
+
+.switches,
+.documentOptions {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  padding-top: 1rem;
+}
+
+.switches {
+  gap: 0.75rem;
+}
+
+.documentOptions {
+  gap: 1rem;
+}
+
+.hint,
+.documentHint {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.625;
+}
+
+.documentHint {
+  border: 1px dashed var(--color-border);
+  border-radius: 2px;
+  padding: 0.625rem 0.75rem;
+}
+
+.documentCredits {
+  display: grid;
+  gap: 0.75rem;
+
+  @container (min-width: 20rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

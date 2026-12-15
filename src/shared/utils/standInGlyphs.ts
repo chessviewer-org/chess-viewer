@@ -1,10 +1,11 @@
+import { FAIRY_WALKS } from '@/shared/constants/fairyCatalogue';
 import {
   fairyCode,
   type FairyPieceType,
   type FairyRotation
-} from '@constants/fairyPieces';
-import { FAIRY_WALKS } from '@constants/fairyCatalogue';
-import type { BoardCell } from '@app-types';
+} from '@/shared/constants/fairyPieces';
+import type { BoardCell } from '@/shared/types';
+
 import { parseCellCode } from './boardCells';
 import { parseNamedCell } from './fairyCells';
 

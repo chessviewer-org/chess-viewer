@@ -1,0 +1,71 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.root {
+  @include stack(space(5));
+}
+
+.cloudPanel {
+  @include tinted-panel(success, 20%, 5%);
+}
+
+.cloudTitle {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  margin-bottom: space(2);
+  @include text(sm);
+  font-weight: 700;
+  color: color(success);
+}
+
+.icon {
+  @include size(space(4));
+}
+
+.cloudCopy {
+  margin-bottom: space(4);
+  @include text(sm);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(3);
+}
+
+.signUpButton {
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: space(5);
+  padding-block: space(2.5);
+  border-radius: 2px;
+  background-color: color(success);
+  @include text(sm);
+  font-weight: 700;
+  color: color(bg);
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: mix-alpha(color(success), 90%);
+    }
+  }
+
+  @include focus-ring($color: color(success), $offset: 2px);
+}
+
+.signInButton {
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: space(5);
+  padding-block: space(2.5);
+  border-radius: 2px;
+  @include neutral-fill(color(text-primary));
+  @include text(sm);
+  font-weight: 600;
+}

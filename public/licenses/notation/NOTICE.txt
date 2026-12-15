@@ -1,0 +1,54 @@
+Figurine notation font
+
+Files
+  /fonts/notation/notation.woff2   font served to browsers
+  /licenses/notation/notation.sfd  FontForge source, the preferred form for
+                                   making modifications
+
+SHA-256
+  notation.woff2  02d5eb8f0eef66267154930cc462cbb5870542ca3d94514ea98e8db63a647f89
+  notation.sfd    3ec16c010fcb09bc1f60f039dd4c362e87803eebf7e03642ee931db85e4919cf
+
+Origin
+  Both files are unmodified, byte-identical copies of
+  public/font/lichess-chess.woff2 and public/font/lichess-chess.sfd from
+  Lichess (lila), last changed in commit
+  8c080cc1b9a4192a4d44bdc26e7a09e019a9a168:
+  https://github.com/lichess-org/lila/tree/8c080cc1b9a4192a4d44bdc26e7a09e019a9a168/public/font
+
+  Lichess created the font in commit
+  b693c8940c2324caf40309f2000e7e64c5ac036d ("create "Noto Chess" font from
+  "Noto Sans" and "ChessSansPiratf"") and removed unused glyphs in commit
+  7088e884347808e8393e00e3c58817cabb95d38c.
+
+  The font has two sources:
+
+  1. Noto Sans 1.04, Copyright 2012 Google Inc., licensed under the Apache
+     License, Version 2.0, as stated in the font's own metadata. This
+     provides the letters, digits and punctuation.
+  2. The figurine glyphs that replace K, Q, R, B and N come from the pgn4web
+     font ChessSansPiratf by Paolo Casaschi (https://pgn4web.casaschi.net).
+     pgn4web credits those chess pieces to the "pirate" font by Klaus Wolf
+     ("Chess Pirat"), which en passant lists as freeware
+     (https://www.enpassant.dk/chess/fonteng.htm), and states that such
+     third-party items remain subject to their original licenses.
+
+Terms
+  Lichess's COPYING.md records this font as the work of the pgn4web authors
+  under the GNU General Public License, version 2 or later:
+  https://github.com/lichess-org/lila/blob/8c080cc1b9a4192a4d44bdc26e7a09e019a9a168/COPYING.md
+
+  ChessViewer redistributes the font unchanged under those terms. Because
+  the Apache License 2.0 is compatible with version 3 of the GPL but not
+  with version 2, the combined font is used under the GPL, version 3 or
+  later, together with the Apache License 2.0 for the Noto Sans portion.
+  The source above is the corresponding source.
+
+  The pirate figurine design has no standard license text. Its author made
+  it available as freeware; no broader permission is claimed for those
+  glyphs beyond what that description and Lichess's distribution provide.
+
+License texts
+  ../texts/GPL-2.0.txt
+  ../texts/GPL-3.0.txt
+  ../texts/Apache-2.0.txt

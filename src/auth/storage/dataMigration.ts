@@ -1,18 +1,17 @@
-import { logger } from '@/shared/utils/logger';
 import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-import { profileService, GUEST_PROFILE_KEY } from '../profile/profile';
-import type { Profile } from '../profile/profile';
+
+import type { Profile } from '@/auth/profile/profile';
+import { GUEST_PROFILE_KEY, profileService } from '@/auth/profile/profile';
+import { scheduleCloudSync } from '@/shared/utils/cloudSync';
+import { logger } from '@/shared/utils/logger';
+
 import { syncStorage } from './syncStorage';
 
 // Constants
 const MIGRATION_LOCK_KEY = 'supabase_migration_complete';
 const DEFAULT_USER_NAME = 'User';
 
-const SETTINGS_KEYS_TO_MIGRATE = [
-  'fen-history',
-  'chess-theme',
-  'fen-history-archive'
-];
+const SETTINGS_KEYS_TO_MIGRATE = ['chess-theme'];
 
 // Helpers
 async function syncSettingsToCloud(): Promise<void> {
@@ -47,6 +46,7 @@ async function migrateGuestProfileToCloud(userId: string): Promise<void> {
 // Service
 export const dataMigration = {
   async migrateToCloud(userId: string): Promise<void> {
+    scheduleCloudSync(0);
     const lockKey = `${MIGRATION_LOCK_KEY}_${userId}`;
     if (localStorage.getItem(lockKey) === 'true') return;
 

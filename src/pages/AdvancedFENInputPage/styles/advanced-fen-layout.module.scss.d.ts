@@ -1,9 +1,7 @@
 declare const styles: {
-  readonly previewLayout: string;
-  readonly previewLeft: string;
-  readonly previewRight: string;
-  readonly boardWidth: string;
-  readonly fenGrid: string;
+  readonly visualSetup: string;
+  readonly workspace: string;
+  readonly tabPanel: string;
 };
 
 export default styles;

@@ -2,13 +2,11 @@ import {
   FAIRY_ATTRIBUTES,
   FAIRY_WALKS,
   type FairyWalk
-} from '@constants/fairyCatalogue';
-import type { BoardCell } from '@app-types';
+} from '@/shared/constants/fairyCatalogue';
+import { popeyeLookup } from '@/shared/constants/popeyeLanguage';
+import type { BoardCell } from '@/shared/types';
 
 const walks = new Map(FAIRY_WALKS.map((walk) => [walk.code, walk]));
-const attributes = new Map(
-  FAIRY_ATTRIBUTES.map((attribute) => [attribute.toLowerCase(), attribute])
-);
 const ORTHODOX: Record<string, string> = {
   K: 'K',
   Q: 'Q',
@@ -30,7 +28,7 @@ export function fairyWalk(code: string): FairyWalk | null {
 }
 
 export function fairyAttribute(value: string): string | null {
-  return attributes.get(value.toLowerCase()) ?? null;
+  return popeyeLookup(FAIRY_ATTRIBUTES, value);
 }
 
 export function namedCell(

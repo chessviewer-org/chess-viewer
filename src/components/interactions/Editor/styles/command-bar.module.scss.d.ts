@@ -7,6 +7,7 @@ declare const styles: {
   readonly primary: string;
   readonly divider: string;
   readonly icon: string;
+  readonly checkIcon: string;
 };
 
 export default styles;

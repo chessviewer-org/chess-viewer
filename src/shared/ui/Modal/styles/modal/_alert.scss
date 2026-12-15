@@ -1,0 +1,155 @@
+@use '@/styles/abstracts' as *;
+
+.alertDialog {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-radius: radius(2xl);
+  background-color: color(surface);
+  box-shadow: shadow(2xl);
+}
+
+.alertBody {
+  padding: space(6);
+}
+
+.alertHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: space(4);
+}
+
+.alertIconWrap {
+  flex-shrink: 0;
+  padding: space(2);
+  border-radius: radius(xl);
+  background-color: color(surface-elevated);
+}
+
+.alertIconInfo,
+.alertIconWarning,
+.alertIconDanger {
+  width: space(6);
+  height: space(6);
+  color: palette(red-500);
+}
+
+.alertIconInfo {
+  color: palette(blue-500);
+}
+
+.alertIconWarning {
+  color: palette(amber-500);
+}
+
+.alertContent {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.alertTitle {
+  margin-bottom: space(1);
+  @include text(lg);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.alertMessage {
+  font-size: font-size(sm);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.dismissButton {
+  @include transition;
+  flex-shrink: 0;
+  padding: space(1);
+  border-radius: radius(lg);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    color: color(text-primary);
+  }
+}
+
+.closeIcon {
+  width: space(5);
+  height: space(5);
+}
+
+.alertActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: space(3);
+  margin-top: space(8);
+}
+
+.cancelButton {
+  @include transition((all));
+  padding-block: space(2);
+  padding-inline: space(4);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.confirmButton {
+  @include transition((all));
+  padding-block: space(2);
+  padding-inline: space(6);
+  border-radius: radius(lg);
+  @include text(sm);
+  font-weight: 700;
+  color: #fff;
+  box-shadow: shadow(lg);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color(surface),
+      0 0 0 4px color(accent);
+  }
+}
+
+.confirmInfo {
+  background-color: palette(blue-600);
+
+  @include hover {
+    background-color: palette(blue-700);
+  }
+}
+
+.confirmWarning {
+  background-color: palette(amber-600);
+
+  @include hover {
+    background-color: palette(amber-700);
+  }
+}
+
+.confirmDanger {
+  background-color: palette(red-600);
+
+  @include hover {
+    background-color: palette(red-700);
+  }
+}

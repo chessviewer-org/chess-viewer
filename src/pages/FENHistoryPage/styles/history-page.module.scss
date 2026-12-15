@@ -1,0 +1,12 @@
+@use '@/styles/abstracts' as *;
+
+.status {
+  margin-bottom: space(4);
+  @include text(xs);
+  font-weight: 500;
+  color: color(text-secondary);
+}
+
+.fileInput {
+  display: none;
+}

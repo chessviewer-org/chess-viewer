@@ -1,0 +1,121 @@
+@use '@/styles/abstracts' as *;
+
+.search {
+  position: relative;
+  z-index: 2;
+  max-width: 34rem;
+
+  &:not(:focus-within) .results {
+    display: none;
+  }
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  min-height: 2.75rem;
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background-color: color(surface);
+
+  &:focus-within {
+    border-color: color(accent);
+  }
+
+  svg {
+    flex: none;
+    color: color(text-secondary);
+
+    @include size(1rem);
+  }
+
+  input {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding-block: space(2);
+    border: 0;
+    background: transparent;
+    color: color(text-primary);
+
+    @include text(sm);
+
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: color(text-secondary);
+    }
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    margin-inline-end: calc(#{space(2)} * -1);
+    border-radius: radius(sm);
+    cursor: pointer;
+
+    @include size(2rem);
+    @include focus-ring;
+
+    @include hover-capable {
+      &:hover {
+        background-color: color(surface-elevated);
+      }
+    }
+  }
+}
+
+.results {
+  position: absolute;
+  inset-block-start: calc(100% + #{space(1)});
+  inset-inline: 0;
+  max-height: min(55dvh, 23rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background-color: color(surface);
+  box-shadow: shadow(lg);
+}
+
+.status {
+  padding: space(2) space(3);
+  border-block-end: 1px solid color(border);
+  color: color(text-secondary);
+
+  @include text(sm);
+}
+
+.resultList {
+  padding: space(1);
+  list-style: none;
+}
+
+.resultLink {
+  display: grid;
+  gap: space(0.5);
+  min-height: 2.5rem;
+  padding: space(2);
+  border-radius: radius(sm);
+  color: color(text-primary);
+  text-decoration: none;
+
+  @include text(sm);
+  @include focus-ring;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-elevated);
+    }
+  }
+
+  small {
+    color: color(text-secondary);
+
+    @include text(xs);
+  }
+}

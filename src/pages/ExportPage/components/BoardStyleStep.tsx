@@ -1,36 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { sanitizeHexColor } from '@chessviewer-org/chess-viewer';
+import { useCallback } from 'react';
 
 import { BoardStylePanel } from '@/components/features/BoardStyle/BoardStylePanel';
 import { DisplayOptions } from '@/components/features/BoardStyle/DisplayOptions';
-import { useDebouncedCommit } from '@/shared/hooks/useLocalStorage';
-import { usePieceImages } from '@/shared/hooks/usePieceImages';
-import {
-  DEFAULT_DARK_SQUARE,
-  DEFAULT_LIGHT_SQUARE,
-  PERSIST_DEBOUNCE_MS
-} from '@constants';
-
-import { sanitizeHexColor } from '@chessviewer-org/chess-viewer';
-import type { HomeStateForExport } from '../utils/ExportPage.types';
-import styles from '../styles/board-style-step.module.scss';
-import BoardPreviewCanvas from './BoardPreviewCanvas';
 import { CompositionLegend } from '@/components/interactions/FairySetup/CompositionLegend';
+import { StudioSplit } from '@/components/layout/StudioSplit/StudioSplit';
+import type { HomeStateForExport } from '@/pages/ExportPage/utils/exportPageTypes';
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from '@/shared/constants';
+import { usePieceImages } from '@/shared/hooks/usePieceImages';
+
+import { BoardPreviewCanvas } from './BoardPreviewCanvas';
 
 interface BoardStyleStepProps {
   homeState: HomeStateForExport;
 }
 
-export default function BoardStyleStep({ homeState }: BoardStyleStepProps) {
-  const [lightSquare, setLightSquare] = useState(homeState.lightSquare);
-  const [darkSquare, setDarkSquare] = useState(homeState.darkSquare);
-
-  useEffect(
-    () => setLightSquare(homeState.lightSquare),
-    [homeState.lightSquare]
-  );
-  useEffect(() => setDarkSquare(homeState.darkSquare), [homeState.darkSquare]);
-
-  const debouncedCommit = useDebouncedCommit(PERSIST_DEBOUNCE_MS);
+export function BoardStyleStep({ homeState }: BoardStyleStepProps) {
+  const { lightSquare, darkSquare } = homeState;
 
   const { pieceImages, isLoading } = usePieceImages(homeState.pieceStyle, {
     positions: homeState.fen
@@ -38,16 +24,10 @@ export default function BoardStyleStep({ homeState }: BoardStyleStepProps) {
 
   const applyPreset = useCallback(
     (light: string, dark: string) => {
-      const safeLight = sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE);
-      const safeDark = sanitizeHexColor(dark, DEFAULT_DARK_SQUARE);
-      setLightSquare(safeLight);
-      setDarkSquare(safeDark);
-      debouncedCommit(() => {
-        homeState.setLightSquare(safeLight);
-        homeState.setDarkSquare(safeDark);
-      });
+      homeState.setLightSquare(sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE));
+      homeState.setDarkSquare(sanitizeHexColor(dark, DEFAULT_DARK_SQUARE));
     },
-    [debouncedCommit, homeState]
+    [homeState]
   );
 
   const handlePieceSelect = useCallback(
@@ -58,23 +38,23 @@ export default function BoardStyleStep({ homeState }: BoardStyleStepProps) {
   );
 
   return (
-    <div className={styles.root}>
-      <div className={styles.boardCol}>
-        <div className={styles.boardWrap}>
-          <BoardPreviewCanvas
-            fen={homeState.fen}
-            lightSquare={lightSquare}
-            darkSquare={darkSquare}
-            pieceImages={pieceImages}
-            piecesLoading={isLoading}
-            showCoords={homeState.showCoords}
-            showThinFrame={homeState.showThinFrame}
-            flipped={homeState.flipped}
-          />
-          <CompositionLegend fen={homeState.fen} pieceImages={pieceImages} />
-        </div>
-
-        <div className={styles.displayBeside}>
+    <StudioSplit
+      pageScroll
+      board={
+        <>
+          <div>
+            <BoardPreviewCanvas
+              fen={homeState.fen}
+              lightSquare={lightSquare}
+              darkSquare={darkSquare}
+              pieceImages={pieceImages}
+              piecesLoading={isLoading}
+              showCoords={homeState.showCoords}
+              showThinFrame={homeState.showThinFrame}
+              flipped={homeState.flipped}
+            />
+            <CompositionLegend fen={homeState.fen} pieceImages={pieceImages} />
+          </div>
           <DisplayOptions
             showCoords={homeState.showCoords}
             setShowCoords={homeState.setShowCoords}
@@ -82,22 +62,9 @@ export default function BoardStyleStep({ homeState }: BoardStyleStepProps) {
             setShowThinFrame={homeState.setShowThinFrame}
             hideLabel={true}
           />
-        </div>
-      </div>
-
-      <div className={styles.displayStacked}>
-        <DisplayOptions
-          showCoords={homeState.showCoords}
-          setShowCoords={homeState.setShowCoords}
-          showThinFrame={homeState.showThinFrame}
-          setShowThinFrame={homeState.setShowThinFrame}
-          hideLabel={true}
-        />
-      </div>
-
-      <div className={styles.divider} />
-
-      <div className={styles.themeCol}>
+        </>
+      }
+      panel={
         <BoardStylePanel
           lightSquare={lightSquare}
           darkSquare={darkSquare}
@@ -105,7 +72,7 @@ export default function BoardStyleStep({ homeState }: BoardStyleStepProps) {
           onApplyTheme={applyPreset}
           onSelectPiece={handlePieceSelect}
         />
-      </div>
-    </div>
+      }
+    />
   );
 }

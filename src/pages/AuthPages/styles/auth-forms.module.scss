@@ -1,9 +1,334 @@
-@reference "../../../index.css";
+@use '@/styles/abstracts' as *;
 
-.fieldClass {
-  @apply w-full rounded-lg border border-border bg-surface-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30 transition-colors duration-200;
+@mixin body-text {
+  @include text(sm);
+  color: color(text-secondary);
 }
 
-.submitButtonClass {
-  @apply flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg shadow-md transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50;
+@mixin link {
+  @include transition;
+  @include focus-ring;
+}
+
+@mixin tap-target {
+  @include viewport-down($bp-sm) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.125rem;
+  }
+}
+
+@mixin legible-xs {
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+}
+
+$short-height: 30rem;
+
+@mixin error-notice($border-alpha) {
+  border: 1px solid mix-alpha(color(error), $border-alpha);
+  border-radius: radius(lg);
+  background-color: mix-alpha(color(error), 10%);
+  @include text(sm);
+  color: color(error);
+}
+
+.field {
+  @include transition($duration: 200ms);
+  width: 100%;
+  padding-block: space(2.5);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  outline-style: none;
+  background-color: color(surface-elevated);
+  @include text(sm);
+  color: color(text-primary);
+
+  &::placeholder {
+    color: color(text-muted);
+  }
+
+  &:focus {
+    border-color: mix-alpha(color(accent), 50%);
+  }
+
+  @include focus-ring(
+    mix-alpha(color(accent), 30%),
+    $width: 1px,
+    $state: focus
+  );
+}
+
+.submitButton {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  width: 100%;
+  padding-block: space(2.5);
+  padding-inline: space(4);
+  border-radius: radius(lg);
+  background-color: color(accent);
+  box-shadow: shadow(md);
+  @include text(sm);
+  font-weight: 600;
+  color: color(bg);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(accent-hover);
+    }
+  }
+
+  @include focus-ring($shadow: shadow(md));
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.spinner {
+  @include size(space(4));
+}
+
+.fieldError {
+  margin-top: space(1);
+  @include text(xs);
+  color: color(error);
+}
+
+$toggle-padding: space(3);
+$toggle-icon: space(4);
+
+.passwordWrap {
+  position: relative;
+
+  .field {
+    padding-inline-end: $toggle-icon + 2 * $toggle-padding;
+  }
+}
+
+.visibilityToggle {
+  @include transition;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: $toggle-padding;
+  color: color(text-muted);
+
+  @include hover-capable {
+    &:hover {
+      color: color(text-primary);
+    }
+  }
+
+  @include focus-ring;
+}
+
+.visibilityIcon {
+  @include size($toggle-icon);
+}
+
+.intro {
+  margin-bottom: space(6);
+
+  @media (max-height: $short-height) {
+    margin-bottom: space(3);
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  @include text(2xl);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.subtitle {
+  margin-top: space(1);
+  @include body-text;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: space(4);
+
+  @media (max-height: $short-height) {
+    gap: space(3);
+  }
+}
+
+.formError {
+  @include error-notice(30%);
+  padding-block: space(2.5);
+  padding-inline: space(3);
+}
+
+.forgotRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.footer {
+  margin-top: space(6);
+  text-align: center;
+  @include body-text;
+
+  @media (max-height: $short-height) {
+    margin-top: space(3);
+  }
+}
+
+.link {
+  @include link;
+  @include tap-target;
+  font-weight: 500;
+  color: color(accent);
+
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+
+.smallLink {
+  @include text(xs);
+  @include legible-xs;
+}
+
+label.label {
+  @include legible-xs;
+}
+
+.mutedLink {
+  @include link;
+  @include tap-target;
+  @include text(xs);
+  @include legible-xs;
+  color: color(text-secondary);
+
+  @include hover-capable {
+    &:hover {
+      color: color(text-primary);
+    }
+  }
+}
+
+.underlinedLink {
+  text-underline-offset: 4px;
+}
+
+.successCard {
+  padding-block: space(8);
+  padding-inline: space(5);
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+  background-color: color(surface-elevated);
+  text-align: center;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  @include size(space(12));
+  border-radius: 2px;
+  background-color: mix-alpha(color(accent), 10%);
+}
+
+.successBadge {
+  margin-inline: auto;
+  margin-bottom: space(4);
+}
+
+.badgeIcon {
+  @include size(space(6));
+  color: color(accent);
+}
+
+.statusTitle {
+  font-family: var(--font-display);
+  @include text(xl);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.successTitle {
+  margin-bottom: space(2);
+}
+
+.bodyText {
+  @include body-text;
+}
+
+.successLink {
+  display: inline-block;
+  margin-top: space(6);
+  @include text(sm);
+}
+
+.challenge {
+  display: flex;
+  flex-direction: column;
+  gap: space(6);
+}
+
+.challengeHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: space(3);
+  text-align: center;
+}
+
+.challengeText {
+  padding-inline: space(2);
+  @include body-text;
+}
+
+.challengeError {
+  @include error-notice(20%);
+  padding: space(3);
+  text-align: center;
+  font-weight: 500;
+}
+
+.codeInput {
+  @include transition($duration: 200ms);
+  width: 100%;
+  padding-block: space(3);
+  padding-inline: space(4);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  outline-style: none;
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  @include text(lg);
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: color(text-primary);
+
+  &:focus {
+    border-color: mix-alpha(color(accent), 50%);
+  }
+
+  @include focus-ring(
+    mix-alpha(color(accent), 30%),
+    $width: 1px,
+    $state: 'focus:not(:focus-visible)'
+  );
+}
+
+.challengeLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: space(3);
 }

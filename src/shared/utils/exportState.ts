@@ -1,13 +1,14 @@
-import { MAX_POSITION_LENGTH, isFairyFEN, validateFEN } from './fenParser';
-import { calculatePositionSurfaceSize } from './compositionCaption';
+import { isValidHexColor, MAX_FEN_LENGTH } from '@chessviewer-org/chess-viewer';
+
 import { ExportConfig, ExportInfo, ProgressCallback } from './canvasExporter';
+import { calculatePositionSurfaceSize } from './compositionCaption';
+import { isFairyFEN, MAX_POSITION_LENGTH, validateFEN } from './fenParser';
 import {
   estimateFileSizes,
   getExportMode,
   getMaxCanvasSize,
   shouldForceCoordinateBorder
 } from './imageOptimizer';
-import { isValidHexColor, MAX_FEN_LENGTH } from '@chessviewer-org/chess-viewer';
 
 // Types
 export interface ExportState {

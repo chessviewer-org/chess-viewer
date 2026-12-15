@@ -1,0 +1,30 @@
+@media print {
+  * {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  canvas {
+    break-inside: avoid;
+    margin: 0 auto;
+    display: block;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  button,
+  nav,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  @page {
+    margin: 1cm;
+    size: auto;
+  }
+}

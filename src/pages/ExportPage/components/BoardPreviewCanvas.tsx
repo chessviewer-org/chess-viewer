@@ -1,30 +1,26 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
+import {
+  type CSSProperties,
+  memo,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 
-import { BOARD_THEMES } from '@constants';
+import styles from '@/pages/ExportPage/styles/board-preview-canvas.module.scss';
+import { drawPreviewBoard } from '@/pages/ExportPage/utils/drawPreviewBoard';
+import { BOARD_THEMES } from '@/shared/constants';
+import { useElementWidth } from '@/shared/hooks/useElementWidth';
 import { useSquarePatternSetting } from '@/shared/hooks/useSquarePattern';
-
-import {
-  boardOutlineWidth,
-  getDisplayCoordinates,
-  getSquareBounds,
-  isLightSquare
-} from '@chessviewer-org/chess-viewer';
-import {
-  drawBoardPiece,
-  fillBoardSquare,
-  isHatchedSquare
-} from '@/shared/utils/boardPattern';
-import { boardImagesReady, getPieceKey } from '@/shared/utils/pieceUtils';
-import { logger } from '@/shared/utils/logger';
 import { parseFEN } from '@/shared/utils/fenParser';
+import { logger } from '@/shared/utils/logger';
+import { boardImagesReady } from '@/shared/utils/pieceUtils';
 
-// Constants
 const DEFAULT_LIGHT = BOARD_THEMES['classic']?.light ?? '#f0d9b5';
 const DEFAULT_DARK = BOARD_THEMES['classic']?.dark ?? '#b58863';
 
 const GUTTER_RATIO = 0.05;
 
-// Types
 interface BoardPreviewCanvasProps {
   fen: string;
   lightSquare?: string;
@@ -36,7 +32,7 @@ interface BoardPreviewCanvasProps {
   flipped?: boolean;
 }
 
-const BoardPreviewCanvas = memo(
+export const BoardPreviewCanvas = memo(
   function BoardPreviewCanvas({
     fen,
     lightSquare,
@@ -50,20 +46,9 @@ const BoardPreviewCanvas = memo(
     const wrapperRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [hasError, setHasError] = useState(false);
-    const [wrapperPx, setWrapperPx] = useState(0);
     const [squarePattern] = useSquarePatternSetting();
 
-    useLayoutEffect(() => {
-      const el = wrapperRef.current;
-      if (!el) return;
-      setWrapperPx(Math.round(el.getBoundingClientRect().width));
-      const obs = new ResizeObserver((entries) => {
-        const w = entries[0]?.contentRect.width;
-        if (w) setWrapperPx(Math.round(w));
-      });
-      obs.observe(el);
-      return () => obs.disconnect();
-    }, []);
+    const wrapperPx = useElementWidth(wrapperRef);
 
     const gutter = wrapperPx > 0 ? Math.round(wrapperPx * GUTTER_RATIO) : 0;
     const boardPx = Math.max(0, wrapperPx - gutter);
@@ -109,49 +94,16 @@ const BoardPreviewCanvas = memo(
         const board = parseFEN(fen);
         if (!board || board.length !== 8) throw new Error('Invalid FEN');
 
-        const sq = boardPx / 8;
-        const snap = (v: number) => Math.round(v * dpr) / dpr;
-        const fill = { light, dark, pattern: squarePattern };
-
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const [dRow, dCol] = getDisplayCoordinates(row, col, flipped);
-            const b = getSquareBounds(dRow, dCol, sq, 0, 0);
-            fillBoardSquare(
-              ctx,
-              b.x,
-              b.y,
-              b.width,
-              b.height,
-              isLightSquare(row, col),
-              fill
-            );
-          }
-        }
-
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const fenChar = board[row]?.[col];
-            const pieceKey = getPieceKey(fenChar ?? '');
-            if (!pieceKey) continue;
-            const img = pieceImages[pieceKey];
-            if (!img?.complete || !img.naturalWidth) continue;
-            const [dRow, dCol] = getDisplayCoordinates(row, col, flipped);
-            const b = getSquareBounds(dRow, dCol, sq, 0, 0);
-            const pad = snap(sq * 0.04);
-            const ps = snap(sq - pad * 2);
-            drawBoardPiece(
-              ctx,
-              img,
-              snap(b.centerX - ps / 2),
-              snap(b.centerY - ps / 2),
-              ps,
-              isHatchedSquare(isLightSquare(row, col), fill)
-                ? { color: light, square: b }
-                : null
-            );
-          }
-        }
+        drawPreviewBoard(ctx, {
+          board,
+          boardPx,
+          dpr,
+          light,
+          dark,
+          pattern: squarePattern,
+          flipped,
+          pieceImages
+        });
       } catch (err: unknown) {
         logger.error('BoardPreviewCanvas render error:', err);
         setHasError(true);
@@ -178,56 +130,32 @@ const BoardPreviewCanvas = memo(
     return (
       <div
         ref={wrapperRef}
-        style={{
-          width: '100%',
-          aspectRatio: '1 / 1',
-          position: 'relative'
-        }}
+        className={styles['preview']}
+        style={
+          {
+            '--board-px': `${boardPx}px`,
+            '--outline-px': `${outlinePx}px`
+          } as CSSProperties
+        }
       >
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            width: '95%',
-            height: '95%'
-          }}
-        >
+        <div className={styles['board']}>
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className="block"
-            style={{ boxShadow: `0 0 0 ${outlinePx}px #000` }}
+            className={styles['canvas']}
           />
-          {showThinFrame && (
-            <div
-              className="absolute pointer-events-none box-border"
-              style={{
-                inset: `-${outlinePx + 2}px`,
-                border: '2px solid #333',
-                zIndex: 10
-              }}
-            />
-          )}
+          {showThinFrame && <div className={styles['frame']} />}
           {hasError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-error/10 border border-error/30">
-              <p className="text-[10px] text-error font-medium">Invalid FEN</p>
+            <div className={styles['error']}>
+              <p className={styles['errorText']}>Invalid FEN</p>
             </div>
           )}
         </div>
 
         {showCoords && (
-          <div
-            className="absolute top-0 left-0 flex flex-col pr-1"
-            style={{ width: '5%', height: '95%' }}
-            aria-hidden="true"
-          >
+          <div className={styles['ranks']} aria-hidden="true">
             {ranks.map((rank) => (
-              <div
-                key={rank}
-                className="flex items-center justify-center text-text-secondary font-bold select-none h-[12.5%]"
-                style={{ fontSize: `max(9px, ${boardPx * 0.028}px)` }}
-              >
+              <div key={rank} className={styles['rank']}>
                 {rank}
               </div>
             ))}
@@ -235,17 +163,9 @@ const BoardPreviewCanvas = memo(
         )}
 
         {showCoords && (
-          <div
-            className="absolute bottom-0 right-0 flex pt-1"
-            style={{ width: '95%', height: '5%' }}
-            aria-hidden="true"
-          >
+          <div className={styles['files']} aria-hidden="true">
             {files.map((file) => (
-              <div
-                key={file}
-                className="flex-1 flex items-center justify-center text-text-secondary font-bold select-none lowercase"
-                style={{ fontSize: `max(9px, ${boardPx * 0.028}px)` }}
-              >
+              <div key={file} className={styles['file']}>
                 {file}
               </div>
             ))}
@@ -266,4 +186,3 @@ const BoardPreviewCanvas = memo(
 );
 
 BoardPreviewCanvas.displayName = 'BoardPreviewCanvas';
-export default BoardPreviewCanvas;

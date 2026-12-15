@@ -1,0 +1,23 @@
+@use '@/styles/abstracts' as *;
+
+.page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  background-color: color(bg);
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: space(5);
+}
+
+.editorLink {
+  color: color(accent);
+  text-decoration: underline;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

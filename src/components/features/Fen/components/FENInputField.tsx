@@ -1,26 +1,16 @@
-import {
-  ChangeEvent,
-  memo,
-  useCallback,
-  useEffect,
-  useRef,
-  useState
-} from 'react';
+import { memo, useCallback } from 'react';
 
-import { AlertCircle } from '@/assets/icons';
-
-import { useFENBatch } from '@/shared/contexts/FENBatchContext';
-import { useFenValidation } from '@/shared/hooks/useFenValidation';
-import { EMPTY_FEN, STARTING_FEN } from '@constants';
-
+import { useAddToBatch } from '@/components/features/Fen/hooks/useAddToBatch';
+import { useFavoriteFen } from '@/components/features/Fen/hooks/useFavoriteFen';
+import { useFenDraft } from '@/components/features/Fen/hooks/useFenDraft';
+import styles from '@/components/features/Fen/styles/fen-toolbar.module.scss';
+import { MAX_POSITION_LENGTH } from '@/shared/utils/fenParser';
 import { isPopeye } from '@/shared/utils/popeye';
-import { MAX_POSITION_LENGTH, validateFEN } from '@/shared/utils/fenParser';
-import { FENInputToolbar } from './FENInputToolbar';
-import { useFavoriteFen } from '../hooks/useFavoriteFen';
-import styles from '../styles/fen-toolbar.module.scss';
 
-// Types
-export type NotificationType = 'success' | 'error' | 'warning' | 'info';
+import { FenError } from './FenError';
+import { FENInputToolbar } from './FENInputToolbar';
+
+export type NotificationType = 'error' | 'warning' | 'info';
 
 interface FENInputFieldProps {
   fen: string;
@@ -42,90 +32,28 @@ export const FENInputField = memo(
     onNotification,
     allowBatch = true
   }: FENInputFieldProps) {
-    const { addToBatch } = useFENBatch();
     const { isFavorite, toggleFavorite } = useFavoriteFen({
       fen,
       onNotification
     });
 
-    const [localFen, setLocalFen] = useState<string>(fen);
-    const lastEmittedFenRef = useRef<string>(fen);
-    const localFenRef = useRef(localFen);
-    localFenRef.current = localFen;
-
-    useEffect(() => {
-      if (fen !== localFen && fen !== lastEmittedFenRef.current) {
-        setLocalFen(fen);
-        lastEmittedFenRef.current = fen;
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fen]);
-
-    const handleValidFenSync = useCallback(
-      (validFen: string) => {
-        lastEmittedFenRef.current = validFen;
-        onChange(validFen);
-      },
-      [onChange]
-    );
-
-    const { error: fenError } = useFenValidation(localFen, handleValidFenSync);
+    const {
+      localFen,
+      localFenRef,
+      fenError,
+      setDraft,
+      handleBlur,
+      handleStartPosition,
+      handleClearBoard
+    } = useFenDraft(fen, onChange, onBlur);
     const visibleError = fenError || externalError || '';
 
-    const handleAddToBatch = useCallback(() => {
-      const currentFen = localFenRef.current.trim();
-      if (!currentFen) {
-        onNotification?.('FEN is empty', 'error');
-        return;
-      }
-      if (!validateFEN(currentFen)) {
-        onNotification?.('Invalid FEN - cannot add to batch', 'error');
-        return;
-      }
-      const result = addToBatch(currentFen);
-      if (result === 'added') {
-        onNotification?.('Added to batch', 'success');
-      } else if (result === 'duplicate') {
-        onNotification?.('FEN already in batch', 'warning');
-      } else if (result === 'limit') {
-        onNotification?.('Maximum limit of 10 FENs reached', 'error');
-      } else {
-        onNotification?.('Invalid FEN - cannot add to batch', 'error');
-      }
-    }, [addToBatch, onNotification]);
+    const batch = useAddToBatch(localFen, onNotification);
 
     const handleToggleFavorite = useCallback(
       () => toggleFavorite(localFenRef.current),
-      [toggleFavorite]
+      [localFenRef, toggleFavorite]
     );
-
-    const handleTextareaChange = useCallback(
-      (e: ChangeEvent<HTMLTextAreaElement>) => setLocalFen(e.target.value),
-      []
-    );
-
-    const handleLoadFen = useCallback(
-      (nextFen: string) => {
-        setLocalFen(nextFen);
-        lastEmittedFenRef.current = nextFen;
-        onChange(nextFen);
-      },
-      [onChange]
-    );
-
-    const handleStartPosition = useCallback(
-      () => handleLoadFen(STARTING_FEN),
-      [handleLoadFen]
-    );
-    const handleClearBoard = useCallback(
-      () => handleLoadFen(EMPTY_FEN),
-      [handleLoadFen]
-    );
-
-    const handleBlur = useCallback(() => {
-      if (localFen !== fen) onChange(localFen);
-      onBlur?.();
-    }, [localFen, fen, onChange, onBlur]);
 
     const handleKeyDown = useCallback(
       (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -150,29 +78,25 @@ export const FENInputField = memo(
           <FENInputToolbar
             isFavorite={isFavorite}
             onPaste={onPaste}
-            onAddToBatch={allowBatch ? handleAddToBatch : undefined}
+            onAddToBatch={allowBatch ? batch.toggle : undefined}
+            inBatch={batch.inBatch}
             onToggleFavorite={handleToggleFavorite}
             onStartPosition={handleStartPosition}
             onClearBoard={handleClearBoard}
           />
 
-          <div className={styles['textareaWrapper']}>
+          <div className={styles['textareaWrapper']} data-value={localFen}>
             <textarea
               value={localFen}
-              onChange={handleTextareaChange}
+              onChange={(event) => setDraft(event.currentTarget.value)}
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
-              rows={isPopeye(localFen) ? 5 : 1}
-              wrap="off"
+              rows={1}
+              wrap="soft"
               aria-label="FEN notation input"
               aria-describedby={visibleError ? 'fen-error' : undefined}
               aria-invalid={visibleError ? 'true' : 'false'}
-              style={
-                isPopeye(localFen)
-                  ? { height: '8rem', whiteSpace: 'pre' }
-                  : undefined
-              }
-              className={`resize-none ${styles['textareaField']} ${visibleError ? styles['textareaFieldError'] : ''}`}
+              className={`${styles['textareaField']} ${visibleError ? styles['textareaFieldError'] : ''}`}
               placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
               maxLength={MAX_POSITION_LENGTH}
               spellCheck="false"
@@ -181,20 +105,7 @@ export const FENInputField = memo(
           </div>
         </div>
 
-        <div
-          className={`${styles['errorContainer']} ${
-            visibleError
-              ? styles['errorContainerVisible']
-              : styles['errorContainerHidden']
-          }`}
-        >
-          <div className={styles['errorContent']}>
-            <div id="fen-error" className={styles['errorMessage']} role="alert">
-              <AlertCircle className={styles['errorIcon']} aria-hidden="true" />
-              <span>{visibleError}</span>
-            </div>
-          </div>
-        </div>
+        <FenError message={visibleError} />
       </div>
     );
   },

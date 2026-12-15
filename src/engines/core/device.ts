@@ -9,7 +9,8 @@ const HASH_PER_CORE_MB = 16;
 
 export function readDevice(): Device {
   const nav = globalThis.navigator as
-    (Navigator & { deviceMemory?: number }) | undefined;
+    | (Navigator & { deviceMemory?: number })
+    | undefined;
   return {
     cores: Math.max(1, nav?.hardwareConcurrency ?? FALLBACK.cores),
     memoryGb: nav?.deviceMemory ?? FALLBACK.memoryGb
@@ -25,5 +26,8 @@ export function recommendedHash(
     HASH_PER_CORE_MB * cores,
     (memoryGb * 1024) / RAM_SHARE
   );
-  return sizes.filter((size) => size <= wanted).at(-1) ?? sizes[0]!;
+  return sizes.reduce(
+    (best, size) => (size <= wanted ? size : best),
+    sizes[0]!
+  );
 }

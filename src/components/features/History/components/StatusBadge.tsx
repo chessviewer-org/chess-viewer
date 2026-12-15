@@ -1,8 +1,8 @@
+import { calculateStatus } from '@chessviewer-org/chess-viewer';
 import { memo } from 'react';
 
 import { CircleCheck, Clock, Hourglass } from '@/assets/icons';
-
-import { calculateStatus } from '@chessviewer-org/chess-viewer';
+import styles from '@/components/features/History/styles/status-badge.module.scss';
 
 interface StatusBadgeProps {
   lastActiveAt: number;
@@ -16,35 +16,27 @@ export const StatusBadge = memo(function StatusBadge({
   const status = calculateStatus(lastActiveAt);
   const statusConfig = {
     green: {
-      bg: 'bg-success/15',
-      text: 'text-success',
       label: 'Fresh',
-      icon: CircleCheck,
-      iconClass: ''
+      icon: CircleCheck
     },
     yellow: {
-      bg: 'bg-warning/15',
-      text: 'text-warning',
       label: 'Aging',
-      icon: Clock,
-      iconClass: ''
+      icon: Clock
     },
     red: {
-      bg: 'bg-error/15',
-      text: 'text-error',
       label: 'Stale',
-      icon: Hourglass,
-      iconClass: ''
+      icon: Hourglass
     }
   };
   const config = statusConfig[status];
   const IconComponent = config.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] sm:text-xs font-semibold ${config.bg} ${config.text} ${className}`}
+      className={`${styles['badge']} ${className}`}
+      data-status={status}
       title={config.label}
     >
-      <IconComponent className={`w-3 h-3 ${config.iconClass}`} />
+      <IconComponent className={styles['icon']} />
       <span>{config.label}</span>
     </span>
   );

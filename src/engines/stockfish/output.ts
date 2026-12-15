@@ -1,7 +1,12 @@
-import type { SolutionLine } from '../core/types';
-import { parseUciMove, play, sanMove, type Position } from '../rules/moves';
-import { positionFen } from '../rules/position';
-import { orthodoxMoveAnimation } from '../rules/animation';
+import type { SolutionLine } from '@/engines/core/types';
+import { orthodoxMoveAnimation } from '@/engines/rules/animation';
+import {
+  parseUciMove,
+  play,
+  type Position,
+  sanMove
+} from '@/engines/rules/moves';
+import { positionFen } from '@/engines/rules/position';
 
 const MAX_PLIES = 16;
 
@@ -11,6 +16,7 @@ export interface SearchInfo {
   cp?: number;
   mate?: number;
   pv: string[];
+  nodes?: number;
 }
 
 export function parseInfo(line: string): SearchInfo | null {
@@ -19,6 +25,7 @@ export function parseInfo(line: string): SearchInfo | null {
   const field = (name: string) =>
     new RegExp(`\\b${name} (-?\\d+)`).exec(line)?.[1];
   const depth = field('depth');
+  const nodes = field('nodes');
   const cp = /\bscore cp (-?\d+)/.exec(line)?.[1];
   const mate = /\bscore mate (-?\d+)/.exec(line)?.[1];
   const pv = / pv ((?:[a-h][1-8][a-h][1-8][qrbn]? ?)+)/.exec(line)?.[1];
@@ -26,6 +33,7 @@ export function parseInfo(line: string): SearchInfo | null {
   return {
     multipv: Number(field('multipv') ?? 1),
     depth: Number(depth),
+    ...(nodes !== undefined && { nodes: Number(nodes) }),
     ...(cp !== undefined && { cp: Number(cp) }),
     ...(mate !== undefined && { mate: Number(mate) }),
     pv: pv.trim().split(' ')
@@ -39,35 +47,53 @@ export function scoreText(info: SearchInfo, turn: Position['turn']): string {
   return `${pawns > 0 ? '+' : ''}${pawns.toFixed(1)}`;
 }
 
+export type LineSteps = Map<
+  string,
+  { position: Position; move: SolutionLine['moves'][number] }
+>;
+
+function lineStep(current: Position, uci: string) {
+  const move = parseUciMove(current, uci);
+  if (!move) return null;
+  const position = play(current, move);
+  return {
+    position,
+    move: {
+      text: sanMove(current, move),
+      board: position.board,
+      fen: positionFen(position),
+      animation: orthodoxMoveAnimation(current, move)
+    }
+  };
+}
+
 export function searchLine(
   position: Position,
   fullmove: number,
-  info: SearchInfo
+  info: SearchInfo,
+  steps: LineSteps = new Map()
 ): SolutionLine {
   const moves: SolutionLine['moves'] = [];
   let text = '';
   let current = position;
   let number = fullmove;
+  let path = '';
   for (const uci of info.pv.slice(0, MAX_PLIES)) {
-    const move = parseUciMove(current, uci);
-    if (!move) break;
-    const san = sanMove(current, move);
+    path += ` ${uci}`;
+    const step = steps.get(path) ?? lineStep(current, uci);
+    if (!step) break;
+    steps.set(path, step);
     const prefix =
       current.turn === 'w' ? `${number}. ` : text ? '' : `${number}... `;
-    text += `${text ? ' ' : ''}${prefix}${san}`;
-    const animation = orthodoxMoveAnimation(current, move);
-    current = play(current, move);
-    moves.push({
-      text: san,
-      board: current.board,
-      fen: positionFen(current),
-      animation
-    });
+    text += `${text ? ' ' : ''}${prefix}${step.move.text}`;
+    current = step.position;
+    moves.push(step.move);
     if (current.turn === 'w') number++;
   }
   return {
     id: info.multipv,
-    key: `${scoreText(info, position.turn)}  ${text}`,
+    score: scoreText(info, position.turn),
+    key: text,
     moves,
     variations: []
   };

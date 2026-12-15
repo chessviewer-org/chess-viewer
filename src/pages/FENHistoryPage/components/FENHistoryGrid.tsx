@@ -1,14 +1,16 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
+import { TabType } from '@/pages/FENHistoryPage/hooks/useFENHistoryPage';
+import styles from '@/pages/FENHistoryPage/styles/history-grid.module.scss';
 import { usePieceImages } from '@/shared/hooks/usePieceImages';
-import { BaseHistoryEntry } from '@app-types';
 
-import { TabType } from '../hooks/useFENHistoryPage';
-import { FENHistoryGridItem } from './FENHistoryGridItem';
+import { type FENHistoryEntry, FENHistoryGridItem } from './FENHistoryGridItem';
 
 // Types
 interface FENHistoryGridProps {
-  data: BaseHistoryEntry[];
+  data: FENHistoryEntry[];
+  resetKey: string;
+  selectedIds: ReadonlySet<number>;
   activeTab: TabType;
   lightSquare: string;
   darkSquare: string;
@@ -19,6 +21,8 @@ interface FENHistoryGridProps {
   handleDelete: (id: number) => void;
   handleLoad: (fen: string) => void;
   handleToggleFavorite: (id: number) => void;
+  handleSelect: (id: number) => void;
+  handleEdit: (id: number) => void;
 }
 
 // Constants
@@ -26,6 +30,8 @@ const PAGE_SIZE = 24;
 
 export const FENHistoryGrid = memo(function FENHistoryGrid({
   data,
+  resetKey,
+  selectedIds,
   activeTab,
   lightSquare,
   darkSquare,
@@ -35,7 +41,9 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
   handleReactivate,
   handleDelete,
   handleLoad,
-  handleToggleFavorite
+  handleToggleFavorite,
+  handleSelect,
+  handleEdit
 }: FENHistoryGridProps) {
   // Load artwork only for the history cards currently rendered.
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -50,7 +58,7 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [data]);
+  }, [resetKey]);
 
   const hasMore = visibleCount < data.length;
 
@@ -72,11 +80,12 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
 
   return (
     <>
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+      <div className={styles['grid']}>
         {data.slice(0, visibleCount).map((entry) => (
           <FENHistoryGridItem
             key={entry.id}
             entry={entry}
+            selected={selectedIds.has(entry.id)}
             activeTab={activeTab}
             lightSquare={lightSquare}
             darkSquare={darkSquare}
@@ -88,10 +97,18 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
             handleDelete={handleDelete}
             handleLoad={handleLoad}
             handleToggleFavorite={handleToggleFavorite}
+            handleSelect={handleSelect}
+            handleEdit={handleEdit}
           />
         ))}
       </div>
-      {hasMore && <div ref={sentinelRef} aria-hidden="true" className="h-1" />}
+      {hasMore && (
+        <div
+          ref={sentinelRef}
+          aria-hidden="true"
+          className={styles['sentinel']}
+        />
+      )}
     </>
   );
 });

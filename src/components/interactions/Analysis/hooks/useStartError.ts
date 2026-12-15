@@ -1,9 +1,10 @@
 import { useMemo, useRef } from 'react';
+
 import type { Notify } from '@/engines/core/types';
+import { useLatestRef } from '@/shared/hooks/useLatestRef';
 
 export function useStartError(onNotify: Notify | undefined) {
-  const notify = useRef(onNotify);
-  notify.current = onNotify;
+  const notify = useLatestRef(onNotify);
   const last = useRef('');
   return useMemo(
     () => ({
@@ -20,6 +21,6 @@ export function useStartError(onNotify: Notify | undefined) {
         last.current = '';
       }
     }),
-    []
+    [notify]
   );
 }

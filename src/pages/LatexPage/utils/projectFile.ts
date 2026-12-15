@@ -1,10 +1,11 @@
 import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+
 import { type LatexProject, sanitizeProject } from './latexProject';
 
-export const PROJECT_FILE_MAX_BYTES = 5 * 1024 * 1024;
+export const PROJECT_FILE_MAX_BYTES = 16 * 1024 * 1024;
 
 export function serializeProject(project: LatexProject): string {
-  return JSON.stringify(project, null, 2);
+  return JSON.stringify(sanitizeProject(project), null, 2);
 }
 
 export function parseProjectFile(text: string): LatexProject | null {

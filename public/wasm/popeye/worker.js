@@ -1,4 +1,5 @@
 import createPopeye from './py.mjs';
+import { executeProgram } from './program.js';
 
 let buffered = '';
 let moves = [];
@@ -54,12 +55,11 @@ try {
     hasRun = true;
     try {
       engine.previousMove = event.data.previousMove;
-      engine.FS.writeFile('/problem.inp', event.data.input);
-      const code = engine.callMain([
-        '-maxmem',
-        `${event.data.memoryMb}M`,
-        '/problem.inp'
-      ]);
+      const code = executeProgram(
+        engine,
+        event.data.input,
+        event.data.memoryMb
+      );
       flush();
       postMessage(
         code

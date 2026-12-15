@@ -1,0 +1,7 @@
+[data-square-pattern='hatched'] [data-shade='dark'] img {
+  --halo: 1.5px;
+  filter: drop-shadow(var(--halo) 0 0 var(--board-light))
+    drop-shadow(calc(var(--halo) * -1) 0 0 var(--board-light))
+    drop-shadow(0 var(--halo) 0 var(--board-light))
+    drop-shadow(0 calc(var(--halo) * -1) 0 var(--board-light));
+}

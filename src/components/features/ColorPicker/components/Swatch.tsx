@@ -1,4 +1,5 @@
 import { Check } from '@/assets/icons';
+import styles from '@/components/features/ColorPicker/styles/swatch.module.scss';
 
 export function Swatch({
   light,
@@ -20,17 +21,13 @@ export function Swatch({
       aria-pressed={isSelected}
       title={name}
       aria-label={`Apply ${name} theme`}
-      className={`relative flex h-11 w-11 shrink-0 aspect-square overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-        isSelected
-          ? 'border-accent ring-2 ring-accent/30'
-          : 'border-border/60 hover:border-text-muted'
-      }`}
+      className={styles['swatch']}
     >
-      <span className="h-full w-1/2" style={{ backgroundColor: light }} />
-      <span className="h-full w-1/2" style={{ backgroundColor: dark }} />
+      <span className={styles['half']} style={{ backgroundColor: light }} />
+      <span className={styles['half']} style={{ backgroundColor: dark }} />
       {isSelected && (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-          <Check className="h-4 w-4 text-white drop-shadow" aria-hidden />
+        <span className={styles['selected']}>
+          <Check className={styles['check']} aria-hidden />
         </span>
       )}
     </button>

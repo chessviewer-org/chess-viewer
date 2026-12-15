@@ -1,44 +1,33 @@
 {
-    "javascript.preferences.updateImportsOnFileMove": "always",
-    "typescript.preferences.updateImportsOnFileMove": "always",
-    "files.watcherExclude": {
-        "**/node_modules/**": true,
-        "**/.git/objects/**": true,
-        "**/.git/subtree-cache/**": true,
-        "**/build/**": true
-    },
-    "search.exclude": {
-        "**/node_modules": true,
-        "**/build": true,
-        "**/dist": true
-    },
-    "css.validate": false,
-    "less.validate": false,
-    "scss.validate": false,
-    "files.associations": {
-        "*.css": "tailwindcss"
-    },
-    "editor.quickSuggestions": {
-        "strings": true
-    },
-    "tailwindCSS.experimental.classRegex": [
-        [
-            "cn\\(([^)]*)\\)",
-            "[\"'`]([^\"'`]*).*?[\"'`]"
-        ]
-    ],
-    "tailwindCSS.lint.unknownClass": "ignore",
-    "deno.enablePaths": ["supabase/functions"],
-    "deno.lint": true,
-    "deno.unstable": [],
-    "deno.path": "/home/webman/.deno/bin/deno",
-    "[typescript]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
-    },
-    "json.schemas": [
-        {
-            "fileMatch": ["/supabase/functions/deno.json"],
-            "url": "./.vscode/dummy-schema.json"
-        }
-    ]
+  "javascript.preferences.updateImportsOnFileMove": "always",
+  "typescript.preferences.updateImportsOnFileMove": "always",
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/build/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/build": true,
+    "**/dist": true
+  },
+  "deno.enablePaths": ["supabase/functions"],
+  "deno.lint": true,
+  "deno.unstable": [],
+  "oxc.fmt.configPath": ".oxfmtrc.json",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit",
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+  },
+  "stylelint.validate": ["scss"],
+  "json.schemas": [
+    {
+      "fileMatch": ["/supabase/functions/deno.json"],
+      "url": "./.vscode/dummy-schema.json"
+    }
+  ]
 }

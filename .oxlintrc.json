@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "jsx-a11y",
+    "import",
+    "unicorn",
+    "promise",
+    "node"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "settings": {
+    "react": {
+      "version": "19.0.0"
+    }
+  },
+  "ignorePatterns": [
+    "build/**",
+    "dist/**",
+    ".wrangler/**",
+    "supabase/**",
+    "public/wasm/**",
+    "archive/**"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-shadow": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "eslint/no-underscore-dangle": "off",
+    "promise/always-return": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "unicorn/require-post-message-target-origin": "off",
+    "unicorn/no-thenable": "off",
+    "import/no-unassigned-import": "off",
+    "import/no-named-as-default": "off",
+    "import/no-named-as-default-member": "off",
+    "import/no-absolute-path": "off",
+    "promise/no-callback-in-promise": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-instanceof-builtins": "off",
+    "react/hooks": "off",
+    "react/exhaustive-deps": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      {
+        "tags": ["pre"],
+        "roles": ["tabpanel"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/components/interactions/Analysis/session/hooks/useEngineSession.ts",
+        "src/components/interactions/Analysis/preview/hooks/useMovePreview.ts",
+        "src/components/interactions/Analysis/hooks/usePopeyeMoves.ts",
+        "src/components/features/Fen/hooks/useFavoriteFen.ts",
+        "src/auth/mfa/hooks/useMfa.ts",
+        "src/shared/hooks/useTheme.ts",
+        "src/pages/LatexPage/hooks/useLatexProject.ts",
+        "src/pages/AuthPages/ResetPasswordPage.tsx",
+        "src/pages/AdvancedFENInputPage/hooks/useBoardSettings.ts"
+      ],
+      "rules": {
+        "react/set-state-in-effect": "off",
+        "react/immutability": "off"
+      }
+    },
+    {
+      "files": ["src/shared/hooks/useDraftAutosave.ts"],
+      "rules": {
+        "react/refs": "off"
+      }
+    }
+  ]
+}

@@ -1,19 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { safeJSONParse, sanitizeHexColor } from '@chessviewer-org/chess-viewer';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { syncStorage } from '@/auth/storage/syncStorage';
-import { hydrateFromSync } from '@/shared/utils/syncHydration';
-import {
-  isThemeModePreference,
-  readThemeModePreference,
-  THEME_MODE_CHANGE_EVENT,
-  THEME_MODE_STORAGE_KEY,
-  type ThemeModePreference
-} from '@/shared/utils/themeMode';
-import { isHydrating } from '@/shared/utils/hydration';
 import { logger } from '@/shared/utils/logger';
-import { safeJSONParse, sanitizeHexColor } from '@chessviewer-org/chess-viewer';
 
-// Types
 export interface UseThemeResult {
   lightSquare: string;
   darkSquare: string;
@@ -65,7 +55,7 @@ export function useTheme({
       }
     };
 
-    loadCloudTheme();
+    void loadCloudTheme();
     return () => {
       cancelled = true;
     };
@@ -125,158 +115,5 @@ export function useSyncedBoardColors(
   }, [setLightSquare, setDarkSquare]);
 }
 
-export function useThemeMode(): [
-  ThemeModePreference,
-  (next: ThemeModePreference) => void
-] {
-  const [preference, setPreference] = useState<ThemeModePreference>(() =>
-    readThemeModePreference()
-  );
-
-  useEffect(() => {
-    const sync = () => setPreference(readThemeModePreference());
-    window.addEventListener(THEME_MODE_CHANGE_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(THEME_MODE_CHANGE_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
-  const select = useCallback((next: ThemeModePreference) => {
-    setPreference(next);
-    try {
-      const value = JSON.stringify(next);
-      window.localStorage.setItem(THEME_MODE_STORAGE_KEY, value);
-      void syncStorage.set(THEME_MODE_STORAGE_KEY, value);
-      window.dispatchEvent(new Event(THEME_MODE_CHANGE_EVENT));
-    } catch (err) {
-      logger.error('Failed to save theme mode:', err);
-    }
-  }, []);
-
-  return [preference, select];
-}
-
-export function useThemeModeSync(): void {
-  useEffect(() => {
-    let cancelled = false;
-    void hydrateFromSync(
-      THEME_MODE_STORAGE_KEY,
-      (decoded) => {
-        if (!isThemeModePreference(decoded)) return;
-        const current = window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
-        const next = JSON.stringify(decoded);
-        if (current !== next) {
-          window.localStorage.setItem(THEME_MODE_STORAGE_KEY, next);
-          window.dispatchEvent(new Event(THEME_MODE_CHANGE_EVENT));
-        }
-      },
-      () => cancelled,
-      'theme mode'
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-}
-
-// Presets
-const CUSTOM_THEME_PRESETS_KEY = 'custom-theme-presets';
-
-export interface ThemePreset {
-  id: number;
-  name: string;
-  light: string;
-  dark: string;
-  timestamp: number;
-}
-
-export interface UseThemePresetsResult {
-  customPresets: ThemePreset[];
-  savePreset: (name: string, light: string, dark: string) => void;
-  deletePreset: (id: number) => void;
-  updatePreset: (
-    id: number,
-    updates: Partial<Pick<ThemePreset, 'name' | 'light' | 'dark'>>
-  ) => void;
-}
-
-function readLocalPresets(): ThemePreset[] {
-  try {
-    const local = window.localStorage.getItem(CUSTOM_THEME_PRESETS_KEY);
-    const presets = local ? safeJSONParse<ThemePreset[]>(local, []) : [];
-    return Array.isArray(presets) ? presets : [];
-  } catch {
-    return [];
-  }
-}
-
-export function useThemePresets(): UseThemePresetsResult {
-  const [customPresets, setCustomPresets] = useState<ThemePreset[]>(() =>
-    isHydrating() ? [] : readLocalPresets()
-  );
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const localPresets = readLocalPresets();
-        setCustomPresets((prev) => (prev.length > 0 ? prev : localPresets));
-
-        const cloud = await syncStorage.get(CUSTOM_THEME_PRESETS_KEY);
-        if (cloud && typeof cloud.value === 'string') {
-          const cloudPresets = safeJSONParse<ThemePreset[]>(cloud.value, []);
-          if (
-            Array.isArray(cloudPresets) &&
-            JSON.stringify(cloudPresets) !== JSON.stringify(localPresets)
-          ) {
-            setCustomPresets(cloudPresets);
-            window.localStorage.setItem(
-              CUSTOM_THEME_PRESETS_KEY,
-              JSON.stringify(cloudPresets)
-            );
-          }
-        }
-      } catch (err) {
-        logger.error('Failed to load theme presets:', err);
-      }
-    };
-
-    load();
-  }, []);
-
-  const persist = (presets: ThemePreset[]) => {
-    setCustomPresets(presets);
-    const data = JSON.stringify(presets);
-    try {
-      window.localStorage.setItem(CUSTOM_THEME_PRESETS_KEY, data);
-      void syncStorage.set(CUSTOM_THEME_PRESETS_KEY, data);
-    } catch (err) {
-      logger.error('Failed to save theme presets:', err);
-    }
-  };
-
-  const savePreset = (name: string, light: string, dark: string) => {
-    persist([
-      ...customPresets,
-      { id: Date.now(), name, light, dark, timestamp: Date.now() }
-    ]);
-  };
-
-  const updatePreset = (
-    id: number,
-    updates: Partial<Pick<ThemePreset, 'name' | 'light' | 'dark'>>
-  ) => {
-    persist(
-      customPresets.map((preset) =>
-        preset.id === id ? { ...preset, ...updates } : preset
-      )
-    );
-  };
-
-  const deletePreset = (id: number) => {
-    persist(customPresets.filter((preset) => preset.id !== id));
-  };
-
-  return { customPresets, savePreset, updatePreset, deletePreset };
-}
+export { useThemeMode, useThemeModeSync } from './useThemeMode';
+export * from './useThemePresets';

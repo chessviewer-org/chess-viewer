@@ -1,0 +1,108 @@
+@use '@/styles/abstracts/mixins' as m;
+@use '@/components/interactions/FairySetup/styles/controls';
+
+$split: 352px;
+$family-width: 10.5rem;
+
+.namedLayout {
+  display: grid;
+  grid-template:
+    'attributes family search' auto
+    'body body body' minmax(0, 1fr) / auto $family-width minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 0;
+
+  @include m.container-down($split) {
+    grid-template-columns: auto minmax(0, $family-width) minmax(2.25rem, 1fr);
+  }
+}
+
+.attributes {
+  grid-area: attributes;
+  min-width: 0;
+}
+
+.attributesButton {
+  @include controls.button;
+
+  &[data-selected] {
+    border-color: rgb(var(--val-accent) / 0.6);
+    color: var(--color-accent);
+  }
+  position: relative;
+
+  @include m.container-down($split) {
+    width: 2.25rem;
+    padding-inline: 0;
+  }
+}
+
+.attributesLabel {
+  @include m.container-down($split) {
+    @include controls.sr-only;
+  }
+}
+
+.count {
+  border-radius: 2px;
+  padding-inline: 6px;
+  font-family: var(--font-data);
+  font-size: max(11px, 0.6286rem);
+  color: var(--color-accent);
+  background-color: rgb(var(--val-accent) / 0.15);
+
+  @include m.container-down($split) {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background-color: var(--color-surface-elevated);
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+}
+
+.family {
+  --select-compact-height: 2.25rem;
+  grid-area: family;
+  min-width: 0;
+}
+
+.search {
+  grid-area: search;
+  min-width: 0;
+}
+
+@include m.editor-side-by-side {
+  .attributesButton {
+    height: 2rem;
+  }
+
+  .family {
+    --select-compact-height: 2rem;
+  }
+
+  .search {
+    --named-search-height: 2rem;
+
+    button {
+      min-width: 2rem;
+      min-height: 2rem;
+    }
+  }
+
+  .body {
+    min-height: 0;
+  }
+}
+
+.body {
+  grid-area: body;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalogue {
+  display: contents;
+}

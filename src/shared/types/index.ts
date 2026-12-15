@@ -1,6 +1,61 @@
-import type { PieceSymbol } from '@chessviewer-org/chess-viewer';
+import type {
+  ActiveHistoryEntry as PackageActiveEntry,
+  ArchivedHistoryEntry as PackageArchivedEntry,
+  HistoryFilters as PackageHistoryFilters,
+  PieceSymbol
+} from '@chessviewer-org/chess-viewer';
 
 export * from '@chessviewer-org/chess-viewer';
+
+export type HistoryKind = 'standard' | 'fairy' | 'popeye';
+export type HistorySort = 'recent' | 'created' | 'title';
+
+export type HistoryState = 'active' | 'archived' | 'deleted';
+
+export type RevisionGroup =
+  | 'composition'
+  | 'title'
+  | 'note'
+  | 'tags'
+  | 'favorite'
+  | 'lifecycle'
+  | 'conflicts';
+
+export type ConflictField = 'composition' | 'title' | 'note' | 'tags';
+
+export interface Revision {
+  c: number;
+  a: string;
+  v: Record<string, number>;
+}
+
+export interface HistoryConflict {
+  field: ConflictField;
+  value: string | string[];
+  rev: Revision;
+}
+
+export interface HistoryEntryMeta {
+  title?: string;
+  note?: string;
+  tags?: string[];
+  updatedAt?: number | undefined;
+  revs?: Partial<Record<RevisionGroup, Revision>> | undefined;
+  conflicts?: HistoryConflict[] | undefined;
+}
+
+export interface ActiveHistoryEntry
+  extends PackageActiveEntry, HistoryEntryMeta {
+  state?: HistoryState | undefined;
+  archivedAt?: number | undefined;
+  archiveSource?: PackageArchivedEntry['archiveSource'] | undefined;
+}
+
+export interface HistoryFilters extends PackageHistoryFilters {
+  kind?: HistoryKind | undefined;
+  tag?: string | undefined;
+  sort?: HistorySort | undefined;
+}
 
 export type BoardCell = PieceSymbol | (string & {});
 

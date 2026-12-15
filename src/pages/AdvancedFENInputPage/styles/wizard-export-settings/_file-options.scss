@@ -1,0 +1,51 @@
+@use '@/styles/abstracts' as *;
+
+.chain {
+  padding-top: space(2);
+}
+
+.chainLabel {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  width: fit-content;
+  cursor: pointer;
+}
+
+.chainControl {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+
+.chainInput {
+  @include visually-hidden;
+}
+
+.chainBox {
+  @include transition;
+  width: space(4);
+  height: space(4);
+  border: 1px solid alpha(border, 80%);
+  border-radius: radius(sm);
+  background-color: color(surface);
+}
+
+.chainCheck {
+  @include transition((opacity));
+  position: absolute;
+  width: space(3);
+  height: space(3);
+  color: color(bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chainText {
+  @include transition;
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+  user-select: none;
+}

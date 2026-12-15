@@ -1,6 +1,6 @@
 # LaTeX Studio
 
-Technical reference for the **LaTeX Studio** page at `/latex` ([issue #165](https://github.com/chessviewer-org/chess-viewer/issues/165)).
+Technical reference for [LaTeX Studio](https://chessvision.org/latex) ([issue #165](https://github.com/chessviewer-org/chess-viewer/issues/165)).
 
 ---
 
@@ -21,28 +21,43 @@ Technical reference for the **LaTeX Studio** page at `/latex` ([issue #165](http
 
 ## Overview
 
-LaTeX Studio is a standalone page that turns one or many positions into LaTeX for books, bulletins and problem collections. Nothing is rendered or compiled in the browser — the output is plain text that you copy or download as a `.tex` file.
+LaTeX Studio is a standalone page that turns one or many positions into LaTeX for books, bulletins and problem collections. The browser provides an editable board, a print layout preview and LaTeX source. PDF compilation uses an external TeX installation; the Studio exports plain text as a `.tex` file.
 
 - Three packages: `skak`, `chessboard` and `diagram` (`chess-problem-diagrams`)
+- Fairy FEN and Popeye positions are accepted; they use `diagram`, whose `\pieces` syntax supports neutral and rotated units, and the other two packages are unavailable while the project contains them
 - Up to 100 positions, added with the regular FEN input (paste, favourites, start/clear), reordered, duplicated, filtered or pasted in bulk (`FEN | author | source | stipulation`)
-- Per-position problem details: stipulation, author, source, award, remark, solution and caption
+- Per-position problem details: stipulation, author, source, award, dedication, after, version, fairy condition, twins, remark, solution and caption
 - Caption styles for the text around each board — Problem (number and credits above, `(white+black)` bottom-left, stipulation bottom-right), Study, Game (players, event and date above, side to move below), Plain and Classic — set for the document and overridable per diagram; game diagrams take White, Black, Event and Date
 - `chessboard` highlights, circles and arrows
 - Snippet, full document or cropped standalone figure
 - Document class, paper, font size, margin, title page, columns, numbering, piece count and a Solutions section
 - Four diagram sizes: `tiny`, `small`, `normal`, `large`
-- Diagrams open in place in the list for editing, with "Use these details for all"
+- Diagrams open in place in the list for editing, with "Use for all diagrams"
 - A layout check that warns when boards are wider than their column and offers the column count that fits
+- Interactive standard and fairy boards with click placement, drag and drop, keyboard editing, erase and a separate print-preview view; palette pieces follow the board square size
+- PGN import of final positions, main-line positions or all variations, with optional starting positions, game credits, comments and continuations; every move is checked by the existing rules engine, and malformed games are rejected atomically
+- Selected-diagram operations across search results and list pages: change one credit field, duplicate, flip where supported, move to the beginning/end or delete; each operation is one Undo step
+- Stockfish and Popeye analysis can be sent to the diagram solution from their engine panels, including the engine name and current board orientation
 - Live preview on a white paper sheet and syntax-coloured code, copy, `.tex` download and the exact `tlmgr` and `pdflatex` commands
-- The project is kept in `localStorage` (`cv_latex_project`), can be saved to and opened from a `.json` file, and Undo reverses delete, new project and open
-- Layout: three tabs — Diagrams, Document and Export — with Undo, Open, Save and New in the page header
+- Every project is kept in IndexedDB (`chessviewer-latex`, store `projects`) and listed under **Projects**; the open project is also cached in `localStorage` (`cv_latex_project`) so the page starts instantly. **New** starts another project without touching the previous one, **Open** adds a `.json` file (up to 16 MiB — the largest file a full project can produce — size checked before reading, every field sanitised) as a new project, and full Undo/Redo covers document edits, diagram edits, imports, ordering, duplication and deletion
+- Layout: three tabs — Diagrams, Document and Export — with Undo, Redo, Projects, Open, Save and New in the page header
 - The install command lists every TeX Live package a fresh TinyTeX needs for the chosen style and output, and the layout check also covers snippets against a standard article text width
+
+### Editing and analysis workflow
+
+On wide editor layouts, the Piece Palette is a compact card beside the board. Its White and Black groups sit side by side when they fit. Caption style and diagram credits use a separate card directly below the palette in the same column. Narrow layouts stack the board, palette and credits; piece tiles continue to follow the board square size.
+
+The project history is separate from the Standard and Fairy Chess analysis histories. Board edits are individual history steps; consecutive typing in one field is grouped until a pause or focus change. Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redoes. Editing after Undo discards the abandoned Redo branch. Opening or creating a project starts a fresh history.
+
+The engine panel's **Send analysis to LaTeX solution** button transfers the current position and result to LaTeX Studio. Stockfish sends numbered principal variations with evaluations; Popeye sends its text output, preserving any partial-search notice. Sending is disabled during a running search and for Stockfish threat mode. Solutions longer than 2,000 characters are rejected before navigation. An analysis with a different solution creates another diagram instead of overwriting an existing solution. If the current collection has no room, the original stays in Projects and the incoming result opens in a fresh project.
+
+Bulk duplication also respects the 100-diagram limit atomically: it adds all selected diagrams or none. Bulk credit editing replaces exactly one chosen field, and an empty value clears that field. Search-based selection applies to all matching diagrams, including matches on other list pages.
 
 ### Screens
 
 The page has three tabs.
 
-- **Diagrams** — the list of positions on the left (add, search, paste a list, add from history) and the editor for the selected diagram on the right: FEN, caption style, stipulation, award, author, source, notes and solution.
+- **Diagrams** — the list of positions on the left (add FEN, Fairy FEN or Popeye, search, pick from history) and the editor for the selected diagram on the right: interactive board and palette, FEN, print preview, caption style, stipulation, award, author, source, notes and solution. Checkboxes select diagrams for bulk operations.
 
   ![Diagrams tab](../assets/screenshot-latex-diagrams.png)
 
@@ -158,13 +173,13 @@ sudo pacman -S texlive-basic texlive-latex texlive-latexrecommended texlive-late
 
 If disk space is not a concern, each family also offers everything in one step: `texlive-full` on Debian, `texlive-scheme-full` on Fedora and the `texlive` package group on Arch (`sudo pacman -S texlive`).
 
-Any distribution can use the upstream installer from [tug.org/texlive](https://tug.org/texlive/), then:
+Any distribution can use the upstream installer from [tug.org/texlive](https://tug.org/texlive/). Its default full scheme already contains every package. On a smaller scheme, install the packages together with their helpers, because `tlmgr` does not add them automatically:
 
 ```bash
-sudo tlmgr install skak chessboard chess-problem-diagrams
+sudo tlmgr install skak chessboard chess-problem-diagrams chessfss lambda-lists skaknew pgf xifthen bartel-chess-fonts xstring geometry standalone varwidth
 ```
 
-`tlmgr` resolves `lambda-lists`, `xifthen` and `pgf` on its own.
+The Export tab shows the shorter command for the current layout and output.
 
 ### Windows
 
@@ -174,7 +189,7 @@ Install [MiKTeX](https://miktex.org/download), which downloads missing packages 
 winget install MiKTeX.MiKTeX
 ```
 
-Choose **Always install missing packages on-the-fly** during setup (or later under MiKTeX Console → Settings), then compile as usual. Alternatively install TeX Live with the `install-tl-windows.exe` installer from [tug.org/texlive](https://tug.org/texlive/) and run `tlmgr install skak chessboard chess-problem-diagrams`.
+Choose **Always install missing packages on-the-fly** during setup (or later under MiKTeX Console → Settings), then compile as usual. Alternatively install TeX Live with the `install-tl-windows.exe` installer from [tug.org/texlive](https://tug.org/texlive/); its default full scheme already contains every package.
 
 ### macOS
 
@@ -189,7 +204,7 @@ For a smaller download, install BasicTeX and add the packages. Open a new termin
 ```bash
 brew install --cask basictex
 sudo tlmgr update --self
-sudo tlmgr install skak chessboard chess-problem-diagrams
+sudo tlmgr install skak chessboard chess-problem-diagrams chessfss lambda-lists skaknew pgf xifthen bartel-chess-fonts xstring geometry standalone varwidth
 ```
 
 ### Check the installation
@@ -257,7 +272,7 @@ The FEN passes three gates before it is written into a LaTeX command:
 
 The allowlist is what keeps `\`, `{`, `}`, `%`, and `$` out of the markup, so a hostile FEN cannot close the argument and inject `\input` or `\write18`. Rejected input throws `LaTeX export failed: <reason>`.
 
-Free text (caption, author, source, award, stipulation, remark, solution, title) is escaped with `escapeLatex`, which rewrites `\ & % $ # _ { } ~ ^`, strips control characters and caps every field at 2000 characters. That is why `#2`, `50%` and `R&D` can be typed as-is. Highlights and arrows are validated as squares and six-digit hex colours; anything else throws.
+Free text (caption, author, source, award, stipulation, remark, solution, title) is escaped with `escapeLatex`, which rewrites `\ & % $ # _ { } ~ ^`, strips control characters and caps every field at 2000 characters. The stored project is stricter: detail fields hold up to 500 characters, solutions 2,000 and the document title and author 200. That is why `#2`, `50%` and `R&D` can be typed as-is. Highlights and arrows are validated as squares and six-digit hex colours; anything else throws.
 
 The stored project is untrusted on load: `sanitizeProject` rebuilds every field, clamps lengths, checks enums and colours, and regenerates duplicate ids. The sessionStorage hand-off from the editor is validated the same way.
 
@@ -304,8 +319,8 @@ Also exported: `LATEX_PACKAGES`, `LATEX_PACKAGE_META`, `LATEX_BOARD_SIZES`, `LAT
 
 - **Navigation bar** — the **LaTeX** link opens the Studio with the saved project
 - **Advanced FEN** — `Open in LaTeX Studio` (or `Open all N in LaTeX Studio`) under the board preview hands over every valid position of the batch
-- **History** — `From history` under the diagram list adds saved FENs
-- **Paste list** — under the diagram list, one position per line as `FEN | author | source | stipulation`
+- **History** — `From history` in the Add diagrams dialog opens a picker of distinct, valid history positions to add
+- **Add diagram** — one position per line as `FEN | author | source | stipulation`, or Popeye problems between `BeginProblem` and `EndProblem`
 
 The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incoming`) and navigates to `/latex`. The Studio consumes them once on load: a project that still holds only the untouched starting position is replaced, otherwise new positions are appended and duplicates are skipped.
 
@@ -322,5 +337,5 @@ The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incomi
 | `src/pages/LatexPage/components/`                                          | Diagram list, editor, settings and output  |
 | `src/shared/utils/latexHandoff.ts`                                         | sessionStorage hand-off from other pages   |
 | `src/pages/AdvancedFENInputPage/components/InteractiveBoardColumn.tsx`     | Advanced FEN entry point                   |
-| `tests/latexProject.test.ts`                                               | Project, parsing and requirements tests    |
+| `tests/latex.test.ts`                                                      | Project, preview and requirements tests    |
 | `@chessviewer-org/chess-viewer` (`src/latex*.test.ts`)                     | Generator tests                            |

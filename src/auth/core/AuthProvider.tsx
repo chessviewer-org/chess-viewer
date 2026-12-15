@@ -6,19 +6,20 @@ import React, {
   useState
 } from 'react';
 
-import { supabase, type Session, type User } from './Supabase';
-import { dataMigration } from '../storage/dataMigration';
-import { AuthContext, type AuthContextValue } from './context';
 import {
   DEFAULT_PROFILE,
+  type Profile,
   profileService,
   readGuestProfile,
-  writeGuestProfile,
-  type Profile
-} from '../profile/profile';
+  writeGuestProfile
+} from '@/auth/profile/profile';
+import { logger } from '@/shared/utils/logger';
+
+import { verifiedSession } from './authUtils';
+import { AuthContext, type AuthContextValue } from './context';
+import { type Session, supabase, type User } from './Supabase';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // State
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [profile, setProfile] = useState<Profile>(readGuestProfile);
@@ -36,22 +37,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     const requestState = profileRequest;
     let previousUserId: string | null | undefined;
-    // INITIAL_SESSION is delivered immediately by the client. A second manual
-    // initialization previously fetched the same profile and ran migration twice.
     const { data: listener } = supabase.auth.onAuthStateChange(
       async (event, newSession) => {
-        setSession(newSession);
-        const userId = newSession?.user?.id ?? null;
+        const verified = verifiedSession(newSession);
+        setSession(verified);
+        const userId = verified?.user.id ?? null;
         if (userId === previousUserId && event !== 'USER_UPDATED') return;
         previousUserId = userId;
         try {
-          await loadProfile(newSession?.user ?? null);
+          await loadProfile(verified?.user ?? null);
           if (
             mounted &&
             userId &&
-            supabase.auth.getCurrentSession()?.user.id === userId
+            supabase.auth.getVerifiedSession()?.user.id === userId
           ) {
-            void dataMigration.migrateToCloud(userId);
+            void import('@/auth/storage/dataMigration')
+              .then(async ({ dataMigration }) => {
+                if (
+                  !mounted ||
+                  supabase.auth.getVerifiedSession()?.user.id !== userId
+                )
+                  return;
+                await dataMigration.migrateToCloud(userId);
+              })
+              .catch((error: unknown) =>
+                logger.error('Cloud migration failed:', error)
+              );
           }
         } finally {
           if (mounted) setIsLoading(false);
@@ -65,7 +76,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [loadProfile]);
 
-  // Actions
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setSession(null);
@@ -87,10 +97,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshProfile = useCallback(() => {
-    loadProfile(session?.user ?? null);
+    void loadProfile(session?.user ?? null);
   }, [loadProfile, session]);
 
-  // Context value
   const value = useMemo<AuthContextValue>(
     () => ({
       session,

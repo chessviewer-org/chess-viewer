@@ -1,6 +1,6 @@
-import type { PieceMotion } from '../animation';
+import type { PieceMotion } from '@/engines/animation';
+import type { PreviewMove, SolutionLine } from '@/engines/core/types';
 import { namedCell } from '@/shared/utils/fairyCells';
-import type { PreviewMove, SolutionLine } from '../core/types';
 
 export interface PopeyeMove extends PreviewMove {
   intent: {
@@ -17,8 +17,8 @@ function decodePiece(cell: string) {
   const color = cell[0];
   if (color !== 'w' && color !== 'b' && color !== 'n')
     throw new Error('Invalid color');
-  const [walk, attributes] = cell.slice(1).split('~');
-  return namedCell(color, walk!, attributes ? attributes.split(',') : []);
+  const [walk = '', attributes] = cell.slice(1).split('~');
+  return namedCell(color, walk, attributes ? attributes.split(',') : []);
 }
 
 function decodeBoard(value: unknown) {
@@ -138,6 +138,8 @@ export function analysisProblemError(output: string): string | undefined {
     );
 }
 
+const TWIN_HEADER = /^\+?([a-z]{1,2}\).*)$/;
+
 export function solutionLines(
   output: string,
   positions: readonly PreviewMove[] = []
@@ -151,11 +153,19 @@ export function solutionLines(
   const solutions: SolutionLine[] = [];
   let current: SolutionLine | undefined;
   let cursor = 0;
+  let twin: string | undefined;
   for (const [lineNumber, line] of lines.entries()) {
     const trimmed = line.trim();
+    twin = TWIN_HEADER.exec(trimmed)?.[1]!.trim() ?? twin;
     if (!/^\d+\.(?:\.\.)?\S/.test(trimmed)) continue;
     if (line.length - line.trimStart().length === indentation) {
-      current = { id: lineNumber, key: trimmed, variations: [], moves: [] };
+      current = {
+        id: lineNumber,
+        key: trimmed,
+        variations: [],
+        moves: [],
+        ...(twin ? { twin } : {})
+      };
       solutions.push(current);
     }
     const row = {

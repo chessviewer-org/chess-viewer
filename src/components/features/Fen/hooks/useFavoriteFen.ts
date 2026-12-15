@@ -1,13 +1,14 @@
+import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
 import { useCallback, useLayoutEffect, useState } from 'react';
 
-import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
+import type { NotificationType } from '@/components/features/Fen/components/FENInputField';
 import { validateFEN } from '@/shared/utils/fenParser';
-import type { NotificationType } from '../components/FENInputField';
 
 interface UseFavoriteFenOptions {
   fen: string;
   onNotification?:
-    ((message: string, type: NotificationType) => void) | undefined;
+    | ((message: string, type: NotificationType) => void)
+    | undefined;
 }
 
 export function useFavoriteFen({ fen, onNotification }: UseFavoriteFenOptions) {
@@ -41,10 +42,6 @@ export function useFavoriteFen({ fen, onNotification }: UseFavoriteFenOptions) {
 
         localStorage.setItem('favoriteFens', JSON.stringify(favorites));
         setIsFavorite(next);
-        onNotification?.(
-          next ? 'Added to favorites' : 'Removed from favorites',
-          'success'
-        );
       } catch {
         onNotification?.('Failed to update favorites', 'error');
       }

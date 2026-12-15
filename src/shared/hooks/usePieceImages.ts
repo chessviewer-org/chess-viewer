@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { logger } from '@/shared/utils/logger';
+import {
+  type PieceImageRequest,
+  requestedPieceMap
+} from '@/shared/utils/pieceRequest';
 import {
   getCachedPieceStyle,
   getDisplayablePieceStyle,
   preloadPieceStyle
 } from '@/shared/utils/pieceUtils';
-import { logger } from '@/shared/utils/logger';
-import {
-  requestedPieceMap,
-  type PieceImageRequest
-} from '@/shared/utils/pieceRequest';
 
 export function usePieceImages(
   pieceStyle: string,

@@ -1,0 +1,23 @@
+declare const styles: {
+  readonly box: string;
+  readonly chip: string;
+  readonly chipInput: string;
+  readonly chipRemove: string;
+  readonly chipText: string;
+  readonly chips: string;
+  readonly comboInput: string;
+  readonly comboItem: string;
+  readonly empty: string;
+  readonly list: string;
+  readonly match: string;
+  readonly notice: string;
+  readonly option: string;
+  readonly optionCheck: string;
+  readonly optionDetail: string;
+  readonly optionName: string;
+  readonly single: string;
+  readonly text: string;
+  readonly tool: string;
+  readonly textTool: string;
+};
+export default styles;

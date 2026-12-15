@@ -17,25 +17,38 @@ async function hmacSha256Hex(secret: string, message: string): Promise<string> {
     .join('');
 }
 
+export function constantTimeEqual(a: string, b: string): boolean {
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  let difference = left.length ^ right.length;
+  for (let i = 0; i < Math.max(left.length, right.length); i++)
+    difference |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  return difference === 0;
+}
+
 export function isFromTrustedProxy(req: Request): boolean {
   const secret = Deno.env.get('PROXY_SHARED_SECRET');
   if (!secret) return false;
-  return req.headers.get('x-proxy-secret') === secret;
+  const provided = req.headers.get('x-proxy-secret');
+  return provided !== null && constantTimeEqual(provided, secret);
 }
 
 export function getClientIp(req: Request): string | null {
   return req.headers.get('x-real-client-ip');
 }
 
+function requiredSecret(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error(`${name} is not configured.`);
+  return value;
+}
+
 export async function hashIp(ip: string): Promise<string> {
-  const pepper = Deno.env.get('IP_HASH_SECRET') ?? 'chess-viewer-ip-pepper';
-  return hmacSha256Hex(pepper, ip);
+  return hmacSha256Hex(requiredSecret('IP_HASH_SECRET'), ip);
 }
 
 export async function hashSessionId(sessionId: string): Promise<string> {
-  const pepper =
-    Deno.env.get('SESSION_HASH_SECRET') ?? 'chess-viewer-session-pepper';
-  return hmacSha256Hex(pepper, sessionId);
+  return hmacSha256Hex(requiredSecret('SESSION_HASH_SECRET'), sessionId);
 }
 
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;

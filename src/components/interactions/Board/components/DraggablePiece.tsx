@@ -1,10 +1,10 @@
 import { memo, useMemo } from 'react';
 
-import { type ChessDragData } from '@constants';
-import type { BoardCell } from '@app-types';
+import styles from '@/components/interactions/Board/styles/board.module.scss';
+import { type ChessDragData } from '@/shared/constants';
 import { useDraggable } from '@/shared/hooks/useDragDrop';
+import type { BoardCell } from '@/shared/types';
 import { getPieceKey } from '@/shared/utils/pieceUtils';
-import styles from '../styles/board.module.scss';
 
 interface DraggablePieceProps {
   piece: BoardCell;

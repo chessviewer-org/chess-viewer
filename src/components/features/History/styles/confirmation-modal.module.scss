@@ -1,0 +1,24 @@
+@use '@/styles/abstracts' as *;
+
+.titleIcon {
+  width: space(5);
+  height: space(5);
+  color: color(error);
+}
+
+.closeIcon {
+  width: space(5);
+  height: space(5);
+  color: color(text-muted);
+}
+
+.message {
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.optOut {
+  margin-top: space(4);
+  padding-top: space(4);
+  border-top: 1px solid color(border);
+}

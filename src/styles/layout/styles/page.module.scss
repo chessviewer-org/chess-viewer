@@ -1,0 +1,10 @@
+@use '@/styles/abstracts' as *;
+
+.page {
+  flex: 1 1 0%;
+  background-color: color(bg);
+}
+
+.title {
+  @include visually-hidden;
+}

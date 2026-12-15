@@ -1,0 +1,13 @@
+@use '@/styles/abstracts' as *;
+
+.options {
+  @include stack(space(1));
+}
+
+.label {
+  display: block;
+  margin-bottom: space(3);
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-secondary);
+}

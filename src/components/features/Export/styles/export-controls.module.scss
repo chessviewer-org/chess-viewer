@@ -1,0 +1,144 @@
+@use '@/styles/abstracts' as *;
+
+.group {
+  @include stack(space(2.5));
+}
+
+.eyebrow {
+  display: block;
+  font-size: max(10px, 0.5714rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(text-muted);
+}
+
+.formats {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+}
+
+.format {
+  @include transition;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  gap: space(1.5);
+  padding-block: space(2);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:not(:last-child) {
+    border-right: 1px solid color(border);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: alpha(accent, 10%);
+    color: color(text-primary);
+  }
+}
+
+.formatBox {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: space(3.5);
+  height: space(3.5);
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+}
+
+.formatCheck {
+  width: space(2.5);
+  height: space(2.5);
+}
+
+.preset {
+  @include transition;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  padding-block: space(1.5);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  &:focus-visible {
+    border-color: var(--color-focus-ring);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: alpha(accent, 10%);
+    color: color(text-primary);
+  }
+}
+
+.separator {
+  flex-shrink: 0;
+  width: 1px;
+  height: space(5);
+  background-color: alpha(border, 60%);
+}
+
+.sizeInput {
+  @include transition;
+  padding-block: space(1.5);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  text-align: center;
+  color: color(text-secondary);
+
+  &:focus-visible {
+    border-color: var(--color-focus-ring);
+  }
+
+  &[data-active] {
+    background-color: alpha(accent, 10%);
+    color: color(text-primary);
+  }
+}
+
+.textInput {
+  @include transition;
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid alpha(border, 60%);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.error {
+  @include text(xs);
+  color: color(error);
+}
+
+.format[aria-pressed='true'] .formatBox {
+  border-color: color(accent);
+  background-color: color(accent);
+  color: color(bg);
+}
+
+.format:focus-visible .formatBox {
+  border-color: var(--color-focus-ring);
+}

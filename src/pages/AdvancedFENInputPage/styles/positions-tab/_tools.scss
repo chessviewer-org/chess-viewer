@@ -1,0 +1,69 @@
+@use '@/styles/abstracts' as *;
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: space(1);
+}
+
+.favorite {
+  @include transition;
+  padding: space(1.5);
+  border-radius: radius(lg);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: alpha(accent, 15%);
+    color: color(accent);
+  }
+}
+
+.paste {
+  @include transition;
+  padding: space(1.5);
+  border-radius: radius(lg);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: alpha(accent, 10%);
+    color: color(text-primary);
+  }
+}
+
+.remove {
+  @include transition;
+  padding: space(1.5);
+  border-radius: radius(lg);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: alpha(error, 10%);
+    color: color(error);
+  }
+}
+
+.toolIcon {
+  width: space(3.5);
+  height: space(3.5);
+}
+
+.pastedIcon {
+  width: space(3.5);
+  height: space(3.5);
+  color: color(success);
+}

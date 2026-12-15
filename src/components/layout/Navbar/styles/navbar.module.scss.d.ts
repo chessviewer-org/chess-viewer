@@ -1,0 +1,37 @@
+declare const styles: {
+  readonly nav: string;
+  readonly navActions: string;
+  readonly sectionLink: string;
+  readonly donateLink: string;
+  readonly donateIcon: string;
+  readonly navInner: string;
+  readonly navContainer: string;
+  readonly logoBtn: string;
+  readonly logoText: string;
+  readonly logoInner: string;
+  readonly logoImg: string;
+  readonly logoTextWrapper: string;
+  readonly sectionLinks: string;
+  readonly donateLabel: string;
+  readonly menuItem: string;
+  readonly menuItemDanger: string;
+  readonly profileHeader: string;
+  readonly profileInfo: string;
+  readonly profileName: string;
+  readonly accountWrapper: string;
+  readonly accountToggle: string;
+  readonly accountPanel: string;
+  readonly accountHeader: string;
+  readonly accountLinks: string;
+  readonly menuIcon: string;
+  readonly menuIconDanger: string;
+  readonly menuItemLabelDanger: string;
+  readonly accountIcon: string;
+  readonly sectionsToggle: string;
+  readonly sectionsPanel: string;
+  readonly sectionsBackdrop: string;
+  readonly navContent: string;
+  readonly hamburger: string;
+};
+
+export default styles;

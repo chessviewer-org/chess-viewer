@@ -1,0 +1,111 @@
+@use '@/styles/abstracts' as *;
+@use 'sizing';
+
+.actions {
+  display: flex;
+  gap: space(1.5);
+}
+
+.primaryAction {
+  @include transition($duration: 200ms);
+  flex: 1 1 0%;
+  padding-block: space(2);
+  padding-inline: space(2.5);
+  border-radius: radius(lg);
+  background-color: color(accent);
+  @include text(xs);
+  @include sizing.hit-target;
+  font-weight: 600;
+  color: color(bg);
+
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 1px #fff,
+      0 0 0 3px color(accent);
+  }
+
+  @include hover {
+    background-color: color(accent-hover);
+  }
+}
+
+.loadAction {
+  box-shadow: shadow(sm);
+}
+
+.deleteAction {
+  @include transition($duration: 200ms);
+  @include sizing.hit-target;
+  padding: space(2);
+  border-radius: radius(lg);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 1px #fff,
+      0 0 0 3px color(error);
+  }
+
+  @include hover {
+    background-color: alpha(error, 10%);
+    color: color(error);
+  }
+}
+
+.favoriteAction,
+.archiveAction {
+  @include transition($duration: 200ms);
+  @include sizing.hit-target;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: space(2);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface-hover);
+  color: color(text-secondary);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 1px #fff,
+      0 0 0 3px color(accent);
+  }
+
+  @include hover {
+    border-color: color(text-muted);
+    color: color(text-primary);
+  }
+}
+
+.favoriteAction[aria-pressed='true'] {
+  border-color: alpha(warning, 45%);
+  background-color: alpha(warning, 15%);
+  color: color(warning);
+}
+
+.actionIcon {
+  width: space(3.5);
+  height: space(3.5);
+}
+
+@media (hover: hover) {
+  .card:hover .select {
+    opacity: 1;
+  }
+}
+
+.favoriteAction:not([aria-pressed='true']) {
+  @include hover {
+    background-color: alpha(warning, 0.1);
+    color: color(warning);
+  }
+}

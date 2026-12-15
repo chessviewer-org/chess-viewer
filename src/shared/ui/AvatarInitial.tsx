@@ -1,5 +1,7 @@
 import { UserCircle } from '@/assets/icons';
 
+import styles from './styles/avatar-initial.module.scss';
+
 interface AvatarInitialProps {
   displayName: string;
   size?: 'sm' | 'md';
@@ -9,16 +11,14 @@ export function AvatarInitial({
   displayName,
   size = 'sm'
 }: AvatarInitialProps) {
-  const dimensions = size === 'md' ? 'h-14 w-14 text-lg' : 'h-11 w-11 text-lg';
+  const dimensions = size === 'md' ? styles.avatarMd : styles.avatarSm;
 
   return (
-    <div
-      className={`${dimensions} shrink-0 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold uppercase`}
-    >
+    <div className={`${styles.avatar} ${dimensions}`}>
       {displayName ? (
         displayName.charAt(0)
       ) : (
-        <UserCircle className="w-8 h-8" aria-hidden="true" />
+        <UserCircle className={styles.icon} aria-hidden="true" />
       )}
     </div>
   );

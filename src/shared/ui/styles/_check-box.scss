@@ -1,0 +1,39 @@
+@use '@/styles/abstracts' as *;
+
+@mixin check-box {
+  @include transition;
+  position: relative;
+  flex-shrink: 0;
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background-color: color(surface);
+  appearance: none;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 20%;
+    background-color: color(bg);
+    clip-path: polygon(0 50%, 15% 35%, 40% 60%, 85% 15%, 100% 30%, 40% 90%);
+    opacity: 0;
+  }
+
+  &:checked {
+    border-color: color(accent);
+    background-color: color(accent);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px alpha(accent, 40%);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}

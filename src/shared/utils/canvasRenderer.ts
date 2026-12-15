@@ -1,25 +1,18 @@
-import { parseFEN } from './fenParser';
-import {
-  getDisplayCoordinates,
-  getSquareBounds,
-  isLightSquare,
-  type SquarePattern
-} from '@chessviewer-org/chess-viewer';
+import { type SquarePattern } from '@chessviewer-org/chess-viewer';
 
+import { readSquarePattern } from './boardPattern';
 import {
-  drawBoardPiece,
-  fillBoardSquare,
-  isHatchedSquare,
-  readSquarePattern
-} from './boardPattern';
-import { drawCoordinates } from './coordinateCalculations';
-import {
-  assertBoardArtwork,
-  ensurePieceResolution,
-  getPieceKey,
-  waitForPieceImage
-} from './pieceUtils';
+  createYielder,
+  drawCaption,
+  drawPieces,
+  drawSquares,
+  prepareArtwork,
+  presentPieceKeys,
+  resolvePieces
+} from './canvasBoardLayers';
 import { calculatePositionSurfaceSize } from './compositionCaption';
+import { drawCoordinates } from './coordinateCalculations';
+import { parseFEN } from './fenParser';
 
 export interface RenderConfig {
   boardSize: number;
@@ -65,21 +58,8 @@ export async function createUltraQualityCanvas(
   }
 
   const board = parseFEN(fen);
-  const presentKeys = new Set<string>();
-  for (const row of board) {
-    for (const cell of row) {
-      const key = getPieceKey(cell);
-      if (key) presentKeys.add(key);
-    }
-  }
-  await Promise.all(
-    [...presentKeys].map((key) => {
-      const image = pieceImages[key];
-      return image ? waitForPieceImage(image, 10000) : undefined;
-    })
-  );
-
-  assertBoardArtwork(board, pieceImages);
+  const keys = presentPieceKeys(board);
+  await prepareArtwork(board, keys, pieceImages);
 
   const {
     boardPixels: bPx,
@@ -99,15 +79,8 @@ export async function createUltraQualityCanvas(
     fen
   );
 
-  const sq = bPx / 8;
-  const targetPiecePx = Math.ceil(sq);
-  const resolvedPieces: Record<string, HTMLImageElement> = {};
-  await Promise.all(
-    [...presentKeys].map(async (key) => {
-      const img = pieceImages[key]!;
-      resolvedPieces[key] = await ensurePieceResolution(img, targetPiecePx);
-    })
-  );
+  const squarePx = bPx / 8;
+  const resolved = await resolvePieces(keys, pieceImages, Math.ceil(squarePx));
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, cW);
@@ -126,14 +99,12 @@ export async function createUltraQualityCanvas(
     ctx.imageSmoothingQuality = 'high';
 
     const offset = hasFrame ? frame : 0;
-    const bX = border + offset + outline;
-    const bY = offset + outline;
-    let lastYield = performance.now();
-    const yieldToMain = async () => {
-      if (performance.now() - lastYield < 8) return;
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      lastYield = performance.now();
+    const origin = {
+      x: border + offset + outline,
+      y: offset + outline,
+      squarePx
     };
+    const yieldToMain = createYielder();
 
     if (opaque) {
       ctx.fillStyle = '#fff';
@@ -151,8 +122,8 @@ export async function createUltraQualityCanvas(
 
     ctx.fillStyle = '#000';
     ctx.fillRect(
-      bX - outline,
-      bY - outline,
+      origin.x - outline,
+      origin.y - outline,
       bPx + outline * 2,
       bPx + outline * 2
     );
@@ -163,71 +134,31 @@ export async function createUltraQualityCanvas(
       dark: darkSquare,
       pattern: squarePattern
     };
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 8; col++) {
-        const [vR, vC] = getDisplayCoordinates(row, col, flipped);
-        const { x, y, width, height } = getSquareBounds(vR, vC, sq, bX, bY);
-        fillBoardSquare(
-          ctx,
-          x,
-          y,
-          width,
-          height,
-          isLightSquare(row, col),
-          fill
-        );
-      }
-    }
+    drawSquares(ctx, origin, fill, flipped);
     await yieldToMain();
 
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 8; col++) {
-        const pKey = getPieceKey(board[row]?.[col] ?? '');
-        if (!pKey) continue;
-        const img = resolvedPieces[pKey] ?? pieceImages[pKey];
-        if (!img?.complete || img.naturalWidth <= 0) continue;
-        const [vR, vC] = getDisplayCoordinates(row, col, flipped);
-        const square = getSquareBounds(vR, vC, sq, bX, bY);
-        const sz = Math.min(square.width, square.height);
-        drawBoardPiece(
-          ctx,
-          img,
-          square.x + (square.width - sz) / 2,
-          square.y + (square.height - sz) / 2,
-          sz,
-          isHatchedSquare(isLightSquare(row, col), fill)
-            ? { color: lightSquare, square }
-            : null
-        );
-      }
-      await yieldToMain();
-    }
+    await drawPieces(
+      ctx,
+      origin,
+      board,
+      { resolved, original: pieceImages },
+      fill,
+      flipped,
+      yieldToMain
+    );
 
     if (showCoords)
       drawCoordinates(ctx, {
-        squareSize: sq,
-        boardX: bX,
-        boardY: bY,
+        squareSize: squarePx,
+        boardX: origin.x,
+        boardY: origin.y,
         boardSize: bPx,
         rankBandX: offset,
-        fileBandY: bY + bPx + outline,
+        fileBandY: origin.y + bPx + outline,
         bandSize: border,
         flipped
       });
-    if (caption.lines.length) {
-      ctx.font = `${caption.fontSize}px Arial, sans-serif`;
-      ctx.textBaseline = 'top';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(1, caption.fontSize / 7);
-      caption.lines.forEach((line, index) => {
-        const y =
-          boardCanvasHeight + caption.padding + index * caption.lineHeight;
-        ctx.strokeStyle = '#fff';
-        ctx.strokeText(line, bX, y);
-        ctx.fillStyle = '#000';
-        ctx.fillText(line, bX, y);
-      });
-    }
+    drawCaption(ctx, caption, origin.x, boardCanvasHeight);
     await yieldToMain();
     return canvas;
   } catch (err) {

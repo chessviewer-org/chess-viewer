@@ -1,0 +1,44 @@
+@use '@/styles/abstracts' as *;
+
+.dpLabel {
+  display: block;
+  margin-bottom: space(1.5);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.dpTrigger {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: color(accent) solid 2px;
+    outline-offset: 2px;
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}
+
+.dpTriggerIcon {
+  width: space(4);
+  height: space(4);
+  color: color(accent);
+}

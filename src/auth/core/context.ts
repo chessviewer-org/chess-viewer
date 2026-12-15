@@ -1,6 +1,8 @@
 import { createContext } from 'react';
+
+import type { Profile } from '@/auth/profile/profile';
+
 import type { Session, User } from './Supabase';
-import type { Profile } from '../profile/profile';
 
 // Types
 export interface AuthContextValue {

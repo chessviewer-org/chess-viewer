@@ -1,32 +1,32 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 
+import styles from '@/components/features/ColorPicker/styles/piece-grid.module.scss';
 import { usePagination } from '@/shared/hooks/usePagination';
-import { pieceSrc } from '@/shared/utils/pieceSources';
-import type { PieceSet } from '@app-types';
-
+import type { PieceSet } from '@/shared/types';
 import { Pagination } from '@/shared/ui/Pagination/Pagination';
+import { pieceSrc } from '@/shared/utils/pieceSources';
 
-// Constants
 const DEFAULT_PIECE_ROWS = 2;
 const DEFAULT_COLS = 4;
 const SM_COLS = 6;
-const LG_COLS = 8;
 
-// Helpers
-function colsForViewport(): number {
-  if (typeof window === 'undefined') return DEFAULT_COLS;
-  if (window.matchMedia('(min-width: 1024px)').matches) return LG_COLS; // lg
-  if (window.matchMedia('(min-width: 640px)').matches) return SM_COLS; // sm
-  return DEFAULT_COLS; // mobile
+function renderedColumns(grid: HTMLElement): number {
+  return getComputedStyle(grid).gridTemplateColumns.split(' ').length;
 }
 
-function slotVisibility(slot: number, rows: number): string {
-  if (slot >= SM_COLS * rows) return 'max-lg:hidden';
-  if (slot >= DEFAULT_COLS * rows) return 'max-sm:hidden';
-  return '';
+function slotTier(slot: number, rows: number): 'lg' | 'sm' | undefined {
+  if (slot >= SM_COLS * rows) return 'lg';
+  if (slot >= DEFAULT_COLS * rows) return 'sm';
+  return undefined;
 }
 
-// Types
 export interface PieceGridSharedProps {
   sets: PieceSet[];
 
@@ -44,12 +44,17 @@ function PieceGridSharedComponent({
   onSelect,
   rows = DEFAULT_PIECE_ROWS
 }: PieceGridSharedProps) {
-  const [cols, setCols] = useState(colsForViewport);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(DEFAULT_COLS);
 
   useLayoutEffect(() => {
-    const update = () => setCols(colsForViewport());
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    const grid = gridRef.current;
+    if (!grid) return;
+    const update = () => setCols(renderedColumns(grid));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(grid);
+    return () => observer.disconnect();
   }, []);
 
   const perPage = cols * rows;
@@ -81,16 +86,16 @@ function PieceGridSharedComponent({
   const showPager = pageCount > 1;
 
   return (
-    <div className="space-y-3">
+    <div className={styles['root']}>
       <div
-        role="group"
+        role="toolbar"
         aria-label="Piece set, use left and right arrow keys to page"
         tabIndex={0}
         onKeyDown={onKeyDown}
         {...swipeHandlers}
-        className="touch-pan-y rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className={styles['viewport']}
       >
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+        <div ref={gridRef} className={styles['grid']}>
           {pageSets.map((set, index) => (
             <button
               key={set.id}
@@ -99,34 +104,28 @@ function PieceGridSharedComponent({
               onMouseDown={(e) => e.preventDefault()}
               aria-pressed={pieceStyle === set.id}
               aria-label={set.name}
-              className={`flex flex-col items-center gap-1 rounded-lg p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${slotVisibility(index, rows)} ${
-                pieceStyle === set.id
-                  ? 'bg-accent/15'
-                  : 'hover:bg-surface-elevated'
-              }`}
+              className={`${styles['slot']} ${styles['option']}`}
+              data-tier={slotTier(index, rows)}
             >
               <img
                 src={pieceSrc(`/piece/${set.id}/wN.svg`)}
                 alt={set.name}
                 width={44}
                 height={44}
-                className="h-11 w-11 object-contain"
+                className={styles['preview']}
               />
-              <span className="w-full truncate text-center text-[10px] font-semibold text-text-secondary">
-                {set.name}
-              </span>
+              <span className={styles['name']}>{set.name}</span>
             </button>
           ))}
           {Array.from({ length: placeholderCount }, (_, i) => (
             <div
               key={`ph-${i}`}
               aria-hidden="true"
-              className={`flex flex-col items-center gap-1 rounded-lg p-1.5 invisible ${slotVisibility(pageSets.length + i, rows)}`}
+              className={`${styles['slot']} ${styles['placeholder']}`}
+              data-tier={slotTier(pageSets.length + i, rows)}
             >
-              <div className="h-11 w-11" />
-              <span className="w-full text-center text-[10px] font-semibold">
-                &nbsp;
-              </span>
+              <div className={styles['previewSpacer']} />
+              <span className={styles['spacerName']}>&nbsp;</span>
             </div>
           ))}
         </div>

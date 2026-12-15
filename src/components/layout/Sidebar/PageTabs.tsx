@@ -1,9 +1,11 @@
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useState } from 'react';
 
-import { ChevronDown, ChevronRight, type LucideIcon } from '@/assets/icons';
+import type { LucideIcon } from '@/assets/icons';
+
+import { useTabKeyboard } from './hooks/useTabKeyboard';
 import styles from './styles/page-tabs.module.scss';
+import { TabGroupHeader } from './TabGroupHeader';
 
-// Types
 interface PageTab {
   id: string;
   label: string;
@@ -44,51 +46,12 @@ const PageTabs = memo(function PageTabs({
       return initialState;
     }
   );
-  const flatTabs = groups.flatMap((g) => g.items);
-  const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-
-  const focusTab = useCallback((id: string) => {
-    const el = tabRefs.current.get(id);
-    if (el) {
-      el.focus();
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent, currentId: string) => {
-      const index = flatTabs.findIndex((t) => t.id === currentId);
-      if (index < 0) return;
-      let nextIndex: number | null = null;
-
-      switch (event.key) {
-        case 'ArrowDown':
-        case 'ArrowRight':
-          nextIndex = (index + 1) % flatTabs.length;
-          break;
-        case 'ArrowUp':
-        case 'ArrowLeft':
-          nextIndex = (index - 1 + flatTabs.length) % flatTabs.length;
-          break;
-        case 'Home':
-          nextIndex = 0;
-          break;
-        case 'End':
-          nextIndex = flatTabs.length - 1;
-          break;
-        default:
-          return;
-      }
-
-      event.preventDefault();
-      const next = flatTabs[nextIndex];
-      if (next) {
-        onSelect(next.id);
-        focusTab(next.id);
-      }
-    },
-    [flatTabs, onSelect, focusTab]
+  const visibleTabs = groups.flatMap((group, index) =>
+    group.isCollapsible && !expandedGroups[group.id || `group-${index}`]
+      ? []
+      : group.items
   );
+  const { register, onKeyDown } = useTabKeyboard(visibleTabs, onSelect);
 
   return (
     <nav aria-label={ariaLabel} className={styles['tabsNav']}>
@@ -114,91 +77,57 @@ const PageTabs = memo(function PageTabs({
                   : styles['groupContainerFirst']
               }
             >
-              {group.label && isCollapsible ? (
-                <button
-                  type="button"
-                  onClick={() =>
+              {group.label && (
+                <TabGroupHeader
+                  label={group.label}
+                  icon={GroupIcon}
+                  collapsible={isCollapsible}
+                  expanded={isExpanded}
+                  hasActiveItem={hasActiveItem}
+                  onToggle={() =>
                     setExpandedGroups((p) => ({ ...p, [groupId]: !p[groupId] }))
                   }
-                  className={`group ${styles['groupToggleBtn']} ${
-                    hasActiveItem && !isExpanded
-                      ? styles['groupToggleActive']
-                      : styles['groupToggleInactive']
-                  }`}
-                >
-                  <div className={styles['groupToggleLabel']}>
-                    {GroupIcon && (
-                      <GroupIcon
-                        className={styles['groupIcon']}
-                        aria-hidden="true"
-                      />
-                    )}
-                    {group.label}
-                  </div>
-                  {isExpanded ? (
-                    <ChevronDown
-                      className={styles['groupChevron']}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ChevronRight
-                      className={styles['groupChevron']}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              ) : group.label ? (
-                <span aria-hidden="true" className={styles['groupHeading']}>
-                  {group.label}
-                </span>
-              ) : null}
-
-              {isExpanded && (
-                <div
-                  className={
-                    isCollapsible
-                      ? styles['groupItemsCollapsible']
-                      : styles['groupItems']
-                  }
-                >
-                  {group.items.map(({ id, label, icon: Icon }) => {
-                    const isActive = id === activeId;
-                    const indentCls = isCollapsible
-                      ? styles['tabBtnCollapsible']
-                      : styles['tabBtnNormal'];
-                    return (
-                      <button
-                        key={id}
-                        ref={(el) => {
-                          if (el) tabRefs.current.set(id, el);
-                          else tabRefs.current.delete(id);
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        tabIndex={isActive ? 0 : -1}
-                        onClick={() => onSelect(id)}
-                        onKeyDown={(e) => handleKeyDown(e, id)}
-                        className={`group ${styles['tabBtn']} ${indentCls} ${
-                          isActive
-                            ? styles['tabBtnActive']
-                            : styles['tabBtnInactive']
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`${styles['tabIndicator']} ${isActive ? styles['tabIndicatorActive'] : styles['tabIndicatorInactive']}`}
-                        />
-                        <Icon
-                          className={styles['tabIcon']}
-                          aria-hidden="true"
-                        />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
+                />
               )}
+
+              <div
+                className={
+                  isCollapsible
+                    ? `${styles['groupItemsCollapsible']} ${isExpanded ? '' : styles['groupItemsCollapsed']}`
+                    : styles['groupItems']
+                }
+              >
+                {group.items.map(({ id, label, icon: Icon }) => {
+                  const isActive = id === activeId;
+                  const indentCls = isCollapsible
+                    ? styles['tabBtnCollapsible']
+                    : styles['tabBtnNormal'];
+                  return (
+                    <button
+                      key={id}
+                      ref={register(id)}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => onSelect(id)}
+                      onKeyDown={(e) => onKeyDown(e, id)}
+                      className={`${styles['tabBtn']} ${indentCls} ${
+                        isActive
+                          ? styles['tabBtnActive']
+                          : styles['tabBtnInactive']
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`${styles['tabIndicator']} ${isActive ? styles['tabIndicatorActive'] : styles['tabIndicatorInactive']}`}
+                      />
+                      <Icon className={styles['tabIcon']} aria-hidden="true" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           );
         })}

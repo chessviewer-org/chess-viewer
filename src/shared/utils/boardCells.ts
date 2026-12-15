@@ -4,20 +4,20 @@ import {
   pieceToName as fenPieceToName
 } from '@chessviewer-org/chess-viewer';
 
-import type { BoardCell, ChessBoard, PieceSymbol } from '@app-types';
 import {
   fairyCode,
   type FairyColor,
   type FairyPieceType,
   type FairyRotation
-} from '@constants/fairyPieces';
+} from '@/shared/constants/fairyPieces';
+import type { BoardCell, ChessBoard, PieceSymbol } from '@/shared/types';
 
-import { parseNamedCell } from './fairyCells';
 import { isCompositionSymbol, isTurnSymmetric } from './compositionSymbols';
+import { parseNamedCell } from './fairyCells';
 
-export type { BoardCell } from '@app-types';
+export type { BoardCell } from '@/shared/types';
 
-const CELL_CODE = /^([wbn])([KQRBNPCXST])(90|180|270)?$/;
+const CELL_CODE = /^([wbn])([KQRBNPCXSTAD])(90|180|270)?$/;
 
 export interface CellCode {
   color: 'w' | 'b' | 'n';
@@ -41,7 +41,9 @@ const TYPE_WORDS: Record<CellCode['type'], string> = {
   C: 'circle',
   X: 'cross',
   S: 'square',
-  T: 'triangle'
+  T: 'triangle',
+  A: 'asterisk',
+  D: 'dame'
 };
 
 export function parseCellCode(cell: BoardCell): CellCode | null {
@@ -162,7 +164,9 @@ export function describeBoardPosition(
   return descriptions.join(', ');
 }
 
-export function positionPieceCounts(fenBoard: ChessBoard): {
+export function positionPieceCounts(
+  fenBoard: readonly (readonly BoardCell[])[]
+): {
   white: number;
   black: number;
   neutral: number;

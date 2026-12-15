@@ -1,7 +1,7 @@
+import { HATCH_DIVISIONS, hatchLineWidth } from '@chessviewer-org/chess-viewer';
 import { memo, useId } from 'react';
 
-import { HATCH_DIVISIONS, hatchLineWidth } from '@chessviewer-org/chess-viewer';
-import styles from '../styles/board.module.scss';
+import styles from '@/components/interactions/Board/styles/board.module.scss';
 
 const STEP = 1 / HATCH_DIVISIONS;
 const DIAGONALS = Array.from({ length: 16 * HATCH_DIVISIONS + 1 }, (_, n) => {
@@ -18,12 +18,14 @@ interface BoardBackdropProps {
   light: string;
   dark: string;
   hatched: boolean;
+  crispSquares?: boolean;
 }
 
 export const BoardBackdrop = memo(function BoardBackdrop({
   light,
   dark,
-  hatched
+  hatched,
+  crispSquares = false
 }: BoardBackdropProps) {
   const clipId = useId();
   return (
@@ -49,7 +51,11 @@ export const BoardBackdrop = memo(function BoardBackdrop({
           />
         </>
       ) : (
-        <path d={DARK_SQUARES} fill={dark} />
+        <path
+          d={DARK_SQUARES}
+          fill={dark}
+          shapeRendering={crispSquares ? 'crispEdges' : undefined}
+        />
       )}
     </svg>
   );

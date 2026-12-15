@@ -1,4 +1,4 @@
-import { MEMORY_SIZES, SEARCH_TIMES } from '../core/limits';
+import { MEMORY_SIZES, SEARCH_TIMES } from '@/engines/core/limits';
 
 export const POPEYE_VERSION = '4.103';
 
@@ -8,7 +8,6 @@ export interface AnalysisSettings {
   solutions: number;
   variations: boolean;
   threats: boolean;
-  rules: boolean;
 }
 
 export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
@@ -16,8 +15,7 @@ export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
   memoryMb: 32,
   solutions: 3,
   variations: true,
-  threats: true,
-  rules: false
+  threats: true
 };
 
 export function analysisSettings(value: unknown): AnalysisSettings {
@@ -48,10 +46,6 @@ export function analysisSettings(value: unknown): AnalysisSettings {
     threats:
       typeof pick('threats') === 'boolean'
         ? Boolean(pick('threats'))
-        : DEFAULT_ANALYSIS_SETTINGS.threats,
-    rules:
-      typeof pick('rules') === 'boolean'
-        ? Boolean(pick('rules'))
-        : DEFAULT_ANALYSIS_SETTINGS.rules
+        : DEFAULT_ANALYSIS_SETTINGS.threats
   };
 }

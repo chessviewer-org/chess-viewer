@@ -53,18 +53,6 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 ---
 
-## ADR-004: Tailwind CSS for Styling
-
-**Date:** 2025-12-28 | **Status:** Accepted (upgraded to Tailwind 4)
-
-**Decision:** Tailwind 4 utility-first CSS, with SCSS modules for larger components. All theme colors are CSS variables defined in `src/styles/theme.css`. No hardcoded hex values in JSX or Tailwind classes.
-
-**Rationale:** Rapid UI development, consistent design system, small production bundle, built-in responsive and dark mode support.
-
-**Trade-offs:** Verbose `className` attributes; custom overrides require CSS variable definitions rather than arbitrary values.
-
----
-
 ## ADR-005: Client-Side FEN Parsing
 
 **Date:** 2025-12-28 | **Status:** Accepted
@@ -84,6 +72,8 @@ Records of key architectural and technical decisions made during ChessViewer's d
 **Rationale:** Synchronous API, available everywhere, sufficient for 5–10 MB of user data.
 
 **Trade-offs:** Device-specific. Can be cleared by browser. No automatic backup (addressed by Data Management export/import feature).
+
+**Current scope:** settings, current boards, move trees and the LaTeX project use localStorage. Data that grows without a fixed bound — FEN history cards and saved engine results (`chessviewer-analysis`) — lives in IndexedDB.
 
 ---
 
@@ -117,7 +107,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Rationale:** Mirroring drag state into React state causes 64-square cascade re-renders on every pointer move. The custom hooks give targeted subscriptions, pointer-fast dragging and adjustable touch sensitivity without a library.
 
-**Constraints:** `BoardSquare`, `DraggablePiece`, `DroppableSquare` must stay `memo()`'d. A new prop on any of these must be referentially stable (`useMemo`/`useCallback`) or it re-renders all 64 squares.
+**Constraints:** `BoardRank`, `DraggablePiece`, `DroppableSquare` must stay `memo()`'d. A new prop on any of these must be referentially stable (`useMemo`/`useCallback`) or it re-renders all 64 squares.
 
 ---
 
@@ -125,11 +115,11 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Date:** 2026-05-23 | **Updated:** 2026-10 | **Status:** Accepted
 
-**Decision:** Full strict mode with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `noImplicitAny`. Zero `any`, `@ts-ignore`, or non-null assertions (`!`) in the codebase. `tsc` comes from TypeScript 7; ESLint uses the separate TypeScript 6 API package.
+**Decision:** Full strict mode with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `noImplicitAny`. No `any` or `@ts-ignore` in the codebase. Non-null assertions (`!`) remain in places, mostly after indexed access whose bounds the surrounding code already checks; the pull request checklist asks that new code not add more. `tsc` comes from TypeScript 7; ESLint uses the separate TypeScript 6 API package.
 
 **Rationale:** Prevents entire classes of runtime bugs. TypeScript 7 type-checks the project roughly eight times faster than the TypeScript 6 compiler.
 
-**Constraints:** All canonical types live in `src/shared/types/` and are imported via the `@app-types` alias. No local type redeclarations that duplicate these.
+**Constraints:** All canonical types live in `src/shared/types/` and are imported from `@/shared/types`. No local type redeclarations that duplicate these.
 
 ---
 
@@ -167,7 +157,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Rationale:** Edge caching close to every visitor, free TLS, DDoS protection and WAF, and deployment with one `wrangler pages deploy` step. The CSP hashes are written into `_headers` at build time.
 
-**Note:** The app stays a static bundle. The `Dockerfile` and `nginx.conf` remain for self-hosting the same `dist/` anywhere. History: Vercel (`vercel.json`), then nginx in Docker, then Cloudflare Pages.
+**Note:** The app stays a static bundle. The `infra/Dockerfile` and `infra/nginx.conf` remain for self-hosting the same `dist/` anywhere. History: Vercel (`vercel.json`), then nginx in Docker, then Cloudflare Pages.
 
 ---
 
@@ -191,6 +181,16 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Trade-offs:** Each HTML response is about 20 KB larger compressed, and the page CSS is not shared from cache between routes. The prerender step needs Chrome in CI.
 
+## ADR-016: SCSS Modules on a Token Design System
+
+**Date:** 2026-11 | **Status:** Accepted
+
+**Decision:** All styling is hand-written Sass. Components use co-located `*.module.scss` files with semantic class names and a typed `*.module.scss.d.ts`; `tests/styles.test.ts` fails when a declaration and its module disagree. Shared values come from `src/styles/abstracts` (`space()`, `color()`, `mix-alpha()`, `radius()`, `@include text()`, `focus-ring`, `viewport-up`), and runtime tokens are generated from Sass maps into custom properties in `src/styles/themes`. Global CSS is entered once through `src/styles/main.scss` and ordered with the cascade layers `theme, base, components, utilities`.
+
+**Rationale:** One styling system instead of two, readable markup, compile-time checks for class names, and design decisions expressed once in the abstracts instead of being repeated in utility strings. The migration was verified with a computed-style comparison of every element on every prerendered route at mobile and desktop widths, in light and dark themes and in forced hover, focus and active states: zero differences.
+
+**Trade-offs:** New styles need a module class instead of an inline utility list, and every module needs its declaration file updated alongside it.
+
 ---
 
 ## Proposing a New Decision
@@ -203,5 +203,5 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 ---
 
-_Last updated: October 2026_  
+_Last updated: November 2026_  
 _Maintainer: [Khatai Huseynzada](https://github.com/BilgeGates)_

@@ -1,157 +1,84 @@
-@use '../../../../styles/variables' as v;
-@use '../../../../styles/mixins' as m;
+@use '@/styles/abstracts' as *;
 
-@mixin paired-groups {
-  .stackedRow {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
+$columns: 6;
+$tile-min: 0.6;
+$tile-floor: 2.25rem;
+$tile-max: 1.25;
 
-  .stackedGroup {
-    flex: 0 0 calc((100% - 0.5rem) * var(--cols, 6) / 12);
-    width: auto;
-  }
+@function group-width($tile) {
+  @return calc(#{$columns} * #{$tile} + #{$columns - 1} * var(--palette-gap));
 }
+
+$group-min: group-width(
+  max(calc(#{$tile-min} * var(--square-size)), #{$tile-floor})
+);
 
 .root {
-  width: 100%;
-}
-
-.adaptive {
-  container: palette / inline-size;
-}
-
-.stacked {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.stackedGroup {
-  display: flex;
-  flex-direction: column;
-  width: calc(100% * var(--cols, 6) / 6);
-  min-width: 0;
-}
-
-.stackedGroupLabel {
-  display: block;
-  width: 100%;
-  font-size: clamp(0.6875rem, 0.2vw + 0.67rem, 0.8125rem);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.075em;
-  color: var(--color-text-secondary);
-  text-align: center;
-  padding-bottom: 0.25rem;
-}
-
-.stackedRow {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  width: 100%;
-  min-width: 0;
-}
-
-.stackedPieceRow {
   display: grid;
-  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-  gap: clamp(0.1rem, 0.3vw, 0.2rem);
-  padding: clamp(0.2rem, 0.3vw, 0.3rem);
-  border-radius: 0.5rem;
-  border: 1px solid rgb(var(--val-border) / 0.5);
-  background: rgb(var(--val-surface-elevated) / 0.6);
-  min-width: 0;
-  flex: 1;
+  grid-template-columns: repeat(
+    var(--palette-group-count, auto-fit),
+    minmax(min(100%, #{$group-min}), 1fr)
+  );
+  align-items: start;
+  gap: space(2);
+  width: 100%;
+
+  @include editor-tablet {
+    gap: space(1);
+  }
 }
 
-.stackedPieceBtn {
+.group {
+  display: grid;
+  grid-template-columns: repeat($columns, minmax(0, 1fr));
+  gap: var(--palette-gap);
+  max-inline-size: group-width(calc(#{$tile-max} * var(--square-size)));
+}
+
+.pieceButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--tile-border, var(--palette-piece-border));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.pieceButton {
   position: relative;
-  aspect-ratio: 1 / 1;
   width: 100%;
-  min-width: 0;
-  padding: 0.125rem;
+  aspect-ratio: 1;
+  padding: 0;
   overflow: hidden;
-  border-radius: 0.375rem;
+  border-radius: 2px;
   background-color: var(--color-surface-elevated);
-  border: 1px solid rgb(var(--val-border) / 0.5);
   display: grid;
   place-items: center;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
-    border-color 0.2s ease;
+    color 0.2s ease;
 
   &:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
-  @include m.hover-capable {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  @include hover-capable {
     &:hover:not(:disabled) {
       background-color: var(--color-surface-hover);
-      border-color: var(--color-border);
+      --tile-border: var(--color-text-muted);
     }
   }
 
   &.selected,
   &.selected:hover {
     background-color: var(--color-surface-hover);
-    border-color: var(--color-text-primary);
-  }
-}
-
-@include m.editor-desktop {
-  @include paired-groups;
-}
-
-@container palette (min-width: 26rem) {
-  @include paired-groups;
-}
-
-@container palette (min-width: 20rem) {
-  .pairedGroups {
-    @include paired-groups;
-  }
-}
-
-@include m.workspace-side {
-  .fit {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 0;
-
-    .stacked {
-      flex: 1 1 0;
-      min-height: 0;
-    }
-
-    .stackedRow {
-      flex: 1 1 0;
-      min-height: 0;
-      align-items: stretch;
-    }
-
-    .stackedGroup {
-      flex-grow: 1;
-      min-height: 0;
-    }
-
-    .stackedPieceRow {
-      flex: 1 1 0;
-      min-height: 0;
-      container-type: size;
-      grid-template-rows: minmax(0, 1fr);
-    }
-
-    .stackedPieceBtn {
-      width: max(1.75rem, min(100%, 100cqb));
-      justify-self: center;
-      align-self: center;
-    }
+    --tile-border: var(--color-text-primary);
   }
 }

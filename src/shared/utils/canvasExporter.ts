@@ -1,4 +1,5 @@
 import { changeDPI, type SquarePattern } from '@chessviewer-org/chess-viewer';
+
 import { createRasterBlob } from './exportRaster';
 import {
   cancelExport,
@@ -96,7 +97,7 @@ async function downloadRaster(
     }
     throw new Error(
       `${format.toUpperCase()} export failed: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error instanceof Error ? error : undefined }
+      { cause: error }
     );
   } finally {
     resetExportState();
@@ -127,7 +128,8 @@ async function writeClipboardImage(blob: Blob): Promise<void> {
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotAllowedError')
       throw new Error(
-        'the browser blocked clipboard access, click the page and try again'
+        'the browser blocked clipboard access, click the page and try again',
+        { cause: error }
       );
     throw error;
   }
@@ -147,7 +149,7 @@ export async function copyToClipboard(config: ExportConfig): Promise<boolean> {
     }
     throw new Error(
       `Copy failed: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error instanceof Error ? error : undefined }
+      { cause: error }
     );
   } finally {
     resetExportState();

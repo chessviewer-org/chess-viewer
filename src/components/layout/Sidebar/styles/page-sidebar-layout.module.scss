@@ -1,16 +1,33 @@
-@use '../../../../styles/variables' as v;
-@use '../../../../styles/mixins' as m;
+@use 'sass:math';
+@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/mixins' as m;
+@use '@/styles/abstracts' as *;
+
+$desktop-root-px: 17.5;
+
+@function type-scaled($px) {
+  @return max($px * 1px, math.div($px, $desktop-root-px) * 1rem);
+}
 
 $pad-block: 24px;
 $pad-block-sm: 32px;
-$sidebar-w-md: 208px;
-$sidebar-w-lg: 224px;
-$gutter-md: 32px;
-$gutter-lg: 40px;
+$sidebar-w-md: type-scaled(208);
+$sidebar-w-lg: type-scaled(224);
+$gutter-md: type-scaled(32);
+$gutter-lg: type-scaled(40);
+$sidebar-full-md: calc(#{$sidebar-w-md} + #{$gutter-md} + 1px);
+$sidebar-full-lg: calc(#{$sidebar-w-lg} + #{$gutter-lg} + 1px);
+$stack-gap: space(6);
+$visible-height: calc(100dvh - var(--navbar-height) - #{2 * $pad-block-sm});
+
+:global(html):has(.layout[data-stable-sidebar]) {
+  scrollbar-gutter: stable;
+}
 
 .layout {
   display: flex;
   flex-direction: column;
+  gap: $stack-gap;
   padding-block: $pad-block;
 
   @include m.viewport-up(v.$bp-sm) {
@@ -35,14 +52,17 @@ $gutter-lg: 40px;
     top: calc(var(--navbar-height) + #{$pad-block-sm});
     align-self: flex-start;
     flex-shrink: 0;
-    width: $sidebar-w-md + $gutter-md + 1px;
-    min-height: calc(100vh - var(--navbar-height) - #{2 * $pad-block-sm});
+    width: $sidebar-full-md;
+    min-height: $visible-height;
+    max-height: $visible-height;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding-inline-end: $gutter-md;
     border-inline-end: 1px solid var(--color-border);
   }
 
   @include m.viewport-up(v.$bp-lg) {
-    width: $sidebar-w-lg + $gutter-lg + 1px;
+    width: $sidebar-full-lg;
     padding-inline-end: $gutter-lg;
   }
 }
@@ -51,4 +71,24 @@ $gutter-lg: 40px;
   flex: 1 1 0%;
   min-width: 0;
   padding-bottom: 20px;
+}
+
+@media (min-width: v.$bp-md) and (min-height: 42rem) {
+  .layout[data-stable-sidebar] {
+    --page-sidebar-width: #{$sidebar-full-md};
+
+    @include m.viewport-up(v.$bp-lg) {
+      --page-sidebar-width: #{$sidebar-full-lg};
+    }
+
+    &::before {
+      content: '';
+      flex: 0 0 var(--page-sidebar-width);
+    }
+
+    .aside {
+      position: fixed;
+      width: var(--page-sidebar-width);
+    }
+  }
 }

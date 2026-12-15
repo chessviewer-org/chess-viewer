@@ -1,4 +1,4 @@
-import type { BoardCell } from '@app-types';
+import type { BoardCell } from '@/shared/types';
 
 // Types
 export interface ChessDragData {

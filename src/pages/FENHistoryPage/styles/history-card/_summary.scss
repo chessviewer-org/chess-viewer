@@ -1,0 +1,129 @@
+@use '@/styles/abstracts' as *;
+@use 'sizing';
+
+.card {
+  @include transition((box-shadow, border-color), $duration: 200ms);
+  display: flex;
+  flex-direction: column;
+  min-height: space(50);
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-bottom-right-radius: radius(xl);
+  border-bottom-left-radius: radius(xl);
+  background-color: color(surface);
+  box-shadow: var(--card-ring, 0 0 #0000);
+
+  &[data-selected] {
+    --card-ring: 0 0 0 1px #{color(accent)};
+    border-color: color(accent);
+  }
+
+  @include hover {
+    box-shadow:
+      var(--card-ring, 0 0 #0000),
+      0 10px 15px -3px alpha(accent, 0.05),
+      0 4px 6px -4px alpha(accent, 0.05);
+  }
+}
+
+.preview {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid alpha(border, 30%);
+}
+
+.selectHit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  padding: space(2);
+  cursor: pointer;
+
+  @include viewport-down($bp-sm) {
+    padding: space(2.5);
+  }
+}
+
+.select {
+  @include transition(opacity);
+  width: space(4);
+  height: space(4);
+  margin: 0;
+  accent-color: color(accent);
+  opacity: 0;
+  cursor: pointer;
+
+  &:checked {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-height: 0;
+  padding: space(3);
+}
+
+.header {
+  min-width: 0;
+  margin-bottom: space(2);
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: space(1.5);
+}
+
+.title {
+  @include truncate;
+  flex: 1 1 0%;
+  min-width: 0;
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+}
+
+.titleUntitled {
+  color: color(text-muted);
+}
+
+.iconButton {
+  @include transition($duration: 200ms);
+  @include sizing.hit-target;
+  flex-shrink: 0;
+  padding: space(1);
+  border-radius: radius(md);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.tinyIcon {
+  width: space(3);
+  height: space(3);
+}
+
+.copiedIcon {
+  width: space(3);
+  height: space(3);
+  color: color(success);
+}

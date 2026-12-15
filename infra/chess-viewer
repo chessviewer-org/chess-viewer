@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+INFRA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(dirname "$INFRA")"
+NAME=chess-viewer-local
+IMAGE=localhost/chess-viewer:local
+PORT="${PORT:-3000}"
+
+step() {
+  printf '\n==> %s\n' "$1"
+}
+
+build() {
+  step "Building ChessViewer production image"
+  podman build --format docker --target production --tag "$IMAGE" \
+    --file "$INFRA/Dockerfile" "$ROOT"
+}
+
+launch() {
+  step "Starting ChessViewer on 127.0.0.1:$PORT"
+  podman run --detach --name "$NAME" --pull never "$@" \
+    --read-only --read-only-tmpfs=false --tmpfs /tmp:rw,nosuid,nodev,noexec,size=16m \
+    --cap-drop all --security-opt no-new-privileges \
+    --publish "127.0.0.1:$PORT:8080" "$IMAGE" >/dev/null
+}
+
+wait_ready() {
+  local address
+  for ((attempt = 0; attempt < 20; attempt++)); do
+    if podman healthcheck run "$NAME" >/dev/null 2>&1; then
+      address="$(podman port "$NAME" 8080/tcp)"
+      "$INFRA/smoke-test.sh" "http://$address"
+      step "Ready at http://$address"
+      printf '    Logs   ./chess-viewer logs\n    Stop   ./chess-viewer down\n'
+      return
+    fi
+    if [[ "$(podman inspect --format '{{.State.Running}}' "$NAME")" != true ]]; then
+      break
+    fi
+    sleep 1
+  done
+  printf 'ChessViewer did not become healthy. Recent logs follow.\n' >&2
+  podman logs --tail 30 "$NAME" >&2
+  return 1
+}
+
+case "${1:-up}" in
+  up)
+    build
+    launch --replace
+    wait_ready
+    ;;
+  start)
+    if podman container exists "$NAME"; then
+      step "Starting the existing ChessViewer container"
+      podman start "$NAME" >/dev/null
+    else
+      if ! podman image exists "$IMAGE"; then build; fi
+      launch
+    fi
+    wait_ready
+    ;;
+  restart)
+    step "Restarting the existing ChessViewer container"
+    podman restart "$NAME" >/dev/null
+    wait_ready
+    ;;
+  logs) exec podman logs --follow --tail 50 "$NAME" ;;
+  down) exec podman rm --force --ignore "$NAME" ;;
+  *) printf 'Usage: %s [start|restart|up|logs|down]\n' "$0" >&2; exit 2 ;;
+esac

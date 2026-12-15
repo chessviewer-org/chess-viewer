@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="/src/boot/theme-init.js"></script>
-    <script src="/src/boot/route-guard.js"></script>
+    <script src="/src/app/boot/theme-init.js"></script>
+    <script src="/src/app/boot/route-guard.js"></script>
     <meta name="author" content="ChessViewer" />
     <meta
       name="google-site-verification"
@@ -48,7 +48,6 @@
         min-height: 100vh;
         background-color: rgb(15 15 20);
         background-image: linear-gradient(135deg, rgb(18 18 24), rgb(12 12 16));
-        background-attachment: fixed;
       }
       html[data-theme='light'] body {
         background-color: rgb(248 249 252);
@@ -59,11 +58,25 @@
         );
       }
 
-      html.prerender-stale #main-content {
+      html.prerender-stale main > * {
+        display: none;
+      }
+      html.prerender-dirty[data-prerendered-route='/latex'] main > * {
         visibility: hidden;
+      }
+      html.latex-font-pending body {
+        display: none;
       }
       html.prerender-restored #root {
         display: none;
+      }
+      html.prerender-restored *,
+      html.prerender-restored *::before,
+      html.prerender-restored *::after {
+        transition: none !important;
+      }
+      html.prerender-pending-styles [data-analysis-panel] {
+        display: none !important;
       }
     </style>
 
@@ -119,6 +132,6 @@
     <!-- prerender:strip:end -->
 
     <script type="module" src="/src/index.tsx"></script>
-    <script src="/src/boot/retire-service-worker.js"></script>
+    <script src="/src/app/boot/retire-service-worker.js"></script>
   </body>
 </html>

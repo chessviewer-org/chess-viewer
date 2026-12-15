@@ -1,5 +1,6 @@
 import React, { memo, useId } from 'react';
-import styles from '../styles/ui.module.scss';
+
+import styles from './styles/switch.module.scss';
 
 interface SwitchProps {
   checked: boolean;
@@ -32,7 +33,7 @@ const Switch = memo(function Switch({
       className={`${styles['switchContainer']} ${disabled ? styles['switchContainerDisabled'] : ''} ${className}`}
     >
       {(label ?? description) && (
-        <div className="min-w-0">
+        <div className={styles['switchText']}>
           {label && (
             <p id={labelId} className={styles['switchLabel']}>
               {label}

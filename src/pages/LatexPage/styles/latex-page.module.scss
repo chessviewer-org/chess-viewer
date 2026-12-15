@@ -1,0 +1,112 @@
+@use '@/styles/abstracts' as *;
+
+html:has(.page) {
+  overscroll-behavior-x: none;
+  scrollbar-gutter: stable;
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-bg);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: space(4);
+  padding-block: space(4);
+
+  @media (min-width: 640px) {
+    gap: space(5);
+    padding-block: space(8);
+  }
+}
+
+.tabPanel {
+  min-width: 0;
+}
+
+.diagramsWorkspace,
+.exportWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: space(4);
+
+  @media (min-width: 640px) {
+    gap: space(6);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+}
+
+.emptyEditor {
+  display: none;
+  min-height: 24rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 2px;
+  text-align: center;
+  background: var(--color-surface);
+
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  p {
+    max-width: 26rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: balance;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-bg);
+    background: var(--color-accent);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-accent-hover);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px var(--color-bg),
+        0 0 0 4px var(--color-accent);
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
-import type { ChessDragData } from '@constants';
-import type { BoardCell } from '@app-types';
-import { DragProvider } from '../components/DragProvider';
+
+import { DragProvider } from '@/components/interactions/Editor/components/DragProvider';
+import type { ChessDragData } from '@/shared/constants';
+import type { BoardCell } from '@/shared/types';
 
 interface UseDragStateParams {
   handlePieceDrop: (
@@ -12,13 +13,9 @@ interface UseDragStateParams {
     toCol: number,
     isFromPalette: boolean
   ) => void;
-  handlePieceRemove: (row: number, col: number) => void;
 }
 
-export function useDragState({
-  handlePieceDrop,
-  handlePieceRemove
-}: UseDragStateParams) {
+export function useDragState({ handlePieceDrop }: UseDragStateParams) {
   const onDragEnd = useCallback(
     (
       dragData: ChessDragData,
@@ -27,29 +24,21 @@ export function useDragState({
     ) => {
       if (!targetId) return;
 
-      if (targetId === 'trash') {
-        if (
-          !dragData.isFromPalette &&
-          dragData.fromRow !== undefined &&
-          dragData.fromCol !== undefined
-        ) {
-          handlePieceRemove(dragData.fromRow, dragData.fromCol);
-        }
-        return;
-      }
-
-      if (targetData && typeof targetData['row'] === 'number') {
+      if (
+        typeof targetData?.['row'] === 'number' &&
+        typeof targetData['col'] === 'number'
+      ) {
         handlePieceDrop(
           dragData.piece,
           dragData.fromRow,
           dragData.fromCol,
-          targetData['row'] as number,
-          targetData['col'] as number,
+          targetData['row'],
+          targetData['col'],
           dragData.isFromPalette
         );
       }
     },
-    [handlePieceDrop, handlePieceRemove]
+    [handlePieceDrop]
   );
 
   return { DragProvider, onDragEnd };

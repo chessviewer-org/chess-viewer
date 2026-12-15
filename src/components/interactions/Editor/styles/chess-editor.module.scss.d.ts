@@ -1,5 +1,6 @@
 declare const styles: {
   readonly editorRoot: string;
+  readonly editorRules: string;
   readonly editorMovePending: string;
   readonly editorAnalysisLoading: string;
   readonly editorCommandbarTop: string;
@@ -12,8 +13,10 @@ declare const styles: {
   readonly editorBoardWrap: string;
   readonly editorBoardInner: string;
   readonly editorBoardContainer: string;
-  readonly editorCoordsOverlay: string;
   readonly editorBoardSquare: string;
+  readonly editorPositionDetails: string;
+  readonly editorPositionDetailsLabel: string;
+  readonly editorSideToMove: string;
   readonly editorBoardFrame: string;
   readonly editorRanks: string;
   readonly editorFiles: string;
@@ -22,13 +25,10 @@ declare const styles: {
   readonly editorFile: string;
   readonly editorPanel: string;
   readonly editorPanelBody: string;
-  readonly editorPaletteCard: string;
-  readonly editorDisplayOpts: string;
-  readonly editorDisplayOptsLabel: string;
-  readonly editorDisplayOptsChecks: string;
-  readonly editorBottomGroup: string;
-  readonly editorTrash: string;
+  readonly editorPalette: string;
+  readonly editorPaletteTitle: string;
   readonly editorDbSearch: string;
+  readonly editorDbContent: string;
   readonly editorDbRow: string;
 };
 

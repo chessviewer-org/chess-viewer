@@ -1,0 +1,37 @@
+declare const styles: {
+  readonly panel: string;
+  readonly presets: string;
+  readonly sizePresets: string;
+  readonly preset: string;
+  readonly customSize: string;
+  readonly fileName: string;
+  readonly fileHint: string;
+  readonly fileHintValue: string;
+  readonly tip: string;
+  readonly tipAccent: string;
+  readonly tipBody: string;
+  readonly tipIconWrap: string;
+  readonly tipIconBadge: string;
+  readonly tipIcon: string;
+  readonly tipContent: string;
+  readonly tipTitle: string;
+  readonly tipBadge: string;
+  readonly tipList: string;
+  readonly tipItem: string;
+  readonly tipBullet: string;
+  readonly tipCode: string;
+  readonly chain: string;
+  readonly chainLabel: string;
+  readonly chainControl: string;
+  readonly chainInput: string;
+  readonly chainBox: string;
+  readonly chainCheck: string;
+  readonly chainText: string;
+  readonly actions: string;
+  readonly downloadActive: string;
+  readonly downloadZip: string;
+  readonly downloadIcon: string;
+  readonly downloadPrefix: string;
+};
+
+export default styles;

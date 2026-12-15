@@ -1,16 +1,30 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
+
 import { Settings } from '@/assets/icons';
+import styles from '@/components/interactions/Analysis/styles/analysis.module.scss';
+import {
+  MoveHistory,
+  type MoveHistoryProps
+} from '@/components/interactions/Analysis/tree/view/MoveHistory';
 import type { BoardArrow } from '@/engines/core/arrows';
 import { useOutsideClick } from '@/shared/hooks/useDOM';
+import { Checkbox } from '@/shared/ui/Checkbox';
 import { Switch } from '@/shared/ui/Switch';
-import styles from '../styles/analysis.module.scss';
 
 interface Props {
+  active: boolean;
+  busy: boolean;
   id: string;
   onClose: () => void;
   closing: boolean;
-  rules: boolean;
-  onRulesChange: (rules: boolean) => void;
+  entering: boolean;
   arrows: readonly BoardArrow[];
   onArrows: (arrows: readonly BoardArrow[]) => void;
   enabled: boolean;
@@ -20,19 +34,26 @@ interface Props {
   scoreLabel: string;
   scoreTitle: string;
   name: string;
+  shortName: string;
   badge: string;
   status: string;
   actions?: ReactNode;
   settings: ReactNode;
+  rulesEnabled: boolean;
+  onRulesChange: (enabled: boolean) => void;
+  history: Omit<MoveHistoryProps, 'active' | 'evaluation'>;
+  evaluation?: string | undefined;
+  lineCount: number;
   children: ReactNode;
 }
 
 export function EnginePanel({
+  active,
+  busy,
   id,
   onClose,
   closing,
-  rules,
-  onRulesChange,
+  entering,
   arrows,
   onArrows,
   enabled,
@@ -42,10 +63,16 @@ export function EnginePanel({
   scoreLabel,
   scoreTitle,
   name,
+  shortName,
   badge,
   status,
   actions,
   settings,
+  rulesEnabled,
+  onRulesChange,
+  history,
+  evaluation,
+  lineCount,
   children
 }: Props) {
   const settingsId = useId();
@@ -53,15 +80,13 @@ export function EnginePanel({
   const settingsButton = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  useEffect(() => {
-    onRulesChange(rules);
-    return () => onRulesChange(false);
-  }, [rules, onRulesChange]);
+  useLayoutEffect(() => {
+    onArrows(active ? arrows : []);
+  }, [active, arrows, onArrows]);
 
-  useEffect(() => {
-    onArrows(arrows);
-    return () => onArrows([]);
-  }, [arrows, onArrows]);
+  useLayoutEffect(() => () => onArrows([]), [onArrows]);
+
+  if (!active && settingsOpen) setSettingsOpen(false);
 
   useOutsideClick(
     engineRef,
@@ -73,17 +98,20 @@ export function EnginePanel({
         settingsButton.current?.focus();
       }
     },
-    settingsOpen
+    active && settingsOpen
   );
 
   return (
     <section
       id={id}
+      hidden={!active}
+      aria-busy={active && busy}
       aria-label="Computer analysis"
       className={styles.panel}
       data-analysis-panel=""
       data-closing={closing}
-      onClick={(event) => event.stopPropagation()}
+      data-analysis-entering={entering || undefined}
+      data-keep-selection=""
       onKeyDownCapture={(event) => {
         if (event.key !== 'Escape') return;
         if (
@@ -120,14 +148,17 @@ export function EnginePanel({
           />
           <span
             className={styles.score}
+            data-analysis-evaluation=""
             title={scoreTitle}
             aria-label={scoreLabel}
           >
             {score}
           </span>
           <div className={styles.engineName}>
-            <strong>
-              {name} <span>{badge}</span>
+            <strong title={name}>
+              <span className={styles.engineFullName}>{name}</span>
+              <span className={styles.engineShortName}>{shortName}</span>
+              <span className={styles.engineBadge}>{badge}</span>
             </strong>
             <span role="status">{status}</span>
           </div>
@@ -152,10 +183,24 @@ export function EnginePanel({
           aria-hidden={!settingsOpen}
           inert={!settingsOpen}
         >
-          {settings}
+          <div className={styles.settings} aria-label="Engine settings">
+            {settings}
+            <Checkbox
+              checked={rulesEnabled}
+              onChange={(event) => onRulesChange(event.currentTarget.checked)}
+              label="Enforce chess rules"
+            />
+          </div>
         </div>
       </div>
-      <div className={styles.results}>{children}</div>
+      <div
+        className={styles.results}
+        style={{ '--analysis-line-count': lineCount } as CSSProperties}
+        data-analysis-results=""
+      >
+        {children}
+      </div>
+      <MoveHistory {...history} active={active} evaluation={evaluation} />
     </section>
   );
 }

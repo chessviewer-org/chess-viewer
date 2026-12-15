@@ -1,0 +1,74 @@
+import { AlertTriangle, Check, Copy, Download } from '@/assets/icons';
+
+import styles from './styles/backup-codes-card.module.scss';
+
+export function BackupCodesCard({
+  backupCodes,
+  copiedCode,
+  onCopy,
+  onDownload,
+  onDone
+}: {
+  backupCodes: string[];
+  copiedCode: string | null;
+  onCopy: (code: string) => void;
+  onDownload: () => void;
+  onDone: () => void;
+}) {
+  if (backupCodes.length === 0)
+    return (
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <h3 className={styles.title}>Backup codes were not created</h3>
+          <p role="alert" className={styles.description}>
+            Two-factor authentication is on, but you have no backup codes. Turn
+            it off and set it up again so you can still sign in if you lose your
+            device.
+          </p>
+        </div>
+        <button onClick={onDone} className={styles.doneButton}>
+          Continue
+        </button>
+      </div>
+    );
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.header}>
+        <div className={styles.warningBadge}>
+          <AlertTriangle className={styles.warningIcon} />
+        </div>
+        <h3 className={styles.title}>Save Your Backup Codes</h3>
+        <p className={styles.description}>
+          If you lose access to your device, you can use these backup codes to
+          sign in. Each code can only be used once.
+        </p>
+      </div>
+      <div className={styles.codesBox}>
+        <div className={styles.codes}>
+          {backupCodes.map((code) => (
+            <div key={code} className={styles.code}>
+              <span>{code}</span>
+              <button
+                onClick={() => onCopy(code)}
+                className={styles.copyButton}
+              >
+                {copiedCode === code ? (
+                  <Check className={styles.checkIcon} />
+                ) : (
+                  <Copy className={styles.copyIcon} />
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <button onClick={onDownload} className={styles.downloadButton}>
+        <Download className={styles.buttonIcon} /> Download Codes
+      </button>
+      <button onClick={onDone} className={styles.doneButton}>
+        I have saved them
+      </button>
+    </div>
+  );
+}

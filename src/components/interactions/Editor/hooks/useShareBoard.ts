@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export interface SharePayload {
   fen: string;
@@ -12,30 +12,36 @@ function buildPositionUrl(fen: string): string {
   return url.toString();
 }
 
-type ShareNotify = (
-  message: string,
-  type: 'success' | 'error' | 'info'
-) => void;
+type ShareNotify = (message: string, type: 'error' | 'info') => void;
 
 interface UseShareBoardArgs {
   fen: string;
   onNotify?: ShareNotify;
 }
 
+export const COPIED_FEEDBACK_MS = 2000;
+
 export function useShareBoard({ fen, onNotify }: UseShareBoardArgs) {
+  const [copied, setCopied] = useState(false);
   const payload = useMemo<SharePayload>(() => {
     const positionUrl = buildPositionUrl(fen);
     return { fen, positionUrl };
   }, [fen]);
 
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const copyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(payload.positionUrl);
-      onNotify?.('Link copied to clipboard', 'success');
+      setCopied(true);
     } catch {
       onNotify?.('Could not copy link', 'error');
     }
   }, [payload, onNotify]);
 
-  return { payload, copyLink };
+  return { payload, copied, copyLink };
 }

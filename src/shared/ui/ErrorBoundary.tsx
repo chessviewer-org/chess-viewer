@@ -1,174 +1,113 @@
 import React from 'react';
 
-import { Home, Mail, RefreshCw, Check, Copy } from '@/assets/icons';
-
-import { Logo } from '@/shared/ui/Logo';
-
+import { Bug, Home, Mail, RefreshCw } from '@/assets/icons';
+import {
+  CONTACT_EMAIL,
+  REPO_ISSUES_URL
+} from '@/shared/constants/projectLinks';
+import { Seo } from '@/shared/ui/Seo';
+import { StatusPage } from '@/shared/ui/StatusPage';
+import styles from '@/shared/ui/styles/status-page.module.scss';
 import { logger } from '@/shared/utils/logger';
 
-interface ErrorFallbackProps {
-  error: Error | null;
-  resetErrorBoundary: () => void;
+const MAX_REPORTED_MESSAGE = 300;
+
+function issueUrl(error: unknown): string {
+  const message = (
+    error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+  ).slice(0, MAX_REPORTED_MESSAGE);
+  const params = new URLSearchParams({
+    title: `Unexpected error on ${window.location.pathname}`,
+    body: [
+      '**What I was doing**',
+      '',
+      '',
+      '**Error**',
+      '```',
+      message,
+      '```',
+      `Page: ${window.location.pathname}`,
+      `Browser: ${navigator.userAgent}`
+    ].join('\n')
+  });
+  return `${REPO_ISSUES_URL}/new?${params.toString()}`;
 }
 
-const SUPPORT_EMAIL = 'contact@chessvision.org';
-
-function ErrorFallback({ resetErrorBoundary }: ErrorFallbackProps) {
-  const [copied, setCopied] = React.useState(false);
-
-  const handleCopyEmail = () => {
-    void navigator.clipboard.writeText(SUPPORT_EMAIL);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
+export function ErrorFallback({ error }: { error: unknown }) {
   return (
-    <div
+    <StatusPage
+      fullscreen
       role="alert"
-      aria-live="assertive"
-      className="min-h-dvh w-full flex flex-col items-center justify-center px-6 py-16 bg-bg text-text-primary"
+      code="Unexpected error"
+      title="Something went wrong"
+      lead="We're sorry for the trouble. This page ran into an unexpected problem, but your saved positions and settings are safe on this device. Reloading the page usually fixes it."
     >
-      <div className="w-full max-w-md text-center">
-        <div className="inline-flex items-center justify-center gap-3 mb-12">
-          <Logo className="w-12 h-12 object-contain" />
-          <span className="text-2xl font-display font-bold text-text-primary tracking-tight">
-            ChessViewer
-          </span>
-        </div>
-
-        <h1 className="text-h2 font-display font-bold text-text-primary text-center mb-3">
-          We&rsquo;re sorry &mdash; something went wrong
-        </h1>
-        <p className="text-text-secondary text-fluid-base leading-relaxed text-center mx-auto max-w-sm mb-10">
-          An unexpected error prevented this page from loading. We apologise for
-          the inconvenience. Your saved work is safe &mdash; reload the page to
-          continue, or return to the home page.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            type="button"
-            onClick={resetErrorBoundary}
-            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-accent hover:bg-accent-hover text-bg rounded-xl font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-label="Reload to recover from error"
-          >
-            <RefreshCw className="w-5 h-5" aria-hidden="true" />
-            Reload
-          </button>
-
-          <a
-            href="/"
-            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-surface-elevated text-text-primary rounded-xl font-bold hover:bg-surface-hover transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-label="Return to home page"
-          >
-            <Home className="w-5 h-5" aria-hidden="true" />
-            Go Home
-          </a>
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
-          <p className="text-sm text-text-secondary">
-            If the problem persists, report it to
-          </p>
-          <div className="inline-flex items-center gap-1">
-            <span className="inline-flex items-center gap-1 font-semibold text-accent bg-accent/10 px-2 py-1 rounded-md">
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              <span>{SUPPORT_EMAIL}</span>
-            </span>
-            <button
-              onClick={handleCopyEmail}
-              className="p-1.5 rounded-md bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              aria-label="Copy email address"
-              title="Copy email address"
-            >
-              {copied ? (
-                <Check className="w-4 h-4 text-green-500" aria-hidden="true" />
-              ) : (
-                <Copy className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
+      <Seo name="Something went wrong" noindex />
+      <div className={styles['actions']}>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className={`${styles['button']} ${styles['primary']}`}
+        >
+          <RefreshCw aria-hidden="true" />
+          Reload page
+        </button>
+        <a href="/" className={`${styles['button']} ${styles['secondary']}`}>
+          <Home aria-hidden="true" />
+          Back to the editor
+        </a>
       </div>
-    </div>
+
+      <div className={styles['links']}>
+        <span className={styles['linksLabel']}>
+          Still having trouble? Please let us know
+        </span>
+        <a
+          href={issueUrl(error)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles['support']}
+        >
+          <Bug aria-hidden="true" />
+          Report on GitHub
+        </a>
+        <a href={`mailto:${CONTACT_EMAIL}`} className={styles['support']}>
+          <Mail aria-hidden="true" />
+          Email support
+        </a>
+      </div>
+    </StatusPage>
   );
 }
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
-  fallback?: React.ReactNode;
-  FallbackComponent?: React.ComponentType<{
-    error: Error | null;
-    resetErrorBoundary: () => void;
-  }>;
-  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
-  onReset?: () => void;
 }
 
 interface ErrorBoundaryState {
+  error: unknown;
   hasError: boolean;
-  error: Error | null;
 }
 
-class ErrorBoundary extends React.Component<
+export class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = {
-      hasError: false,
-      error: null
-    };
-  }
+  override state: ErrorBoundaryState = { error: null, hasError: false };
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return {
-      hasError: true,
-      error: error
-    };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { error, hasError: true };
   }
 
   override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     logger.error('ErrorBoundary caught an error:', error, errorInfo);
-    if (this.props.onError) {
-      this.props.onError(error, errorInfo);
-    }
   }
-
-  resetErrorBoundary = () => {
-    this.setState({
-      hasError: false,
-      error: null
-    });
-    if (this.props.onReset) {
-      this.props.onReset();
-    }
-  };
 
   override render() {
-    if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback;
-      }
-      if (this.props.FallbackComponent) {
-        const FallbackComponent = this.props.FallbackComponent;
-        return (
-          <FallbackComponent
-            error={this.state.error}
-            resetErrorBoundary={this.resetErrorBoundary}
-          />
-        );
-      }
-      return (
-        <ErrorFallback
-          error={this.state.error}
-          resetErrorBoundary={this.resetErrorBoundary}
-        />
-      );
-    }
-    return this.props.children;
+    return this.state.hasError ? (
+      <ErrorFallback error={this.state.error} />
+    ) : (
+      this.props.children
+    );
   }
 }
-
-export { ErrorBoundary };

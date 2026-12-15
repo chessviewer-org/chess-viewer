@@ -3,27 +3,7 @@ import { memo } from 'react';
 import { ChevronLeft, ChevronRight } from '@/assets/icons';
 
 import { getSlots } from './getSlots';
-
-const DOT_TONE: Record<'active' | 'normal' | 'faded', string> = {
-  active: 'bg-accent hover:bg-accent',
-  normal: 'bg-border hover:bg-text-muted',
-  faded: 'bg-border/60 hover:bg-border'
-};
-
-const DOT_SIZE: Record<
-  'active' | 'normal' | 'faded',
-  { width: number; height: number }
-> = {
-  active: { width: 20, height: 8 },
-  normal: { width: 8, height: 8 },
-  faded: { width: 6, height: 6 }
-};
-
-const ARROW_CLASS =
-  'hidden shrink-0 rounded-md border border-border bg-surface p-1.5 ' +
-  'text-text-secondary transition-colors hover:bg-surface-hover ' +
-  'hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 ' +
-  'focus-visible:ring-accent sm:inline-flex';
+import styles from './styles/pagination.module.scss';
 
 export interface PaginationProps {
   page: number;
@@ -46,27 +26,26 @@ const Pagination = memo(function Pagination({
   const goNext = () => onChange((page + 1) % pageCount);
 
   return (
-    <nav
-      aria-label={label}
-      className={`flex flex-row items-center justify-center gap-2 self-center ${className}`}
-    >
+    <nav aria-label={label} className={`${styles.root} ${className}`}>
       <button
         type="button"
         onClick={goPrev}
         aria-label="Previous page"
-        className={ARROW_CLASS}
+        className={styles.arrow}
       >
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <ChevronLeft aria-hidden="true" />
       </button>
 
-      <div className="flex flex-row items-center gap-1.5 self-center shrink-0">
+      <div className={styles.slots}>
         {getSlots(page, pageCount).map((slot) =>
           slot.kind === 'ellipsis' ? (
             <span
               key={`ellipsis-${slot.side}`}
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-border opacity-40"
-            />
+              className={styles.ellipsis}
+            >
+              …
+            </span>
           ) : (
             <button
               key={slot.page}
@@ -74,20 +53,14 @@ const Pagination = memo(function Pagination({
               onClick={() => onChange(slot.page)}
               aria-label={`Page ${slot.page + 1} of ${pageCount}`}
               aria-current={slot.page === page ? 'page' : undefined}
-              style={{
-                flexShrink: 0,
-                width: DOT_SIZE[slot.tone].width,
-                height: DOT_SIZE[slot.tone].height,
-                minWidth: DOT_SIZE[slot.tone].width,
-                minHeight: DOT_SIZE[slot.tone].height,
-                maxWidth: DOT_SIZE[slot.tone].width,
-                maxHeight: DOT_SIZE[slot.tone].height,
-                borderRadius: 9999,
-                padding: 0,
-                border: 'none'
-              }}
-              className={`transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${DOT_TONE[slot.tone]}`}
-            />
+              className={styles.page}
+            >
+              <span
+                aria-hidden="true"
+                className={styles.dot}
+                data-tone={slot.tone}
+              />
+            </button>
           )
         )}
       </div>
@@ -96,9 +69,9 @@ const Pagination = memo(function Pagination({
         type="button"
         onClick={goNext}
         aria-label="Next page"
-        className={ARROW_CLASS}
+        className={styles.arrow}
       >
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <ChevronRight aria-hidden="true" />
       </button>
     </nav>
   );

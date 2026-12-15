@@ -1,0 +1,42 @@
+@use '@/styles/abstracts' as *;
+
+.section {
+  @include stack(space(6));
+  container: board-settings / inline-size;
+}
+
+.colours {
+  display: flex;
+  flex-direction: column;
+  gap: space(5);
+
+  @container board-settings (min-width: 40rem) {
+    flex-direction: row;
+    align-items: stretch;
+    gap: space(6);
+  }
+}
+
+.preview {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  overflow: hidden;
+
+  @container board-settings (min-width: 40rem) {
+    width: 50%;
+    margin-inline: 0;
+  }
+}
+
+.picker {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sort {
+  width: space(44);
+}

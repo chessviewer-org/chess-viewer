@@ -292,7 +292,6 @@ linking back to the commit that introduced the change. There are no version tags
 
 ### Features
 
-- **tailwind:** expand the config with custom colors, spacing, animations, and typography, and enhance the CSS structure ([#e34b635](https://github.com/chessviewer-org/chess-viewer/commit/e34b6351))
 - **ui:** accessibility and unique-ID handling across `Button`, `Input`, `Select`, `Checkbox`, `Modal`, `PickerModal`, and `NotificationContainer` ([#5df7d38](https://github.com/chessviewer-org/chess-viewer/commit/5df7d388))
 - **theme:** `ThemeModal` preview with corrected board and piece-preview rendering, and a refactored `ThemeSettingsView` ([#fe6751e](https://github.com/chessviewer-org/chess-viewer/commit/fe6751e6))
 - **routing:** lazy-loaded routes with `Suspense`, performance utilities, and a `NotFoundPage` (404) ([#a611500](https://github.com/chessviewer-org/chess-viewer/commit/a611500e))
@@ -366,7 +365,7 @@ linking back to the commit that introduced the change. There are no version tags
 
 Initial release — a canvas-based board renderer, board flip and coordinate
 toggle, custom light/dark square colors and predefined board themes, a piece
-selector with previews, and PNG/JPEG export, built on React 19 and Tailwind CSS.
+selector with previews, and PNG/JPEG export, built on React 19.
 
 ---
 

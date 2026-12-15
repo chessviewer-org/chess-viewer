@@ -1,0 +1,137 @@
+@use '@/styles/abstracts' as *;
+@use 'sizing';
+
+.meta {
+  @include truncate;
+  @include sizing.small-text;
+  color: color(text-muted);
+}
+
+.fenRow {
+  display: flex;
+  align-items: center;
+  gap: space(1.5);
+  min-width: 0;
+  margin-bottom: space(2);
+}
+
+.fen {
+  @include truncate;
+  flex: 1 1 0%;
+  min-width: 0;
+  font-family: var(--font-data);
+  @include sizing.small-text;
+  line-height: 1;
+  color: color(text-secondary);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(1.5);
+  margin-bottom: space(2);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.kind {
+  padding-block: space(0.5);
+  padding-inline: space(2);
+  border-radius: radius(md);
+  background-color: alpha(accent, 10%);
+  @include sizing.small-text;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: color(accent);
+}
+
+.conflict {
+  @include transition;
+  padding-block: space(0.5);
+  padding-inline: space(2);
+  border-radius: radius(md);
+  background-color: alpha(warning, 15%);
+  @include sizing.small-text;
+  font-weight: 600;
+  color: color(warning);
+
+  @include hover {
+    background-color: alpha(warning, 25%);
+  }
+}
+
+.draft {
+  padding-block: space(0.5);
+  padding-inline: space(2);
+  border-radius: radius(md);
+  background-color: color(surface-hover);
+  @include sizing.small-text;
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.tag {
+  @include truncate;
+  max-width: space(24);
+  padding-block: space(0.5);
+  padding-inline: space(2);
+  border: 1px solid color(border);
+  border-radius: radius(md);
+  @include sizing.small-text;
+  color: color(text-secondary);
+}
+
+.moreTags {
+  @include sizing.small-text;
+  color: color(text-muted);
+}
+
+.note {
+  @include line-clamp(2);
+  margin-bottom: space(2);
+  @include text(xs);
+  color: color(text-secondary);
+
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+}
+
+.spacer {
+  flex: 1 1 0%;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+}
+
+.timestamp {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  @include sizing.small-text;
+  font-weight: 500;
+  color: color(text-muted);
+
+  @include viewport-up($bp-sm) {
+    @include text(xs);
+  }
+}
+
+.timestampPart {
+  display: inline-flex;
+  align-items: center;
+  gap: space(1);
+}
+
+.timestampIcon {
+  flex-shrink: 0;
+  width: space(3);
+  height: space(3);
+  color: alpha(text-muted, 70%);
+}

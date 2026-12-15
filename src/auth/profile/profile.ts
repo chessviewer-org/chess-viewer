@@ -1,6 +1,7 @@
-import { logger } from '@/shared/utils/logger';
 import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-import { supabase } from '../core/Supabase';
+
+import { supabase } from '@/auth/core/Supabase';
+import { logger } from '@/shared/utils/logger';
 
 // Types
 export interface Profile {

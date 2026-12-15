@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
 
 import { Clock } from '@/assets/icons';
-
-import { TabType } from '../hooks/useFENHistoryPage';
+import { TabType } from '@/pages/FENHistoryPage/hooks/useFENHistoryPage';
+import styles from '@/pages/FENHistoryPage/styles/history-grid.module.scss';
 
 interface FENHistoryEmptyStateProps {
   activeTab: TabType;
@@ -11,16 +11,16 @@ interface FENHistoryEmptyStateProps {
 export const FENHistoryEmptyState: React.FC<FENHistoryEmptyStateProps> = memo(
   ({ activeTab }) => {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-16 sm:py-24">
-        <Clock className="w-10 h-10 sm:w-12 sm:h-12 text-text-muted/60 mb-3" />
-        <p className="text-text-secondary text-base sm:text-lg font-medium">
+      <div className={styles['empty']}>
+        <Clock className={styles['emptyIcon']} />
+        <p className={styles['emptyTitle']}>
           {activeTab === 'archive'
             ? 'No archived positions yet'
             : activeTab === 'favorites'
               ? 'No favorite positions yet'
               : 'No FEN history yet'}
         </p>
-        <p className="text-text-muted text-xs sm:text-sm mt-1.5">
+        <p className={styles['emptyHint']}>
           {activeTab === 'archive'
             ? 'Positions older than 90 days are automatically archived'
             : activeTab === 'favorites'

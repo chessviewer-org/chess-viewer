@@ -1,4 +1,4 @@
-import type { BoardCell, ChessBoard } from '@app-types';
+import type { BoardCell, ChessBoard } from '@/shared/types';
 
 type Square = readonly [row: number, col: number];
 

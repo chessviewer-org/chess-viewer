@@ -14,26 +14,26 @@ standard open-source license.
 
 | Piece set  | Author(s)                                                         | License                                                                                              |
 | ---------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| california | [Jerry S.](https://sites.google.com/view/jerrychess/home)         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| cardinal   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| cburnett   | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](../licenses/piece/GPL-2.0.txt)                                                              |
+| california | [Jerry S.](https://sites.google.com/view/jerrychess/home)         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| cardinal   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| cburnett   | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](../licenses/texts/GPL-2.0.txt)                                                              |
 | companion  | David L. Brown                                                    | [Freeware — Good Companion](https://www.enpassant.dk/chess/fonteng.htm#GC)                           |
-| dubrovny   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
+| dubrovny   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
 | fantasy    | [Maurizio Monge](https://github.com/maurimo/chess-art)            | [MIT](../licenses/chess-art/LICENSE.txt)                                                             |
-| fresca     | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| gioco      | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
+| fresca     | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| gioco      | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
 | governor   | Lichess authors                                                   | [AGPLv3+](https://github.com/lichess-org/lila/blob/995e7ccc4a719bf45923202a1e8d55121df78283/LICENSE) |
-| horsey     | cham, michael1241                                                 | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| icpieces   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| kosal      | [philatype](https://github.com/philatype/kosal)                   | [CC BY 4.0](../licenses/piece/CC-BY-4.0.txt)                                                         |
+| horsey     | cham, michael1241                                                 | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| icpieces   | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| kosal      | [philatype](https://github.com/philatype/kosal)                   | [CC BY 4.0](../licenses/texts/CC-BY-4.0.txt)                                                         |
 | leipzig    | Armando Hernandez Marroquin                                       | [Freeware — Chess Leipzig](https://www.enpassant.dk/chess/fonteng.htm#LEIPZIG)                       |
-| maestro    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| merida     | Armando Hernandez Marroquin                                       | [GPLv2+](../licenses/piece/GPL-2.0.txt)                                                              |
+| maestro    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| merida     | Armando Hernandez Marroquin                                       | [GPLv2+](../licenses/texts/GPL-2.0.txt)                                                              |
 | pirouetti  | [pirouetti](https://lichess.org/@/pirouetti)                      | [AGPLv3+](https://www.gnu.org/licenses/agpl-3.0.txt)                                                 |
 | pixel      | therealqtpi                                                       | [AGPLv3+](https://www.gnu.org/licenses/agpl-3.0.txt)                                                 |
 | spatial    | [Maurizio Monge](https://github.com/maurimo/chess-art)            | [MIT](../licenses/chess-art/LICENSE.txt)                                                             |
-| staunty    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
-| tatiana    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/piece/CC-BY-NC-SA-4.0.txt)                                             |
+| staunty    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
+| tatiana    | sadsnake1                                                         | [CC BY-NC-SA 4.0](../licenses/texts/CC-BY-NC-SA-4.0.txt)                                             |
 
 ## Fairy chess variants
 

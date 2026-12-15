@@ -1,15 +1,15 @@
 import { memo, useState } from 'react';
+
 import { LogIn, User as UserIcon, UserPlus } from '@/assets/icons';
-import { useAuth } from '@/auth/core/useAuth';
+import { useAuth } from '@/auth/core/hooks/useAuth';
+import styles from '@/pages/SettingsPage/styles/account-section.module.scss';
 import { useModal } from '@/shared/contexts/ModalContext';
-import { SettingsHeading } from './parts';
-import {
-  AccountActions,
-  AccountDetails,
-  DeleteAccountModal,
-  EmailCard,
-  IdentityHeader
-} from './AccountSectionParts';
+
+import { AccountActions, AccountDetails } from './account/AccountInfo';
+import { DeleteAccountModal } from './account/DeleteAccountModal';
+import { EmailCard } from './account/EmailCard';
+import { IdentityHeader } from './account/IdentityHeader';
+import { SettingsHeading } from './SettingsParts';
 
 function formatDateTime(iso: string | undefined): string | null {
   if (!iso) return null;
@@ -29,7 +29,7 @@ function formatProvider(provider: unknown): string | null {
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
-const AccountSection = memo(function AccountSection() {
+export const AccountSection = memo(function AccountSection() {
   const { user, isAuthenticated, signOut } = useAuth();
   const { profile, setDisplayName, isLoading: loading } = useAuth();
   const displayName = profile.displayName;
@@ -41,7 +41,7 @@ const AccountSection = memo(function AccountSection() {
   const provider = formatProvider(user?.app_metadata?.provider);
 
   return (
-    <div className="space-y-5 stagger-children">
+    <div className={styles.root}>
       <SettingsHeading icon={UserIcon} title="Account" />
       <IdentityHeader
         displayName={displayName}
@@ -51,11 +51,7 @@ const AccountSection = memo(function AccountSection() {
         isAuthenticated={isAuthenticated}
       />
       {isAuthenticated && (
-        <EmailCard
-          userId={user?.id ?? ''}
-          currentEmail={user?.email ?? ''}
-          showAlert={showAlert}
-        />
+        <EmailCard currentEmail={user?.email ?? ''} showAlert={showAlert} />
       )}
       <AccountDetails
         provider={provider}
@@ -72,36 +68,36 @@ const AccountSection = memo(function AccountSection() {
             onClose={() => setShowDeleteModal(false)}
             onDeleted={() => {
               setShowDeleteModal(false);
-              signOut();
+              void signOut();
             }}
           />
         </>
       ) : (
-        <section className="rounded-2xl border border-success/20 bg-success/5 p-5">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-success">
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
+        <section className={styles.cloudPanel}>
+          <h3 className={styles.cloudTitle}>
+            <UserPlus className={styles.icon} aria-hidden="true" />
             Cloud Synchronization
           </h3>
-          <p className="mb-4 text-sm text-text-secondary leading-relaxed">
+          <p className={styles.cloudCopy}>
             Create a ChessViewer account to sync your boards, history, and
             custom themes across all your devices. Your current local data will
             be automatically migrated to the cloud.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className={styles.actions}>
             <button
               type="button"
               onClick={() => openAuthModal('signup')}
-              className="inline-flex items-center gap-2 rounded-xl bg-success px-5 py-2.5 text-sm font-bold text-bg transition-colors hover:bg-success/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className={styles.signUpButton}
             >
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <UserPlus className={styles.icon} aria-hidden="true" />
               Add Account & Sync Now
             </button>
             <button
               type="button"
               onClick={() => openAuthModal('signin')}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-hover focus-ring"
+              className={`${styles.signInButton} focus-ring`}
             >
-              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <LogIn className={styles.icon} aria-hidden="true" />
               Sign In
             </button>
           </div>
@@ -112,5 +108,3 @@ const AccountSection = memo(function AccountSection() {
 });
 
 AccountSection.displayName = 'AccountSection';
-
-export default AccountSection;

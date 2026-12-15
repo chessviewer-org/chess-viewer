@@ -1,7 +1,8 @@
 # Fairy chess diagrams and Fairy FEN
 
-ChessViewer is a position and diagram editor. The standard editor and fairy editor
-both allow free placement; neither is a move-legality engine or a problem solver.
+[Fairy Chess Studio](https://chessvision.org/fairy-chess) builds fairy chess composition diagrams and
+solves them with Popeye 4.103 in the browser. You can place pieces freely in the
+editor and solve compositions from the computer analysis panel.
 
 ## Sources and meaning
 
@@ -32,53 +33,81 @@ The [BCPS beginner guide](https://www.theproblemist.org/beginner.pl?type=b_fy) a
 provide the piece and condition definitions. The image generator combines the
 white and black artwork for neutral symbols, and rotates the whole neutral glyph.
 
-## Workspaces and composition settings
+## Studio layout
 
-`/` is the orthodox editor, `/fairy-chess` the fairy diagram workspace and
-`/latex` the independent LaTeX Studio. The fairy workspace reuses the standard
-editor (FEN field, board, command bar, board options) and adds two things.
+`/` is the orthodox editor, `/fairy-chess` is Fairy Chess Studio and `/latex` is
+the independent LaTeX Studio. Fairy Chess Studio has a header with **Import** and
+**Save .inp** and two tabs, **Diagram** and **Problem**. The selected tab is remembered on the device.
+
+### Diagram
+
+The **Diagram** tab reuses the standard editor: FEN field, board, command bar,
+board options and computer analysis. It adds a piece panel beside the board.
 
 ![Fairy chess symbols palette](../assets/screenshot-fairy-chess.png)
 
 **The piece panel** beside the board has two tabs:
 
 - **Symbols** — the six orthodox shapes in white, black and neutral, a rotation
-  switch (0°, 90°, 180°, 270°) and diagram markers. Drag a symbol onto the board or
-  select it and click a square.
+  control (0°, 90°, 180°, 270°) and six diagram markers. The marker colour
+  selector appears beside the page controls on the marker page. Drag a symbol
+  onto the board or select it and click a square.
 - **Named pieces** — the Popeye catalogue as letter discs, paged in two rows with
   dots, arrows and swipe. A White / Black / Neutral switch sets the colour; the
+  family filter narrows the list to leapers, riders, hoppers, lions and Chinese
+  pieces, locusts, bouncers, spirals and roses, marine pieces and others; the
   search field matches names and codes; **Attributes** toggles Popeye attributes
   such as Royal or Chameleon, and named pieces placed while one is on carry it.
+  Selecting a piece never changes the pieces already on the board.
 
 ![Named pieces tab](../assets/screenshot-fairy-named-pieces.png)
 
-**The Popeye problem card** below the editor holds the composition: stipulation
-(free text, quick presets such as `#2`, `h#2`, `s#2`, or a structured Popeye expression),
-conditions (one per line, with a searchable library of 182 names), and the
-optional author, source, title, remarks and twins. **Apply to position** writes them to the
-position; the legend under the board then shows the stipulation and conditions.
-**Import** reads a Popeye file and **Save .inp** downloads one after pending changes
-have been applied. The condition library opens across the full panel width;
-**Problem details** groups publication fields separately from remarks and twins.
+### Problem
 
-![Popeye problem card](../assets/screenshot-fairy-popeye.png)
+The **Problem** tab holds the composition and applies it to the board with
+**Apply to board**:
 
-The catalogue contains 163 walks from the official English
+- **Stipulation**: free text, a preset (`#2`, `#3`, `h#2`, `h#3`, `s#2`,
+  `hs#2`, `r#2`, `ser-h#5`, `=2`, `h=2`) or, with **Structured**, a Popeye
+  `SStipulation` expression. The list also offers one example for each of Popeye's 23 official goals, including target, capture, circuit, exchange, castling, proof game and A-to-B.
+- **Conditions**: one or more conditions per line with their parameters, for
+  example `Madrasi RexInclusive Circe Mirror`, `Imitator d4` or
+  `PromOnly Q R`. Each condition is a chip: select it to edit its parameters, or remove it. **Add a condition…** searches all 242 Popeye conditions with their
+  parameter syntax.
+- **Options**: solving options such as `SetPlay`, `Try`, `Defence 1` or
+  `WhiteToPlay`. **Add an option…** searches all 38 Popeye options; **Edit as text** switches either list to plain Popeye text. The engine panel's own
+  solution limit, variation and threat settings are added when it solves.
+- **Details**: author, title, source, remarks and twins. Write one twin per line; buttons insert a template for each of the 13 official twinnings and for `ZeroPosition`. Under the board the legend stays short: credits, stipulation, piece count such as `(5+3+1)` and conditions, with fairy pieces and twins behind a toggle. The same details print below exported diagrams unless you turn off **Print the problem details below the diagram** in Export Settings.
+
+Condition and option names follow Popeye's abbreviation rule: a case-insensitive
+prefix is accepted when it matches exactly one name, and an exact name always
+wins. `madr` therefore means Madrasi, while `Circ` is rejected as ambiguous.
+The first word of each line must be a condition (or option); later words are its
+parameters or further conditions. Popeye itself validates every parameter and
+combination, and an engine error is shown rather than a fabricated solution.
+
+![Problem tab](../assets/screenshot-fairy-popeye.png)
+
+## Catalogue
+
+The catalogue contains 162 walks, including the six orthodox walks, grouped into
+ChessViewer's own browsing families (these are not a Popeye classification), and the 20
+piece attributes from the official English
 [Popeye manual](https://github.com/thomas-maeder/popeye/blob/develop/py-engl.txt)
-and [piece-name table](https://github.com/thomas-maeder/popeye/blob/develop/piecenam.txt),
-including the six orthodox walks. The condition picker contains 182 names and the
-attribute picker contains 19 attributes. Choosing a condition stores it in the
-problem; opening computer analysis asks Popeye to solve it under that condition.
-An unsupported or malformed declaration produces an engine error rather than a
-fabricated solution.
+and [piece-name table](https://github.com/thomas-maeder/popeye/blob/develop/piecenam.txt).
+Conditions, options, colours, commands and condition variants come from the same
+Popeye 4.103 source tables in Popeye's lookup order; `tests/popeye.test.ts`
+compares every table with the published source archive.
 
 ## Computer analysis
 
-The computer icon opens Popeye 4.103 in the side panel. Its stipulation display
+The computer icon on the Diagram tab opens Popeye 4.103 in the side panel. Its stipulation display
 shows the problem's goal, while the solution rows show actual variations. The
 settings control time, memory, maximum solutions, threats and defensive
 variations. Hover over a move for a position preview; select it to inspect the
 position on the main board. Search limits can leave more solutions undiscovered.
+
+![Popeye solving a Madrasi and Circe problem](../assets/screenshot-fairy-analysis.png)
 
 Popeye is distinct from Stockfish on the Standard page: it reads Popeye problem
 notation and fairy movement rules, and it does not produce a centipawn score.
@@ -94,17 +123,24 @@ remain different pieces in storage, history, undo and export.
 The current board is 8 × 8. The symbol palette supports the six orthodox glyph
 families in white, black and neutral, with 0°, 90°, 180° and 270° clockwise
 rotations (72 symbols). Named walks are available separately in the catalogue.
-FFEN's markers, text labels, intermediate knight angles and other board sizes are
-outside this feature; unsupported syntax is rejected with a validation error.
+The marker palette includes [FFEN's four marks](https://www.janko.at/Retros/d.htm#Fairy_FEN)
+and [FEN Tool's two extensions](https://github.com/MuTsunTsai/fen-tool#notation).
+The six forms are circle (`C`), cross (`X`), square (`S`), triangle (`T`),
+asterisk (`A`), and dame (`D`, a double-ringed disc). Use uppercase for white,
+lowercase for black, or a `-` prefix for neutral. Triangle and asterisk retain
+quarter-turn prefixes. Symmetric marks are stored upright. Text labels,
+intermediate knight angles and other board sizes remain unsupported.
 
-| Meaning                     | FFEN             | Internal image key |
-| --------------------------- | ---------------- | ------------------ |
-| White bishop                | `B`              | `wB`               |
-| Black bishop                | `b`              | `bB`               |
-| Neutral bishop              | `-B` or `-b`     | `nB`               |
-| White bishop, 90° clockwise | `*1B`            | `wB90`             |
-| Black queen, 270° clockwise | `*3q`            | `bQ270`            |
-| Neutral rook, 180°          | `-*2r` or `-*2R` | `nR180`            |
+| Meaning                         | FFEN             | Internal image key |
+| ------------------------------- | ---------------- | ------------------ |
+| White bishop                    | `B`              | `wB`               |
+| Black bishop                    | `b`              | `bB`               |
+| Neutral bishop                  | `-B` or `-b`     | `nB`               |
+| White bishop, 90° clockwise     | `*1B`            | `wB90`             |
+| Black queen, 270° clockwise     | `*3q`            | `bQ270`            |
+| Neutral rook, 180°              | `-*2r` or `-*2R` | `nR180`            |
+| Neutral asterisk, 90° clockwise | `-*1A`           | `nA90`             |
+| Black dame                      | `d`              | `bD`               |
 
 Neutral letter case is insignificant; output uses uppercase neutral glyphs.
 Ordinary FEN letters retain their original meaning. In FFEN, `N` is the ordinary
@@ -115,6 +151,10 @@ Placement-only input is accepted for diagrams. Full positions retain the usual
 five metadata fields, which are validated. Canonical editor output includes all
 six fields. FFEN records symbol placement; it does not encode fairy conditions,
 royalty, a solver's piece declarations or the complete rules of a variant.
+Markers are drawn in diagram exports and are excluded from piece counts.
+They carry no movement rules. The editor keeps them in diagram comments when
+saving a Popeye file, and computer analysis rejects positions containing
+visual-only markers rather than solving a different position.
 
 Standard FEN keeps the dependency's existing length guard. FFEN input has a
 separate bounded limit allowing three prefix characters per square. Shared
@@ -138,17 +178,70 @@ Pieces Neutral PAa4
 EndProblem
 ```
 
-`Pieces` color groups, `Forsyth` placement, stipulations, conditions, options,
-authorship, remarks and raw twin declarations are preserved. Forsyth supports
-optional rank separators, color overrides and two-character walk codes. One
-8×8 problem is imported at a time; overlapping/underworld units are rejected.
-Twin declarations are retained as text, rather than automatically generating
-transformed twin boards. Other board dimensions, arbitrary hunter definitions
-and unrecognized commands are rejected instead of being silently discarded.
+The diagram editor reads one problem in English, German or French. It accepts
+every Popeye command:
+`Pieces` colour groups, `Forsyth` placement, `Stipulation`, `SStipulation`,
+`Condition`, `Option`, `Author`, `Origin`, `Title`, `Award`, `Remark`,
+`Protocol`, `LaTeX`, `LaTeXPieces`, `InitialGameArray` and `Twin`. Commands,
+colours and attributes may be abbreviated as Popeye allows (`Begi`, `Stip`,
+`Piec Whit`). Forsyth supports optional rank separators, colour overrides and
+two-character walk codes. Twin declarations are kept as text with the problem.
+Overlapping or underworld units, other board dimensions and arbitrary hunter
+definitions are rejected.
 
-The file importer accepts `.inp`, `.txt` and `.fen`; Save Popeye downloads an
-`.inp` file. Compositions have a 32768-character bound. Popeye shares use a URL
-fragment to avoid sending the whole document in the HTTP request path.
+German (`AnfangProblem`) and French (`DebutProbleme`) problems are translated
+to English before they are parsed, so the board, the Problem tab and the solver
+work on one model. The document remembers its language: edits on the board or
+in the Problem tab and **Save .inp** write it back in German or French, while
+the solver always receives the English form. The translation uses Popeye 4.103's own index-aligned
+language tables from `output/plaintext/language_dependant.c` (commands, colours,
+attributes, walks, conditions, extra conditions, options, condition variants
+and twinnings) in `src/shared/constants/popeyeTranslations/`, and Popeye's
+abbreviation rule in the native language. The translator lives in
+`src/shared/utils/popeyeTranslation/`:
+
+| Native input                                   | English                                      |
+| ---------------------------------------------- | -------------------------------------------- |
+| `Steine Weiss Kd1 Dd4 Schwarz Kd8 Neutral Le5` | `Pieces White Kd1 Qd4 Black Kd8 Neutral Be5` |
+| `Bedingung Madrasi Circe Spiegel`              | `Condition Madrasi Circe Mirror`             |
+| `Bedingung UWnur D T`                          | `Condition PromOnly Q R`                     |
+| `Zwilling versetze d4 d5`                      | `Twin move d4 d5`                            |
+| `pieces blanc Rh1 Dd1 Ca3 noir Ra8`            | `Pieces White Kh1 Qd1 Sa3 Black Ka8`         |
+
+Walk codes in condition and option parameters are translated only where the
+English grammar expects a walk (for example `PromOnly`, Circe types and
+`KeepMatingPiece`). A variant word is translated only when every table that
+knows it gives the same English word. A word that matches no native table is
+kept unchanged, so Popeye reports it instead of the editor guessing. Stipulations
+and free text (author, source, title, remarks) are not translated. Command
+abbreviations are written out in full when a document is saved.
+
+### Collections
+
+**Import** of a file with several problems — separated by `NextProblem`
+(`WeiteresProblem`, `asuivre`) or written as consecutive `BeginProblem` …
+`EndProblem` blocks — opens a collection bar above the tabs. It shows the file
+name, a list of the problems with number, author, title and stipulation,
+previous and next buttons and the position in the collection. The first problem
+that can be shown opens on the board; choosing another replaces the board.
+**Close** hides the bar, and importing a single problem replaces the collection.
+The collection lives only in the open page and is not saved.
+
+A problem that cannot be one diagram, for example one with total invisible
+pieces, stays in the list as "Cannot be shown" and selecting it explains why.
+Pasting several problems into the FEN field is rejected with a pointer to
+**Import**.
+
+### Twins
+
+Twins are kept with the problem and sent to Popeye. In the analysis panel the
+first solution of each twin carries Popeye's twin label, such as `a)` or
+`b) wQd1-->c1`.
+
+**Import** accepts `.inp`, `.txt` and `.fen` files up to 1 MB; **Save .inp**
+downloads the applied problem. Diagram compositions have a 32,768-character
+bound. Popeye shares use a URL fragment to avoid sending the whole document in
+the HTTP request path.
 
 Two valid `Remark` comments preserve editor-only information when needed:
 `ChessViewerFEN` retains the ordinary five FEN metadata fields, and
@@ -172,5 +265,5 @@ SVG also embeds the source notation. LaTeX uses documented `\pieces` and
   unavailable while the project contains fairy symbols. Counts include neutral
   pieces separately.
 
-Regression tests: `tests/fairyFen.test.ts`, `tests/boardCells.test.ts`,
-`tests/fairyPieces.test.ts`, `tests/popeye.test.ts` and the SVG export tests.
+Regression tests: `tests/board.test.ts`, `tests/pieces.test.ts`,
+`tests/popeye.test.ts` and `tests/export.test.ts`.

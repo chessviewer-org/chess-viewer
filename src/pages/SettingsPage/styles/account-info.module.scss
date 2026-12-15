@@ -1,0 +1,152 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.dangerZone {
+  @include tinted-panel(error, 20%, 5%);
+}
+
+.dangerTitle {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  margin-bottom: space(1);
+  @include text(sm);
+  font-weight: 700;
+  color: color(error);
+}
+
+.dangerCopy {
+  margin-bottom: space(4);
+  @include text(xs);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3);
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: space(5);
+  padding-block: space(2.5);
+  border-radius: 2px;
+  @include danger-tint;
+  @include text(sm);
+  font-weight: 700;
+  @include focus-ring($color: color(error), $offset: 2px);
+}
+
+.supportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: space(4);
+  padding-block: space(2.5);
+  border-radius: 2px;
+  @include neutral-fill(color(text-primary));
+  @include text(sm);
+  font-weight: 600;
+}
+
+.icon {
+  @include size(space(4));
+}
+
+.details {
+  @include elevated-panel;
+  @include divided-rows;
+}
+
+.detailsTitle {
+  padding-inline: space(5);
+  padding-top: space(5);
+  padding-bottom: space(2);
+  @include text(xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(4);
+  padding-inline: space(5);
+  padding-block: space(3.5);
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  @include text(sm);
+  color: color(text-secondary);
+}
+
+.rowLabelFixed {
+  flex-shrink: 0;
+}
+
+.mutedIcon {
+  @include size(space(4));
+  color: color(text-muted);
+}
+
+.infoValue {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-align: right;
+  @include text(sm);
+  font-weight: 500;
+  color: color(text-primary);
+}
+
+.copyButton {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  min-width: 0;
+  padding-inline: space(1.5);
+  padding-block: space(0.5);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  @include text(xs);
+  text-align: right;
+  color: color(text-primary);
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+    }
+  }
+
+  @include focus-ring;
+}
+
+.copyValue {
+  min-width: 0;
+  @include truncate;
+}
+
+.copyStatusIcon {
+  @include size(space(3.5));
+  flex-shrink: 0;
+  color: color(text-muted);
+}
+
+.copiedIcon {
+  color: color(success);
+}

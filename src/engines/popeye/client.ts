@@ -1,4 +1,5 @@
-import type { AnalysisStatus } from '../core/types';
+import type { AnalysisStatus } from '@/engines/core/types';
+
 import {
   analysisProblemError,
   decodePreviewMove,
@@ -140,10 +141,11 @@ export class PopeyeClient {
           clearTimeout(this.timer);
           this.startedAt = performance.now();
           this.publish({ status: 'running' });
-          this.timer = setTimeout(
-            () => this.stop('timeout'),
-            settings.seconds * 1000
-          );
+          if (settings.seconds > 0)
+            this.timer = setTimeout(
+              () => this.stop('timeout'),
+              settings.seconds * 1000
+            );
           worker.postMessage({
             input,
             memoryMb: settings.memoryMb,
@@ -180,8 +182,9 @@ export class PopeyeClient {
               ? { status: 'error', message: problem }
               : { status: 'complete' }
           );
-        } else if (data.type === 'error')
+        } else if (data.type === 'error') {
           fail(data.text || 'Popeye could not run this problem.');
+        }
       };
       worker.onmessage = handle;
       if (spare?.ready) handle({ data: { type: 'ready' } } as MessageEvent);

@@ -1,12 +1,20 @@
 import { memo } from 'react';
 
-import { Clipboard, Eraser, Plus, RotateCcw, Star } from '@/assets/icons';
-import styles from '../styles/fen-toolbar.module.scss';
+import {
+  Check,
+  Clipboard,
+  Eraser,
+  Plus,
+  RotateCcw,
+  Star
+} from '@/assets/icons';
+import styles from '@/components/features/Fen/styles/fen-toolbar.module.scss';
 
 interface FENInputToolbarProps {
   isFavorite: boolean;
   onPaste?: (() => void) | undefined;
   onAddToBatch?: (() => void) | undefined;
+  inBatch: boolean;
   onToggleFavorite: () => void;
 
   onStartPosition: () => void;
@@ -22,15 +30,18 @@ export const FENInputToolbar = memo(function FENInputToolbar({
   isFavorite,
   onPaste,
   onAddToBatch,
+  inBatch,
   onToggleFavorite,
   onStartPosition,
   onClearBoard
 }: FENInputToolbarProps) {
+  const AddIcon = inBatch ? Check : Plus;
   return (
-    <div className={`hide-scrollbar ${styles['inputToolbarContainer']}`}>
+    <div className={styles['inputToolbarContainer']}>
       <div className={styles['btnGroup']}>
         <button
           onClick={onPaste}
+          disabled={!onPaste}
           className={`${styles['toolbarBtnBase']} ${styles['toolbarBtnNeutral']}`}
           title="Paste FEN from clipboard"
           aria-label="Paste FEN from clipboard"
@@ -41,7 +52,7 @@ export const FENInputToolbar = memo(function FENInputToolbar({
             strokeWidth={2.5}
             aria-hidden="true"
           />
-          <span className="sr-only">Paste</span>
+          <span className={styles['srOnly']}>Paste</span>
         </button>
       </div>
 
@@ -51,17 +62,22 @@ export const FENInputToolbar = memo(function FENInputToolbar({
         {onAddToBatch && (
           <button
             onClick={onAddToBatch}
-            className={`${styles['toolbarBtnBase']} ${styles['toolbarBtnNeutral']}`}
-            title="Add to batch (no redirect)"
+            className={`${styles['toolbarBtnBase']} ${
+              inBatch ? styles['toolbarBtnAdded'] : styles['toolbarBtnNeutral']
+            }`}
+            title={inBatch ? 'Remove from batch' : 'Add to batch (no redirect)'}
             aria-label="Add to batch"
+            aria-pressed={inBatch}
             type="button"
           >
-            <Plus
+            <AddIcon
               className={styles['toolbarBtnIcon']}
               strokeWidth={2.5}
               aria-hidden="true"
             />
-            <span>Add</span>
+            <span className={styles['toggleLabel']} data-longest="Added">
+              {inBatch ? 'Added' : 'Add'}
+            </span>
           </button>
         )}
 
@@ -79,15 +95,15 @@ export const FENInputToolbar = memo(function FENInputToolbar({
           type="button"
         >
           <Star
-            className={`${styles['toolbarBtnIcon']} transition duration-200 ease-out ${
-              isFavorite ? 'scale-110' : 'scale-100'
-            }`}
+            className={styles['toolbarBtnIcon']}
             strokeWidth={2.5}
             fill={isFavorite ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
-          <span className="hidden sm:inline">
-            {isFavorite ? 'Saved' : 'Save'}
+          <span className={styles['buttonLabel']}>
+            <span className={styles['toggleLabel']} data-longest="Saved">
+              {isFavorite ? 'Saved' : 'Save'}
+            </span>
           </span>
         </button>
       </div>

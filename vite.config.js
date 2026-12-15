@@ -1,12 +1,15 @@
 import preact from '@preact/preset-vite';
 import { buildSync } from 'esbuild';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 
+import { pathAliases } from './scripts/path-aliases.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const BOOT_SCRIPT = /<script src="\/src\/boot\/([a-z-]+)\.js"><\/script>/g;
+const BOOT_SCRIPT = /<script src="\/src\/app\/boot\/([a-z-]+)\.js"><\/script>/g;
 
 function inlineBootScripts() {
   return {
@@ -16,7 +19,9 @@ function inlineBootScripts() {
       handler: (html) =>
         html.replace(BOOT_SCRIPT, (_tag, name) => {
           const [bundle] = buildSync({
-            entryPoints: [path.resolve(__dirname, 'src/boot', `${name}.js`)],
+            entryPoints: [
+              path.resolve(__dirname, 'src/app/boot', `${name}.js`)
+            ],
             bundle: true,
             minify: true,
             format: 'iife',
@@ -34,22 +39,48 @@ const crossOriginIsolation = {
   'Cross-Origin-Embedder-Policy': 'credentialless'
 };
 
+function requestedPage(outDir, url) {
+  try {
+    const { pathname } = new URL(url ?? '/', 'http://localhost');
+    const page = path.join(outDir, decodeURIComponent(pathname));
+    return page.startsWith(outDir) && !path.extname(page) ? page : null;
+  } catch {
+    return null;
+  }
+}
+
+function notFoundPreview() {
+  return {
+    name: 'not-found-preview',
+    configurePreviewServer(server) {
+      const outDir = path.resolve(__dirname, server.config.build.outDir);
+      const notFoundPage = path.join(outDir, '404.html');
+      server.middlewares.use((req, res, next) => {
+        const page = requestedPage(outDir, req.url);
+        if (
+          req.method !== 'GET' ||
+          !req.headers.accept?.includes('text/html') ||
+          !page ||
+          existsSync(path.join(page, 'index.html')) ||
+          existsSync(`${page.replace(/[\\/]+$/, '')}.html`) ||
+          !existsSync(notFoundPage)
+        )
+          return next();
+        res.writeHead(404, {
+          ...crossOriginIsolation,
+          'Content-Type': 'text/html; charset=utf-8'
+        });
+        res.end(readFileSync(notFoundPage));
+      });
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [inlineBootScripts(), preact()],
+  plugins: [inlineBootScripts(), notFoundPreview(), preact()],
 
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@shared': path.resolve(__dirname, 'src/shared'),
-      '@components': path.resolve(__dirname, 'src/components'),
-      '@pages': path.resolve(__dirname, 'src/pages'),
-      '@hooks': path.resolve(__dirname, 'src/shared/hooks'),
-      '@utils': path.resolve(__dirname, 'src/shared/utils'),
-      '@ui': path.resolve(__dirname, 'src/shared/ui'),
-      '@contexts': path.resolve(__dirname, 'src/shared/contexts'),
-      '@constants': path.resolve(__dirname, 'src/shared/constants'),
-      '@app-types': path.resolve(__dirname, 'src/shared/types')
-    },
+    alias: pathAliases,
     extensions: ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.json']
   },
 

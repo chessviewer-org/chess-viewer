@@ -1,4 +1,5 @@
 import { type LatexPackage } from '@chessviewer-org/chess-viewer';
+
 import type { StudioSettings } from './latexProject';
 
 const CTAN_PACKAGE: Record<LatexPackage, string> = {
@@ -21,8 +22,12 @@ export interface LatexRequirements {
   compile: (fileName: string) => string;
 }
 
-export function latexRequirements(settings: StudioSettings): LatexRequirements {
+export function latexRequirements(
+  settings: StudioSettings,
+  source = ''
+): LatexRequirements {
   const packages = [CTAN_PACKAGE[settings.latexPackage]];
+  if (source.includes('\\usepackage{pict2e}')) packages.push('pict2e');
   if (settings.mode === 'document') packages.push('geometry');
   if (settings.mode === 'standalone') packages.push('standalone');
 

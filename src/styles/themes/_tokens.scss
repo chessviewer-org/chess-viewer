@@ -1,0 +1,50 @@
+@use 'sass:map';
+@use './palettes';
+
+@layer theme {
+  :root {
+    @each $name, $_ in map.get(palettes.$palettes, dark) {
+      --color-#{$name}: rgb(var(--val-#{$name}));
+    }
+    --font-mono: var(--font-data);
+    --font-display: var(--font-ui);
+  }
+}
+
+:root {
+  --font-analysis: var(--font-ui);
+  --font-notation: 'CV Analysis Chess', var(--font-analysis);
+  --analysis-bg: var(--color-surface-elevated);
+  --analysis-header: var(--color-surface-hover);
+  --analysis-text: var(--color-text-primary);
+  --analysis-muted: var(--color-text-secondary);
+  --analysis-border: var(--color-border);
+  --analysis-index: var(--color-surface);
+  --analysis-hover: var(--color-surface-hover);
+  --analysis-active: color-mix(
+    in srgb,
+    var(--color-accent) 18%,
+    var(--color-surface-elevated)
+  );
+  --analysis-active-text: var(--color-accent);
+  --analysis-progress: var(--color-accent);
+  --font-ui:
+    'Inter Variable', 'Inter', 'Inter-fallback', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-data:
+    ui-monospace, 'Cascadia Code', 'DejaVu Mono', 'Liberation Mono',
+    'Courier New', monospace;
+
+  --animation-duration: 220ms;
+  --animation-curve: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --navbar-height: 3.25rem;
+
+  --theme-reveal-x: 100vw;
+  --theme-reveal-y: 0px;
+  --theme-reveal-radius: 150vmax;
+  --theme-reveal-duration: 760ms;
+  --theme-reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --theme-old-fade-duration: 440ms;
+  --theme-old-fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}

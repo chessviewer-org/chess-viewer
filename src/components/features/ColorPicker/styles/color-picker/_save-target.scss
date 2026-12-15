@@ -1,0 +1,61 @@
+@use '@/styles/abstracts' as *;
+
+.saveTargetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.saveTargetTitle {
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.closeBtn {
+  @include transition;
+  padding: space(1.5);
+  border-radius: radius(md);
+  color: color(error);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(error);
+  }
+
+  @include hover {
+    background-color: alpha(error, 10%);
+  }
+}
+
+.closeIcon {
+  width: space(4);
+  height: space(4);
+}
+
+.paginationWrapper {
+  margin-top: auto;
+  padding-top: space(1);
+}
+
+.tabSeparator {
+  flex-shrink: 0;
+  width: 1px;
+  height: space(4);
+  background-color: alpha(border, 60%);
+}
+
+.saveTarget {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  gap: space(3);
+}
+
+.pager {
+  margin-top: space(3);
+}
+
+.tabListHidden {
+  display: none;
+}

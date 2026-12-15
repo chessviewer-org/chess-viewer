@@ -1,0 +1,46 @@
+@use '@/styles/abstracts' as *;
+
+.inputBase {
+  @include transition;
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+
+  &::placeholder {
+    color: color(text-muted);
+  }
+
+  &:focus {
+    border-color: color(accent);
+    outline: none;
+    box-shadow: 0 0 0 1px color(accent);
+  }
+}
+
+.inputSearch {
+  @include transition;
+  width: 100%;
+  padding-block: space(2);
+  padding-inline: space(3);
+  padding-left: space(9);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+
+  &::placeholder {
+    color: color(text-muted);
+  }
+
+  &:focus {
+    border-color: color(accent);
+    outline: none;
+    box-shadow: 0 0 0 1px color(accent);
+  }
+}

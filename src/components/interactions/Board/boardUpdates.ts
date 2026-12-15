@@ -1,4 +1,4 @@
-import type { BoardCell, ChessBoard } from '@app-types';
+import type { BoardCell, ChessBoard } from '@/shared/types';
 import type { PositionContext } from '@/shared/utils/fenParser';
 
 function hasSquare(board: ChessBoard, row: number, col: number): boolean {
@@ -72,7 +72,8 @@ export function positionContextsEqual(
   b: PositionContext
 ): boolean {
   if (a === b) return true;
-  if (a.fenMetadata !== b.fenMetadata) return false;
+  if (a.fenMetadata !== b.fenMetadata || a.language !== b.language)
+    return false;
   if (a.commands === b.commands) return true;
   if (!a.commands || !b.commands || a.commands.length !== b.commands.length)
     return false;

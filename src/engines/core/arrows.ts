@@ -1,4 +1,4 @@
-import type { ChessBoard } from '@app-types';
+import type { ChessBoard } from '@/shared/types';
 
 export type Square = readonly [number, number];
 

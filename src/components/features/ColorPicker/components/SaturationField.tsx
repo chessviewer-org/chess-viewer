@@ -1,6 +1,7 @@
+import { hsvToRgb, rgbToHex } from '@chessviewer-org/chess-viewer';
 import { useCallback, useRef } from 'react';
 
-import { hsvToRgb, rgbToHex } from '@chessviewer-org/chess-viewer';
+import styles from '@/components/features/ColorPicker/styles/saturation-field.module.scss';
 
 export function SaturationField({
   hue,
@@ -39,9 +40,12 @@ export function SaturationField({
       ref={ref}
       role="slider"
       aria-label="Saturation and brightness"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(s * 100)}
       aria-valuetext={`Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`}
       tabIndex={0}
-      className={`relative ${className ?? 'h-28 w-full cursor-crosshair touch-none overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_rgba(128,128,128,0.25)]'}`}
+      className={`${styles['field']} ${className ?? styles['fieldDefault']}`}
       style={{
         backgroundColor: hueHex,
         backgroundImage:
@@ -70,7 +74,7 @@ export function SaturationField({
       }}
     >
       <span
-        className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.4)]"
+        className={styles['thumb']}
         style={{ left: `${s * 100}%`, top: `${(1 - v) * 100}%` }}
       />
     </div>

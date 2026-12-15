@@ -9,4 +9,4 @@ export function flushPendingWrites() {
   for (const flush of pendingFlushes) flush();
 }
 
-window.addEventListener('pagehide', flushPendingWrites);
+globalThis.addEventListener('pagehide', flushPendingWrites);

@@ -1,6 +1,6 @@
 # Export Pipeline
 
-Technical reference for the ChessViewer export system.
+Technical reference for the ChessViewer export system. Use the [diagram export studio](https://chessvision.org/export) for a single position or [batch FEN export](https://chessvision.org/advanced-fen) to package several positions in one ZIP.
 
 ---
 
@@ -30,6 +30,7 @@ The export system converts a chess board configuration into a high-resolution im
 - DPI metadata embedded in PNG (`pHYs` chunk) and JPEG (JFIF density fields)
 - SVG piece artwork embedded as vector `<symbol>` definitions — fully self-contained output
 - Export can be paused, resumed, or cancelled mid-way
+- Files are saved separately, as one ZIP, or into a named folder (File System Access API in Chrome and Edge; a ZIP elsewhere)
 - Batch export: multiple FEN positions → individual files in a ZIP
 
 ---
@@ -45,14 +46,14 @@ effectiveDPI = 300 × multiplier
 
 | Preset | DPI   | 4 cm             | 6 cm             | 8 cm             |
 | ------ | ----- | ---------------- | ---------------- | ---------------- |
-| 1×     | 300   | 472 × 472 px     | 708 × 708 px     | 944 × 944 px     |
-| 2×     | 600   | 944 × 944 px     | 1,417 × 1,417 px | 1,890 × 1,890 px |
+| 1×     | 300   | 472 × 472 px     | 709 × 709 px     | 945 × 945 px     |
+| 2×     | 600   | 945 × 945 px     | 1,417 × 1,417 px | 1,890 × 1,890 px |
 | 3×     | 900   | 1,417 × 1,417 px | 2,126 × 2,126 px | 2,835 × 2,835 px |
 | 4×     | 1,200 | 1,890 × 1,890 px | 2,835 × 2,835 px | 3,780 × 3,780 px |
 
-The values above are board-only dimensions. When coordinate borders are enabled, a border strip is added (`clamp(boardPixels × 0.05, 18px, 800px)`) along the left and bottom edges.
+The values above are board-only dimensions. When coordinate borders are enabled, a border strip sized by `getCoordinateParams()` from `@chessviewer-org/chess-viewer` is added along the left and bottom edges. A thin frame, when enabled, is `max(2, round(boardPixels × 0.003))` px.
 
-All four presets are well within the 16,384 px Safari canvas limit.
+All four presets are well within the 16,384 px Safari canvas limit and the 8,192 px limit applied to high-density phone screens.
 
 ---
 
@@ -91,9 +92,9 @@ User triggers export
   → validateExportConfig()        # checks FEN, colours, piece images, board size
   → resetExportState()            # clears cancel/pause flags
   → createRasterBlob()            # main-thread HTMLCanvasElement via createUltraQualityCanvas()
+  → canvas.width = 0              # mandatory Safari GPU memory release
   → changeDPI()                   # injects DPI metadata into the blob
-  → triggerDownload()             # <a download> click
-  → canvas.width = 0             # mandatory Safari GPU memory release
+  → saveBlob() / zipFiles() / writeFolder()   # separate files, ZIP or folder
 ```
 
 **Canvas path**: `createRasterBlob` draws to a main-thread `HTMLCanvasElement` via `createUltraQualityCanvas()`. An earlier Web Worker path (`svgRasterWorker.ts`, `OffscreenCanvas` + `createImageBitmap`) was removed in October 2026: workers cannot decode SVG blobs with embedded `data:image/png` pieces, so every worker export failed and fell back to the canvas anyway.
@@ -105,9 +106,8 @@ User triggers SVG export
   → generateBoardSVG()            # builds SVG string
       └─ fetchPieceSvgText()          # local or data-URL SVG source, cached by URL
       └─ buildPieceVector()           # validates viewBox and retains vector paths
-  → Blob → URL.createObjectURL()
-  → <a download> click
-  → URL.revokeObjectURL()
+  → Blob
+  → saveBlob() / zipFiles() / writeFolder()   # same packaging as raster files
 ```
 
 ---
@@ -118,13 +118,13 @@ User triggers SVG export
 
 ```ts
 boardPixels = round((boardSizeCm / 2.54) * 300 * exportQuality);
-borderSize = showCoords ? clamp(boardPixels * 0.05, 18, 800) : 0;
+borderSize = showCoords ? getCoordinateParams(boardPixels).borderSize : 0;
 canvasWidth = borderSize + boardPixels;
 canvasHeight = boardPixels + borderSize;
 effectiveDPI = 300 * exportQuality * scaleFactor;
 ```
 
-If the computed canvas exceeds `getMaxCanvasSize()` (16,384 on Safari, 32,767 on Chrome), a `scaleFactor < 1` is applied and a warning is logged. At the current 4× maximum preset with an 8 cm board, the canvas is 3,780 px — well within both limits.
+If the computed canvas exceeds `getMaxCanvasSize()`, a `scaleFactor < 1` is applied and a warning is logged. At the current 4× maximum preset with an 8 cm board, the board is 3,780 px — well within every limit.
 
 ---
 
@@ -170,8 +170,8 @@ requests for the same piece share one promise.
 `AdvancedFENInputPage` iterates up to 10 FEN strings through the single-export pipeline:
 
 1. Each position is exported in every selected format (PNG, JPEG, SVG)
-2. `useAdvancedFEN.ts` packs the files into a ZIP with fflate
-3. The ZIP is downloaded via a single `<a download>` trigger
+2. `useAdvancedFEN.ts` packs the files with `zipFiles()` (fflate); PNG and JPEG are stored without recompression, SVG is deflated
+3. The ZIP is downloaded via `saveBlob()` as `chess_batch_export.zip`; a file that fails is left out and named in a message
 
 The batch preview can also hand every valid position to LaTeX Studio.
 
@@ -181,14 +181,13 @@ Progress is reported per-file and globally across the batch.
 
 ## Browser Limits
 
-| Browser | Max canvas dimension | Notes                                          |
-| ------- | -------------------- | ---------------------------------------------- |
-| Chrome  | 32,767 px            | Mobile Chrome may be lower                     |
-| Safari  | 16,384 px            | GPU memory release requires `canvas.width = 0` |
-| Firefox | 32,767 px            | —                                              |
-| Edge    | 32,767 px            | —                                              |
+| Browser                               | Max canvas dimension | Notes                                          |
+| ------------------------------------- | -------------------- | ---------------------------------------------- |
+| Safari (desktop and iOS)              | 16,384 px            | GPU memory release requires `canvas.width = 0` |
+| Other browsers on high-density phones | 8,192 px             | Viewport ≤ 768 px and `devicePixelRatio` ≥ 2   |
+| Chrome, Edge, Firefox (otherwise)     | 32,767 px            | —                                              |
 
-`getMaxCanvasSize()` detects Safari via user-agent and returns the appropriate cap. The 4× preset at 8 cm produces a 3,780 px canvas — comfortably below all limits.
+`getMaxCanvasSize()` detects Safari via the user agent and phones by viewport width and pixel ratio, and caches the result. If detection throws, it falls back to 16,384 px. The 4× preset at 8 cm produces a 3,780 px board — comfortably below all limits.
 
 ---
 
@@ -204,9 +203,12 @@ Progress is reported per-file and globally across the batch.
 | `svgExporter.ts`                            | `generateBoardSVG`, `downloadSVG`                                                      |
 | `pieceUtils.ts`, `pieceSvg.ts`              | Piece-image loading, SVG source cache and vector extraction                            |
 | `saveBlob.ts`                               | File download via `<a download>`                                                       |
+| `zipFiles.ts`                               | ZIP packing with fflate                                                                |
+| `saveToFolder.ts`                           | `chooseFolderLocation`, `writeFolder` — File System Access API folder export           |
+| `exportJobs.ts`                             | Runs one job per format, collects failures, default file and folder names              |
 | `pages/AdvancedFENInputPage/useAdvancedFEN` | Batch export and ZIP packing (fflate)                                                  |
 | `@chessviewer-org/chess-viewer` `changeDPI` | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                |
 
 ---
 
-_Last updated: October 2026_
+_Last updated: November 2026_

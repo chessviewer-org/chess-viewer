@@ -1,0 +1,164 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: space(4);
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  @include size(space(14));
+  border-radius: 9999px;
+  background-color: mix-alpha(color(accent), 10%);
+  @include text(lg);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: color(accent);
+}
+
+.avatarIcon {
+  @include size(space(7));
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+}
+
+.editorRow {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+
+  @include viewport-up($bp-sm) {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.nameInput {
+  width: 100%;
+  padding-inline: space(3);
+  padding-block: space(2);
+  border: 1px solid color(border);
+  border-radius: 2px;
+  outline-style: none;
+  background-color: color(surface);
+  @include text(sm);
+  color: color(text-primary);
+  @include transition($duration: 200ms);
+
+  &::placeholder {
+    color: color(text-muted);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.editorActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: space(2);
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(1.5);
+  padding-inline: space(3);
+  padding-block: space(2);
+  border-radius: 2px;
+  @include accent-fill;
+  @include text(sm);
+  font-weight: 600;
+  @include disabled-dim;
+}
+
+.cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: space(3);
+  padding-block: space(2);
+  border-radius: 2px;
+  @include neutral-fill(color(text-secondary));
+
+  @include hover-capable {
+    &:hover {
+      color: color(text-primary);
+    }
+  }
+
+  @include focus-ring;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.buttonIcon {
+  @include size(space(4));
+}
+
+.saveError {
+  @include text(xs);
+  color: color(error);
+}
+
+.name {
+  @include truncate;
+  @include text(base);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.email {
+  @include truncate;
+  @include text(sm);
+  color: color(text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: space(2);
+  padding-block: space(0.5);
+  border: 1px solid color(border);
+  border-radius: 2px;
+  background-color: color(surface);
+  @include text(xs);
+  font-weight: 500;
+  color: color(text-muted);
+}
+
+.editButton {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: space(2);
+  border-radius: 2px;
+  color: color(text-muted);
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+      color: color(text-primary);
+    }
+  }
+
+  @include focus-ring;
+}

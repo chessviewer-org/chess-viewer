@@ -1,4 +1,4 @@
-import { forwardRef, memo, SVGProps, createElement } from 'react';
+import { createElement, forwardRef, memo, SVGProps } from 'react';
 
 // Types
 export type LucideIcon = React.FC<React.SVGProps<SVGSVGElement>>;

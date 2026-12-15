@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import {
+  EXPORT_BOARD_SIZE_MAX_CM as BOARD_SIZE_MAX,
+  EXPORT_BOARD_SIZE_MIN_CM as BOARD_SIZE_MIN
+} from '@/pages/ExportPage/utils/exportConfig';
+import {
   DEFAULT_EXPORT_FILE_NAME,
   DEFAULT_EXPORT_FOLDER_NAME
 } from '@/shared/utils/exportJobs';
@@ -17,8 +21,6 @@ export type NameField = 'file' | 'folder';
 
 // Constants
 const FORMAT_ORDER: ExportFormat[] = ['jpeg', 'png', 'svg'];
-const BOARD_SIZE_MIN = 4;
-const BOARD_SIZE_MAX = 8;
 
 // Helpers
 function clampBoardSize(value: number): number {
@@ -51,9 +53,13 @@ export function useExportWizard() {
     'png'
   ]);
   const [resolution, setResolutionValue] = useState<ExportResolution>(2);
-  const [boardSizePreset, selectBoardSizePreset] = useState<BoardSizePreset>(8);
-  const [customBoardSizeInput, setCustomBoardSizeInput] = useState('8');
-  const [customBoardSizeValue, setCustomBoardSizeValue] = useState(8);
+  const [boardSizePreset, selectBoardSizePreset] =
+    useState<BoardSizePreset>(BOARD_SIZE_MAX);
+  const [customBoardSizeInput, setCustomBoardSizeInput] = useState(
+    String(BOARD_SIZE_MAX)
+  );
+  const [customBoardSizeValue, setCustomBoardSizeValue] =
+    useState(BOARD_SIZE_MAX);
   const [fileNamesInput, setFileNamesInput] = useState('');
   const [fileNameError, setFileNameError] = useState<string | null>(null);
   const [folderEnabled, setFolderEnabled] = useState(false);

@@ -1,0 +1,81 @@
+@use '@/styles/abstracts' as *;
+
+@layer components {
+  .focus-ring {
+    @include focus-ring($offset: 2px);
+  }
+
+  .card {
+    padding: space(4);
+    border: 1px solid color(border);
+    border-radius: radius(xl);
+    background-color: color(surface);
+  }
+
+  .card-elevated {
+    padding: space(5);
+    border: 1px solid color(border);
+    border-radius: radius(2xl);
+    background-color: color(surface-elevated);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: space(2);
+    margin-bottom: space(1);
+    @include text(sm);
+    font-weight: 700;
+    color: color(text-primary);
+  }
+
+  .icon-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: space(12);
+    height: space(12);
+    border-radius: 2px;
+    background-color: mix-alpha(color(accent), 10%);
+    color: color(accent);
+  }
+
+  .input-field {
+    @include transition($duration: 200ms);
+    width: 100%;
+    padding-block: space(2.5);
+    padding-inline: space(3);
+    border: 1px solid color(border);
+    border-radius: radius(lg);
+    outline-style: none;
+    background-color: color(surface);
+    @include text(sm);
+    color: color(text-primary);
+
+    &::placeholder {
+      color: color(text-muted);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: space(1.5);
+    @include text(xs);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: color(text-secondary);
+  }
+
+  .section-eyebrow {
+    font-size: max(10px, 0.5714rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color(text-muted);
+  }
+}

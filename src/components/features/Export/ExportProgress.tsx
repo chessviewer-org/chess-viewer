@@ -1,18 +1,19 @@
 import { memo, useEffect, useState } from 'react';
 
 import { FileImage, Pause, Play, XCircle } from '@/assets/icons';
-
+import uiStyles from '@/shared/styles/ui.module.scss';
+import { ModalShell } from '@/shared/ui/Modal/ModalShell';
 import {
   type ExportConfig,
   type ExportInfo
 } from '@/shared/utils/canvasExporter';
+import { getExportInfo } from '@/shared/utils/exportState';
 import {
   type FileSizeEstimates,
   formatFileSize
 } from '@/shared/utils/imageOptimizer';
-import { getExportInfo } from '@/shared/utils/exportState';
-import { ModalShell } from '@/shared/ui/Modal/ModalShell';
-import uiStyles from '@/shared/styles/ui.module.scss';
+
+import styles from './styles/export-progress.module.scss';
 
 interface ExportProgressProps {
   isExporting: boolean;
@@ -87,22 +88,22 @@ export const ExportProgress = memo(function ExportProgress({
       onClose={onClose || (() => {})}
       title={`Exporting ${String(format).toUpperCase()}`}
       icon={FileImage}
-      iconColor="text-text-secondary"
-      maxWidth="max-w-md"
+      iconTone="muted"
+      size="md"
       showCloseButton={!!onClose}
       disableBackdropClick={true}
     >
-      <div className="space-y-5">
-        <p className="text-sm text-text-secondary">
+      <div className={styles['body']}>
+        <p className={styles['status']}>
           {isPaused ? 'Paused' : statusText || 'Creating image...'}
         </p>
 
         {exportInfo && (
-          <div className="text-xs text-text-muted bg-surface-elevated border border-border rounded-lg px-3 py-2 space-y-1">
+          <div className={styles['details']}>
             <div>Resolution: {exportInfo.displaySize}</div>
             <div>{fileSizeText}</div>
             {exportInfo.isLargeExport && (
-              <div className="text-warning mt-1">
+              <div className={styles['warning']}>
                 Large export (RAM: {exportInfo.memoryEstimateMB} MB). May take
                 longer.
               </div>
@@ -110,38 +111,38 @@ export const ExportProgress = memo(function ExportProgress({
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className={styles['progress']}>
           <div
-            className="relative h-2 bg-surface-elevated rounded-full overflow-hidden"
+            className={styles['track']}
             role="progressbar"
             aria-valuenow={displayProgress}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
-              className="absolute inset-y-0 left-0 bg-accent rounded-full transition-all duration-150 ease-linear overflow-hidden"
+              className={styles['bar']}
               style={{
                 width: `${displayProgress}%`
               }}
             ></div>
           </div>
-          <p className="text-center text-sm font-semibold text-text-primary">
+          <p className={styles['percent']}>
             {Math.round(displayProgress)}% complete
           </p>
         </div>
 
-        <div className="flex gap-3">
+        <div className={styles['actions']}>
           {onPause && onResume && (
             <button
               type="button"
               onClick={isPaused ? onResume : onPause}
-              className={`${uiStyles['btnSecondary']} flex-1 flex items-center justify-center gap-2`}
+              className={`${uiStyles['btnSecondary']} ${styles['actionButton']}`}
               aria-label={isPaused ? 'Resume export' : 'Pause export'}
             >
               {isPaused ? (
                 <>
                   <Play
-                    className="w-4 h-4"
+                    className={styles['icon']}
                     strokeWidth={2.5}
                     fill="currentColor"
                     aria-hidden="true"
@@ -151,7 +152,7 @@ export const ExportProgress = memo(function ExportProgress({
               ) : (
                 <>
                   <Pause
-                    className="w-4 h-4"
+                    className={styles['icon']}
                     strokeWidth={2.5}
                     aria-hidden="true"
                   />
@@ -165,11 +166,11 @@ export const ExportProgress = memo(function ExportProgress({
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-error/10 hover:bg-error/20 border border-error/30 rounded-lg transition-colors text-error font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={styles['cancelButton']}
               aria-label="Cancel export"
             >
               <XCircle
-                className="w-4 h-4"
+                className={styles['icon']}
                 strokeWidth={2.5}
                 aria-hidden="true"
               />

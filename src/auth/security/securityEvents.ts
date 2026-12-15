@@ -1,5 +1,5 @@
+import { supabase } from '@/auth/core/Supabase';
 import { logger } from '@/shared/utils/logger';
-import { supabase } from '../core/Supabase';
 
 // Types
 export interface SecurityEvent {

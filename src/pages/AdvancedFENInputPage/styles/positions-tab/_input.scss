@@ -1,0 +1,90 @@
+@use '@/styles/abstracts' as *;
+
+.input {
+  @include transition;
+  display: block;
+  width: 100%;
+  padding-block: space(2.5);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  font-family: var(--font-data);
+  font-size: font-size(xs);
+  line-height: 1.625;
+  word-break: break-all;
+  color: color(text-primary);
+  resize: none;
+  field-sizing: content;
+  flex: 1;
+  max-height: 20rem;
+  overflow-y: auto;
+
+  &::placeholder {
+    color: alpha(text-muted, 50%);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: space(1.5);
+  @include text(xs);
+}
+
+.errorMessage {
+  color: color(error);
+}
+
+.warningMessage {
+  color: color(warning);
+}
+
+.messageIcon {
+  flex-shrink: 0;
+  width: space(3);
+  height: space(3);
+}
+
+$card-states: (
+  error: error,
+  duplicate: warning
+);
+
+.card:not([data-state]) {
+  @include hover {
+    border-color: alpha(text-muted, 0.5);
+  }
+}
+
+.card[data-state='duplicate'] {
+  border-color: alpha(warning, 0.5);
+}
+
+@each $state, $tone in $card-states {
+  .input[data-state='#{$state}'] {
+    border-color: alpha($tone, 0.6);
+
+    &:focus {
+      border-color: color($tone);
+      box-shadow: 0 0 0 1px alpha($tone, 0.3);
+    }
+  }
+}
+
+.favorite[aria-pressed='true'] {
+  @include hover {
+    background-color: alpha(accent, 0.25);
+  }
+}
+
+.favorite:not([aria-pressed='true']) {
+  @include hover {
+    background-color: alpha(accent, 0.1);
+    color: color(accent);
+  }
+}

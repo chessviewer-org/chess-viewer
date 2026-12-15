@@ -1,0 +1,83 @@
+@use '@/styles/abstracts' as *;
+
+.optionIcon {
+  width: space(3.5);
+  height: space(3.5);
+  color: color(text-muted);
+}
+
+.optionIconFresh {
+  width: space(3.5);
+  height: space(3.5);
+  color: color(success);
+}
+
+.optionIconAging {
+  width: space(3.5);
+  height: space(3.5);
+  color: color(warning);
+}
+
+.optionIconStale {
+  width: space(3.5);
+  height: space(3.5);
+  color: color(error);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+  margin-bottom: space(4);
+
+  @include viewport-up($bp-sm) {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+}
+
+.selects {
+  display: grid;
+  order: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space(2);
+
+  @include viewport-up($bp-sm) {
+    display: contents;
+    order: 2;
+  }
+}
+
+.selectWide {
+  @include viewport-up($bp-sm) {
+    width: space(48);
+  }
+}
+
+.selectNarrow {
+  @include viewport-up($bp-sm) {
+    width: space(40);
+  }
+}
+
+.search {
+  position: relative;
+  order: 2;
+
+  @include viewport-up($bp-sm) {
+    order: 1;
+    flex: 1 1 0%;
+    min-width: space(64);
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  top: fraction(1, 2);
+  left: space(3);
+  width: space(3.5);
+  height: space(3.5);
+  color: color(text-muted);
+  translate: 0 fraction(-1, 2);
+  pointer-events: none;
+}

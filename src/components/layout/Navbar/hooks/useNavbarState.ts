@@ -1,7 +1,8 @@
+import { useCallback, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { useAuth } from '@/auth/core/useAuth';
+import { useAuth } from '@/auth/core/hooks/useAuth';
+import { useValueChange } from '@/shared/hooks/useValueChange';
 
 export function useNavbarState() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -9,7 +10,7 @@ export function useNavbarState() {
   const accountRef = useRef<HTMLDivElement>(null);
   const [location, navigate] = useLocation();
 
-  useLayoutEffect(() => setIsAccountOpen(false), [location]);
+  useValueChange(location, () => setIsAccountOpen(false));
 
   const handleLogoClick = useCallback(() => {
     setIsAccountOpen(false);

@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
-import { ModalShell } from '@/shared/ui/Modal/ModalShell';
+
+import styles from '@/components/interactions/Analysis/styles/analysis.module.scss';
 import type { PopeyeMove } from '@/engines/popeye/output';
-import styles from '../styles/analysis.module.scss';
+import { ModalShell } from '@/shared/ui/Modal/ModalShell';
 
 interface Props {
   moves: PopeyeMove[];
   onPick: (move: PopeyeMove) => void;
   onCancel: () => void;
 }
-export default function PopeyeMoveChoices({ moves, onPick, onCancel }: Props) {
+export function PopeyeMoveChoices({ moves, onPick, onCancel }: Props) {
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.isComposing) return;

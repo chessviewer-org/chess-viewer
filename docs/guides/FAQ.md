@@ -20,7 +20,7 @@ Yes. Open source (AGPL-3.0), free to use, free to self-host. No feature is paywa
 
 ### Do I need an account?
 
-No. FEN input, board editing, export, and history all work without signing in. Your data stays in your browser. An account only adds one thing: cloud sync so your history and settings follow you across devices.
+No. FEN input, board editing, analysis, export, and history all work without signing in. Your data stays in your browser. An account only adds one thing: cloud sync so your history and settings follow you across devices.
 
 ---
 
@@ -47,11 +47,11 @@ Most chess sites and databases can export FEN. ChessViewer reads it directly.
 
 ### Do I need all six fields?
 
-No. Only the piece placement field is required. ChessViewer accepts partial FEN strings.
+No. A placement-only FEN is enough for a diagram; the editor fills in `w - - 0 1`. When more fields are given, they are validated as a full FEN.
 
 ### What is the maximum FEN length?
 
-93 characters. Strings longer than this are rejected before parsing.
+93 characters for orthodox FEN. Strings longer than this are rejected before parsing. Fairy FEN may add up to three prefix characters per square, and Popeye problems may be up to 32,768 characters.
 
 ---
 
@@ -88,6 +88,10 @@ Yes. Pick 4, 6 or 8 cm, or type any size between 4 and 8 cm on the Export Settin
 
 Yes. The Advanced FEN Input page lets you enter up to 10 positions and export them all together. You download a single ZIP with every image inside.
 
+### Can I save the files into a folder?
+
+Yes. On the Export Settings tab, turn on **Folder Name**. Chrome and Edge ask where to create the folder; other browsers download the folder as a ZIP archive.
+
 ### Can I use the exported images commercially?
 
 ChessViewer and all its features are free to use. The position and annotations
@@ -101,7 +105,7 @@ publishing an export; use a set whose terms allow your intended use.
 
 ### The export seems stuck or slow.
 
-Higher quality presets take more time and memory. The progress bar shows what is happening — you can also pause and resume. If the browser struggles, try a lower preset or a smaller board size.
+Higher quality presets take more time and memory. The progress bar shows what is happening — you can also pause, resume or cancel. If the browser struggles, try a lower preset or a smaller board size. Safari limits a canvas to 16,384 px and high-density phone screens to 8,192 px; larger exports are scaled down to fit.
 
 ---
 
@@ -109,15 +113,15 @@ Higher quality presets take more time and memory. The progress bar shows what is
 
 ### What can I put on the fairy chess board?
 
-The six orthodox piece shapes in white, black and neutral, each in four rotations (0°, 90°, 180°, 270°), markers, and 163 named walks from the Popeye manual (Grasshopper, Nightrider, Amazon and so on). Open **Fairy chess** in the navigation bar.
+The six orthodox piece shapes in white, black and neutral, each in four rotations (0°, 90°, 180°, 270°), markers, and 162 named walks from the Popeye manual (Grasshopper, Nightrider, Amazon and so on). Open **Fairy chess** in the navigation bar.
 
 ### Does ChessViewer check that a fairy problem is sound?
 
-No. It is a diagram editor, not a solver. Stipulations and conditions are printed with the diagram, but ChessViewer does not play them out.
+Yes, within the search limits you set. Fairy Chess Studio solves the problem with Popeye 4.103 in your browser, under its stipulation, conditions and options. A stopped or time-limited search is marked incomplete.
 
 ### Can I import a Popeye file?
 
-Yes. The Popeye problem card under the board imports `.inp`, `.txt` and `.fen` files and saves `.inp`. One 8×8 problem is imported at a time.
+Yes. **Import** in the Fairy Chess Studio header reads `.inp`, `.txt` and `.fen` files, and **Save .inp** writes one. One Popeye problem — in English, German or French — or a FEN opens on the board. German and French problems keep their language: **Save .inp** writes them back in German or French. A file with several problems opens as a collection with a list and previous/next buttons. Problems with total invisible pieces cannot be shown as a diagram and are marked as such.
 
 ### Why are the database search buttons disabled for fairy positions?
 
@@ -145,7 +149,7 @@ Up to 100. The project is saved in your browser and can be saved to or opened fr
 
 ### Where is my data stored?
 
-FEN history, favourites, and settings are stored in your browser's localStorage. Nothing leaves your device unless you sign in and enable sync.
+Settings, favourites and the current boards are stored in your browser's localStorage; FEN history and saved engine results are stored in IndexedDB. Nothing leaves your device unless you sign in, or press a database search button (which sends the position's FEN).
 
 ### Do you track me?
 
@@ -161,7 +165,7 @@ Without cloud sync enabled, your history and settings will be lost. Export a bac
 
 ### Can I delete my account?
 
-Yes. Email contact@chessvision.org and your account and all associated data will be removed.
+Yes. Open **Settings → Account** and choose **Delete Account** to erase your account and its cloud data yourself, or email contact@chessvision.org to have it done for you. Local data in your browser is not affected; clear it under **Settings → Data Management**.
 
 ---
 
@@ -181,4 +185,4 @@ Clipboard access requires the page to be served over HTTPS and the browser to gr
 
 ### Export downloads a file with a `.jpg` extension but I chose PNG.
 
-If you selected multiple formats (JPEG + PNG), the download might start with the JPEG. Check the download folder — all selected formats are downloaded in sequence.
+If you selected multiple formats (JPEG + PNG), the download might start with the JPEG. Check the download folder — all selected formats are downloaded in sequence, or packed together when you choose ZIP or a folder.

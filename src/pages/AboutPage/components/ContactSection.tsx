@@ -1,10 +1,4 @@
 import { Bug, Mail, MessageSquare, ShieldAlert } from '@/assets/icons';
-
-import {
-  CONTACT_EMAIL,
-  REPO_DISCUSSIONS_URL,
-  REPO_ISSUES_URL
-} from '../utils/aboutConstants';
 import {
   ExternalLinkButton,
   InfoCard,
@@ -12,11 +6,17 @@ import {
   MailButton,
   SectionHeading
 } from '@/components/layout/Sidebar/SectionParts';
+import styles from '@/pages/AboutPage/styles/about.module.scss';
+import { REPO_DISCUSSIONS_URL } from '@/pages/AboutPage/utils/aboutConstants';
+import {
+  CONTACT_EMAIL,
+  REPO_ISSUES_URL
+} from '@/shared/constants/projectLinks';
 
-export default function ContactSection() {
+export function ContactSection() {
   return (
-    <div className="space-y-8 stagger-children">
-      <div className="space-y-3">
+    <div className={styles.section}>
+      <div className={styles.intro}>
         <SectionHeading icon={Mail} title="Contact" />
         <Lead>
           When you want to tell us something about the project, picking the
@@ -38,7 +38,7 @@ export default function ContactSection() {
           href={REPO_ISSUES_URL}
           icon={Bug}
           variant="primary"
-          className="mt-1"
+          className={styles.cta}
         >
           Open a GitHub issue
         </ExternalLinkButton>
@@ -55,7 +55,7 @@ export default function ContactSection() {
         <ExternalLinkButton
           href={REPO_DISCUSSIONS_URL}
           icon={MessageSquare}
-          className="mt-1"
+          className={styles.cta}
         >
           Start a discussion
         </ExternalLinkButton>
@@ -67,7 +67,7 @@ export default function ContactSection() {
           or anything personal you would rather not post publicly — you can
           email us directly. We try to read and reply as quickly as we can.
         </p>
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className={styles.actions}>
           <MailButton email={CONTACT_EMAIL} icon={Mail}>
             {CONTACT_EMAIL}
           </MailButton>
@@ -82,7 +82,7 @@ export default function ContactSection() {
           to our email — we take these very seriously and will act on them as
           fast as possible.
         </p>
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className={styles.actions}>
           <MailButton
             email={CONTACT_EMAIL}
             subject="Security report"

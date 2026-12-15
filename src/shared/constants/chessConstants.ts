@@ -1,11 +1,9 @@
-import { AdvancedFenConfig } from '@app-types';
+import { AdvancedFenConfig } from '@/shared/types';
 
 export const BOARD_COLOR_KEYS = {
   LIGHT: 'chess-light-square',
   DARK: 'chess-dark-square'
 } as const;
-
-export const PERSIST_DEBOUNCE_MS = 350;
 
 export const PIECE_SORT_OPTIONS = [
   { value: 'popular' as const, label: 'Most popular' },

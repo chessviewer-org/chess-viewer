@@ -1,25 +1,25 @@
 import { memo, useCallback } from 'react';
 
-import {
-  CircleCheck,
-  Clock,
-  Download,
-  Edit,
-  Filter,
-  Hourglass,
-  MousePointer,
-  Search
-} from '@/assets/icons';
-
+import { Search } from '@/assets/icons';
+import styles from '@/components/features/History/styles/history-filters.module.scss';
+import uiStyles from '@/shared/styles/ui.module.scss';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { DatePicker } from '@/shared/ui/DatePicker';
-import uiStyles from '@/shared/styles/ui.module.scss';
 
-// Types
+import {
+  KIND_OPTIONS,
+  SORT_OPTIONS,
+  SOURCE_OPTIONS,
+  STATUS_OPTIONS
+} from './filterOptions';
+
 export interface HistoryFilterState {
   fenSearch?: string | undefined;
   status?: string | undefined;
   source?: string | undefined;
+  kind?: string | undefined;
+  tag?: string | undefined;
+  sort?: string | undefined;
   favoritesOnly?: boolean | undefined;
   dateFrom?: number | undefined;
   dateTo?: number | undefined;
@@ -29,113 +29,87 @@ interface HistoryFiltersProps {
   filters: HistoryFilterState;
   onFiltersChange: (filters: HistoryFilterState) => void;
   showStatus?: boolean;
+  tags?: string[];
 }
+
+const NO_TAGS: string[] = [];
 
 export const HistoryFilters = memo(function HistoryFilters({
   filters,
   onFiltersChange,
-  showStatus = true
+  showStatus = true,
+  tags = NO_TAGS
 }: HistoryFiltersProps) {
-  const handleFenSearch = useCallback(
-    (value: string) => {
-      onFiltersChange({
-        ...filters,
-        fenSearch: value || undefined
-      });
-    },
+  const patch = useCallback(
+    (changes: Partial<HistoryFilterState>) =>
+      onFiltersChange({ ...filters, ...changes }),
     [filters, onFiltersChange]
   );
+  const orUndefined = (value: string) => value || undefined;
 
-  const handleStatusChange = useCallback(
-    (value: string) => {
-      onFiltersChange({
-        ...filters,
-        status: value || undefined
-      });
-    },
-    [filters, onFiltersChange]
-  );
-
-  const handleSourceChange = useCallback(
-    (value: string) => {
-      onFiltersChange({
-        ...filters,
-        source: value || undefined
-      });
-    },
-    [filters, onFiltersChange]
-  );
-
-  const statusOptions = [
-    {
-      value: '',
-      label: 'All Status',
-      icon: <Filter className="w-3.5 h-3.5 text-text-muted" />
-    },
-    {
-      value: 'green',
-      label: 'Fresh (< 7 days)',
-      icon: <CircleCheck className="w-3.5 h-3.5 text-success" />
-    },
-    {
-      value: 'yellow',
-      label: 'Aging (< 30 days)',
-      icon: <Clock className="w-3.5 h-3.5 text-warning" />
-    },
-    {
-      value: 'red',
-      label: 'Stale (< 90 days)',
-      icon: <Hourglass className="w-3.5 h-3.5 text-error" />
-    }
-  ];
-
-  const sourceOptions = [
-    {
-      value: '',
-      label: 'All Sources',
-      icon: <Filter className="w-3.5 h-3.5 text-text-muted" />
-    },
-    {
-      value: 'manual',
-      label: 'Manual Input',
-      icon: <Edit className="w-3.5 h-3.5 text-text-muted" />
-    },
-    {
-      value: 'export',
-      label: 'Export',
-      icon: <Download className="w-3.5 h-3.5 text-text-muted" />
-    },
-    {
-      value: 'drag',
-      label: 'Drag & Drop',
-      icon: <MousePointer className="w-3.5 h-3.5 text-text-muted" />
-    }
+  const tagOptions = [
+    { value: '', label: 'All Tags' },
+    ...tags.map((tag) => ({ value: tag, label: tag }))
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 mb-4">
-      <div className="grid grid-cols-2 gap-2 order-1 sm:order-2 sm:contents">
+    <div className={styles['filters']}>
+      <div className={styles['selects']}>
         {showStatus && (
+          <div className={styles['selectWide']}>
+            <CustomSelect
+              value={filters.status ?? ''}
+              onChange={(value) => patch({ status: orUndefined(value) })}
+              options={STATUS_OPTIONS}
+              placeholder="Status"
+              label=""
+            />
+          </div>
+        )}
+
+        <div className={styles['selectNarrow']}>
           <CustomSelect
-            value={filters.status ?? ''}
-            onChange={handleStatusChange}
-            options={statusOptions}
-            placeholder="Status"
+            value={filters.kind ?? ''}
+            onChange={(value) => patch({ kind: orUndefined(value) })}
+            options={KIND_OPTIONS}
+            placeholder="Type"
             label=""
           />
-        )}
+        </div>
+
+        <div className={styles['selectNarrow']}>
+          <CustomSelect
+            value={filters.tag ?? ''}
+            onChange={(value) => patch({ tag: orUndefined(value) })}
+            options={tagOptions}
+            placeholder="Tag"
+            label=""
+          />
+        </div>
+
+        <div className={styles['selectWide']}>
+          <CustomSelect
+            value={filters.sort ?? 'recent'}
+            onChange={(value) =>
+              patch({ sort: value === 'recent' ? undefined : value })
+            }
+            options={SORT_OPTIONS}
+            placeholder="Sort"
+            label=""
+          />
+        </div>
 
         <CustomSelect
           value={filters.source ?? ''}
-          onChange={handleSourceChange}
-          options={sourceOptions}
+          onChange={(value) => patch({ source: orUndefined(value) })}
+          options={SOURCE_OPTIONS}
           placeholder="Source"
           label=""
         />
 
         <DatePicker
           value={filters.dateFrom}
-          onChange={(value) => onFiltersChange({ ...filters, dateFrom: value })}
+          onChange={(dateFrom) => patch({ dateFrom })}
           placeholder="From"
           label=""
           align="right"
@@ -143,23 +117,21 @@ export const HistoryFilters = memo(function HistoryFilters({
 
         <DatePicker
           value={filters.dateTo}
-          onChange={(value) => onFiltersChange({ ...filters, dateTo: value })}
+          onChange={(dateTo) => patch({ dateTo })}
           placeholder="To"
           label=""
           align="right"
         />
       </div>
 
-      <div className="relative order-2 sm:order-1 sm:flex-1 sm:min-w-48">
-        <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted pointer-events-none"
-          aria-hidden="true"
-        />
+      <div className={styles['search']}>
+        <Search className={styles['searchIcon']} aria-hidden="true" />
         <input
           type="text"
-          placeholder="Search FEN..."
+          aria-label="Search history"
+          placeholder="Search FEN, title, notes, tags..."
           value={filters.fenSearch ?? ''}
-          onChange={(e) => handleFenSearch(e.target.value)}
+          onChange={(e) => patch({ fenSearch: orUndefined(e.target.value) })}
           className={uiStyles['inputSearch']}
         />
       </div>

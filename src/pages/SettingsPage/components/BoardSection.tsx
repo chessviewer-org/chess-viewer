@@ -1,69 +1,28 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo } from 'react';
 
 import { LayoutGrid } from '@/assets/icons';
-
 import { MiniPreview } from '@/components/board';
 import {
   BoardThemePicker,
   PieceGridShared as PieceGrid
 } from '@/components/features/ColorPicker';
-import { useBoardPieceSet, usePieceSort } from '@/shared/hooks/usePiece';
-import {
-  useDebouncedCommit,
-  useLocalStorage
-} from '@/shared/hooks/useLocalStorage';
+import styles from '@/pages/SettingsPage/styles/board-section.module.scss';
+import { PIECE_SORT_OPTIONS, STARTING_FEN } from '@/shared/constants';
+import { useBoardAppearance } from '@/shared/contexts/BoardAppearanceContext';
+import { usePieceSort } from '@/shared/hooks/usePiece';
 import { usePieceImages } from '@/shared/hooks/usePieceImages';
-import {
-  BOARD_COLOR_KEYS,
-  DEFAULT_DARK_SQUARE,
-  DEFAULT_LIGHT_SQUARE,
-  PERSIST_DEBOUNCE_MS,
-  PIECE_SORT_OPTIONS,
-  STARTING_FEN
-} from '@constants';
-
-import { sanitizeHexColor } from '@chessviewer-org/chess-viewer';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
-import { SettingsBlock, SettingsHeading } from './parts';
 
-const BoardSection = memo(function BoardSection() {
-  const [storedLight, setStoredLight] = useLocalStorage<string>(
-    BOARD_COLOR_KEYS.LIGHT,
-    DEFAULT_LIGHT_SQUARE
-  );
-  const [storedDark, setStoredDark] = useLocalStorage<string>(
-    BOARD_COLOR_KEYS.DARK,
-    DEFAULT_DARK_SQUARE
-  );
+import { SettingsBlock, SettingsHeading } from './SettingsParts';
 
-  const [lightSquare, setLightSquare] = useState(storedLight);
-  const [darkSquare, setDarkSquare] = useState(storedDark);
-
-  useEffect(() => setLightSquare(storedLight), [storedLight]);
-  useEffect(() => setDarkSquare(storedDark), [storedDark]);
-
-  const debouncedCommit = useDebouncedCommit(PERSIST_DEBOUNCE_MS);
-
-  const [pieceStyle, setPieceStyle] = useBoardPieceSet();
+export const BoardSection = memo(function BoardSection() {
+  const { lightSquare, darkSquare, pieceStyle, applyTheme, setPieceStyle } =
+    useBoardAppearance();
   const { pieceImages, isLoading } = usePieceImages(pieceStyle);
   const { pieceSort, setPieceSort, sortedPieceSets } = usePieceSort();
 
-  const applyPreset = useCallback(
-    (light: string, dark: string) => {
-      const safeLight = sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE);
-      const safeDark = sanitizeHexColor(dark, DEFAULT_DARK_SQUARE);
-      setLightSquare(safeLight);
-      setDarkSquare(safeDark);
-      debouncedCommit(() => {
-        setStoredLight(safeLight);
-        setStoredDark(safeDark);
-      });
-    },
-    [debouncedCommit, setStoredLight, setStoredDark]
-  );
-
   return (
-    <div className="space-y-6 stagger-children">
+    <div className={styles['section']}>
       <SettingsHeading
         icon={LayoutGrid}
         title="Board Style"
@@ -71,23 +30,22 @@ const BoardSection = memo(function BoardSection() {
       />
 
       <SettingsBlock title="Square colours">
-        <div className="flex flex-col gap-5 md:flex-row md:items-stretch md:gap-6">
-          <div className="mx-auto w-full max-w-[24rem] shrink-0 overflow-hidden md:mx-0 md:w-80 lg:w-96">
+        <div className={styles['colours']}>
+          <div className={styles['preview']}>
             <MiniPreview
               fen={STARTING_FEN}
               lightSquare={lightSquare}
               darkSquare={darkSquare}
               pieceImages={pieceImages}
               piecesLoading={isLoading}
-              size={384}
             />
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className={styles['picker']}>
             <BoardThemePicker
               lightSquare={lightSquare}
               darkSquare={darkSquare}
-              onApply={applyPreset}
+              onApply={applyTheme}
             />
           </div>
         </div>
@@ -96,11 +54,12 @@ const BoardSection = memo(function BoardSection() {
       <SettingsBlock
         title="Piece set"
         action={
-          <div className="w-44">
+          <div className={styles['sort']}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}
               options={PIECE_SORT_OPTIONS}
+              ariaLabel="Sort piece sets"
             />
           </div>
         }
@@ -117,4 +76,3 @@ const BoardSection = memo(function BoardSection() {
 });
 
 BoardSection.displayName = 'BoardSection';
-export default BoardSection;

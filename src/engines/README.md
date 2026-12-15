@@ -2,21 +2,22 @@
 
 Each directory owns one concern; nothing is shared by copy.
 
-| Path         | Concern                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `core/`      | Engine-agnostic types (`types.ts`) and search limits (`limits.ts`)                                                    |
-| `rules/`     | Chess rules: `pieces.ts` move tables, `moves.ts` generation, `legality.ts` position checks, `position.ts` editor glue |
-| `popeye/`    | Fairy solver: input language, worker client, output parser, settings                                                  |
-| `stockfish/` | Orthodox analysis: UCI client, output parser, models and settings                                                     |
+| Path           | Concern                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation.ts` | Piece motion types and direct editor placement animation                                                                                                             |
+| `core/`        | Engine-agnostic types (`types.ts`), search limits (`limits.ts`), device defaults (`device.ts`), board arrows (`arrows.ts`) and saved-state validation (`restore.ts`) |
+| `rules/`       | Chess rules: `pieces.ts` move tables, `moves.ts` generation, `legality.ts` position checks, `position.ts` editor glue, `animation.ts` orthodox move playback         |
+| `popeye/`      | Fairy solver: input language, worker client, legal-move queries, output parser and settings                                                                          |
+| `stockfish/`   | Orthodox analysis: UCI client, output parser, models and settings                                                                                                    |
 
 Related locations outside `src/engines/`:
 
-| Path                                          | Concern                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------- |
-| `src/components/interactions/Analysis`        | Panel UI shared by both engines (`components/`, `hooks/`, `styles/`)         |
-| `public/wasm/<engine>/`                       | Runtime binaries and workers only                                            |
-| `public/licenses/<engine>/`                   | Licenses, notices, manuals and source offers                                 |
-| `public/licenses/popeye/*build-inputs.tar.gz` | Published patches and build script; extract into a local `native/` workspace |
+| Path                                          | Concern                                                                                         |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/components/interactions/Analysis`        | Panel UI shared by both engines: move tree, sessions, previews and styles (see its `README.md`) |
+| `public/wasm/<engine>/`                       | Runtime binaries and workers only                                                               |
+| `public/licenses/<engine>/`                   | Licenses, notices, manuals and source offers                                                    |
+| `public/licenses/popeye/*build-inputs.tar.gz` | Published patches and build script; extract into a local `native/` workspace                    |
 
 ## Rules
 
@@ -43,5 +44,5 @@ Standard editor. Each loads only its own worker.
 
 Popeye's `S` means knight and `N` means nightrider. Only explicit conversion at the Popeye
 input boundary changes a FEN knight `N` to a Popeye knight `S`. Never pass a FEN suffix
-(`w - - 0 1`) as part of a Popeye `Forsyth` placement. `src/shared/utils/popeye.ts` owns
+(`w - - 0 1`) as part of a Popeye `Forsyth` placement. `src/shared/utils/popeye/` owns
 Popeye document import and export.

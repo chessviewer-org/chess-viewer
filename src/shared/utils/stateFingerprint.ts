@@ -1,10 +1,15 @@
 export const SNAPSHOT_KEY = 'cv_page_snapshot';
+export const ANALYSIS_RESUME_PREFIX = 'cv_analysis_resume:';
 
 function storageEntries(storage: Storage, prefix: string): string[] {
   const entries: string[] = [];
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index);
-    if (key !== null && key !== SNAPSHOT_KEY)
+    if (
+      key !== null &&
+      key !== SNAPSHOT_KEY &&
+      !key.startsWith(ANALYSIS_RESUME_PREFIX)
+    )
       entries.push(`${prefix}${key}\u0000${storage.getItem(key) ?? ''}`);
   }
   return entries;

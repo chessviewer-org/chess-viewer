@@ -1,0 +1,57 @@
+@use '@/styles/abstracts' as *;
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(2);
+  margin-bottom: space(4);
+}
+
+.summary {
+  margin-right: auto;
+  @include text(xs);
+  font-weight: 500;
+  color: color(text-muted);
+}
+
+.action {
+  @include transition;
+  display: inline-flex;
+  align-items: center;
+  gap: space(1.5);
+  padding-block: space(1.5);
+  padding-inline: space(3);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  @include viewport-down($bp-sm) {
+    min-height: 2.25rem;
+    font-size: 0.8rem;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.actionDanger {
+  @include hover {
+    color: color(error);
+  }
+}
+
+.actionIcon {
+  width: space(3.5);
+  height: space(3.5);
+}

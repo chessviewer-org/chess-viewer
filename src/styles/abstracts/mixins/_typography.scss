@@ -1,0 +1,26 @@
+@use 'sass:map';
+@use '@/styles/abstracts/variables' as v;
+
+@mixin text($step) {
+  @if not
+    map.has-key(v.$fluid-type-scale, '#{$step}') and not
+    map.has-key(v.$type-scale, '#{$step}')
+  {
+    @error 'Unknown type step "#{$step}".';
+  }
+  font-size: var(--text-#{$step});
+  line-height: var(--text-#{$step}--line-height);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+}

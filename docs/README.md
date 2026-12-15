@@ -3,7 +3,8 @@
 Technical documentation for ChessViewer. ChessViewer is a rolling release: `master` is always what runs on [chessvision.org](https://chessvision.org), and changes are listed by month in [CHANGELOG.md](../CHANGELOG.md).
 
 - Source: [github.com/chessviewer-org/chess-viewer](https://github.com/chessviewer-org/chess-viewer)
-- Live site: [chessvision.org](https://chessvision.org)
+- Live site: [chessvision.org](https://chessvision.org/)
+- User guide: [ChessViewer documentation](https://chessvision.org/docs)
 - Issues: [GitHub Issues](https://github.com/chessviewer-org/chess-viewer/issues)
 
 ---
@@ -26,7 +27,8 @@ Technical documentation for ChessViewer. ChessViewer is a rolling release: `mast
 ## Guides
 
 - [FAQ](guides/FAQ.md) — common questions from users and contributors
-- [Code Quality Setup](guides/LINTING_SETUP.md) — ESLint, Prettier, Husky, commitlint, TypeScript
+- [Code Structure](guides/CODE_STRUCTURE.md) — file layout, `pnpm new` templates, checked rules
+- [Code Quality Setup](guides/LINTING_SETUP.md) — oxlint, ESLint, Stylelint, oxfmt, Husky, commitlint, TypeScript
 - [Roadmap](../ROADMAP.md) — implemented features, priorities, known technical debt
 
 ## Root-Level Files
@@ -40,16 +42,21 @@ Technical documentation for ChessViewer. ChessViewer is a rolling release: `mast
 
 ## Screenshots
 
-| Page              | Screenshot                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Standard editor   | [screenshot-home.png](assets/screenshot-home.png)                                                                                                            |
-| Fairy chess       | [symbols](assets/screenshot-fairy-chess.png), [named pieces](assets/screenshot-fairy-named-pieces.png), [Popeye problem](assets/screenshot-fairy-popeye.png) |
-| LaTeX Studio      | [diagrams](assets/screenshot-latex-diagrams.png), [document](assets/screenshot-latex-document.png), [export](assets/screenshot-latex-export.png)             |
-| Export            | [board style](assets/screenshot-export.png), [export settings](assets/screenshot-export-settings.png)                                                        |
-| Batch export      | [positions](assets/screenshot-advanced-fen.png), [preview](assets/screenshot-advanced-fen-preview.png)                                                       |
-| History           | [screenshot-history.png](assets/screenshot-history.png)                                                                                                      |
-| Settings          | [screenshot-settings.png](assets/screenshot-settings.png)                                                                                                    |
-| Sign in / sign up | [sign in](assets/screenshot-sign-in.png), [sign up](assets/screenshot-sign-up.png)                                                                           |
+| Page               | Screenshot                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Standard editor    | [screenshot-home.png](assets/screenshot-home.png)                                                                                                                                                                  |
+| Fairy Chess Studio | [symbols](assets/screenshot-fairy-chess.png), [named pieces](assets/screenshot-fairy-named-pieces.png), [Popeye analysis](assets/screenshot-fairy-analysis.png), [Problem tab](assets/screenshot-fairy-popeye.png) |
+| LaTeX Studio       | [diagrams](assets/screenshot-latex-diagrams.png), [document](assets/screenshot-latex-document.png), [export](assets/screenshot-latex-export.png)                                                                   |
+| Export             | [board style](assets/screenshot-export.png), [export settings](assets/screenshot-export-settings.png)                                                                                                              |
+| Batch export       | [positions](assets/screenshot-advanced-fen.png), [preview](assets/screenshot-advanced-fen-preview.png)                                                                                                             |
+| History            | [screenshot-history.png](assets/screenshot-history.png)                                                                                                                                                            |
+| Settings           | [screenshot-settings.png](assets/screenshot-settings.png)                                                                                                                                                          |
+| Sign in / sign up  | [sign in](assets/screenshot-sign-in.png), [sign up](assets/screenshot-sign-up.png)                                                                                                                                 |
+
+The link preview is [public/og-image.png](../public/og-image.png) (1200 × 630), used for
+`og:image` and `twitter:image`. The repository social card is
+[social-card.png](assets/social-card.png) (1280 × 640), sized for GitHub's
+**Settings → Social preview**.
 
 ---
 
@@ -62,13 +69,15 @@ pnpm dev              # dev server on :3000
 pnpm build            # vite build + CSP hashes + prerender → dist/
 pnpm preview          # serve dist/ on :4173
 pnpm validate         # typecheck + lint + format:check + test (the CI contract)
-pnpm test             # unit tests (node:test)
+pnpm test             # strict unit tests (node:test), stops at the first failure
+pnpm test:coverage    # unit tests plus the CI coverage gates
 pnpm typecheck        # tsc --noEmit — must be 0 errors
-pnpm lint             # ESLint — must be 0 warnings
-pnpm lint:fix         # ESLint auto-fix (also sorts imports)
-pnpm format           # Prettier write
+pnpm check            # auto-fix and format everything, then typecheck and test
+pnpm new              # create a component, hook, util, page or test from its template
+pnpm lint             # oxlint, ESLint, Stylelint and structure rules — must be 0 errors
+pnpm lint:fix         # auto-fix with all three linters (also sorts imports)
+pnpm format           # oxfmt write
 pnpm pieces:fairy     # regenerate public/fairypiece from the base sets
-pnpm build:analyze    # build + bundle visualizer
 ```
 
 ### For New Contributors
@@ -80,4 +89,4 @@ pnpm build:analyze    # build + bundle visualizer
 
 ---
 
-_Last updated: October 2026_
+_Last updated: November 2026_

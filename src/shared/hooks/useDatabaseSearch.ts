@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+
+import { useLatestRef } from '@/shared/hooks/useLatestRef';
+import { useValueChange } from '@/shared/hooks/useValueChange';
 import {
   type DatabaseProvider,
   PROVIDER_LABEL,
@@ -8,7 +11,11 @@ import { isFairyFEN, validateFEN } from '@/shared/utils/fenParser';
 
 // Types
 type ProviderSearchStatus =
-  'idle' | 'searching' | 'found' | 'notfound' | 'error';
+  | 'idle'
+  | 'searching'
+  | 'found'
+  | 'notfound'
+  | 'error';
 
 export interface ProviderState {
   status: ProviderSearchStatus;
@@ -38,12 +45,9 @@ const IDLE_STATE: Record<DatabaseProvider, ProviderData> = {
 
 export function useDatabaseSearch(fen: string): UseDatabaseSearchResult {
   const [results, setResults] = useState(IDLE_STATE);
-  const currentFenRef = useRef(fen);
+  const currentFenRef = useLatestRef(fen);
 
-  useEffect(() => {
-    currentFenRef.current = fen;
-    setResults(IDLE_STATE);
-  }, [fen]);
+  useValueChange(fen, () => setResults(IDLE_STATE));
 
   const run = useCallback(
     async (targets: readonly DatabaseProvider[]) => {
@@ -85,7 +89,7 @@ export function useDatabaseSearch(fen: string): UseDatabaseSearchResult {
         });
       }
     },
-    [fen]
+    [fen, currentFenRef]
   );
 
   const lichess = useProviderState('lichess', results.lichess, run);

@@ -1,0 +1,179 @@
+@use '@/styles/abstracts' as *;
+
+.nav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 50;
+  padding-top: max(0px, env(safe-area-inset-top));
+  width: var(--shell-viewport-width, 100%);
+  transition: transform 180ms ease;
+  &[data-menu-open='true'] {
+    transition: none;
+  }
+  &[data-hidden='true'] {
+    transform: translateY(calc(-100% - 3px));
+    pointer-events: none;
+  }
+}
+
+.navActions {
+  display: flex;
+  align-items: stretch;
+  gap: space(2);
+  margin-inline-start: auto;
+}
+.sectionLink.donateLink {
+  align-self: center;
+  min-height: 2.25rem;
+  margin-inline: 0.25rem;
+  border-radius: 2px;
+  color: var(--color-accent);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+  &::after {
+    display: none;
+  }
+  &[aria-current='page'],
+  &:focus-visible {
+    background: rgb(var(--val-accent) / 0.08);
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-accent-hover);
+      background: rgb(var(--val-accent) / 0.1);
+    }
+    &:hover .donateIcon {
+      transform: scale(1.1);
+      fill: currentColor;
+    }
+  }
+}
+.donateIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  fill: transparent;
+  transition:
+    transform 160ms ease,
+    fill 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none;
+  }
+}
+
+.navInner {
+  position: relative;
+  z-index: 50;
+  background-color: color(surface);
+}
+
+.navContainer {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--navbar-height);
+  gap: 0;
+}
+
+.logoBtn {
+  @include transition($duration: 200ms);
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  border-radius: radius(lg);
+  color: color(text-primary);
+  @include focus-ring;
+  cursor: pointer;
+
+  &:is(:hover, :focus-visible) .logoText {
+    opacity: 1;
+  }
+}
+
+.logoInner {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: 0.5rem 1rem;
+}
+
+.logoImg {
+  object-fit: contain;
+  width: auto;
+  height: 2rem;
+}
+
+.logoTextWrapper {
+  display: block;
+}
+
+.logoText {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.25;
+  color: color(text-primary);
+  font-size: 1.375rem;
+  opacity: 0.82;
+  transition: opacity 160ms ease;
+}
+
+.sectionLinks {
+  display: flex;
+  align-items: stretch;
+}
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: space(3);
+  @include text(xs);
+  font-weight: 500;
+  color: color(text-secondary);
+  position: relative;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transition: color 150ms ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 180ms ease;
+    pointer-events: none;
+  }
+
+  @include hover-capable {
+    &:hover {
+      color: color(text-primary);
+    }
+  }
+
+  @include focus-ring;
+
+  &[aria-current='page'] {
+    color: var(--color-accent);
+  }
+  &[aria-current='page']::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.donateLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: space(1.5);
+}

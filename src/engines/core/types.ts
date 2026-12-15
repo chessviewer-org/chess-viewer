@@ -1,8 +1,14 @@
-import type { ChessBoard } from '@app-types';
-import type { BoardAnimation } from '../animation';
+import type { BoardAnimation } from '@/engines/animation';
+import type { ChessBoard } from '@/shared/types';
 
 export type AnalysisStatus =
-  'idle' | 'loading' | 'running' | 'complete' | 'stopped' | 'timeout' | 'error';
+  | 'idle'
+  | 'loading'
+  | 'running'
+  | 'complete'
+  | 'stopped'
+  | 'timeout'
+  | 'error';
 
 export interface PreviewMove {
   text: string;
@@ -19,6 +25,8 @@ export interface SolutionVariation {
 
 export interface SolutionLine {
   id: number;
+  score?: string;
+  twin?: string;
   key: string;
   moves: PreviewMove[];
   variations: SolutionVariation[];
@@ -26,5 +34,5 @@ export interface SolutionLine {
 
 export type Notify = (
   message: string,
-  type: 'success' | 'error' | 'info' | 'warning'
+  type: 'error' | 'info' | 'warning'
 ) => void;
