@@ -1,4 +1,4 @@
-declare module 'https://esm.sh/*';
+declare module 'npm:*';
 
 declare namespace Deno {
   function serve(handler: (req: Request) => Response | Promise<Response>): void;
