@@ -87,6 +87,7 @@
   @include g.position-inline {
     flex-direction: row;
     align-items: center;
+    gap: panel-rem(0.75);
   }
 }
 
@@ -101,6 +102,21 @@
 
     input {
       @include size(panel-rem(1.25));
+    }
+  }
+
+  @include g.position-inline {
+    position: relative;
+    align-self: center;
+    padding-inline-end: panel-rem(0.75);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: panel-rem(0.25);
+      inset-inline-end: 0;
+      width: 1px;
+      background: color(border);
     }
   }
 }
