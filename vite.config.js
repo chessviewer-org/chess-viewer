@@ -122,13 +122,13 @@ export default defineConfig({
           ]
         },
 
-        chunkFileNames: 'static/js/[name]-[hash].js',
-        entryFileNames: 'static/js/[name]-[hash].js',
+        chunkFileNames: 'static/js/[name]-[hash:10].js',
+        entryFileNames: 'static/js/[name]-[hash:10].js',
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-            return 'static/css/[name]-[hash][extname]';
+            return 'static/css/[name]-[hash:10][extname]';
           }
-          return 'static/media/[name]-[hash][extname]';
+          return 'static/media/[name]-[hash:10][extname]';
         }
       }
     },
