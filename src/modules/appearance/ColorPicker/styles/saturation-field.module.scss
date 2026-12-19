@@ -1,0 +1,26 @@
+@use '@/styles/abstracts' as *;
+
+.field {
+  position: relative;
+}
+
+.fieldDefault {
+  width: 100%;
+  height: space(28);
+  overflow: hidden;
+  border-radius: radius(lg);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.25);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.thumb {
+  position: absolute;
+  width: space(4);
+  height: space(4);
+  border: 2px solid #fff;
+  border-radius: radius(full);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  translate: fraction(-1, 2) fraction(-1, 2);
+  pointer-events: none;
+}

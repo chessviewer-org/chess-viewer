@@ -1,0 +1,50 @@
+@use '@/styles/abstracts' as *;
+
+.root {
+  @include stack(space(4));
+}
+
+.warning {
+  @include text(sm);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.fields {
+  @include stack(space(3));
+}
+
+.label {
+  display: block;
+  margin-bottom: space(1.5);
+  @include text(xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: color(text-muted);
+}
+
+.input {
+  width: 100%;
+  padding-inline: space(4);
+  padding-block: space(2.5);
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  outline-style: none;
+  background-color: color(surface);
+  @include text(sm);
+}
+
+.error {
+  padding: space(3);
+  border-radius: radius(sm);
+  background-color: mix-alpha(color(error), 10%);
+  @include text(xs);
+  font-weight: 600;
+  color: color(error);
+}
+
+.progress {
+  @include text(xs);
+  text-align: center;
+  color: color(text-muted);
+}

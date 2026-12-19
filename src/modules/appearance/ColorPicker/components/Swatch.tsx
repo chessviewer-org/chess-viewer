@@ -1,0 +1,35 @@
+import { Check } from '@/assets/icons';
+import styles from '@/modules/appearance/ColorPicker/styles/swatch.module.scss';
+
+export function Swatch({
+  light,
+  dark,
+  name,
+  isSelected,
+  onClick
+}: {
+  light: string;
+  dark: string;
+  name: string;
+  isSelected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isSelected}
+      title={name}
+      aria-label={`Apply ${name} theme`}
+      className={styles['swatch']}
+    >
+      <span className={styles['half']} style={{ backgroundColor: light }} />
+      <span className={styles['half']} style={{ backgroundColor: dark }} />
+      {isSelected && (
+        <span className={styles['selected']}>
+          <Check className={styles['check']} aria-hidden />
+        </span>
+      )}
+    </button>
+  );
+}

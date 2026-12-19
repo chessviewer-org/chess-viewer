@@ -1,0 +1,152 @@
+import {
+  CalendarDays,
+  Check,
+  Clock,
+  Copy,
+  Fingerprint,
+  KeyRound,
+  type LucideIcon,
+  Mail,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2
+} from '@/assets/icons';
+import { CONTACT_EMAIL } from '@/config/projectLinks';
+import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import styles from '@/views/settings/styles/account-info.module.scss';
+
+export function AccountActions({
+  onDeleteClick
+}: {
+  onDeleteClick: () => void;
+}) {
+  return (
+    <section className={styles.dangerZone}>
+      <h3 className={styles.dangerTitle}>
+        <ShieldAlert className={styles.icon} aria-hidden="true" />
+        Manage Account
+      </h3>
+      <p className={styles.dangerCopy}>
+        Permanently erase your account and all associated cloud data. This
+        action is irreversible. If you prefer support-handled deletion, email us
+        with your <span className={styles.strong}>Support Verification ID</span>
+        .
+      </p>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          onClick={onDeleteClick}
+          className={styles.deleteButton}
+        >
+          <Trash2 className={styles.icon} aria-hidden="true" />
+          Delete Account
+        </button>
+        <a
+          href={`mailto:${CONTACT_EMAIL}?subject=Account%20deletion%20request`}
+          className={`${styles.supportLink} focus-ring`}
+        >
+          <Mail className={styles.icon} aria-hidden="true" />
+          Contact support to delete
+        </a>
+      </div>
+    </section>
+  );
+}
+
+export function AccountDetails({
+  provider,
+  createdAt,
+  lastSignInAt,
+  userId,
+  isAuthenticated
+}: {
+  provider: string | null;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  userId: string | null;
+  isAuthenticated: boolean;
+}) {
+  return (
+    <section className={styles.details}>
+      <h3 className={styles.detailsTitle}>Account Details</h3>
+      {provider && (
+        <InfoRow icon={KeyRound} label="Sign-in method" value={provider} />
+      )}
+      {createdAt && (
+        <InfoRow icon={CalendarDays} label="Member since" value={createdAt} />
+      )}
+      {lastSignInAt && (
+        <InfoRow icon={Clock} label="Last sign-in" value={lastSignInAt} />
+      )}
+      {userId && isAuthenticated ? (
+        <>
+          <CopyRow icon={Fingerprint} label="User ID" value={userId} />
+          <CopyRow
+            icon={ShieldCheck}
+            label="Support Verification ID"
+            value={userId.slice(0, 8).toUpperCase()}
+          />
+        </>
+      ) : (
+        <InfoRow icon={Fingerprint} label="Account" value="Local only" />
+      )}
+    </section>
+  );
+}
+
+function CopyRow({
+  icon: Icon,
+  label,
+  value
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  const [copied, copyValue] = useCopyToClipboard();
+  const handleCopy = () => copyValue(value);
+  return (
+    <div className={styles.row}>
+      <span className={`${styles.rowLabel} ${styles.rowLabelFixed}`}>
+        <Icon className={styles.mutedIcon} aria-hidden="true" />
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={styles.copyButton}
+        title="Copy to clipboard"
+      >
+        <span className={styles.copyValue}>{value}</span>
+        {copied ? (
+          <Check
+            className={`${styles.copyStatusIcon} ${styles.copiedIcon}`}
+            aria-hidden
+          />
+        ) : (
+          <Copy className={styles.copyStatusIcon} aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon: Icon,
+  label,
+  value
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className={styles.row}>
+      <span className={styles.rowLabel}>
+        <Icon className={styles.mutedIcon} aria-hidden="true" />
+        {label}
+      </span>
+      <span className={styles.infoValue}>{value}</span>
+    </div>
+  );
+}

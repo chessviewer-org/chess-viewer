@@ -5,11 +5,11 @@ import {
   navigateWithLoadedPage,
   useLoadedLocation
 } from '@/app/routes/loadedLocation';
-import { useReducedMotionPreference } from '@/shared/hooks/useMotionPreferences';
+import { useReducedMotionPreference } from '@/modules/appearance/hooks/useMotionPreferences';
 import {
   useColorVision,
   useContrast
-} from '@/shared/hooks/useVisualPreferences';
+} from '@/modules/appearance/hooks/useVisualPreferences';
 
 import { AppShell } from './AppShell';
 import { useAppTheme } from './theme/hooks/useAppTheme';

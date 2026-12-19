@@ -1,0 +1,42 @@
+@use '@/styles/abstracts' as *;
+@use './settings-mixins' as *;
+
+.empty {
+  @include text(xs);
+  color: color(text-muted);
+}
+
+.list {
+  @include divided-rows;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(4);
+  padding-block: space(2.5);
+  @include text(sm);
+}
+
+.eventLabel {
+  color: color(text-primary);
+}
+
+.eventTime {
+  flex-shrink: 0;
+  @include text(xs);
+  color: color(text-muted);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: space(1.5);
+  height: space(1.5);
+  border-radius: radius(full);
+  background-color: color(text-muted);
+
+  &[data-failed] {
+    background-color: color(error);
+  }
+}

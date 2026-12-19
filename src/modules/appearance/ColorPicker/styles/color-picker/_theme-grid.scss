@@ -1,0 +1,119 @@
+@use '@/styles/abstracts' as *;
+
+.gridContainer {
+  display: grid;
+  flex: 1 1 0%;
+  align-content: flex-start;
+  gap: space(4) space(3);
+  touch-action: pan-y;
+}
+
+.gridItem {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: space(1.5);
+  min-width: 0;
+}
+
+.customActions {
+  display: none;
+  position: absolute;
+  top: space(-1.5);
+  right: space(-1.5);
+  z-index: 10;
+  gap: space(0.5);
+
+  @media (hover: hover) {
+    .gridItem:hover & {
+      display: flex;
+    }
+  }
+
+  .gridItem:focus-within & {
+    display: flex;
+  }
+}
+
+.actionBtn {
+  @include transition;
+  padding: space(1);
+  border: 1px solid alpha(border, 60%);
+  border-radius: radius(md);
+  background-color: color(surface);
+  color: color(text-muted);
+  box-shadow: shadow(sm);
+}
+
+.actionBtnEdit {
+  @include hover {
+    color: color(accent);
+  }
+}
+
+.actionBtnDelete {
+  @include hover {
+    color: color(error);
+  }
+}
+
+.actionIcon {
+  width: space(3);
+  height: space(3);
+}
+
+.itemLabel {
+  @include line-clamp(2);
+  width: calc(100% + #{space(3)});
+  hyphens: auto;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-size: fine-text(0.6286rem);
+  font-weight: 600;
+  text-align: center;
+  color: color(text-secondary);
+}
+
+.addBtnWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: space(1.5);
+  min-width: 0;
+}
+
+.addBtn {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(#{space(11)}, 100%);
+  aspect-ratio: 1 / 1;
+  border-width: 2px;
+  border-style: dashed;
+  border-color: alpha(border, 60%);
+  border-radius: radius(full);
+  color: color(text-muted);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    border-color: color(accent);
+    color: color(accent);
+  }
+}
+
+.addBtnIcon {
+  width: space(5);
+  height: space(5);
+}
+
+.addBtnLabel {
+  font-size: fine-text(0.6286rem);
+  font-weight: 600;
+  color: color(text-muted);
+}

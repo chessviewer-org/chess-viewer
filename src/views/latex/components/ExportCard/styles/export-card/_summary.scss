@@ -1,0 +1,86 @@
+@use '@/views/latex/styles/controls';
+@use '@/styles/abstracts/functions' as *;
+
+.exportCard {
+  @include controls.panel;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: calc(var(--navbar-height) + 1rem);
+    align-self: start;
+  }
+}
+
+.title {
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  border-radius: radius(sm);
+  text-align: center;
+}
+
+.stat {
+  padding: 0.5rem;
+
+  & + & {
+    border-inline-start: 1px solid
+      color-mix(in srgb, var(--color-border) 60%, transparent);
+  }
+}
+
+.label,
+.commandLabel {
+  color: var(--color-text-muted);
+  font-size: fine-text(0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.statValue {
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.error,
+.skipped {
+  border: 1px solid;
+  border-radius: radius(sm);
+  padding: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 5%, transparent);
+}
+
+.skipped {
+  border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
+  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--color-warning) 5%, transparent);
+}
+
+.skippedTitle {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.skippedList {
+  margin-top: 0.25rem;
+  padding-inline-start: 1rem;
+  list-style-type: disc;
+}
+
+.skippedItem {
+  overflow-wrap: break-word;
+}

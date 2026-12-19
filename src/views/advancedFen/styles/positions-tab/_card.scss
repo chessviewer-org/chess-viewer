@@ -1,0 +1,108 @@
+@use '@/styles/abstracts' as *;
+
+.counts {
+  margin-block: space(2) space(4);
+  @include text(xs);
+  color: color(text-secondary);
+}
+
+.countsInvalid {
+  color: color(error);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: space(4);
+
+  @include container-up(720px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include viewport-up($bp-3xl) {
+    gap: space(6);
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.card {
+  padding: space(4);
+  border: 1px solid color(border);
+  border-radius: radius(xl);
+  background-color: color(surface);
+  @include stack(space(3));
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+}
+
+.cardTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(2);
+  min-width: 0;
+}
+
+.format {
+  padding-inline: space(1.5);
+  border: 1px solid color(border);
+  border-radius: radius(md);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(1) space(3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @include text(xs);
+  color: color(text-secondary);
+}
+
+.summaryStrong {
+  font-family: var(--font-data);
+  font-weight: 700;
+  color: color(accent);
+}
+
+.index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: space(6);
+  height: space(6);
+  border-radius: radius(md);
+  background-color: color(surface-elevated);
+  @include text(xs);
+  font-weight: 700;
+  color: color(text-secondary);
+}
+
+.label {
+  @include text(sm);
+  font-weight: 500;
+  color: color(text-secondary);
+}
+
+.validity {
+  width: space(1.5);
+  height: space(1.5);
+  border-radius: radius(full);
+  background-color: color(success);
+}
+
+.validityError {
+  background-color: color(error);
+}

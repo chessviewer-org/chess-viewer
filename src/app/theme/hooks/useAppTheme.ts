@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { useLatestRef } from '@/shared/hooks/useLatestRef';
-import { useThemeModeSync } from '@/shared/hooks/useTheme';
+import { useLatestRef } from '@/lib/hooks/useLatestRef';
+import { canAnimateViewTransition } from '@/lib/platform/viewTransition';
 import {
   isFollowingSystem,
   readThemeModePreference,
@@ -10,8 +10,8 @@ import {
   systemThemeMode,
   THEME_MODE_CHANGE_EVENT,
   type ThemeMode
-} from '@/shared/utils/themeMode';
-import { canAnimateViewTransition } from '@/shared/utils/viewTransition';
+} from '@/lib/preferences/themeMode';
+import { useThemeModeSync } from '@/modules/appearance/hooks/useTheme';
 declare global {
   interface Window {
     __INITIAL_THEME__?: string;

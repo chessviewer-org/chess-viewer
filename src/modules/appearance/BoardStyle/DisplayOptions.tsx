@@ -1,0 +1,62 @@
+import { memo } from 'react';
+
+import { Checkbox } from '@/ui/Checkbox';
+
+import styles from './styles/display-options.module.scss';
+
+interface DisplayOptionsProps {
+  showCoords: boolean;
+  setShowCoords: (show: boolean) => void;
+  showThinFrame: boolean;
+  setShowThinFrame: (show: boolean) => void;
+
+  hideLabel?: boolean;
+
+  applyToAll?: boolean;
+  setApplyToAll?: (apply: boolean) => void;
+}
+
+function DisplayOptionsComponent({
+  showCoords,
+  setShowCoords,
+  showThinFrame,
+  setShowThinFrame,
+  hideLabel = false,
+  applyToAll,
+  setApplyToAll
+}: DisplayOptionsProps) {
+  return (
+    <div className={styles['options']}>
+      {!hideLabel && <span className={styles['label']}>Display Options</span>}
+
+      <Checkbox
+        checked={showCoords}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          setShowCoords(e.target.checked)
+        }
+        label="Show Coordinates"
+      />
+
+      <Checkbox
+        checked={showThinFrame}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          setShowThinFrame(e.target.checked)
+        }
+        label="Board Frame"
+      />
+
+      {applyToAll !== undefined && setApplyToAll !== undefined && (
+        <Checkbox
+          checked={applyToAll}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setApplyToAll(e.target.checked)
+          }
+          label="Apply to All Positions"
+        />
+      )}
+    </div>
+  );
+}
+
+export const DisplayOptions = memo(DisplayOptionsComponent);
+DisplayOptions.displayName = 'DisplayOptions';

@@ -1,0 +1,100 @@
+@use '@/styles/abstracts' as *;
+
+.tip {
+  position: relative;
+  margin-top: space(4);
+  overflow: hidden;
+  border: 1px solid alpha(border, 40%);
+  border-radius: radius(xl);
+  background-color: color(surface-elevated);
+  box-shadow: shadow(sm);
+}
+
+.tipAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: space(1);
+  height: 100%;
+  background-color: color(accent);
+}
+
+.tipBody {
+  display: flex;
+  gap: space(3.5);
+  padding: space(4);
+}
+
+.tipIconWrap {
+  flex-shrink: 0;
+  margin-top: space(0.5);
+}
+
+.tipIconBadge {
+  padding: space(1.5);
+  border-radius: radius(lg);
+  background-color: alpha(accent, 10%);
+}
+
+.tipIcon {
+  width: space(4);
+  height: space(4);
+  color: color(accent);
+}
+
+.tipContent {
+  flex: 1 1 0%;
+}
+
+.tipTitle {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  margin-bottom: space(2);
+  @include text(sm);
+  font-weight: 700;
+  color: color(text-primary);
+}
+
+.tipBadge {
+  padding-block: space(0.5);
+  padding-inline: space(1.5);
+  border-radius: radius(sm);
+  background-color: alpha(accent, 10%);
+  font-size: fine-text(0.5143rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(accent);
+}
+
+.tipList {
+  font-size: font-size(xs);
+  line-height: 1.625;
+  color: color(text-secondary);
+  @include stack(space(2.5));
+}
+
+.tipItem {
+  display: flex;
+  align-items: flex-start;
+  gap: space(2);
+}
+
+.tipBullet {
+  margin-top: space(0.5);
+  font-weight: 700;
+  color: color(accent);
+  opacity: 0.7;
+}
+
+.tipCode {
+  padding-block: space(0.5);
+  padding-inline: space(1.5);
+  border: 1px solid alpha(border, 50%);
+  border-radius: radius(md);
+  background-color: alpha(surface, 80%);
+  font-family: var(--font-data);
+  font-size: fine-text(0.5714rem);
+  color: color(text-primary);
+}

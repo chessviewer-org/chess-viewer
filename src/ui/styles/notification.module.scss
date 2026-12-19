@@ -1,0 +1,168 @@
+@use '@/styles/abstracts' as *;
+@use '@/styles/motion/keyframes';
+
+@include keyframes.shrink-x;
+
+.region {
+  position: fixed;
+  top: calc(
+    var(--navbar-height) + max(0px, env(safe-area-inset-top)) + 0.75rem
+  );
+  right: space(4);
+  z-index: 100;
+  width: calc(100% - 2rem);
+  max-width: space(100);
+  pointer-events: none;
+
+  @include viewport-up($bp-sm) {
+    right: space(6);
+  }
+}
+
+.toast {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: space(4);
+  padding: space(4);
+  padding-left: space(5);
+  overflow: hidden;
+  border: 1px solid alpha(border, 40%);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+  color: color(text-primary);
+  box-shadow: shadow(2xl);
+  pointer-events: auto;
+  user-select: none;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color(bg),
+      0 0 0 4px alpha(accent, 40%);
+  }
+}
+
+.iconBadge {
+  @include transition($duration: 200ms);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: space(10);
+  height: space(10);
+  border: 1px solid rgb(var(--tone) / 0.2);
+  border-radius: radius(xl);
+  background-color: rgb(var(--tone) / 0.08);
+  color: rgb(var(--tone));
+}
+
+.icon {
+  width: space(5);
+  height: space(5);
+}
+
+.content {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.title {
+  font-size: fine-text(0.65rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  color: rgb(var(--tone));
+}
+
+.message {
+  margin-top: space(0.5);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.375;
+  overflow-wrap: break-word;
+  color: alpha(text-primary, 95%);
+}
+
+.dismiss {
+  @include transition($duration: 200ms);
+  flex-shrink: 0;
+  margin-right: space(-1);
+  padding: space(2);
+  border-radius: radius(sm);
+  color: alpha(text-muted, 60%);
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: color(accent) solid 2px;
+    outline-offset: 2px;
+  }
+
+  &:active {
+    scale: 0.9;
+  }
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.dismissIcon {
+  width: space(4.5);
+  height: space(4.5);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border-radius: radius(sm);
+  pointer-events: none;
+}
+
+.edge {
+  position: absolute;
+  inset: 0;
+  border-width: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-style: solid;
+  border-color: alpha(border, 15%);
+  border-radius: radius(sm);
+}
+
+.edgeAccent {
+  position: absolute;
+  inset: 0;
+  border-width: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-style: solid;
+  border-radius: radius(sm);
+  border-color: rgb(var(--tone));
+  mask-image: linear-gradient(to right, #000 1rem, transparent 1rem);
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: space(4);
+  height: space(0.5);
+  transform-origin: right;
+  background-color: rgb(var(--tone));
+  animation: shrink-x var(--toast-duration) linear forwards;
+}
+
+$tones: error, warning, info;
+
+@each $tone in $tones {
+  .toast[data-tone='#{$tone}'] {
+    --tone: var(--val-#{$tone});
+  }
+}
