@@ -15,7 +15,7 @@
   grid-template-columns: repeat(2, space(4));
   grid-auto-rows: space(4);
   border: 1px solid color(border);
-  border-radius: 2px;
+  border-radius: radius(sm);
   overflow: hidden;
 
   span {

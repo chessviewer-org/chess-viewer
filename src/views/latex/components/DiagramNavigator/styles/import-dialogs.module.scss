@@ -1,0 +1,231 @@
+@use '@/styles/abstracts' as *;
+
+.form {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tools {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  cursor: pointer;
+
+  &:not(:disabled):hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: clamp(8rem, 30vh, 16rem);
+  padding: 0.625rem 0.75rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  font-family: var(--font-data);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  resize: none;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  &[aria-invalid] {
+    border-color: var(--color-error);
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.status {
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+
+  &[data-error] {
+    color: var(--color-error);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding-inline: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: radius(sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-bg),
+      0 0 0 4px var(--color-accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.primary {
+  color: var(--color-bg);
+  background: var(--color-accent);
+
+  &:not(:disabled):hover {
+    background: var(--color-accent-hover);
+  }
+}
+
+.secondary {
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+
+  &:not(:disabled):hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.historyList {
+  display: grid;
+  max-height: min(26rem, 55vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+
+  &:hover,
+  &[data-checked] {
+    background: var(--color-surface-elevated);
+  }
+
+  input {
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+  }
+}
+
+.historyBoard {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+}
+
+.historyText {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.historyTitle {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.historyMeta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}

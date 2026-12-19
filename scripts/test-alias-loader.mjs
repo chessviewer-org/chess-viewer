@@ -8,6 +8,8 @@ import { pathAliases } from './path-aliases.mjs';
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.json'];
 const RAW_QUERY = '?raw';
+const INLINE_QUERY = '?inline';
+const MIME_TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png' };
 const PREACT_COMPAT = {
   react: 'preact/compat',
   'react-dom': 'preact/compat',
@@ -47,13 +49,15 @@ function resolvePath(specifier, parentURL) {
 export function resolve(specifier, context, nextResolve) {
   if (Object.hasOwn(PREACT_COMPAT, specifier))
     return nextResolve(PREACT_COMPAT[specifier], context);
-  const raw = specifier.endsWith(RAW_QUERY);
-  const bare = raw ? specifier.slice(0, -RAW_QUERY.length) : specifier;
+  const query = [RAW_QUERY, INLINE_QUERY].find((suffix) =>
+    specifier.endsWith(suffix)
+  );
+  const bare = query ? specifier.slice(0, -query.length) : specifier;
   const target = resolvePath(bare, context.parentURL);
   const file = target === null ? null : resolveFile(target);
   if (file === null) return nextResolve(specifier, context);
   return {
-    url: `${pathToFileURL(file).href}${raw ? RAW_QUERY : ''}`,
+    url: `${pathToFileURL(file).href}${query ?? ''}`,
     shortCircuit: true
   };
 }
@@ -65,6 +69,17 @@ export function load(url, context, nextLoad) {
       source: 'export default new Proxy({}, { get: (_, key) => String(key) });',
       shortCircuit: true
     };
+  if (url.endsWith(INLINE_QUERY)) {
+    const file = fileURLToPath(url.slice(0, -INLINE_QUERY.length));
+    const mime = MIME_TYPES[path.extname(file)];
+    if (!mime) throw new Error(`No inline MIME type for ${file}`);
+    const data = readFileSync(file).toString('base64');
+    return {
+      format: 'module',
+      source: `export default ${JSON.stringify(`data:${mime};base64,${data}`)};`,
+      shortCircuit: true
+    };
+  }
   if (url.endsWith(RAW_QUERY)) {
     const text = readFileSync(
       fileURLToPath(url.slice(0, -RAW_QUERY.length)),

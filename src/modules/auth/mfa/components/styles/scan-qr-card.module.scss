@@ -1,0 +1,88 @@
+@use '@/styles/abstracts' as *;
+@use 'mfa-mixins' as *;
+
+.card {
+  @include panel;
+  padding: space(6);
+  @include stack(space(6));
+}
+
+.title {
+  @include heading(lg);
+  text-align: center;
+}
+
+.description {
+  @include body-text;
+  text-align: center;
+}
+
+.qr {
+  display: flex;
+  justify-content: center;
+  padding: space(4);
+  border-radius: radius(sm);
+  background-color: #fff;
+}
+
+.secret {
+  text-align: center;
+  @include stack(space(2));
+}
+
+.secretHint {
+  @include text(xs);
+  color: color(text-secondary);
+}
+
+.secretKey {
+  padding-block: space(1.5);
+  padding-inline: space(3);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  @include text(sm);
+  letter-spacing: 0.05em;
+}
+
+.form {
+  padding-top: space(4);
+  border-top: 1px solid color(border);
+  @include stack(space(4));
+}
+
+.label {
+  display: block;
+  margin-bottom: space(2);
+  @include text(xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: color(text-secondary);
+}
+
+.codeInput {
+  width: 100%;
+  padding-block: space(3);
+  padding-inline: space(4);
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  outline-style: none;
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  @include text(xl);
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: color(text-primary);
+
+  &:focus {
+    border-color: color(accent);
+  }
+}
+
+.submitButton {
+  @include primary-button(space(3));
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

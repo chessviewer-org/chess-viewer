@@ -1,6 +1,6 @@
 import { type ComponentType, createElement } from 'preact';
 
-import { type DragApi, DragApiCtx } from '@/shared/hooks/dragContext';
+import { type DragApi, DragApiCtx } from '@/modules/board/drag/dragContext';
 
 import { renderHookInside } from './dom';
 import { memoryStorage } from './globals';

@@ -1,0 +1,29 @@
+@use '@/styles/abstracts' as *;
+
+.root {
+  @include stack(space(4));
+}
+
+.fileInput {
+  display: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  padding-inline: space(4);
+  padding-block: space(3);
+  border: 1px solid mix-alpha(color(success), 20%);
+  border-radius: radius(sm);
+  background-color: mix-alpha(color(success), 10%);
+  @include text(sm);
+  font-weight: 500;
+  color: color(text-primary);
+}
+
+.statusIcon {
+  @include size(space(4));
+  flex-shrink: 0;
+  color: color(success);
+}

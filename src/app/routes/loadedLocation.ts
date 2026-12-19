@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { AroundNavHandler, BaseLocationHook } from 'wouter';
 import { navigate } from 'wouter/use-browser-location';
 
-import { suppressTransitionsUntilPainted } from '@/shared/utils/viewTransition';
+import { suppressTransitionsUntilPainted } from '@/lib/platform/viewTransition';
 
 import { navigateWithTransition } from './navigation';
 import { pageFor, pages, preloadPage } from './pages';
@@ -29,13 +29,13 @@ function showLoadedPath() {
 }
 
 function subscribeToLoadedPath(listener: () => void) {
-  if (!locationListeners.size)
+  if (locationListeners.size === 0)
     LOCATION_EVENTS.forEach((event) => addEventListener(event, showLoadedPath));
   locationListeners.add(listener);
   showLoadedPath();
   return () => {
     locationListeners.delete(listener);
-    if (!locationListeners.size)
+    if (locationListeners.size === 0)
       LOCATION_EVENTS.forEach((event) =>
         removeEventListener(event, showLoadedPath)
       );

@@ -1,0 +1,227 @@
+@use '@/styles/abstracts' as *;
+
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: panel-rem(0.25);
+  width: 100%;
+  padding: panel-rem(0.25) panel-rem(0.5) panel-rem(0.375);
+  border: 1px solid alpha(border, 0.4);
+  border-radius: radius(sm);
+  background-color: var(--color-surface-elevated);
+  container-type: inline-size;
+
+  @include editor-side-by-side {
+    flex-grow: 1;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: panel-rem(0.5);
+}
+
+.count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.title {
+  font-size: 0.75rem;
+  line-height: panel-rem(1.125);
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+$labels-min: 30rem;
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+
+  @include editor-side-by-side {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+}
+
+.group {
+  display: contents;
+}
+
+.label {
+  @include container-down($labels-min) {
+    @include visually-hidden;
+  }
+}
+
+.button {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: panel-rem(0.375);
+  padding-inline: panel-rem(0.5);
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+
+  svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  @include hover-capable {
+    &:hover:not(:disabled) {
+      color: var(--color-text-primary);
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  &[data-tool] svg {
+    color: rgb(var(--tool-tone));
+  }
+
+  &[data-tool='erase'] {
+    --tool-tone: var(--val-error);
+  }
+
+  &[data-tool='highlight'] {
+    --tool-tone: var(--val-warning);
+  }
+
+  &[data-tool='arrow'] {
+    --tool-tone: var(--val-success);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-pressed='true']:hover {
+    border-color: rgb(var(--tool-tone));
+    color: rgb(var(--tool-tone));
+    background-color: rgb(var(--tool-tone) / 0.2);
+  }
+}
+
+.menuHost {
+  min-width: 0;
+
+  &[data-open='true'] {
+    z-index: 11;
+  }
+}
+
+.menuHost .menuButton {
+  padding-block: 0;
+  padding-inline: panel-rem(0.5);
+  gap: panel-rem(0.375);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  @include container-down($labels-min) {
+    justify-content: center;
+    padding-inline: space(1);
+    gap: space(0.5);
+  }
+
+  @include viewport-down($bp-sm) {
+    font-size: 0.8rem;
+  }
+}
+
+.menuHost .menuDropdown {
+  width: max-content;
+  min-width: 100%;
+
+  &[data-align='end'] {
+    inset-inline: auto 0;
+  }
+}
+
+.menuIcon {
+  color: color(text-secondary);
+}
+
+.menuItem {
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible,
+  &:hover:not(:disabled) {
+    outline: none;
+    background-color: color(surface-hover);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.warning {
+  display: flex;
+  margin-inline-start: auto;
+  color: var(--color-warning);
+  cursor: help;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+.button,
+.menuHost .menuButton {
+  height: max(28px, #{panel-rem(1.875)});
+}
+
+@include editor-side-by-side {
+  .button,
+  .menuHost .menuButton {
+    height: 100%;
+    min-height: panel-rem(1.875);
+  }
+}

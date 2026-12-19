@@ -1,0 +1,60 @@
+import { Clock, ShieldCheck, ShieldX } from '@/assets/icons';
+import type { MfaStatus } from '@/modules/auth/mfa/types';
+import styles from '@/views/settings/styles/security-overview.module.scss';
+
+function formatDateTime(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return null;
+  return new Date(ms).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+const STATUS_LABELS: Record<MfaStatus, string> = {
+  loading: 'Checking…',
+  enabled: 'Enabled',
+  disabled: 'Not enabled'
+};
+
+export function SecurityOverview({
+  status,
+  lastSignInAt
+}: {
+  status: MfaStatus;
+  lastSignInAt: string | null | undefined;
+}) {
+  const lastSignIn = formatDateTime(lastSignInAt);
+
+  return (
+    <div className={styles.grid}>
+      <div className={styles.tile}>
+        {status === 'enabled' ? (
+          <ShieldCheck
+            className={`${styles.icon} ${styles.iconActive}`}
+            aria-hidden="true"
+          />
+        ) : (
+          <ShieldX className={styles.icon} aria-hidden="true" />
+        )}
+        <div className={styles.text}>
+          <p className={styles.label}>Two-factor</p>
+          <p className={styles.value}>{STATUS_LABELS[status]}</p>
+        </div>
+      </div>
+
+      <div className={styles.tile}>
+        <Clock className={styles.icon} aria-hidden="true" />
+        <div className={styles.text}>
+          <p className={styles.label}>Last sign-in</p>
+          <p className={`${styles.value} ${styles.valueTruncated}`}>
+            {lastSignIn ?? 'Unknown'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

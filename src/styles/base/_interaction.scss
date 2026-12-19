@@ -16,17 +16,13 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-*:focus,
-*:focus-visible {
+*:focus:not(:focus-visible) {
   outline: none !important;
 }
 
 *:not(input):not(textarea):not(select):not([role='combobox']):not(
     [role='listbox']
-  ):focus,
-*:not(input):not(textarea):not(select):not([role='combobox']):not(
-    [role='listbox']
-  ):focus-visible {
+  ):focus:not(:focus-visible) {
   box-shadow: none !important;
 }
 

@@ -141,7 +141,7 @@ The exported markup needs a TeX distribution that includes the package you chose
 | `chessboard` | `chessfss`, `pgf`, `skaknew`, `xifthen`      |
 | `diagram`    | `bartel-chess-fonts`, `pgf`, `xstring`       |
 
-Document output adds `geometry`; figure output adds `standalone` and `varwidth`. This list comes from `src/pages/LatexPage/utils/latexRequirements.ts`, the same source the Studio uses for its install command.
+Document output adds `geometry`; figure output adds `standalone` and `varwidth`. This list comes from `src/views/latex/utils/latexRequirements.ts`, the same source the Studio uses for its install command.
 
 All three compile with `pdflatex` and can be loaded side by side in one document. Document mode also needs `geometry` and standalone figures need `standalone`; both ship with the commands below. The Studio shows the exact `tlmgr install` line for the current settings.
 
@@ -331,11 +331,11 @@ The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incomi
 | File                                                                       | Role                                       |
 | -------------------------------------------------------------------------- | ------------------------------------------ |
 | `@chessviewer-org/chess-viewer` (`src/latex-core.ts`, `latex-document.ts`) | Markup generation, escaping and validation |
-| `src/pages/LatexPage/LatexPage.tsx`                                        | Page shell, project file and download      |
-| `src/pages/LatexPage/hooks/useLatexProject.ts`                             | Project state, persistence and actions     |
-| `src/pages/LatexPage/utils/latexProject.ts`                                | Project model, parsing, sanitising, build  |
-| `src/pages/LatexPage/components/`                                          | Diagram list, editor, settings and output  |
-| `src/shared/utils/latexHandoff.ts`                                         | sessionStorage hand-off from other pages   |
-| `src/pages/AdvancedFENInputPage/components/InteractiveBoardColumn.tsx`     | Advanced FEN entry point                   |
-| `tests/latex.test.ts`                                                      | Project, preview and requirements tests    |
+| `src/views/latex/LatexPage.tsx`                                            | Page shell, project file and download      |
+| `src/views/latex/hooks/useLatexProject.ts`                                 | Project state, persistence and actions     |
+| `src/views/latex/utils/latexProject.ts`                                    | Project model, parsing, sanitising, build  |
+| `src/views/latex/components/`                                              | Diagram list, editor, settings and output  |
+| `src/modules/latex/latexHandoff.ts`                                        | sessionStorage hand-off from other pages   |
+| `src/views/advancedFen/components/InteractiveBoardColumn.tsx`              | Advanced FEN entry point                   |
+| `tests/latex/`                                                             | Project, preview and requirements tests    |
 | `@chessviewer-org/chess-viewer` (`src/latex*.test.ts`)                     | Generator tests                            |

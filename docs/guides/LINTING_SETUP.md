@@ -65,7 +65,7 @@ function 83 % over the modules the tests load, and at most 395 modules under
 measured level: coverage may rise, never fall, and a new module without a test
 fails the run. Raise them when coverage improves.
 
-Pass explicit files to run a subset: `node scripts/run-tests.mjs tests/auth.test.ts`.
+Pass explicit files to run a subset: `node scripts/run-tests.mjs tests/auth/signInFlow.test.ts`.
 Only existing `tests/*.test.ts` paths are accepted.
 
 Tests are grouped by domain (`analysis`, `app`, `auth`, `board`, `export`,
@@ -97,7 +97,7 @@ Notable rules:
 
 - `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-unused-vars` (names starting with `_` are ignored)
 - `eqeqeq` (except `== null`), `no-var`, `prefer-const`, `no-debugger`
-- `no-console` is off; use `src/shared/utils/logger.ts` in application code
+- `no-console` is off; use `src/lib/platform/logger.ts` in application code
 
 Every rule is an error and `pnpm lint` passes `--max-warnings=0`.
 

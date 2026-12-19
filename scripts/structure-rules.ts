@@ -16,7 +16,60 @@ const SCSS_NAME = /^_?[a-z0-9]+(-[a-z0-9]+)*(\.module)?\.scss$/;
 const HOOK_NAME = /^use[A-Z]/;
 const HOOK_EXPORT = /^export (async )?(function|const) use[A-Z]/m;
 const DEFAULT_EXPORT = /^export default\b/m;
-const ROUTE_PAGE = /Page\.tsx$/;
+const ROUTE_PAGE =
+  /^src\/views\/[a-z][A-Za-z0-9]*\/[A-Z][A-Za-z0-9]*Page\.tsx$/;
+const ALIAS_IMPORT =
+  /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"]@\/([^/'"]+)(?:\/([^/'"]+))?/g;
+
+export const LAYERS: Readonly<Record<string, number>> = {
+  styles: 0,
+  assets: 0,
+  config: 1,
+  lib: 1,
+  ui: 2,
+  modules: 3,
+  views: 4,
+  app: 5
+};
+
+function layerOf(path: string): { layer: string; slice: string } {
+  const [, top = '', slice = ''] = path.split('/');
+  return path.split('/').length === 2
+    ? { layer: 'app', slice: '' }
+    : { layer: top, slice };
+}
+
+function checkLayers({ path, source }: SourceFile): Violation[] {
+  const found: Violation[] = [];
+  const { layer, slice } = layerOf(path);
+  const rank = LAYERS[layer];
+  if (rank === undefined) {
+    found.push({
+      path,
+      rule: 'layer-folder',
+      message: `src/${layer}/ is not a layer; use ${Object.keys(LAYERS).join(', ')}`
+    });
+    return found;
+  }
+  for (const [, target = '', targetSlice = ''] of source.matchAll(
+    ALIAS_IMPORT
+  )) {
+    const targetRank = LAYERS[target];
+    if (targetRank === undefined || targetRank > rank)
+      found.push({
+        path,
+        rule: 'layer-import',
+        message: `${layer} cannot import from @/${target}; a layer imports only from itself or the layers below it`
+      });
+    else if (layer === 'views' && target === 'views' && targetSlice !== slice)
+      found.push({
+        path,
+        rule: 'view-isolation',
+        message: `views/${slice} cannot import views/${targetSlice}; move shared code into modules/`
+      });
+  }
+  return found;
+}
 
 function parts(path: string) {
   const segments = path.split('/');
@@ -44,9 +97,12 @@ function checkCode({ path, source }: SourceFile): Violation[] {
     if (!HOOK_EXPORT.test(source))
       add('hook-export', 'a hook file must export a use* function');
   }
-  if (DEFAULT_EXPORT.test(source) && !ROUTE_PAGE.test(file))
-    add('named-export', 'only route pages (*Page.tsx) use a default export');
-  return found;
+  if (DEFAULT_EXPORT.test(source) && !ROUTE_PAGE.test(path))
+    add(
+      'named-export',
+      'only route pages (src/views/<view>/*Page.tsx) use a default export'
+    );
+  return [...found, ...checkLayers({ path, source })];
 }
 
 function checkStyle(path: string, paths: ReadonlySet<string>): Violation[] {
@@ -66,18 +122,29 @@ function checkStyle(path: string, paths: ReadonlySet<string>): Violation[] {
   return found;
 }
 
-function checkTest(path: string): Violation[] {
-  const name = parts(path).file.split('.')[0] ?? '';
-  return CAMEL_NAME.test(name)
-    ? []
-    : [{ path, rule: 'file-name', message: 'test files use camelCase names' }];
+export const MAX_TEST_LINES = 400;
+
+function checkTest({ path, source }: SourceFile): Violation[] {
+  const segments = path.split('/');
+  const name = segments.at(-1)?.split('.')[0] ?? '';
+  const found: Violation[] = [];
+  const add = (rule: string, message: string) =>
+    found.push({ path, rule, message });
+
+  if (![name, ...segments.slice(1, -1)].every((part) => CAMEL_NAME.test(part)))
+    add('file-name', 'test files and folders use camelCase names');
+  if (segments.length < 3)
+    add('test-folder', 'tests live in an area folder such as tests/ui/');
+  if (source.split('\n').length > MAX_TEST_LINES)
+    add('test-length', `a test file stays within ${MAX_TEST_LINES} lines`);
+  return found;
 }
 
 export function findStructureViolations(files: readonly SourceFile[]) {
   const paths = new Set(files.map((file) => file.path));
   return files
     .flatMap((file) => {
-      if (file.path.startsWith('tests/')) return checkTest(file.path);
+      if (file.path.startsWith('tests/')) return checkTest(file);
       if (file.path.endsWith('.scss')) return checkStyle(file.path, paths);
       if (file.path.endsWith('.d.ts') || !CODE_FILE.test(file.path)) return [];
       return checkCode(file);

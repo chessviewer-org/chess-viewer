@@ -1,13 +1,13 @@
 import { memo } from 'react';
 
+import { Navbar } from '@/app/layout/Navbar/Navbar';
 import { AppRoutes as Routes } from '@/app/routes/Router';
-import { useAuth } from '@/auth/core/hooks/useAuth';
-import { Navbar } from '@/components/layout/Navbar/Navbar';
-import { BoardAppearanceProvider } from '@/shared/contexts/BoardAppearanceContext';
-import { FENBatchProvider } from '@/shared/contexts/FENBatchContext';
-import { ModalProvider } from '@/shared/contexts/ModalContext';
-import { StorageWarning } from '@/shared/ui/StorageWarning';
+import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
+import { useAuth } from '@/modules/auth/core/hooks/useAuth';
+import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
 import styles from '@/styles/layout/styles/app-shell.module.scss';
+import { ModalProvider } from '@/ui/Modal/ModalContext';
+import { StorageWarning } from '@/ui/StorageWarning';
 
 export const AppShell = memo(function AppShell() {
   const { user } = useAuth();

@@ -1,61 +1,56 @@
 'area: board':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/components/board/**'
-          - 'src/components/interactions/**'
+          - 'src/modules/board/**'
+          - 'src/modules/appearance/**'
 
 'area: fen':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/shared/utils/fenParser.ts'
-          - 'src/shared/utils/popeye*.ts'
-          - 'src/components/features/Fen/**'
-          - 'tests/fenParsing.test.ts'
-          - 'tests/fairyFen.test.ts'
-          - 'tests/popeye*.test.ts'
+          - 'src/lib/chess/**'
+          - 'src/lib/popeye/**'
+          - 'src/modules/editor/Fen/**'
+          - 'src/modules/fairy/**'
+          - 'tests/board/**'
+          - 'tests/popeye/**'
 
 'area: export':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/shared/utils/canvas*.ts'
-          - 'src/shared/utils/svgExporter.ts'
-          - 'src/shared/utils/pieceSvg.ts'
-          - 'src/shared/utils/export*.ts'
-          - 'src/shared/utils/imageOptimizer.ts'
-          - 'src/shared/utils/saveBlob.ts'
-          - 'src/shared/utils/saveToFolder.ts'
-          - 'src/shared/utils/zipFiles.ts'
-          - 'src/pages/ExportPage/**'
-          - 'src/pages/AdvancedFENInputPage/**'
-          - 'src/components/features/Export/**'
+          - 'src/modules/export/**'
+          - 'src/lib/pieces/**'
+          - 'src/views/export/**'
+          - 'src/views/advancedFen/**'
+          - 'tests/export/**'
 
 'area: auth':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/auth/**'
+          - 'src/modules/auth/**'
           - 'supabase/**'
           - 'cloudflare/**'
+          - 'tests/auth/**'
+          - 'tests/security/**'
 
 'area: history':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/pages/FENHistoryPage/**'
-          - 'src/components/features/History/**'
-          - 'src/shared/hooks/useFENHistory*'
-          - 'src/shared/utils/history*.ts'
-          - 'src/shared/utils/cloudSync.ts'
+          - 'src/modules/history/**'
+          - 'src/views/history/**'
+          - 'tests/history/**'
 
 'area: ui':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/components/layout/**'
-          - 'src/shared/ui/**'
+          - 'src/ui/**'
+          - 'src/app/**'
           - 'src/styles/**'
+          - 'tests/ui/**'
 
 'area: settings':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/pages/SettingsPage/**'
+          - 'src/views/settings/**'
 
 dependencies:
   - changed-files:

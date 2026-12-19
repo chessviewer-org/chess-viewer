@@ -1,0 +1,108 @@
+@use '@/styles/abstracts' as *;
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: space(1.5);
+  padding-block: space(1);
+  padding-inline: space(2);
+  border: 1px solid alpha(border, 40%);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+  font-size: fine-text(0.5714rem);
+  font-weight: 700;
+  color: color(text-secondary);
+  box-shadow: shadow(sm);
+}
+
+.badgeLabel {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.column {
+  @include transition((all), $duration: 300ms);
+  display: flex;
+  flex-direction: column;
+  gap: space(3);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  width: 95%;
+  margin-top: space(1);
+  margin-left: 5%;
+  user-select: none;
+}
+
+.summaryValue {
+  color: color(accent);
+}
+
+.summaryFormats {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(accent);
+}
+
+.summaryName {
+  font-family: var(--font-data);
+  text-transform: lowercase;
+  color: color(text-primary);
+}
+
+.inset {
+  width: 95%;
+  margin-left: 5%;
+}
+
+.insetSpaced {
+  width: 95%;
+  margin-top: space(1);
+  margin-left: 5%;
+}
+
+.latexButton {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  width: 100%;
+  min-height: space(11);
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid alpha(border, 60%);
+  border-radius: radius(lg);
+  background-color: color(surface);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @include hover {
+    background-color: color(surface-elevated);
+    color: color(text-primary);
+  }
+}
+
+.latexIcon {
+  width: space(4);
+  height: space(4);
+}

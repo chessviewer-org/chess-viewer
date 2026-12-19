@@ -1,0 +1,129 @@
+import { useCallback, useId, useRef } from 'react';
+
+import { Download, Upload } from '@/assets/icons';
+import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import { useVisited } from '@/lib/hooks/useVisited';
+import { FairySymbolPalette } from '@/modules/board/PiecePalette/FairySymbolPalette';
+import { DiagramWorkspace } from '@/modules/editor/DiagramWorkspace';
+import { useHome } from '@/modules/editor/hooks/useHome';
+import { FairyProblem } from '@/modules/fairy/FairyProblem';
+import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
+import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';
+import { SectionTabs } from '@/ui/SectionTabs/SectionTabs';
+
+import { CollectionBar } from './CollectionBar';
+import { useCompositionFile } from './hooks/useCompositionFile';
+import { useProblemCollection } from './hooks/useProblemCollection';
+import styles from './styles/fairy-studio.module.scss';
+
+type StudioTab = 'diagram' | 'problem';
+const TABS = [
+  { id: 'diagram', label: 'Diagram' },
+  { id: 'problem', label: 'Problem' }
+] as const;
+
+export default function FairyChessPage() {
+  const home = useHome('fairy');
+  const tabsId = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [savedTab, setTab] = useLocalStorage<StudioTab>(
+    'fairy-studio-tab',
+    'diagram'
+  );
+  const tab = TABS.some(({ id }) => id === savedTab) ? savedTab : 'diagram';
+  const visited = useVisited(tab);
+  const { handleEditorFenChange } = home;
+  const showOnBoard = useCallback(
+    (position: string) => {
+      handleEditorFenChange(position);
+      setTab('diagram');
+    },
+    [handleEditorFenChange, setTab]
+  );
+  const problems = useProblemCollection(showOnBoard, home.handleNotification);
+  const { close: closeCollection } = problems;
+  const openPosition = useCallback(
+    (position: string) => {
+      closeCollection();
+      showOnBoard(position);
+    },
+    [closeCollection, showOnBoard]
+  );
+  const { importFile, saveFile } = useCompositionFile({
+    fen: home.fen,
+    onPosition: openPosition,
+    onCollection: problems.open,
+    notify: home.handleNotification
+  });
+  const panel = (id: StudioTab) => ({
+    role: 'tabpanel' as const,
+    id: sectionPanelId(tabsId, id),
+    'aria-labelledby': sectionTabId(tabsId, id),
+    hidden: tab !== id
+  });
+
+  return (
+    <DiagramWorkspace
+      home={home}
+      variant="fairy"
+      fairyPalette={FairySymbolPalette}
+      active={tab === 'diagram'}
+      editorHidden={tab !== 'diagram'}
+      header={
+        <div className={styles.studio}>
+          <PageHeader
+            title="Fairy Chess Studio"
+            actions={
+              <>
+                <PageAction
+                  icon={<Upload aria-hidden="true" />}
+                  label="Import"
+                  aria-label="Import a Popeye or FEN file"
+                  onClick={() => fileRef.current?.click()}
+                />
+                <PageAction
+                  icon={<Download aria-hidden="true" />}
+                  label="Save .inp"
+                  aria-label="Save the problem as a Popeye input file"
+                  onClick={saveFile}
+                />
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".inp,.txt,.fen"
+                  hidden
+                  aria-label="Popeye or FEN file"
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) void importFile(file);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </>
+            }
+          />
+          {problems.collection && (
+            <CollectionBar
+              collection={problems.collection}
+              onSelect={problems.select}
+              onClose={problems.close}
+            />
+          )}
+          <SectionTabs
+            id={tabsId}
+            label="Studio sections"
+            tabs={TABS}
+            value={tab}
+            onChange={setTab}
+          />
+        </div>
+      }
+    >
+      <div {...panel('problem')}>
+        {visited('problem') && (
+          <FairyProblem fen={home.fen} onChange={home.handleEditorFenChange} />
+        )}
+      </div>
+    </DiagramWorkspace>
+  );
+}

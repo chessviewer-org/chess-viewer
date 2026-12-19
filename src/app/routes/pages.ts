@@ -1,32 +1,28 @@
-import { pageModule } from './pageModule';
+import { pageModule } from '@/lib/platform/pageModule';
 
 export const pages = {
-  '/': pageModule(() => import('@/pages/HomePage/HomePage')),
-  '/fairy-chess': pageModule(
-    () => import('@/pages/FairyChessPage/FairyChessPage')
-  ),
-  '/about': pageModule(() => import('@/pages/AboutPage/AboutPage')),
-  '/docs': pageModule(() => import('@/pages/DocsPage/DocsPage')),
-  '/export': pageModule(() => import('@/pages/ExportPage/ExportPage')),
-  '/settings': pageModule(() => import('@/pages/SettingsPage/SettingsPage')),
-  '/fen-history': pageModule(
-    () => import('@/pages/FENHistoryPage/FENHistoryPage')
-  ),
+  '/': pageModule(() => import('@/views/home/HomePage')),
+  '/fairy-chess': pageModule(() => import('@/views/fairy/FairyChessPage')),
+  '/about': pageModule(() => import('@/views/about/AboutPage')),
+  '/docs': pageModule(() => import('@/views/docs/DocsPage')),
+  '/export': pageModule(() => import('@/views/export/ExportPage')),
+  '/settings': pageModule(() => import('@/views/settings/SettingsPage')),
+  '/fen-history': pageModule(() => import('@/views/history/FENHistoryPage')),
   '/advanced-fen': pageModule(
-    () => import('@/pages/AdvancedFENInputPage/AdvancedFENInputPage')
+    () => import('@/views/advancedFen/AdvancedFENInputPage')
   ),
-  '/latex': pageModule(() => import('@/pages/LatexPage/LatexPage')),
-  '/auth/sign-in': pageModule(() => import('@/pages/AuthPages/SignInPage')),
-  '/auth/sign-up': pageModule(() => import('@/pages/AuthPages/SignUpPage')),
+  '/latex': pageModule(() => import('@/views/latex/LatexPage')),
+  '/auth/sign-in': pageModule(() => import('@/views/auth/SignInPage')),
+  '/auth/sign-up': pageModule(() => import('@/views/auth/SignUpPage')),
   '/auth/forgot-password': pageModule(
-    () => import('@/pages/AuthPages/ForgotPasswordPage')
+    () => import('@/views/auth/ForgotPasswordPage')
   ),
   '/auth/reset-password': pageModule(
-    () => import('@/pages/AuthPages/ResetPasswordPage')
+    () => import('@/views/auth/ResetPasswordPage')
   ),
-  '/auth/mfa': pageModule(() => import('@/pages/AuthPages/MfaChallengePage'))
+  '/auth/mfa': pageModule(() => import('@/views/auth/MfaChallengePage'))
 };
-export const notFound = pageModule(() => import('@/pages/NotFoundPage'));
+export const notFound = pageModule(() => import('@/views/notFound'));
 
 export function pageFor(path: string) {
   return pages[path as keyof typeof pages] ?? notFound;

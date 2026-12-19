@@ -44,7 +44,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Constraints:**
 
-- All Supabase access through the singleton in `src/auth/core/Supabase.ts`. No second client.
+- All Supabase access through the singleton in `src/modules/auth/core/Supabase.ts`. No second client.
 - `syncStorage.ts` is the only approved interface for user KV data. Direct `from('user_data')` calls outside this file are forbidden.
 - RLS must be ON for all tables. Default-deny.
 - Privileged writes (e.g., updating `last_verified_at`) go through RPC only — direct UPDATE policy is disabled by design.
@@ -57,7 +57,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Date:** 2025-12-28 | **Status:** Accepted
 
-**Decision:** FEN and Fairy FEN parsing run on the client. The parser lives in `@chessviewer-org/chess-viewer`; `src/shared/utils/fenParser.ts` wraps it for the app. `MAX_FEN_LENGTH = 93` is enforced for orthodox FEN before any parse attempt; Fairy FEN has its own bounded limit.
+**Decision:** FEN and Fairy FEN parsing run on the client. The parser lives in `@chessviewer-org/chess-viewer`; `src/lib/chess/fenParser.ts` wraps it for the app. `MAX_FEN_LENGTH = 93` is enforced for orthodox FEN before any parse attempt; Fairy FEN has its own bounded limit.
 
 **Rationale:** No server round-trip, instant validation feedback, works offline. A full chess engine (chess.js: ~80 KB) is unnecessary since we only need position parsing, not move validation.
 
@@ -119,7 +119,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Rationale:** Prevents entire classes of runtime bugs. TypeScript 7 type-checks the project roughly eight times faster than the TypeScript 6 compiler.
 
-**Constraints:** All canonical types live in `src/shared/types/` and are imported from `@/shared/types`. No local type redeclarations that duplicate these.
+**Constraints:** All canonical types live in `src/lib/types/` and are imported from `@/lib/types`. No local type redeclarations that duplicate these.
 
 ---
 
@@ -185,7 +185,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Date:** 2026-11 | **Status:** Accepted
 
-**Decision:** All styling is hand-written Sass. Components use co-located `*.module.scss` files with semantic class names and a typed `*.module.scss.d.ts`; `tests/styles.test.ts` fails when a declaration and its module disagree. Shared values come from `src/styles/abstracts` (`space()`, `color()`, `mix-alpha()`, `radius()`, `@include text()`, `focus-ring`, `viewport-up`), and runtime tokens are generated from Sass maps into custom properties in `src/styles/themes`. Global CSS is entered once through `src/styles/main.scss` and ordered with the cascade layers `theme, base, components, utilities`.
+**Decision:** All styling is hand-written Sass. Components use co-located `*.module.scss` files with semantic class names and a typed `*.module.scss.d.ts`; `tests/app/styles.test.ts` fails when a declaration and its module disagree. Shared values come from `src/styles/abstracts` (`space()`, `color()`, `mix-alpha()`, `radius()`, `@include text()`, `focus-ring`, `viewport-up`), and runtime tokens are generated from Sass maps into custom properties in `src/styles/themes`. Global CSS is entered once through `src/styles/main.scss` and ordered with the cascade layers `theme, base, components, utilities`.
 
 **Rationale:** One styling system instead of two, readable markup, compile-time checks for class names, and design decisions expressed once in the abstracts instead of being repeated in utility strings. The migration was verified with a computed-style comparison of every element on every prerendered route at mobile and desktop widths, in light and dark themes and in forced hover, focus and active states: zero differences.
 

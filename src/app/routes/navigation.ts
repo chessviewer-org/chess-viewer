@@ -1,7 +1,7 @@
 import { flushSync } from 'preact/compat';
 import type { AroundNavHandler } from 'wouter';
 
-import { withViewTransition } from '@/shared/utils/viewTransition';
+import { withViewTransition } from '@/lib/platform/viewTransition';
 
 export const navigateWithTransition: AroundNavHandler = (
   navigate,

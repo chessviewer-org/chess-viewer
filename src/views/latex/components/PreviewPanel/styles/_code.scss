@@ -1,0 +1,45 @@
+@use '@/styles/abstracts' as *;
+@use '@/views/latex/styles/controls';
+
+.codePage {
+  @include controls.focus;
+
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  padding: 0.75rem;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-elevated);
+  font: 400 0.75rem / 1.625 var(--font-data);
+  white-space: pre-wrap;
+  word-break: break-all;
+
+  [data-token='command'] {
+    color: var(--color-accent);
+  }
+
+  [data-token='key'] {
+    color: var(--color-success);
+  }
+
+  [data-token='bracket'] {
+    color: var(--color-text-muted);
+  }
+}
+
+.codeLine {
+  display: flex;
+}
+
+.lineNumber {
+  flex-shrink: 0;
+  margin-inline-end: 1rem;
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
+  text-align: right;
+  user-select: none;
+}
+
+.lineText {
+  min-width: 0;
+}

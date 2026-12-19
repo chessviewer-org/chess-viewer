@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const DIST = join(import.meta.dirname, '..', 'dist');
 const INLINE_SCRIPT =
   /<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g;
 
@@ -21,7 +20,7 @@ const updated = headers.replaceAll(
   "script-src 'self'",
   ["script-src 'self'", ...new Set(hashes)].join(' ')
 );
-if (hashes.length && updated === headers)
+if (hashes.length > 0 && updated === headers)
   throw new Error('No script-src directive found in dist/_headers.');
 await writeFile(headersPath, updated);
 

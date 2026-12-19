@@ -1,9 +1,9 @@
-import { isSnapshotStylesheet } from '@/shared/utils/snapshotStyles';
+import { isSnapshotStylesheet } from '@/app/snapshot/snapshotStyles';
 import {
   ANALYSIS_RESUME_PREFIX,
   SNAPSHOT_KEY,
   stateFingerprint
-} from '@/shared/utils/stateFingerprint';
+} from '@/lib/utils/stateFingerprint';
 
 (function () {
   const root = document.documentElement;
@@ -110,7 +110,7 @@ import {
           );
           document.head.append(link);
         }
-        if (pending.length && !BLOCKS_RENDER) {
+        if (pending.length > 0 && !BLOCKS_RENDER) {
           root.classList.add('prerender-pending-styles');
           void Promise.all(pending).then(() =>
             root.classList.remove('prerender-pending-styles')

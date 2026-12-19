@@ -31,7 +31,11 @@
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@tests/*": ["./tests/*"],
+      "@scripts/*": ["./scripts/*"],
+      "@cloudflare/*": ["./cloudflare/*"],
+      "@functions/*": ["./supabase/functions/*"]
     }
   },
   "include": ["src", "tests"],
