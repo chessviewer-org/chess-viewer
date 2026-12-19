@@ -57,7 +57,7 @@ describe('Settings account', () => {
       'Support Verification ID00000000'
     ])
       assert.ok(text.includes(fact), fact);
-    assert.match(text, /Member since10 Jan 2026/);
+    assert.match(text, /Member sinceJan 10, 2026/);
   });
 
   test('saves the display name as plain text, not escaped markup', async () => {

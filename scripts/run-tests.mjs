@@ -55,6 +55,12 @@ const stream =
         concurrency: 1,
         signal: controller.signal,
         timeout: 60_000,
+        env: {
+          ...process.env,
+          TZ: 'UTC',
+          LANG: 'en_US.UTF-8',
+          LC_ALL: 'en_US.UTF-8'
+        },
         execArgv: [
           '--no-webstorage',
           '--enable-source-maps',
