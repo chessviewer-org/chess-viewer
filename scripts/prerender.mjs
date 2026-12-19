@@ -2,12 +2,11 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 
 import { PRERENDERED_ROUTES } from './prerendered-routes.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 const DIST = join(__dirname, '..', 'dist');
 const PORT = 4178;
 
@@ -127,14 +126,14 @@ async function prerender() {
       });
       let html = await page.content();
       html = html.replaceAll(`http://localhost:${PORT}`, '');
-      html = html.replace(
+      html = html.replaceAll(
         /<!--\s*prerender:strip:start\s*-->[\s\S]*?<!--\s*prerender:strip:end\s*-->/g,
         ''
       );
       html = html.replace(
         /<html([^>]*)>/,
         (_match, attrs) =>
-          `<html${attrs.replace(/\s*data-prerendered-route="[^"]*"/g, '')} data-prerendered-route="${route}">`
+          `<html${attrs.replaceAll(/\s*data-prerendered-route="[^"]*"/g, '')} data-prerendered-route="${route}">`
       );
 
       const outFile =
