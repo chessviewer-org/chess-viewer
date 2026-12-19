@@ -4,7 +4,7 @@ import {
   PREVIEW_PIECE_KEYS,
   type PreviewGlyphs,
   previewGlyphs
-} from '@/pages/LatexPage/utils/previewPieces';
+} from '@/views/latex/utils/previewPieces';
 
 export function pieceSetGlyphs(set: string): PreviewGlyphs {
   const glyphs = previewGlyphs(

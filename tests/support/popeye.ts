@@ -3,12 +3,12 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-import type { PreviousMove } from '@/engines/popeye/moves';
+import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import {
   analysisProblemError,
   decodePreviewMove,
   type PopeyeMove
-} from '@/engines/popeye/output';
+} from '@/lib/engines/popeye/output';
 
 const RUNNER = fileURLToPath(new URL('./popeyeRunner.mjs', import.meta.url));
 

@@ -31,7 +31,7 @@ export function table(
     if (source[end] === '{') depth++;
     if (source[end] === '}' && --depth === 0) break;
   }
-  const body = source.slice(open + 1, end).replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = source.slice(open + 1, end).replaceAll(/\/\*[\s\S]*?\*\//g, '');
   const blocks: string[] = [];
   let level = 0;
   let from = 0;
@@ -42,7 +42,7 @@ export function table(
   }
   return [
     ...blocks[LANGUAGE_INDEX[language]]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)
-  ].map((match) => match[1]!.replace(/\\n/g, '\n'));
+  ].map((match) => match[1]!.replaceAll('\\n', '\n'));
 }
 
 export function pieceSlots(
