@@ -129,7 +129,7 @@ $marker-column: 5.5rem;
   border-radius: radius(sm);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: panel-text(1);
+  font-size: 1rem;
 
   input {
     width: panel-rem(2.75);
@@ -150,8 +150,8 @@ $marker-column: 5.5rem;
 
   button {
     display: grid;
-    width: panel-text(1.5);
-    height: panel-text(0.875);
+    width: 1.5rem;
+    height: 0.875rem;
     place-items: center;
     border: 1px solid transparent;
     cursor: pointer;
@@ -171,8 +171,8 @@ $marker-column: 5.5rem;
   }
 
   svg {
-    width: panel-text(0.75);
-    height: panel-text(0.75);
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   button:first-child svg {
@@ -217,7 +217,7 @@ $marker-column: 5.5rem;
   }
   .header .tab {
     height: panel-rem(1.5);
-    font-size: panel-text(0.75);
+    font-size: 0.75rem;
   }
   :is(.header, .footer) [role='radiogroup'] {
     gap: 0.125rem;

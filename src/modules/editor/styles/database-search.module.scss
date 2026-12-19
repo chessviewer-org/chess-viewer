@@ -15,7 +15,7 @@
 .title {
   display: block;
   flex-shrink: 0;
-  font-size: max(12px, #{panel-text(0.6857)});
+  font-size: max(12px, 0.6857rem);
   line-height: panel-rem(1.125);
   font-weight: 700;
   text-transform: uppercase;
@@ -57,7 +57,7 @@
 }
 
 .providerLabel {
-  font-size: max(14px, #{panel-text(0.8)});
+  font-size: max(14px, 0.8rem);
   line-height: panel-rem(1.25);
   font-weight: 600;
   white-space: nowrap;
@@ -72,8 +72,8 @@
 }
 
 .providerIcon {
-  width: panel-text(1);
-  height: panel-text(1);
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   transition: color 0.3s ease;
   color: var(--color-text-muted);
@@ -94,7 +94,7 @@
   border: 1px solid;
   border-radius: radius(sm);
   padding: panel-rem(0.25) panel-rem(0.5);
-  font-size: panel-text(0.75);
+  font-size: 0.75rem;
   line-height: panel-rem(1.125);
   font-weight: 600;
   cursor: pointer;
@@ -144,8 +144,8 @@
   }
 }
 .actionIcon {
-  width: panel-text(0.875);
-  height: panel-text(0.875);
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .loadingIcon {
   animation: search-spin 1s linear infinite;

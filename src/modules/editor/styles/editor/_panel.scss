@@ -70,7 +70,7 @@
 
 .editorPaletteTitle {
   flex-shrink: 0;
-  font-size: panel-text(0.75);
+  font-size: 0.75rem;
   line-height: panel-rem(1.125);
   font-weight: 700;
   letter-spacing: 0.075em;
@@ -96,7 +96,7 @@
   flex-shrink: 0;
 
   @include m.editor-side-by-side {
-    --text-sm: #{panel-text(0.875)};
+    --text-sm: 0.875rem;
     gap: panel-rem(0.625);
     padding: panel-rem(0.375) panel-rem(0.5);
 
@@ -142,7 +142,7 @@
   color: color(text-secondary);
   white-space: nowrap;
   cursor: pointer;
-  font-size: panel-text(0.8125);
+  font-size: 0.8125rem;
   @include focus-ring;
 
   &:hover:not(:disabled) {
@@ -156,7 +156,7 @@
   }
 
   svg {
-    @include size(panel-text(1));
+    @include size(1rem);
   }
 }
 
