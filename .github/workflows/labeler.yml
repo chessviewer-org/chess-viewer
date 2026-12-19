@@ -4,10 +4,7 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited]
 
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -17,6 +14,9 @@ jobs:
   paths:
     name: Label by changed files
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13
         with:
@@ -28,6 +28,8 @@ jobs:
     name: Label by PR title
     runs-on: ubuntu-latest
     if: github.event.action != 'synchronize'
+    permissions:
+      pull-requests: write
     steps:
       - name: Map Conventional Commit type to label
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
@@ -77,6 +79,8 @@ jobs:
       github.event.action == 'opened' &&
       github.event.pull_request.author_association != 'OWNER' &&
       github.event.pull_request.author_association != 'MEMBER'
+    permissions:
+      pull-requests: write
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:

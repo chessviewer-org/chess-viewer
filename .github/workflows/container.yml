@@ -44,7 +44,7 @@ jobs:
 
       - name: Wait for health
         run: |
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             status="$(docker inspect --format '{{.State.Health.Status}}' chess-viewer-ci)"
             [ "$status" = healthy ] && exit 0
             [ "$(docker inspect --format '{{.State.Running}}' chess-viewer-ci)" = true ] || break
