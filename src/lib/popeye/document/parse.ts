@@ -98,7 +98,7 @@ function applyRemark(doc: PopeyeDocument, value: string): boolean {
     if (!square || !symbol || extra)
       throw new Error('Invalid diagram symbol override.');
     squareIndices(square);
-    doc.symbols[square.toLowerCase()] = symbol;
+    doc.symbols.set(square.toLowerCase(), symbol);
   }
   return true;
 }
@@ -134,7 +134,7 @@ export function parsePopeye(input: string): PopeyeDocument {
     board: emptyBoard(),
     commands: [],
     fenMetadata: DEFAULT_FEN_METADATA,
-    symbols: {},
+    symbols: new Map(),
     language: popeyeLanguage(input) ?? 'en'
   };
   let ends = 0;

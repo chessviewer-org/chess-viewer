@@ -93,7 +93,7 @@ export function parseFEN(fen: string): ChessBoard {
     throw new FENParseError('FEN is empty.');
   if (isPopeye(fen)) {
     const doc = parsePopeye(fen);
-    for (const [square, symbol] of Object.entries(doc.symbols)) {
+    for (const [square, symbol] of doc.symbols) {
       if (!/^[wbn][KQRBNPCXSTAD](?:90|180|270)?$/.test(symbol))
         throw new FENParseError('Invalid diagram symbol override.');
       const row = 8 - Number(square[1]);

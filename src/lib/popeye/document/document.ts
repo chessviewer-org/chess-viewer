@@ -16,7 +16,7 @@ export interface PopeyeDocument {
   board: ChessBoard;
   commands: PopeyeCommand[];
   fenMetadata: string;
-  symbols: Record<string, string>;
+  symbols: Map<string, string>;
   language: PopeyeLanguage;
 }
 

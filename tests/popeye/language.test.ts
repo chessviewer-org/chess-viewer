@@ -204,6 +204,10 @@ describe('Popeye language', () => {
           'Invalid diagram symbol override.'
         ],
         [
+          'BeginProblem\nRemark ChessViewerSymbols __proto__=wC\nEndProblem',
+          'Invalid square: __proto__.'
+        ],
+        [
           'BeginProblem\nInitialGameArray now\nEndProblem',
           'Invalid InitialGameArray command.'
         ],
@@ -244,6 +248,19 @@ describe('Popeye language', () => {
         { keyword: 'condition', value: 'Circe Madrasi' }
       ]);
       assert.equal(doc.language, 'en');
+    });
+
+    test('keys diagram symbol overrides by lowercase square', () => {
+      const doc = parsePopeye(
+        'BeginProblem\nRemark ChessViewerSymbols A1=wC h8=bX90\nEndProblem'
+      );
+      assert.deepEqual(
+        [...doc.symbols],
+        [
+          ['a1', 'wC'],
+          ['h8', 'bX90']
+        ]
+      );
     });
   });
 });
