@@ -24,7 +24,7 @@ describe('add to batch', () => {
   const mount = (fen: string, handler: typeof notify | undefined = notify) => {
     messages.length = 0;
     return renderHookWithin(FENBatchProvider, () =>
-      useAddToBatch(fen, handler as never)
+      useAddToBatch(fen, handler)
     );
   };
 

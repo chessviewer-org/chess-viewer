@@ -1,4 +1,5 @@
-import React, { memo } from 'react';
+import type React from 'react';
+import { memo } from 'react';
 
 import { Check, Copy, Pencil } from '@/assets/icons';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';

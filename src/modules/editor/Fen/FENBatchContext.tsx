@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-import React, {
+import type React from 'react';
+import {
   createContext,
   useCallback,
   useContext,

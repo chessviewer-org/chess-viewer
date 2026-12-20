@@ -1,4 +1,5 @@
-import React, { memo, useEffect, useRef } from 'react';
+import type React from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 import { type LucideIcon, X } from '@/assets/icons';
 import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';

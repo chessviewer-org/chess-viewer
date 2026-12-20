@@ -138,7 +138,7 @@ describe('board cells', () => {
 
     test('an empty decorated board is the standard empty placement', () => {
       const empty = Array.from({ length: 8 }, () => Array<string>(8).fill(''));
-      assert.equal(boardToFEN(empty as ChessBoard), '8/8/8/8/8/8/8/8');
+      assert.equal(boardToFEN(empty), '8/8/8/8/8/8/8/8');
     });
   });
 

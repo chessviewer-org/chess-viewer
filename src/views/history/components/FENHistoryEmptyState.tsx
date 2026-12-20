@@ -1,4 +1,5 @@
-import React, { memo } from 'react';
+import type React from 'react';
+import { memo } from 'react';
 
 import { Clock } from '@/assets/icons';
 import { type TabType } from '@/views/history/hooks/useFENHistoryPage';
