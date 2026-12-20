@@ -1,4 +1,5 @@
-import React, { memo, useMemo, useRef } from 'react';
+import type React from 'react';
+import { memo, useMemo, useRef } from 'react';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA } from '@/config/seo/seoSchemas';

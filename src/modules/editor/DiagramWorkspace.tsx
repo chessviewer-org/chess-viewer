@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import type React from 'react';
+import { useCallback } from 'react';
 import { useLocation } from 'wouter';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';

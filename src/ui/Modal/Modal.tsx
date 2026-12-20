@@ -1,4 +1,5 @@
-import React, { memo, useRef } from 'react';
+import type React from 'react';
+import { memo, useRef } from 'react';
 
 import { AlertTriangle, Info, X, XCircle } from '@/assets/icons';
 import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';

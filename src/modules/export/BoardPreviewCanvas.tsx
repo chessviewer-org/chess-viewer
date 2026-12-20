@@ -4,8 +4,8 @@ import {
   type CSSProperties,
   memo,
   useLayoutEffect,
-  useRef,
-  useState
+  useMemo,
+  useRef
 } from 'react';
 
 import { parseFEN } from '@/lib/chess/fenParser';
@@ -20,6 +20,15 @@ const DEFAULT_LIGHT = BOARD_THEMES['classic']?.light ?? '#f0d9b5';
 const DEFAULT_DARK = BOARD_THEMES['classic']?.dark ?? '#b58863';
 
 const GUTTER_RATIO = 0.05;
+
+function parseBoard(fen: string) {
+  try {
+    const board = parseFEN(fen);
+    return board?.length === 8 ? board : null;
+  } catch {
+    return null;
+  }
+}
 
 interface BoardPreviewCanvasProps {
   fen: string;
@@ -45,7 +54,8 @@ export const BoardPreviewCanvas = memo(
   }: BoardPreviewCanvasProps) {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [hasError, setHasError] = useState(false);
+    const board = useMemo(() => parseBoard(fen), [fen]);
+    const hasError = fen !== '' && board === null;
     const [squarePattern] = useSquarePatternSetting();
 
     const wrapperPx = useElementWidth(wrapperRef);
@@ -67,12 +77,12 @@ export const BoardPreviewCanvas = memo(
 
     useLayoutEffect(() => {
       const canvas = canvasRef.current;
-      if (!canvas || boardPx <= 0 || !fen || !hasImages) return;
+      if (!canvas || !board || boardPx <= 0 || !hasImages) return;
       if (piecesLoading && !boardImagesReady(fen, pieceImages)) return;
 
       const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) {
-        setHasError(true);
+        logger.error('BoardPreviewCanvas: 2D context unavailable');
         return;
       }
 
@@ -88,12 +98,8 @@ export const BoardPreviewCanvas = memo(
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      setHasError(false);
 
       try {
-        const board = parseFEN(fen);
-        if (board?.length !== 8) throw new Error('Invalid FEN');
-
         drawPreviewBoard(ctx, {
           board,
           boardPx,
@@ -106,9 +112,9 @@ export const BoardPreviewCanvas = memo(
         });
       } catch (err: unknown) {
         logger.error('BoardPreviewCanvas render error:', err);
-        setHasError(true);
       }
     }, [
+      board,
       fen,
       lightSquare,
       darkSquare,

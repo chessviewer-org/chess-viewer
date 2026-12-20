@@ -211,14 +211,8 @@ describe('usePanelFit', () => {
   });
 
   test('applies nothing when the content already fits or the panel is stacked', () => {
-    assert.equal(
-      fitPanel(panel('400px', 380, 0.6).element as unknown as HTMLElement),
-      0
-    );
-    assert.equal(
-      fitPanel(panel('0px', 380, 0.6).element as unknown as HTMLElement),
-      0
-    );
+    assert.equal(fitPanel(panel('400px', 380, 0.6).element), 0);
+    assert.equal(fitPanel(panel('0px', 380, 0.6).element), 0);
   });
 
   test('removes its correction when the panel unmounts', () => {

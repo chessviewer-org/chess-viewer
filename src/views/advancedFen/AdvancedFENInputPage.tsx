@@ -1,4 +1,5 @@
-import React, { memo } from 'react';
+import type React from 'react';
+import { memo } from 'react';
 
 import { Eye, Globe, List, Sliders } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';

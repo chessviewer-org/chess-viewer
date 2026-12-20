@@ -34,26 +34,19 @@ export function useListboxKeyboard({
   onSelect,
   getOptionLabel
 }: UseListboxKeyboardParams): UseListboxKeyboard {
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [cursor, setCursor] = useState(
+    isOpen ? Math.max(selectedIndex, 0) : -1
+  );
+  const [openState, setOpenState] = useState(isOpen);
+  if (openState !== isOpen) {
+    setOpenState(isOpen);
+    setCursor(isOpen ? Math.max(selectedIndex, 0) : -1);
+  }
+  const activeIndex = cursor < 0 ? cursor : clampIndex(cursor, optionCount);
   const typeaheadRef = useRef<{ query: string; timer: number | null }>({
     query: '',
     timer: null
   });
-
-  useEffect(() => {
-    if (isOpen) {
-      setActiveIndex(Math.max(selectedIndex, 0));
-    } else {
-      setActiveIndex(-1);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
-
-  useEffect(() => {
-    setActiveIndex((current) =>
-      current < 0 ? current : clampIndex(current, optionCount)
-    );
-  }, [optionCount]);
 
   useEffect(() => {
     const typeahead = typeaheadRef.current;
@@ -83,7 +76,7 @@ export function useListboxKeyboard({
           (start + (state.query.length > 1 ? 0 : 1) + offset) % optionCount;
         const label = getOptionLabel(index).toLowerCase();
         if (label.startsWith(state.query)) {
-          setActiveIndex(index);
+          setCursor(index);
           return;
         }
       }
@@ -112,23 +105,26 @@ export function useListboxKeyboard({
       switch (key) {
         case 'ArrowDown':
           event.preventDefault();
-          setActiveIndex((current) =>
-            clampIndex((current < 0 ? -1 : current) + 1, optionCount)
+          setCursor(
+            clampIndex((activeIndex < 0 ? -1 : activeIndex) + 1, optionCount)
           );
           break;
         case 'ArrowUp':
           event.preventDefault();
-          setActiveIndex((current) =>
-            clampIndex((current < 0 ? optionCount : current) - 1, optionCount)
+          setCursor(
+            clampIndex(
+              (activeIndex < 0 ? optionCount : activeIndex) - 1,
+              optionCount
+            )
           );
           break;
         case 'Home':
           event.preventDefault();
-          setActiveIndex(clampIndex(0, optionCount));
+          setCursor(clampIndex(0, optionCount));
           break;
         case 'End':
           event.preventDefault();
-          setActiveIndex(clampIndex(optionCount - 1, optionCount));
+          setCursor(clampIndex(optionCount - 1, optionCount));
           break;
         case 'Enter':
         case ' ':
@@ -166,5 +162,5 @@ export function useListboxKeyboard({
     ]
   );
 
-  return { activeIndex, setActiveIndex, onKeyDown };
+  return { activeIndex, setActiveIndex: setCursor, onKeyDown };
 }

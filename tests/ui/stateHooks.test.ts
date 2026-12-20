@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { createElement, hydrate } from 'preact';
 import { useState } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
@@ -11,7 +12,7 @@ import { STORAGE_FULL_EVENT } from '@/lib/platform/storageHealth';
 import { WORKSPACE_DATABASE } from '@/lib/platform/workspaceStore';
 import { emailProblem } from '@/views/auth/utils/authUtils';
 
-import { actAsync, actSync, renderHook } from '@tests/support/dom';
+import { actAsync, actSync, hookRoot, renderHook } from '@tests/support/dom';
 import { installFakeIndexedDb } from '@tests/support/fakeIndexedDb';
 import { captureConsole, nextTask, stubProperty } from '@tests/support/globals';
 import { fakeWindow, storage } from '@tests/support/uiStateEnv';
@@ -177,14 +178,16 @@ describe('useLocalStorage', () => {
   test('does not read storage during hydration and loads it right after mounting', () => {
     storage.setItem('k', '7');
     const seen: number[] = [];
+    function Probe() {
+      const [value] = useLocalStorage('k', 0);
+      seen.push(value);
+      return null;
+    }
     duringHydration(() => {
-      renderHook(() => {
-        const [value] = useLocalStorage('k', 0);
-        seen.push(value);
-        return value;
-      });
+      actSync(() => hydrate(createElement(Probe, null), hookRoot()));
     });
-    assert.deepStrictEqual(seen, [0, 7]);
+    assert.equal(seen[0], 0);
+    assert.deepStrictEqual([...new Set(seen.slice(1))], [7]);
   });
 
   test('loads the new key value when the key changes', () => {

@@ -1,4 +1,5 @@
-import React, { memo, useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 
 import { Trash2, Upload } from '@/assets/icons';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';

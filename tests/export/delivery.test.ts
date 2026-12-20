@@ -144,7 +144,7 @@ describe('zip archives', () => {
 
   test('an empty list produces a valid empty archive', async () => {
     const archive = await zipFiles([]);
-    assert.deepEqual(unzipSync(await bytesOf(archive)), {});
+    assert.deepEqual(Object.keys(unzipSync(await bytesOf(archive))), []);
   });
 });
 

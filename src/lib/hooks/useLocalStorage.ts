@@ -4,7 +4,8 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react';
 
 import { isHydrating } from '@/lib/platform/hydration';
@@ -15,6 +16,9 @@ import {
   mirrorWorkspaceValue,
   readWorkspaceValue
 } from '@/lib/platform/workspaceStore';
+
+const subscribeNever = () => () => {};
+const clientSnapshot = () => false;
 
 function readStoredItem(storageKey: string): string | null {
   try {
@@ -42,17 +46,33 @@ export function useLocalStorage<T>(
   const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingValueRef = useRef<{ value: T } | null>(null);
 
-  const loadedKeyRef = useRef(isHydrating() ? null : key);
+  const hydrating = useSyncExternalStore(
+    subscribeNever,
+    clientSnapshot,
+    isHydrating
+  );
   const changedRef = useRef(false);
-  const missingRef = useRef(false);
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    const item = loadedKeyRef.current === null ? null : readStoredItem(key);
-    missingRef.current = item === null;
-    return item === null ? initialValue : safeJSONParse<T>(item, initialValue);
+  const [loaded, setLoaded] = useState(() => {
+    const item = hydrating ? null : readStoredItem(key);
+    return { key: hydrating ? null : key, missing: item === null, item };
   });
+  const [storedValue, setStoredValue] = useState<T>(() =>
+    loaded.item === null
+      ? initialValue
+      : safeJSONParse<T>(loaded.item, initialValue)
+  );
+  let value = storedValue;
+  if (!hydrating && loaded.key !== key) {
+    const item = readStoredItem(key);
+    setLoaded({ key, missing: item === null, item });
+    if (item !== null) {
+      value = safeJSONParse<T>(item, initialValue);
+      setStoredValue(value);
+    }
+  }
 
   useEffect(() => {
-    if (!missingRef.current) return;
+    if (!loaded.missing) return;
     let active = true;
     readWorkspaceValue(key).then(
       (item) => {
@@ -69,15 +89,6 @@ export function useLocalStorage<T>(
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  useLayoutEffect(() => {
-    if (loadedKeyRef.current === key) return;
-    loadedKeyRef.current = key;
-    const item = readStoredItem(key);
-    missingRef.current = item === null;
-    if (item !== null) setStoredValue(safeJSONParse<T>(item, initialValue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -121,7 +132,7 @@ export function useLocalStorage<T>(
     [key]
   );
 
-  return [storedValue, setValue];
+  return [value, setValue];
 }
 
 export function useDebouncedCommit(

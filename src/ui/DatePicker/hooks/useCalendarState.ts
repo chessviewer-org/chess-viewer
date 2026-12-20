@@ -2,7 +2,6 @@ import {
   type KeyboardEvent,
   type RefObject,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useState
 } from 'react';
@@ -48,20 +47,20 @@ export function useCalendarState({
     [gridRef]
   );
 
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-    const selected = value ? new Date(value) : null;
-    const inView =
-      selected?.getFullYear() === year && selected.getMonth() === month;
-    const seedDay = inView
-      ? selected.getDate()
-      : Math.min(focusedDay, daysInMonth);
-    setFocusedDay(seedDay);
-    focusDay(seedDay);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally runs only when the popup opens
-  }, [isOpen]);
+  const [openState, setOpenState] = useState(isOpen);
+  if (openState !== isOpen) {
+    setOpenState(isOpen);
+    if (isOpen) {
+      const selected = value ? new Date(value) : null;
+      const inView =
+        selected?.getFullYear() === year && selected.getMonth() === month;
+      setFocusedDay(
+        inView ? selected.getDate() : Math.min(focusedDay, daysInMonth)
+      );
+    }
+  }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen) focusDay(focusedDay);
   }, [focusedDay, isOpen, month, year, focusDay]);
 

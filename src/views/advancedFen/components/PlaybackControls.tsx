@@ -1,4 +1,5 @@
-import React, { memo } from 'react';
+import type React from 'react';
+import { memo } from 'react';
 
 import { ChevronLeft, ChevronRight, Pause, Play } from '@/assets/icons';
 import styles from '@/views/advancedFen/styles/playback-controls.module.scss';

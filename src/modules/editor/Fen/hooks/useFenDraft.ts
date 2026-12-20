@@ -1,5 +1,11 @@
 import { EMPTY_FEN, STARTING_FEN } from '@chessviewer-org/chess-viewer';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 
 import { normalizePositionFEN, validateFEN } from '@/lib/chess/fenParser';
 import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
@@ -20,7 +26,10 @@ export function useFenDraft(
   const [localFen, setLocalFen] = useState<string>(fen);
   const lastEmittedFenRef = useRef<string>(fen);
   const localFenRef = useRef(localFen);
-  localFenRef.current = localFen;
+
+  useLayoutEffect(() => {
+    localFenRef.current = localFen;
+  }, [localFen]);
 
   useEffect(() => {
     if (
