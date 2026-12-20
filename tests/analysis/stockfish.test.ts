@@ -264,3 +264,77 @@ describe('Stockfish analysis', () => {
     );
   });
 });
+
+describe('Stockfish client lifecycle', () => {
+  afterEach(() => created.splice(0).forEach((client) => client.destroy()));
+
+  const ready = (settings = DEFAULT_ANALYSIS_SETTINGS) => {
+    const env = harness();
+    env.client.start(STARTING_FEN, settings);
+    env.workers[0]!.say('uciok');
+    env.workers[0]!.say('readyok');
+    return env;
+  };
+
+  test('stopping a running search halts the engine and reports it as incomplete', () => {
+    const { client, workers, states } = ready();
+    client.stop();
+    assert.equal(workers[0]!.sent.at(-1), 'stop');
+    assert.deepEqual(
+      [states.at(-1)?.status, states.at(-1)?.message],
+      ['stopped', 'Stopped. The search is incomplete.']
+    );
+    workers[0]!.say('bestmove e2e4');
+    assert.equal(states.at(-1)?.status, 'stopped');
+  });
+
+  test('a search that outlives its time plus grace is stopped', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const settings = { ...DEFAULT_ANALYSIS_SETTINGS, seconds: 2 };
+    const { states } = ready(settings);
+    t.mock.timers.tick(6999);
+    assert.equal(states.at(-1)?.status, 'running');
+    t.mock.timers.tick(1);
+    assert.equal(states.at(-1)?.status, 'stopped');
+  });
+
+  test('a worker error ends the search and only the current worker counts', () => {
+    const { client, workers, states } = harness();
+    client.start(STARTING_FEN, DEFAULT_ANALYSIS_SETTINGS);
+    const first = workers[0]!;
+    let prevented = 0;
+    const event = {
+      preventDefault: () => {
+        prevented += 1;
+      }
+    } as unknown as ErrorEvent;
+    first.onerror!(event);
+    assert.equal(prevented, 1);
+    assert.equal(first.terminated, true);
+    assert.deepEqual(
+      [states.at(-1)?.status, states.at(-1)?.message],
+      ['error', 'Stockfish could not run. Reload the engine and try again.']
+    );
+    const count = states.length;
+    first.onerror!(event);
+    assert.equal(prevented, 1);
+    assert.equal(states.length, count);
+  });
+
+  test('an engine that never loads reports a connection error', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { client, workers, states } = harness();
+    client.start(STARTING_FEN, DEFAULT_ANALYSIS_SETTINGS);
+    t.mock.timers.tick(29_999);
+    assert.equal(states.at(-1)?.status, 'loading');
+    t.mock.timers.tick(1);
+    assert.deepEqual(
+      [states.at(-1)?.status, states.at(-1)?.message],
+      [
+        'error',
+        'Stockfish could not load. Check your connection and try again.'
+      ]
+    );
+    assert.equal(workers[0]!.terminated, true);
+  });
+});

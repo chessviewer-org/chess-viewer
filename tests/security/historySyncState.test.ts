@@ -3,6 +3,8 @@ import { describe, test } from 'node:test';
 
 import { revise } from '@/modules/history/store/historyRevision';
 
+import { stubGlobal } from '@tests/support/globals';
+
 import { api, begin, card, newOwner } from './historyOwnerSetup';
 
 async function account() {
@@ -53,5 +55,16 @@ describe('history sync state', () => {
     assert.deepEqual(await db.readOutbox(), [
       { card: card(4), version: 8, token: 1 }
     ]);
+  });
+
+  test('without IndexedDB nothing is queued, applied or acknowledged', async () => {
+    const { db } = await account();
+    stubGlobal('indexedDB', undefined);
+    assert.deepEqual(
+      await db.applyRemoteCards([{ card: card(5), version: 1 }]),
+      []
+    );
+    await db.acknowledgePushed([{ id: 5, version: 1, token: 1 }]);
+    assert.deepEqual(await db.readOutbox(), []);
   });
 });

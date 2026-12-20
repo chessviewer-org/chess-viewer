@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { afterEach, describe, test } from 'node:test';
+import { STARTING_FEN } from 'problemist';
+
+import { PopeyeMoveResolver } from '@/lib/engines/popeye/moves';
+
+import { restoreStubs, stubGlobal } from '@tests/support/globals';
+
+class FakeWorker {
+  static created: FakeWorker[] = [];
+  onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
+  onerror: ((event: ErrorEvent) => void) | null = null;
+  terminated = false;
+  inputs: unknown[] = [];
+  constructor() {
+    FakeWorker.created.push(this);
+  }
+  postMessage(value: unknown) {
+    this.inputs.push(value);
+  }
+  terminate() {
+    this.terminated = true;
+  }
+  emit(value: unknown) {
+    this.onmessage?.({ data: value } as MessageEvent<unknown>);
+  }
+  finish(text: string) {
+    this.emit({ type: 'ready' });
+    this.emit({ type: 'output', text, moves: [] });
+    this.emit({ type: 'done' });
+  }
+}
+
+describe('PopeyeMoveResolver', () => {
+  afterEach(() => {
+    FakeWorker.created = [];
+    restoreStubs();
+  });
+
+  const install = () => stubGlobal('Worker', FakeWorker);
+
+  test('a finished search is cached per position, side and previous move', async () => {
+    install();
+    const resolver = new PopeyeMoveResolver();
+    const first = resolver.resolve(STARTING_FEN, 'w', 52, 36);
+    const worker = FakeWorker.created[0]!;
+    worker.finish('1.e2-e4');
+    assert.deepEqual(await first, []);
+    assert.equal(worker.terminated, true);
+    assert.match(
+      String((worker.inputs[0] as { input: string }).input),
+      /stipulation ~1/i
+    );
+    assert.deepEqual(await resolver.resolve(STARTING_FEN, 'w', 51, 35), []);
+    assert.equal(FakeWorker.created.length, 1);
+    const black = resolver.resolve(STARTING_FEN, 'b', 12, 28);
+    assert.equal(FakeWorker.created.length, 2);
+    FakeWorker.created[1]!.finish('');
+    await black;
+  });
+
+  test('a partial or failed search is reported instead of trusted', async () => {
+    install();
+    const resolver = new PopeyeMoveResolver();
+    const partial = resolver.resolve(STARTING_FEN, 'w', 52, 36);
+    FakeWorker.created[0]!.finish('Partial solution');
+    await assert.rejects(
+      partial,
+      /^Error: Popeye could not check this move\.$/
+    );
+    const failed = resolver.resolve(STARTING_FEN, 'w', 52, 36);
+    FakeWorker.created[1]!.emit({ type: 'error', text: 'engine broke' });
+    await assert.rejects(failed, /^Error: engine broke$/);
+    assert.equal(FakeWorker.created[1]!.terminated, true);
+  });
+
+  test('a new request or cancel aborts the pending search', async () => {
+    install();
+    const resolver = new PopeyeMoveResolver();
+    const first = resolver.resolve(STARTING_FEN, 'w', 52, 36);
+    const second = resolver.resolve(STARTING_FEN, 'b', 12, 28);
+    await assert.rejects(first, {
+      name: 'AbortError',
+      message: 'Position changed'
+    });
+    assert.equal(FakeWorker.created[0]!.terminated, true);
+    resolver.cancel();
+    await assert.rejects(second, { name: 'AbortError' });
+    assert.equal(FakeWorker.created[1]!.terminated, true);
+    resolver.cancel();
+  });
+
+  test('an invalid position never starts a worker', async () => {
+    install();
+    await assert.rejects(
+      new PopeyeMoveResolver().resolve('8/8/8/9/8/8/8/8 w - - 0 1', 'w', 0, 1),
+      /^Error: Enter a valid position first\.$/
+    );
+    assert.equal(FakeWorker.created.length, 0);
+  });
+});

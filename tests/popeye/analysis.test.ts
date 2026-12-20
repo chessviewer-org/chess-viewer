@@ -10,11 +10,12 @@ import {
 } from 'problemist/popeye';
 import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
 
-import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
 import { analysisSettings } from '@/lib/engines/popeye/settings';
 
 import { solvePopeye } from '@tests/support/popeye';
 import { POPEYE_PROBLEMS } from '@tests/support/popeyeProblems';
+
+import { popeyeSession as session } from './popeyeSession';
 
 describe('Popeye analysis', () => {
   const neutral = '7k/5K2/6Q1/8/8/8/-P7/8 w - - 0 1';
@@ -146,36 +147,6 @@ describe('Popeye analysis', () => {
       undefined
     );
   });
-
-  class FakeWorker {
-    onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
-    onerror: ((event: ErrorEvent) => void) | null = null;
-    terminated = false;
-    messages: unknown[] = [];
-    postMessage(value: unknown) {
-      this.messages.push(value);
-    }
-    terminate() {
-      this.terminated = true;
-    }
-    emit(value: unknown) {
-      this.onmessage?.({ data: value } as MessageEvent<unknown>);
-    }
-  }
-
-  function session() {
-    const workers: FakeWorker[] = [];
-    const states: AnalysisState[] = [];
-    const client = new PopeyeClient(
-      (state) => states.push(state),
-      () => {
-        const worker = new FakeWorker();
-        workers.push(worker);
-        return worker as unknown as Worker;
-      }
-    );
-    return { client, workers, states };
-  }
 
   test('replacing a position terminates its worker and ignores late messages', () => {
     const { client, workers, states } = session();
@@ -355,32 +326,5 @@ describe('Popeye analysis', () => {
       input.indexOf('NoBoard MaxSolutions 3') < input.indexOf('twin Move')
     );
     assert.ok(input.indexOf('Pieces Black Kh8') < input.indexOf('twin Move'));
-  });
-
-  test('a warm spare worker serves the next search and is terminated on destroy', () => {
-    const { client, workers } = session();
-    client.warm();
-    client.warm();
-    assert.equal(workers.length, 1);
-    client.start('first', DEFAULT_ANALYSIS_SETTINGS);
-    assert.equal(workers.length, 1);
-    client.warm();
-    assert.equal(workers.length, 2);
-    client.start('second', DEFAULT_ANALYSIS_SETTINGS);
-    assert.equal(workers.length, 2);
-    assert.ok(workers[0]!.terminated);
-    client.warm();
-    client.destroy();
-    assert.ok(workers.every((worker) => worker.terminated));
-  });
-
-  test('a spare worker that became ready before the search is not waited for again', () => {
-    const { client, workers, states } = session();
-    client.warm();
-    workers[0]!.emit({ type: 'ready' });
-    client.start('problem', DEFAULT_ANALYSIS_SETTINGS);
-    assert.equal(states.at(-1)?.status, 'running');
-    assert.equal(workers[0]!.messages.length, 1);
-    client.destroy();
   });
 });
