@@ -4,7 +4,7 @@ import { inspect } from 'node:util';
 import { EVENT_PROPERTIES, HTML_NAMESPACE } from './constants';
 import { type TestDocument } from './document';
 import { emptyRect, layoutRects } from './layout';
-import { TestNode, TestStyle } from './node';
+import { hideFields, TestNode, TestStyle } from './node';
 import { matchesChain, selectorGroups } from './selectors';
 import { downloads } from './state';
 
@@ -34,6 +34,7 @@ export class TestElement extends TestNode {
     ownerDocument: TestDocument
   ) {
     super(1, ownerDocument);
+    hideFields(this, ['attributes', 'style', 'dataset', 'classList']);
     for (const name of EVENT_PROPERTIES)
       Object.defineProperty(this, name, { value: null, writable: true });
   }

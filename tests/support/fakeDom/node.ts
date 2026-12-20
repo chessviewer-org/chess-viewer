@@ -2,6 +2,11 @@ import { type Listener } from './constants';
 import { type TestDocument } from './document';
 import { type TestElement } from './element';
 
+export function hideFields(target: object, keys: readonly string[]) {
+  for (const key of keys)
+    Object.defineProperty(target, key, { enumerable: false });
+}
+
 export class TestNode {
   readonly childNodes: TestNode[] = [];
   parentNode: TestElement | null = null;
@@ -10,7 +15,14 @@ export class TestNode {
   constructor(
     readonly nodeType: number,
     readonly ownerDocument: TestDocument | null
-  ) {}
+  ) {
+    hideFields(this, [
+      'childNodes',
+      'parentNode',
+      'listeners',
+      'ownerDocument'
+    ]);
+  }
 
   get isConnected(): boolean {
     return this.parentNode ? this.parentNode.isConnected : this.nodeType === 9;

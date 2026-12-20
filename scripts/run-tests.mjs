@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
 import { spec } from 'node:test/reporters';
-import { parseArgs } from 'node:util';
+import { inspect, parseArgs } from 'node:util';
 import { transformSync } from 'esbuild';
 
 import { renderReport } from './test-report.ts';
@@ -132,10 +132,7 @@ for await (const event of stream) {
       const exit = error?.signal
         ? `signal ${error.signal}`
         : `exit code ${error?.exitCode ?? 'unknown'}`;
-      stop(
-        relativeFile,
-        `test process failed (${exit}): ${error?.message ?? String(error)}`
-      );
+      stop(relativeFile, `test process failed (${exit}): ${errorText(error)}`);
     }
     continue;
   }
@@ -166,7 +163,7 @@ for await (const event of stream) {
   } else if (type === 'test:fail') {
     const error = data.details?.error;
     const cause = error?.cause ?? error;
-    stop(where, cause?.message ?? String(cause), lastTest !== null);
+    stop(where, errorText(cause), lastTest !== null);
   }
 }
 reporter.end();
@@ -184,6 +181,10 @@ else if (violations.length === 0) {
 }
 
 finish();
+
+function errorText(error) {
+  return typeof error?.message === 'string' ? error.message : inspect(error);
+}
 
 function stop(where, message, waitForAssertionCount = false) {
   firstFailure = { where, message };
