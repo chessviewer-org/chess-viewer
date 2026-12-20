@@ -5,12 +5,24 @@ updates:
     schedule:
       interval: weekly
     target-branch: master
+    cooldown:
+      default-days: 5
+    groups:
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
     target-branch: master
+    groups:
+      actions:
+        patterns: ['*']
 
   - package-ecosystem: docker
     directory: /infra

@@ -1,0 +1,195 @@
+@use '@/styles/abstracts' as *;
+
+@mixin underline-on-hover {
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+
+.page {
+  flex: 1;
+  background-color: color(bg);
+}
+
+.status {
+  padding-block: space(8);
+  color: color(text-secondary);
+}
+
+.section {
+  @include stack(space(8));
+}
+
+.sectionWide {
+  @include stack(space(10));
+}
+
+.intro {
+  @include stack(space(3));
+}
+
+.term {
+  color: color(text-primary);
+}
+
+.audienceList {
+  @include stack(space(2));
+  padding-left: space(5);
+  list-style-type: disc;
+}
+
+.featureList {
+  @include stack(space(3));
+  padding-left: space(5);
+  list-style-type: disc;
+}
+
+.glance {
+  @include stack(space(3));
+}
+
+.glanceTitle {
+  @include text(sm);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: color(text-secondary);
+  text-transform: uppercase;
+}
+
+.strongLink {
+  font-weight: 600;
+  color: color(accent);
+  @include underline-on-hover;
+}
+
+.focusLink {
+  font-weight: 600;
+  color: color(accent);
+  @include underline-on-hover;
+
+  @include focus-ring;
+
+  &:focus-visible {
+    border-radius: radius(sm);
+  }
+}
+
+.inlineLink {
+  color: color(accent);
+  text-underline-offset: 2px;
+  @include underline-on-hover;
+
+  &:focus-visible {
+    text-decoration-line: underline;
+  }
+}
+
+.thanksBody {
+  @include stack(space(5));
+  @include text(base);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3);
+  padding-top: space(1);
+}
+
+.actionsSpaced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3);
+  padding-top: space(2);
+}
+
+.cta {
+  margin-top: space(1);
+}
+
+.noteList {
+  @include stack(space(3));
+}
+
+.noteListTight {
+  @include stack(space(3));
+  padding-top: space(1);
+}
+
+.note {
+  display: flex;
+  gap: space(3);
+}
+
+.noteIcon {
+  @include size(space(4));
+  flex-shrink: 0;
+  margin-top: space(0.5);
+  color: color(text-muted);
+}
+
+.wallets {
+  @include stack(space(4));
+}
+
+.wallet {
+  @include stack(space(2));
+}
+
+.walletLabel {
+  @include text(sm);
+  font-weight: 500;
+  color: color(text-primary);
+}
+
+.walletBox {
+  position: relative;
+}
+
+.walletAddress {
+  @include text(sm);
+  display: block;
+  padding-block: space(2);
+  padding-inline: space(3);
+  padding-right: space(12);
+  border: 1px solid color(border);
+  border-radius: radius(md);
+  background-color: color(surface);
+  font-family: var(--font-mono);
+  line-height: 1.625;
+  word-break: break-all;
+  color: color(text-primary);
+  user-select: all;
+}
+
+.copyButton {
+  @include transition;
+  position: absolute;
+  top: space(1);
+  right: space(1);
+  display: inline-flex;
+  padding: space(2);
+  border-radius: radius(sm);
+  color: color(text-secondary);
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+      color: color(text-primary);
+    }
+  }
+}
+
+.copyIcon {
+  @include size(space(4));
+}
+
+.faqList {
+  @include stack(space(3));
+}

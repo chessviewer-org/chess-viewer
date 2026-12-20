@@ -1,0 +1,134 @@
+@use '@/styles/abstracts' as *;
+
+.conflict {
+  margin-bottom: space(4);
+  padding: space(3);
+  border: 1px solid alpha(warning, 40%);
+  border-radius: radius(lg);
+  background-color: alpha(warning, 10%);
+  @include stack(space(2));
+}
+
+.conflictTitle {
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-primary);
+}
+
+.conflictVersion {
+  padding: space(2);
+  border-radius: radius(md);
+  background-color: color(surface);
+  @include stack(space(1.5));
+}
+
+.conflictLabel {
+  font-size: fine-text(0.6286rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: color(text-muted);
+}
+
+.conflictValue {
+  max-height: space(24);
+  overflow-y: auto;
+  font-family: var(--font-data);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  @include text(xs);
+  color: color(text-secondary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(1.5);
+}
+
+.conflictButton {
+  @include transition;
+  padding-block: space(1);
+  padding-inline: space(2);
+  border: 1px solid color(border);
+  border-radius: radius(md);
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: color(surface-hover);
+    color: color(text-primary);
+  }
+}
+
+.form {
+  @include stack(space(4));
+}
+
+.hint {
+  @include text(xs);
+  color: color(text-muted);
+}
+
+.field {
+  display: block;
+  @include stack(space(1.5));
+}
+
+.group {
+  @include stack(space(1.5));
+}
+
+.label {
+  @include text(xs);
+  font-weight: 600;
+  color: color(text-secondary);
+}
+
+.notes {
+  resize: vertical;
+}
+
+.tag {
+  @include transition;
+  padding-block: space(1);
+  padding-inline: space(2);
+  border-radius: radius(md);
+  background-color: alpha(accent, 10%);
+  @include text(xs);
+  font-weight: 600;
+  color: color(accent);
+
+  @include hover {
+    background-color: alpha(error, 10%);
+    color: color(error);
+  }
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(1.5);
+  padding-top: space(1);
+}
+
+.suggestion {
+  @include transition;
+  padding-block: space(1);
+  padding-inline: space(2);
+  border: 1px solid color(border);
+  border-radius: radius(md);
+  @include text(xs);
+  color: color(text-secondary);
+
+  @include hover {
+    background-color: color(surface-hover);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: space(2);
+  padding-top: space(2);
+}

@@ -28,7 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Build production image
         run: docker build --file infra/Dockerfile --target production --tag chess-viewer:ci .
@@ -42,7 +44,7 @@ jobs:
 
       - name: Wait for health
         run: |
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             status="$(docker inspect --format '{{.State.Health.Status}}' chess-viewer-ci)"
             [ "$status" = healthy ] && exit 0
             [ "$(docker inspect --format '{{.State.Running}}' chess-viewer-ci)" = true ] || break

@@ -1,0 +1,120 @@
+@use '@/styles/abstracts' as *;
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: space(1.5);
+  padding-inline: space(2);
+  border: 1px solid alpha(border, 40%);
+  border-radius: radius(sm);
+  background-color: alpha(surface-elevated, 80%);
+  text-align: center;
+  box-shadow: shadow(sm);
+  backdrop-filter: blur(12px);
+  user-select: none;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: space(3);
+}
+
+.counterText {
+  @include text(xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color(text-secondary);
+}
+
+.counterSlash {
+  margin-inline: space(0.5);
+  opacity: 0.5;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: space(1.5);
+}
+
+.stepButton {
+  @include transition;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: space(9);
+  height: space(9);
+  min-height: 0;
+  border-radius: radius(sm);
+  color: color(text-secondary);
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  &:active {
+    scale: 0.95;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  @include hover {
+    color: color(text-primary);
+  }
+}
+
+.stepIcon {
+  width: space(5);
+  height: space(5);
+}
+
+.playButton {
+  @include transition((background-color, transform));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: space(10);
+  height: space(10);
+  min-height: 0;
+  border-radius: radius(sm);
+  background-color: color(accent);
+  color: color(bg);
+  box-shadow: shadow(md);
+
+  &:active {
+    scale: 0.92;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color(surface-elevated),
+      0 0 0 4px color(accent);
+  }
+
+  @include hover {
+    background-color: color(accent-hover);
+  }
+}
+
+.playIcon {
+  width: space(4);
+  height: space(4);
+}
+
+.resumeIcon {
+  width: space(4);
+  height: space(4);
+  margin-left: space(0.5);
+  fill: currentColor;
+}

@@ -2,12 +2,11 @@ import preact from '@preact/preset-vite';
 import { buildSync } from 'esbuild';
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 
 import { pathAliases } from './scripts/path-aliases.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 
 const BOOT_SCRIPT = /<script src="\/src\/app\/boot\/([a-z-]+)\.js"><\/script>/g;
 
@@ -17,7 +16,7 @@ function inlineBootScripts() {
     transformIndexHtml: {
       order: 'pre',
       handler: (html) =>
-        html.replace(BOOT_SCRIPT, (_tag, name) => {
+        html.replaceAll(BOOT_SCRIPT, (_tag, name) => {
           const [bundle] = buildSync({
             entryPoints: [
               path.resolve(__dirname, 'src/app/boot', `${name}.js`)
@@ -90,7 +89,7 @@ export default defineConfig({
     strictPort: false,
     headers: crossOriginIsolation,
     warmup: {
-      clientFiles: ['./src/index.tsx', './src/pages/**/*Page.tsx']
+      clientFiles: ['./src/index.tsx', './src/views/**/*Page.tsx']
     },
     hmr: {
       overlay: true
@@ -122,13 +121,13 @@ export default defineConfig({
           ]
         },
 
-        chunkFileNames: 'static/js/[name]-[hash].js',
-        entryFileNames: 'static/js/[name]-[hash].js',
+        chunkFileNames: 'static/js/[name]-[hash:10].js',
+        entryFileNames: 'static/js/[name]-[hash:10].js',
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-            return 'static/css/[name]-[hash][extname]';
+            return 'static/css/[name]-[hash:10][extname]';
           }
-          return 'static/media/[name]-[hash][extname]';
+          return 'static/media/[name]-[hash:10][extname]';
         }
       }
     },

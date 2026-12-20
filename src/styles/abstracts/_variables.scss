@@ -5,8 +5,8 @@ $bp-lg: 1024px;
 $bp-xl: 1280px;
 $bp-2xl: 1536px;
 
-$editor-breakpoint-side: 564px;
-$editor-breakpoint-desk: 1152px;
+$editor-breakpoint-side: 680px;
+$editor-breakpoint-desk: 1080px;
 
 $db-breakpoint-2col: 394px;
 
@@ -26,12 +26,9 @@ $bp-4xl: 2560px;
 
 $spacing-unit: 0.25rem;
 $root-font-size: 16px;
+$text-floor: 11px;
 
 $type-scale: (
-  '2xs': (
-    0.625rem,
-    0.875rem
-  ),
   'xs': (
     0.75rem,
     1rem
@@ -92,7 +89,7 @@ $fluid-type-scale: (
     1.5
   ),
   'fluid-xs': (
-    clamp(0.6875rem, 0.2vw + 0.67rem, 0.8125rem),
+    clamp(0.75rem, 0.2vw + 0.67rem, 0.8125rem),
     1.45
   )
 );

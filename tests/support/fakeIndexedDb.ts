@@ -14,12 +14,13 @@ function compareKeys(a: Key, b: Key): number {
 function keyOf(value: unknown, keyPath: string): Key {
   const key = (value as Record<string, unknown>)[keyPath];
   if (typeof key !== 'string' && typeof key !== 'number')
-    throw new Error('DataError');
+    throw new TypeError('DataError');
   return key;
 }
 
 class StoreData {
   readonly rows = new Map<Key, unknown>();
+  readonly indexes = new Map<string, string>();
 
   constructor(readonly keyPath: string) {}
 
@@ -69,6 +70,30 @@ class FakeObjectStore {
 
   getAllKeys() {
     return this.transaction.enqueue(() => this.data.sortedKeys(), false);
+  }
+
+  createIndex(name: string, keyPath: string) {
+    if (this.data.indexes.has(name)) throw new Error('ConstraintError');
+    this.data.indexes.set(name, keyPath);
+  }
+
+  index(name: string) {
+    const keyPath = this.data.indexes.get(name);
+    if (keyPath === undefined) throw new Error('NotFoundError');
+    return {
+      getAll: (query: Key) =>
+        this.transaction.enqueue(
+          () =>
+            this.data
+              .sortedKeys()
+              .map((key) => this.data.rows.get(key))
+              .filter(
+                (row) => (row as Record<string, unknown>)[keyPath] === query
+              )
+              .map((row) => structuredClone(row)),
+          false
+        )
+    };
   }
 
   put(value: unknown) {
@@ -123,7 +148,14 @@ class FakeTransaction {
     const request = new FakeRequest<T>();
     request.transaction = this;
     this.queue.push(() => {
-      request.result = run();
+      try {
+        request.result = run();
+      } catch (error) {
+        request.error =
+          error instanceof Error ? error : new Error(String(error));
+        request.onerror?.();
+        throw error;
+      }
       request.onsuccess?.();
     });
     return request;
@@ -238,6 +270,11 @@ export class FakeIndexedDb {
     const data = this.databases.get(name)?.stores.get(store);
     if (!data) throw new Error(`${name}/${store} does not exist`);
     return data.sortedKeys().map((key) => structuredClone(data.rows.get(key)));
+  }
+
+  clear(): void {
+    for (const record of this.databases.values())
+      for (const store of record.stores.values()) store.rows.clear();
   }
 
   shutdown(): void {

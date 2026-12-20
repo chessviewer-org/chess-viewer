@@ -1,10 +1,28 @@
 const CLASS_NAME = '^[a-z][a-zA-Z0-9]*(-[a-z0-9]+)*$';
+const RAW_RADIUS = '/(^|\\s)(?!50%)\\d*\\.?\\d+(px|rem|em|%)/';
 
 export default {
   extends: ['stylelint-config-standard-scss'],
   ignoreFiles: ['build/**', 'dist/**', 'node_modules/**', 'public/**'],
   rules: {
     'selector-class-pattern': CLASS_NAME,
+    'declaration-property-value-disallowed-list': {
+      '/^border(-[a-z]+)*-radius$/': [RAW_RADIUS]
+    },
+    'declaration-no-important': true,
+    'selector-max-id': 0,
+    'color-named': 'never',
+    'font-weight-notation': 'numeric',
+    'number-max-precision': 4,
+    'max-nesting-depth': [
+      3,
+      { ignore: ['pseudo-classes', 'blockless-at-rules'] }
+    ],
+    'selector-max-compound-selectors': 4,
+    'scss/at-mixin-argumentless-call-parentheses': 'never',
+    'scss/declaration-nested-properties': 'never',
+    'scss/dimension-no-non-numeric-values': true,
+    'scss/no-duplicate-mixins': true,
     'selector-pseudo-class-no-unknown': [
       true,
       { ignorePseudoClasses: ['global', 'local'] }
@@ -40,5 +58,11 @@ export default {
     'rule-empty-line-before': null,
     'scss/dollar-variable-empty-line-before': null,
     'scss/operator-no-newline-after': null
-  }
+  },
+  overrides: [
+    {
+      files: ['src/styles/**/*.scss'],
+      rules: { 'selector-max-id': null, 'declaration-no-important': null }
+    }
+  ]
 };

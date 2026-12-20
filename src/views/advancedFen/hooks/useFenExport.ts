@@ -1,0 +1,203 @@
+import { useState } from 'react';
+
+import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
+import { loadExportPieces } from '@/lib/pieces/pieceUtils';
+import { logger } from '@/lib/platform/logger';
+import { saveBlob } from '@/lib/platform/saveBlob';
+import { zipFiles } from '@/lib/platform/zipFiles';
+import { countNoun } from '@/lib/utils/plural';
+import {
+  exportFailureReason,
+  isExportCancelled,
+  runExportJobs,
+  summariseExport
+} from '@/modules/export/delivery/exportJobs';
+import {
+  cancelExport,
+  checkCancellation,
+  pauseExport,
+  resetExportState,
+  resumeExport,
+  waitWhilePaused
+} from '@/modules/export/delivery/exportState';
+import type { useNotifications } from '@/ui/hooks/useNotifications';
+import type {
+  AdvancedFENInitialProps,
+  ExportConfigLike,
+  ExportFormat,
+  ExportState,
+  PositionSettings
+} from '@/views/advancedFen/types';
+import { runFormat } from '@/views/advancedFen/utils/advancedExportHelpers';
+import {
+  collectBatchEntries,
+  type Failure
+} from '@/views/advancedFen/utils/batchExport';
+
+interface FenExportInput {
+  notifier: ReturnType<typeof useNotifications>;
+  fens: string[];
+  validFens: string[];
+  positionSettings: PositionSettings;
+  initial: AdvancedFENInitialProps;
+  isChained: boolean;
+  formats: ExportFormat[];
+  exportConfig: ExportConfigLike;
+  parsedNames: string[];
+  activeFileName: string;
+}
+
+const IDLE_STATE: ExportState = {
+  isExporting: false,
+  progress: 0,
+  currentFormat: '',
+  status: ''
+};
+
+function logFailures(failed: readonly Failure[]) {
+  for (const { label, reason } of failed)
+    logger.error(`${label} export failed:`, reason);
+}
+
+export function useFenExport({
+  notifier,
+  fens,
+  validFens,
+  positionSettings,
+  initial,
+  isChained,
+  formats,
+  exportConfig,
+  parsedNames,
+  activeFileName
+}: FenExportInput) {
+  const [exportState, setExportState] = useState<ExportState>(IDLE_STATE);
+  const [isPaused, setIsPaused] = useState(false);
+
+  function begin() {
+    resetExportState();
+    setIsPaused(false);
+    setExportState({
+      isExporting: true,
+      progress: 0,
+      currentFormat: formats[0]!,
+      status: 'Preparing'
+    });
+  }
+
+  function finish() {
+    resetExportState();
+    setExportState((p) => ({ ...p, isExporting: false, progress: 100 }));
+  }
+
+  function notifyError(error: unknown) {
+    if (isExportCancelled(error)) {
+      notifier.info('Export cancelled');
+      return;
+    }
+    logger.error('Export failed', error);
+    notifier.error(`Export failed: ${exportFailureReason(error)}`);
+  }
+
+  async function exportActive() {
+    if (formats.length === 0) return;
+    begin();
+    try {
+      const pieceImages = await loadExportPieces(
+        exportConfig.pieceStyle,
+        requestedPieceMap({ positions: fens })
+      );
+      const outcome = await runExportJobs(
+        formats.map((format, i) => ({
+          label: format.toUpperCase(),
+          run: async () => {
+            await waitWhilePaused();
+            checkCancellation();
+            await runFormat(
+              format,
+              { ...exportConfig, pieceImages },
+              activeFileName,
+              (p) =>
+                setExportState({
+                  isExporting: true,
+                  currentFormat: format,
+                  progress: ((i + p / 100) / formats.length) * 100,
+                  status: `${i + 1}/${formats.length}`
+                })
+            );
+          }
+        }))
+      );
+      logFailures(outcome.failed);
+      const summary = summariseExport(outcome);
+      if (summary) notifier[summary.type](summary.message);
+    } catch (e) {
+      notifyError(e);
+    } finally {
+      finish();
+    }
+  }
+
+  async function exportBatch() {
+    if (formats.length === 0) return;
+    begin();
+    try {
+      const { entries, saved, failed } = await collectBatchEntries({
+        fens,
+        validFens,
+        positionSettings,
+        initial,
+        isChained,
+        formats,
+        exportConfig,
+        parsedNames,
+        onProgress: setExportState
+      });
+      logFailures(failed);
+      if (saved.length === 0) {
+        const summary = summariseExport({ done: saved, failed });
+        if (summary) notifier.error(summary.message);
+        return;
+      }
+      setExportState({
+        isExporting: true,
+        progress: 99,
+        currentFormat: 'zip',
+        status: 'Zipping...'
+      });
+      saveBlob(await zipFiles(entries), 'chess_batch_export', 'zip');
+      const count =
+        failed.length > 0
+          ? `${saved.length} of ${countNoun(saved.length + failed.length, 'file')}`
+          : countNoun(saved.length, 'file');
+      const summary = summariseExport(
+        { done: [count], failed },
+        'saved to chess_batch_export.zip'
+      );
+      if (summary) notifier[summary.type](summary.message);
+    } catch (e) {
+      notifyError(e);
+    } finally {
+      finish();
+    }
+  }
+
+  return {
+    exportState,
+    isPaused,
+    exportActive,
+    exportBatch,
+    pause: () => {
+      pauseExport();
+      setIsPaused(true);
+    },
+    resume: () => {
+      resumeExport();
+      setIsPaused(false);
+    },
+    cancel: () => {
+      cancelExport();
+      setExportState((p) => ({ ...p, isExporting: false }));
+    }
+  };
+}

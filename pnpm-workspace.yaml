@@ -22,3 +22,4 @@ allowBuilds:
 # The requested Preact release is younger than pnpm's default quarantine.
 minimumReleaseAgeExclude:
   - preact@11.0.2
+  - problemist@0.1.0

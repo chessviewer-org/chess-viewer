@@ -1,0 +1,93 @@
+@use '@/styles/abstracts' as *;
+
+.switchContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(4);
+}
+
+.switchContainerDisabled {
+  opacity: 0.5;
+}
+
+.switchLabel {
+  @include text(sm);
+  font-weight: 600;
+  color: color(text-primary);
+}
+
+.switchDesc {
+  margin-top: space(0.5);
+  @include text(xs);
+  color: color(text-secondary);
+}
+
+.switchButton {
+  @include transition($duration: 200ms);
+  display: inline-flex;
+  position: relative;
+  flex-shrink: 0;
+  align-items: center;
+  width: space(11);
+  height: space(6);
+  border-width: 1px;
+  border-style: solid;
+  border-radius: radius(full);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color(bg),
+      0 0 0 4px color(accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  @include viewport-down($bp-sm) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.4rem 0;
+    }
+  }
+}
+
+.switchButtonChecked {
+  border-color: color(accent);
+  background-color: color(accent);
+}
+
+.switchButtonUnchecked {
+  border-color: color(border);
+  background-color: color(surface-hover);
+
+  @include hover {
+    background-color: color(border-subtle);
+  }
+}
+
+.switchThumb {
+  @include transition((transform, translate, scale, rotate), $duration: 200ms);
+  display: block;
+  width: space(4);
+  height: space(4);
+  border-radius: radius(full);
+  box-shadow: shadow(sm);
+}
+
+.switchThumbChecked {
+  background-color: color(bg);
+  translate: space(5.5) 0;
+}
+
+.switchThumbUnchecked {
+  background-color: color(text-secondary);
+  translate: space(0.5) 0;
+}
+
+.switchText {
+  min-width: 0;
+}

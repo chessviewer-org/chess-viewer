@@ -1,0 +1,242 @@
+@use '@/styles/abstracts/mixins' as m;
+@use 'controls';
+@use '@/styles/abstracts/functions' as *;
+
+.root {
+  container: problem / inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+
+  @container problem (min-width: 60rem) {
+    gap: 1.25rem;
+  }
+
+  input:not([type='checkbox']),
+  textarea {
+    &:hover:not(:disabled) {
+      border-color: var(--color-border);
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      box-shadow: none;
+      background: color-mix(
+        in srgb,
+        var(--color-surface-hover) 55%,
+        transparent
+      );
+    }
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+
+  @container problem (min-width: 56rem) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.25rem;
+  }
+}
+
+.card {
+  height: 100%;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+
+  & + & {
+    padding-top: 0.875rem;
+    border-top: 1px solid alpha(border, 0.5);
+  }
+
+  @container problem (min-width: 34rem) {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.groupLabel {
+  padding-top: 0.5rem;
+  color: var(--color-text-primary);
+}
+
+.groupBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.groupControl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  > :first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  > [role='radiogroup'] {
+    flex: none;
+  }
+
+  [role='radio'][aria-checked='true'] {
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  [role='radio']:focus-visible {
+    outline: 1px solid var(--color-text-muted);
+  }
+}
+
+.publicationNames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+
+  &[data-pending] {
+    position: sticky;
+    z-index: 5;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--color-surface-elevated);
+  }
+
+  &:has([data-state='error']) {
+    border-color: alpha(error, 0.5);
+    box-shadow: inset 3px 0 0 var(--color-error);
+  }
+}
+
+.status {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  &::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: radius(sm);
+    background: var(--color-success);
+  }
+
+  &[data-state='dirty'] {
+    color: var(--color-text-primary);
+
+    &::before {
+      background: var(--color-text-secondary);
+    }
+  }
+
+  &[data-state='error'] {
+    color: var(--color-error);
+
+    &::before {
+      background: var(--color-error);
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+
+  @container problem (width < 24rem) {
+    width: 100%;
+
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+@include m.touch {
+  .actions button {
+    min-height: 44px;
+  }
+}
+
+.discardButton {
+  @include controls.button;
+}
+.applyButton {
+  @include controls.button;
+  border-color: transparent;
+  padding-inline: 1rem;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  font-weight: 600;
+  &:hover:not(:disabled) {
+    color: var(--color-bg);
+    background: var(--color-accent-hover);
+  }
+  &:active:not(:disabled) {
+    background: var(--color-accent);
+  }
+  &:disabled {
+    opacity: 1;
+    color: var(--color-text-muted);
+    background: var(--color-surface-elevated);
+  }
+}
+
+.twinTemplates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.twinTemplate {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+  }
+}
+
+.twinInput {
+  field-sizing: content;
+  min-height: 4rem;
+  max-height: 9.5rem;
+  overflow-y: auto;
+  scrollbar-color: var(--color-border) transparent;
+}

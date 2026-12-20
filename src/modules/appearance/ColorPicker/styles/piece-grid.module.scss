@@ -1,0 +1,110 @@
+@use '@/styles/abstracts' as *;
+
+$column-min: 4.5rem;
+$cols-sm: 6;
+$cols-lg: 8;
+$grid-sm: $column-min * $cols-sm;
+$grid-lg: $column-min * $cols-lg;
+$name-lines: 2;
+$name-line-height: 1.25;
+
+.root {
+  @include stack(space(3));
+  container: piece-grid / inline-size;
+}
+
+.viewport {
+  border-radius: radius(lg);
+  touch-action: pan-y;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: space(2);
+
+  @container piece-grid (min-width: #{$grid-sm}) {
+    grid-template-columns: repeat(#{$cols-sm}, minmax(0, 1fr));
+  }
+
+  @container piece-grid (min-width: #{$grid-lg}) {
+    grid-template-columns: repeat(#{$cols-lg}, minmax(0, 1fr));
+  }
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: space(1);
+  padding: space(1.5);
+  border-radius: radius(lg);
+}
+
+.option {
+  @include transition;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color(accent);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: alpha(accent, 15%);
+  }
+
+  &:not([aria-pressed='true']) {
+    @include hover {
+      background-color: color(surface-elevated);
+    }
+  }
+}
+
+.placeholder {
+  visibility: hidden;
+}
+
+.preview {
+  width: space(11);
+  height: space(11);
+  object-fit: contain;
+}
+
+.previewSpacer {
+  width: space(11);
+  height: space(11);
+}
+
+.name,
+.spacerName {
+  width: 100%;
+  min-height: #{$name-lines * $name-line-height}em;
+  font-size: fine-text(0.5714rem);
+  font-weight: 600;
+  line-height: $name-line-height;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  @include line-clamp($name-lines);
+  color: color(text-secondary);
+}
+
+.slot[data-tier='lg'] {
+  @container piece-grid (width < #{$grid-lg}) {
+    display: none;
+  }
+}
+
+.slot[data-tier='sm'] {
+  @container piece-grid (width < #{$grid-sm}) {
+    display: none;
+  }
+}

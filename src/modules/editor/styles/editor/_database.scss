@@ -1,0 +1,65 @@
+@use '@/styles/abstracts/functions' as *;
+@use '@/styles/abstracts/variables' as v;
+@use '@/styles/abstracts/mixins' as m;
+@use 'metrics' as g;
+
+.editorDbSearch {
+  display: flex;
+  flex-direction: column;
+  gap: v.$gap-xs;
+  flex-shrink: 0;
+
+  @include m.editor-single-col {
+    order: 4;
+  }
+
+  @include m.editor-side-by-side {
+    display: none;
+  }
+
+  @include g.panel-database {
+    display: flex;
+    --db-provider-block-padding: #{panel-rem(0.25)};
+    --db-title-bottom-gap: 0px;
+  }
+}
+
+.editorDbRow {
+  display: none;
+
+  @include m.editor-side-by-side {
+    display: block;
+    width: 100%;
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+  }
+
+  @include g.panel-database {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * #{v.$gap-sm});
+    visibility: hidden;
+    overflow-anchor: none;
+    transition:
+      grid-template-rows 180ms ease-out,
+      margin-top 180ms ease-out,
+      opacity 180ms ease-in;
+
+    .editorRoot[data-analysis-open='true'] & {
+      grid-template-rows: 1fr;
+      margin-top: 0.5rem;
+      visibility: visible;
+    }
+
+    .editorRoot[data-analysis-closing='true'] & {
+      opacity: 0;
+    }
+  }
+}
+
+.editorDbContent {
+  @include g.panel-database {
+    min-height: 0;
+    overflow: clip;
+  }
+}

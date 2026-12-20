@@ -1,0 +1,74 @@
+@use '@/styles/abstracts' as *;
+
+@mixin elevated-panel {
+  border: 1px solid color(border);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+}
+
+@mixin tinted-panel($token, $border-alpha, $fill-alpha) {
+  padding: space(5);
+  border: 1px solid mix-alpha(color($token), $border-alpha);
+  border-radius: radius(sm);
+  background-color: mix-alpha(color($token), $fill-alpha);
+}
+
+@mixin divided-rows {
+  :where(& > :not(:last-child)) {
+    border-bottom: 1px solid mix-alpha(color(border), 60%);
+  }
+}
+
+@mixin accent-callout {
+  border: 1px solid mix-alpha(color(accent), 30%);
+  border-radius: radius(sm);
+  background-color: mix-alpha(color(accent), 5%);
+  @include text(xs);
+  line-height: 1.625;
+  color: color(text-secondary);
+}
+
+@mixin accent-fill {
+  background-color: color(accent);
+  color: color(bg);
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(accent-hover);
+    }
+  }
+}
+
+@mixin neutral-fill($text) {
+  border: 1px solid color(border);
+  background-color: color(surface);
+  color: $text;
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: color(surface-hover);
+    }
+  }
+}
+
+@mixin danger-tint {
+  border: 1px solid mix-alpha(color(error), 30%);
+  background-color: mix-alpha(color(error), 10%);
+  color: color(error);
+  @include transition;
+
+  @include hover-capable {
+    &:hover {
+      background-color: mix-alpha(color(error), 20%);
+    }
+  }
+}
+
+@mixin disabled-dim($opacity: 0.5) {
+  &:disabled {
+    cursor: not-allowed;
+    opacity: $opacity;
+  }
+}

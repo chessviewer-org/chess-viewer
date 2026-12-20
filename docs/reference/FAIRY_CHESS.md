@@ -96,7 +96,7 @@ piece attributes from the official English
 [Popeye manual](https://github.com/thomas-maeder/popeye/blob/develop/py-engl.txt)
 and [piece-name table](https://github.com/thomas-maeder/popeye/blob/develop/piecenam.txt).
 Conditions, options, colours, commands and condition variants come from the same
-Popeye 4.103 source tables in Popeye's lookup order; `tests/popeye.test.ts`
+Popeye 4.103 source tables in Popeye's lookup order; `tests/popeye/`
 compares every table with the published source archive.
 
 ## Computer analysis
@@ -196,9 +196,9 @@ in the Problem tab and **Save .inp** write it back in German or French, while
 the solver always receives the English form. The translation uses Popeye 4.103's own index-aligned
 language tables from `output/plaintext/language_dependant.c` (commands, colours,
 attributes, walks, conditions, extra conditions, options, condition variants
-and twinnings) in `src/shared/constants/popeyeTranslations/`, and Popeye's
-abbreviation rule in the native language. The translator lives in
-`src/shared/utils/popeyeTranslation/`:
+and twinnings) and Popeye's
+abbreviation rule in the native language. The translator is `translatePopeye` from
+`problemist/popeye`:
 
 | Native input                                   | English                                      |
 | ---------------------------------------------- | -------------------------------------------- |
@@ -265,5 +265,5 @@ SVG also embeds the source notation. LaTeX uses documented `\pieces` and
   unavailable while the project contains fairy symbols. Counts include neutral
   pieces separately.
 
-Regression tests: `tests/board.test.ts`, `tests/pieces.test.ts`,
-`tests/popeye.test.ts` and `tests/export.test.ts`.
+Regression tests: `tests/board/`, `tests/board/`,
+`tests/popeye/` and `tests/export/`.

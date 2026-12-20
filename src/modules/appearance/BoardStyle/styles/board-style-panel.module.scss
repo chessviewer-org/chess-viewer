@@ -1,0 +1,38 @@
+@use '@/styles/abstracts' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: space(6);
+}
+
+.divider {
+  border-top: 1px solid color(border);
+
+  @include viewport-up($bp-lg) {
+    display: none;
+  }
+}
+
+.pieceHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: space(3);
+  margin-bottom: space(2);
+}
+
+.eyebrow {
+  display: block;
+  font-size: fine-text(0.5714rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color(text-muted);
+}
+
+.sort {
+  flex-shrink: 0;
+  width: space(40);
+}

@@ -12,7 +12,8 @@
   "categories": {
     "correctness": "error",
     "suspicious": "error",
-    "perf": "error"
+    "perf": "error",
+    "pedantic": "error"
   },
   "env": {
     "browser": true,
@@ -61,20 +62,51 @@
         "tags": ["pre"],
         "roles": ["tabpanel"]
       }
-    ]
+    ],
+    "eslint/max-lines-per-function": "off",
+    "import/max-dependencies": "off",
+    "eslint/max-lines": "off",
+    "eslint/no-negated-condition": "off",
+    "unicorn/no-negated-condition": "off",
+    "eslint/sort-vars": "off",
+    "eslint/max-classes-per-file": "off",
+    "unicorn/no-array-callback-reference": "off",
+    "unicorn/prefer-top-level-await": "off",
+    "eslint/require-unicode-regexp": "off",
+    "unicorn/prefer-dom-node-dataset": "off",
+    "unicorn/prefer-query-selector": "off",
+    "unicorn/no-useless-undefined": "off",
+    "unicorn/prefer-dom-node-append": "off",
+    "unicorn/prefer-dom-node-remove": "off",
+    "eslint/require-await": "off",
+    "eslint/no-promise-executor-return": "off",
+    "unicorn/prefer-code-point": "off",
+    "unicorn/new-for-builtins": "off",
+    "unicorn/prefer-number-coercion": "off",
+    "unicorn/no-object-as-default-parameter": "off",
+    "eslint/max-depth": "off",
+    "react/jsx-no-useless-fragment": [
+      "error",
+      {
+        "allowExpressions": true
+      }
+    ],
+    "eslint/no-useless-return": "off",
+    "typescript/ban-types": "off",
+    "eslint/no-loop-func": "off"
   },
   "overrides": [
     {
       "files": [
-        "src/components/interactions/Analysis/session/hooks/useEngineSession.ts",
-        "src/components/interactions/Analysis/preview/hooks/useMovePreview.ts",
-        "src/components/interactions/Analysis/hooks/usePopeyeMoves.ts",
-        "src/components/features/Fen/hooks/useFavoriteFen.ts",
-        "src/auth/mfa/hooks/useMfa.ts",
-        "src/shared/hooks/useTheme.ts",
-        "src/pages/LatexPage/hooks/useLatexProject.ts",
-        "src/pages/AuthPages/ResetPasswordPage.tsx",
-        "src/pages/AdvancedFENInputPage/hooks/useBoardSettings.ts"
+        "src/modules/analysis/session/hooks/useEngineSession.ts",
+        "src/modules/analysis/preview/hooks/useMovePreview.ts",
+        "src/modules/analysis/hooks/usePopeyeMoves.ts",
+        "src/modules/editor/Fen/hooks/useFavoriteFen.ts",
+        "src/modules/auth/mfa/hooks/useMfa.ts",
+        "src/modules/appearance/hooks/useTheme.ts",
+        "src/views/latex/hooks/useLatexProject.ts",
+        "src/views/auth/ResetPasswordPage.tsx",
+        "src/views/advancedFen/hooks/useBoardSettings.ts"
       ],
       "rules": {
         "react/set-state-in-effect": "off",
@@ -82,7 +114,7 @@
       }
     },
     {
-      "files": ["src/shared/hooks/useDraftAutosave.ts"],
+      "files": ["src/modules/editor/hooks/useDraftAutosave.ts"],
       "rules": {
         "react/refs": "off"
       }

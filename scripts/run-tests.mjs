@@ -1,14 +1,15 @@
-import { existsSync, globSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
 import { spec } from 'node:test/reporters';
-import { parseArgs } from 'node:util';
+import { inspect, parseArgs } from 'node:util';
+import { transformSync } from 'esbuild';
 
 import { renderReport } from './test-report.ts';
 
 const COVERAGE_THRESHOLDS = { line: 92, branch: 92, function: 91 };
-const MAX_UNTESTED_MODULES = 274;
-const TEST_FILE = /^tests\/[\w.-]+\.test\.ts$/;
+const MAX_UNTESTED_MODULES = 8;
+const TEST_FILE = /^tests\/[a-z][A-Za-z0-9]*\/[a-z][A-Za-z0-9]*\.test\.ts$/;
 const SOURCE_MODULES = 'src/**/*.{ts,tsx}';
 const ASSERTION_PREFIX = 'assertions:';
 const NATIVE_TOTAL =
@@ -22,12 +23,16 @@ const { values, positionals } = parseArgs({
 
 const violations = [];
 const files = [
-  ...new Set(positionals.length > 0 ? positionals : globSync('tests/*.test.ts'))
+  ...new Set(
+    positionals.length > 0 ? positionals : globSync('tests/*/*.test.ts')
+  )
 ].sort();
 
 for (const file of files)
   if (!TEST_FILE.test(file) || !existsSync(file))
-    violations.push(`"${file}" is not an existing tests/*.test.ts file`);
+    violations.push(
+      `"${file}" is not an existing tests/<area>/<name>.test.ts file`
+    );
 if (files.length === 0) violations.push('no test files matched');
 
 const controller = new AbortController();
@@ -50,6 +55,12 @@ const stream =
         concurrency: 1,
         signal: controller.signal,
         timeout: 60_000,
+        env: {
+          ...process.env,
+          TZ: 'UTC',
+          LANG: 'en_US.UTF-8',
+          LC_ALL: 'en_US.UTF-8'
+        },
         execArgv: [
           '--no-webstorage',
           '--enable-source-maps',
@@ -121,10 +132,7 @@ for await (const event of stream) {
       const exit = error?.signal
         ? `signal ${error.signal}`
         : `exit code ${error?.exitCode ?? 'unknown'}`;
-      stop(
-        relativeFile,
-        `test process failed (${exit}): ${error?.message ?? String(error)}`
-      );
+      stop(relativeFile, `test process failed (${exit}): ${errorText(error)}`);
     }
     continue;
   }
@@ -155,7 +163,7 @@ for await (const event of stream) {
   } else if (type === 'test:fail') {
     const error = data.details?.error;
     const cause = error?.cause ?? error;
-    stop(where, cause?.message ?? String(cause), lastTest !== null);
+    stop(where, errorText(cause), lastTest !== null);
   }
 }
 reporter.end();
@@ -173,6 +181,10 @@ else if (violations.length === 0) {
 }
 
 finish();
+
+function errorText(error) {
+  return typeof error?.message === 'string' ? error.message : inspect(error);
+}
 
 function stop(where, message, waitForAssertionCount = false) {
   firstFailure = { where, message };
@@ -257,7 +269,7 @@ function checkCoverage() {
   const loaded = new Set(coverage.files.map((file) => file.path));
   const untested = globSync(SOURCE_MODULES, { exclude: ['**/*.d.ts'] })
     .map((file) => path.resolve(file))
-    .filter((file) => !loaded.has(file));
+    .filter((file) => !loaded.has(file) && hasRuntimeCode(file));
   gates.push({
     name: 'modules never loaded by a test',
     actual: String(untested.length),
@@ -268,6 +280,14 @@ function checkCoverage() {
     violations.push(
       `${untested.length} modules are never loaded by a test, above the limit of ${MAX_UNTESTED_MODULES}; test new modules:\n    ${untested.map((file) => path.relative(process.cwd(), file)).join('\n    ')}`
     );
+}
+
+function hasRuntimeCode(file) {
+  const { code } = transformSync(readFileSync(file, 'utf8'), {
+    loader: file.endsWith('.tsx') ? 'tsx' : 'ts',
+    format: 'esm'
+  });
+  return code.replaceAll(/export\s*\{\s*\};?/g, '').trim() !== '';
 }
 
 function writeReport() {

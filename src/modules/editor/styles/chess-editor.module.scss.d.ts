@@ -1,0 +1,36 @@
+declare const styles: {
+  readonly editorRoot: string;
+  readonly editorRules: string;
+  readonly editorMovePending: string;
+  readonly editorAnalysisLoading: string;
+  readonly editorCommandbarTop: string;
+  readonly editorCommandbarSeparator: string;
+  readonly editorCommandbarRow: string;
+  readonly editorPieceError: string;
+  readonly editorCommandbarPanel: string;
+  readonly editorMainRow: string;
+  readonly editorBoardCol: string;
+  readonly editorBoardWrap: string;
+  readonly editorBoardInner: string;
+  readonly editorBoardContainer: string;
+  readonly editorBoardSquare: string;
+  readonly editorPosition: string;
+  readonly editorPositionDetails: string;
+  readonly editorPositionDetailsLabel: string;
+  readonly editorSideToMove: string;
+  readonly editorBoardFrame: string;
+  readonly editorRanks: string;
+  readonly editorFiles: string;
+  readonly editorCoord: string;
+  readonly editorRank: string;
+  readonly editorFile: string;
+  readonly editorPanel: string;
+  readonly editorPanelBody: string;
+  readonly editorPalette: string;
+  readonly editorPaletteTitle: string;
+  readonly editorDbSearch: string;
+  readonly editorDbContent: string;
+  readonly editorDbRow: string;
+};
+
+export default styles;

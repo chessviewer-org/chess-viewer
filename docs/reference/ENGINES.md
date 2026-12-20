@@ -116,9 +116,9 @@ its load timeout when bytes continue to arrive. Versioned Stockfish files use
 long-lived immutable caching. Popeye's `py.wasm` filename is stable, so its
 files are revalidated on every load.
 
-`src/engines/stockfish/` owns UCI messages, models and settings;
-`src/engines/popeye/` owns problem input, solution parsing and solver settings.
-`src/engines/rules/` handles standard board interactions without pretending
+`src/lib/engines/stockfish/` owns UCI messages, models and settings;
+`src/lib/engines/popeye/` owns the solver client and saved settings; problem input
+and solution parsing come from `problemist/popeye`. `problemist/rules` handles standard board interactions without pretending
 that a fairy glyph defines a movement rule. The workers and binaries live in
 `public/wasm/<engine>/`; board and analysis styling lives in SCSS modules.
 

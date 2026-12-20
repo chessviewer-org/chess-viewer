@@ -12,7 +12,7 @@ const SRC_FROM_TESTS = '^(\\.{1,2}/)+src(/|$)';
 const LEGACY_ALIAS =
   '^@(utils|constants|app-types|components|pages|hooks|contexts|shared|ui)(/|$)';
 const ALIAS_MESSAGE =
-  'Import across folders with the single "@/" alias (src/); "./" is only for files inside the same folder.';
+  'Import across folders with an alias, "@/" (src/), "@tests/", "@scripts/", "@cloudflare/" or "@functions/"; "./" is only for files inside the same folder.';
 
 function importBoundaries(...patterns) {
   return {
@@ -114,7 +114,11 @@ export default tseslint.config(
       'no-debugger': 'error',
       'no-var': 'error',
       'prefer-const': 'error',
-      eqeqeq: ['error', 'always', { null: 'ignore' }]
+      eqeqeq: ['error', 'always'],
+      'no-warning-comments': [
+        'error',
+        { terms: ['todo', 'fixme', 'xxx', 'hack'], location: 'start' }
+      ]
     }
   },
 
@@ -129,7 +133,15 @@ export default tseslint.config(
     rules: {
       'simple-import-sort/imports': [
         'error',
-        { groups: [['^node:', '^@?\\w'], ['^@/'], ['^\\.'], ['^\\u0000']] }
+        {
+          groups: [
+            ['^node:', '^@?\\w'],
+            ['^@/'],
+            ['^@tests/', '^@scripts/', '^@cloudflare/', '^@functions/'],
+            ['^\\.'],
+            ['^\\u0000']
+          ]
+        }
       ],
       'simple-import-sort/exports': 'error'
     }
@@ -160,7 +172,19 @@ export default tseslint.config(
       '@typescript-eslint/no-misused-promises': [
         'error',
         { checksVoidReturn: false }
-      ]
+      ],
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: true }
+      ],
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { fixStyle: 'inline-type-imports' }
+      ],
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+      '@typescript-eslint/prefer-optional-chain': 'error',
+      '@typescript-eslint/return-await': ['error', 'in-try-catch']
     }
   },
 
@@ -178,7 +202,7 @@ export default tseslint.config(
   {
     files: ['tests/**/*.ts'],
     rules: {
-      ...importBoundaries(SRC_FROM_TESTS, LEGACY_ALIAS),
+      ...importBoundaries(PARENT_IMPORT, SRC_FROM_TESTS, LEGACY_ALIAS),
       'no-restricted-properties': [
         'error',
         ...['describe', 'test', 'it', 'suite'].flatMap((object) =>

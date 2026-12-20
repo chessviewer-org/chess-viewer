@@ -209,7 +209,7 @@ Two kings only. No castling. No en passant. 50 halfmoves since last capture/pawn
 
 ## Validation Rules
 
-**Source:** `validateFEN` and `parseFEN` in `@chessviewer-org/chess-viewer`, wrapped by `src/shared/utils/fenParser.ts`.
+**Source:** `validateFEN` and `parseFEN` in `problemist`, with the Fairy FEN versions in `problemist/fairy`.
 
 ### Length
 
@@ -269,9 +269,9 @@ Philidor Position:
 
 **Source files:**
 
-- Orthodox parsing and validation: `@chessviewer-org/chess-viewer`
-- App entry points: `src/shared/utils/fenParser.ts` (`parseFEN`, `validateFEN`, `validateFENDetailed`, `normalizePositionFEN`, `serializePosition`)
-- Board-to-FEN: `src/shared/utils/boardCells.ts`
+- Orthodox parsing and validation: `problemist`
+- Fairy FEN entry points: `problemist/fairy` (`parseFEN`, `validateFEN`, `validateFENDetailed`, `normalizePositionFEN`, `serializePosition`)
+- Board-to-FEN: `boardToFEN` in `problemist/fairy`
 
 `parseFEN` accepts three inputs and returns an 8×8 `ChessBoard` of `BoardCell` values (`''` for an empty square):
 
@@ -279,7 +279,7 @@ Philidor Position:
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | Orthodox FEN                               | Delegated to the domain package; cells are FEN letters                                                                                | `MAX_FEN_LENGTH` = 93           |
 | Fairy FEN (`-B`, `*2N`, markers `C X S T`) | Parsed in `fenParser.ts`; neutral, rotated and marker cells hold image keys such as `nB` or `wN180`, ordinary pieces stay FEN letters | `MAX_FFEN_LENGTH` = 93 + 64 × 3 |
-| Popeye problem (`BeginProblem` …)          | Parsed by `src/shared/utils/popeye/`; named walks are stored as named cells                                                           | `MAX_POSITION_LENGTH` = 32,768  |
+| Popeye problem (`BeginProblem` …)          | Parsed by `parsePopeye` in `problemist/popeye`; named walks are stored as named cells                                                 | `MAX_POSITION_LENGTH` = 32,768  |
 
 Validation (`validateFENDetailed`) parses the input, reduces every cell to its base orthodox glyph and validates the resulting placement plus metadata with the domain package's validator. A placement-only input is validated with `w - - 0 1`. Results are memoized per input string. Fairy FEN is described in [FAIRY_CHESS.md](FAIRY_CHESS.md).
 

@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict';
+import { afterEach, describe, test } from 'node:test';
+
+import {
+  DEFAULT_EXPORT_FILE_NAME,
+  DEFAULT_EXPORT_FOLDER_NAME
+} from '@/modules/export/delivery/exportJobs';
+import { useExportTab } from '@/views/export/hooks/useExportTab';
+import { useExportWizard } from '@/views/export/hooks/useExportWizard';
+
+import { actSync, renderHook } from '@tests/support/dom';
+import { restoreStubs, stubGlobal } from '@tests/support/globals';
+import { browserWindow, historyCalls, location } from '@tests/support/pagesEnv';
+
+import '@tests/support/pageFixtures';
+
+describe('export wizard', () => {
+  const mount = () => renderHook(useExportWizard);
+  const NAME_ERROR =
+    'Too many names for selected formats. Remove extra names or select more formats.';
+
+  test('starts with jpeg and png at two times, eight centimetres', () => {
+    const h = mount();
+    const w = h.current;
+    assert.deepEqual(w.selectedFormats, ['jpeg', 'png']);
+    assert.equal(w.resolution, 2);
+    assert.equal(w.boardSizePreset, 8);
+    assert.equal(w.activeBoardSize, 8);
+    assert.equal(w.customBoardSizeInput, '8');
+    assert.equal(w.customBoardSizeError, null);
+    assert.equal(w.multipleFormats, true);
+    assert.equal(w.folderEnabled, false);
+    assert.equal(w.resolvedFolderName, DEFAULT_EXPORT_FOLDER_NAME);
+    assert.deepEqual(w.resolvedFileNames, {
+      jpeg: DEFAULT_EXPORT_FILE_NAME,
+      png: DEFAULT_EXPORT_FILE_NAME,
+      svg: DEFAULT_EXPORT_FILE_NAME
+    });
+    h.unmount();
+  });
+
+  test('toggleFormat adds in canonical order and never removes the last format', () => {
+    const h = mount();
+    actSync(() => h.current.toggleFormat('svg'));
+    assert.deepEqual(h.current.selectedFormats, ['jpeg', 'png', 'svg']);
+    actSync(() => h.current.toggleFormat('jpeg'));
+    actSync(() => h.current.toggleFormat('svg'));
+    assert.deepEqual(h.current.selectedFormats, ['png']);
+    assert.equal(h.current.multipleFormats, false);
+    actSync(() => h.current.toggleFormat('png'));
+    assert.deepEqual(h.current.selectedFormats, ['png']);
+    actSync(() => h.current.toggleFormat('jpeg'));
+    assert.deepEqual(h.current.selectedFormats, ['jpeg', 'png']);
+    h.unmount();
+  });
+
+  test('names map to formats in canonical order', () => {
+    const h = mount();
+    actSync(() => h.current.updateFileNames('first, second'));
+    assert.deepEqual(h.current.resolvedFileNames, {
+      jpeg: 'first',
+      png: 'second',
+      svg: DEFAULT_EXPORT_FILE_NAME
+    });
+    actSync(() => h.current.toggleFormat('svg'));
+    actSync(() => h.current.toggleFormat('jpeg'));
+    assert.deepEqual(h.current.selectedFormats, ['png', 'svg']);
+    assert.equal(h.current.fileNamesInput, 'first, second');
+    assert.deepEqual(h.current.resolvedFileNames, {
+      jpeg: DEFAULT_EXPORT_FILE_NAME,
+      png: 'first',
+      svg: 'second'
+    });
+    h.unmount();
+  });
+
+  test('removing a format trims surplus names but keeps shorter input untouched', () => {
+    const h = mount();
+    actSync(() => h.current.toggleFormat('svg'));
+    actSync(() => h.current.updateFileNames('a ,  b , c'));
+    actSync(() => h.current.toggleFormat('svg'));
+    assert.equal(h.current.fileNamesInput, 'a, b');
+    actSync(() => h.current.updateFileNames('x ,  '));
+    actSync(() => h.current.toggleFormat('jpeg'));
+    assert.equal(h.current.fileNamesInput, 'x ,  ');
+    h.unmount();
+  });
+
+  test('too many names raises an error that clears when it is fixed', () => {
+    const h = mount();
+    actSync(() => h.current.updateFileNames('a,b,c'));
+    assert.equal(h.current.fileNameError, NAME_ERROR);
+    actSync(() => h.current.updateFileNames('a,b,,'));
+    assert.equal(h.current.fileNameError, null);
+    actSync(() => h.current.updateFileNames('a,b,c'));
+    actSync(() => h.current.toggleFormat('svg'));
+    assert.equal(h.current.fileNameError, null);
+    h.unmount();
+  });
+
+  test('forbidden characters are stripped and the field is flagged', () => {
+    const h = mount();
+    actSync(() => h.current.updateFileNames('a/b'));
+    assert.equal(h.current.fileNamesInput, 'ab');
+    assert.equal(h.current.blockedCharsIn, 'file');
+    actSync(() => h.current.updateFolderName('my:folder'));
+    assert.equal(h.current.folderNameInput, 'myfolder');
+    assert.equal(h.current.resolvedFolderName, 'myfolder');
+    assert.equal(h.current.blockedCharsIn, 'folder');
+    actSync(() => h.current.updateFolderName('clean'));
+    assert.equal(h.current.blockedCharsIn, null);
+    h.unmount();
+  });
+
+  test('custom board size is validated, clamped and only active in custom mode', () => {
+    const h = mount();
+    actSync(() => h.current.selectBoardSizePreset('custom'));
+    assert.equal(h.current.activeBoardSize, 8);
+    actSync(() => h.current.updateCustomBoardSize('5.5'));
+    assert.equal(h.current.activeBoardSize, 5.5);
+    assert.equal(h.current.customBoardSizeInput, '5.5');
+    actSync(() => h.current.updateCustomBoardSize('12'));
+    assert.equal(h.current.activeBoardSize, 8);
+    assert.equal(
+      h.current.customBoardSizeError,
+      'Board size must be between 4cm and 8cm.'
+    );
+    actSync(() => h.current.updateCustomBoardSize('1'));
+    assert.equal(h.current.activeBoardSize, 4);
+    actSync(() => h.current.selectBoardSizePreset(6));
+    assert.equal(h.current.activeBoardSize, 6);
+    h.unmount();
+  });
+
+  test('custom board size ignores non-numeric input and allows clearing', () => {
+    const h = mount();
+    actSync(() => h.current.selectBoardSizePreset('custom'));
+    actSync(() => h.current.updateCustomBoardSize('5'));
+    for (const bad of ['abc', '1e1', '-3', '1.2.3', '.']) {
+      actSync(() => h.current.updateCustomBoardSize(bad));
+      assert.equal(h.current.customBoardSizeInput, '5');
+    }
+    actSync(() => h.current.updateCustomBoardSize('  '));
+    assert.equal(h.current.customBoardSizeInput, '');
+    assert.equal(h.current.customBoardSizeError, null);
+    assert.equal(h.current.activeBoardSize, 5);
+    h.unmount();
+  });
+
+  test('resolution and folder switches update independently', () => {
+    const h = mount();
+    actSync(() => h.current.setResolutionValue(4));
+    actSync(() => h.current.setFolderEnabled(true));
+    assert.equal(h.current.resolution, 4);
+    assert.equal(h.current.folderEnabled, true);
+    h.unmount();
+  });
+});
+
+describe('export tab', () => {
+  afterEach(() => {
+    restoreStubs();
+    location.search = '';
+    location.pathname = '/';
+    historyCalls.length = 0;
+  });
+
+  const mount = () => {
+    stubGlobal('location', location);
+    return renderHook(useExportTab);
+  };
+
+  test('defaults to the board style tab', () => {
+    const h = mount();
+    assert.equal(h.current[0], 'board-style');
+    h.unmount();
+  });
+
+  test('starts on the tab named in the url', () => {
+    location.search = '?tab=export-settings';
+    const h = mount();
+    assert.equal(h.current[0], 'export-settings');
+    h.unmount();
+  });
+
+  test('selecting a tab updates state and replaces the url query', () => {
+    location.pathname = '/export';
+    location.search = '?x=1';
+    const h = mount();
+    actSync(() => h.current[1]('export-settings'));
+    assert.equal(h.current[0], 'export-settings');
+    assert.deepEqual(historyCalls, [
+      [null, '', '/export?x=1&tab=export-settings']
+    ]);
+    h.unmount();
+  });
+
+  test('follows the url when the user navigates back', () => {
+    const h = mount();
+    location.search = '?tab=export-settings';
+    actSync(() => void browserWindow.dispatchEvent(new Event('popstate')));
+    assert.equal(h.current[0], 'export-settings');
+    h.unmount();
+  });
+});

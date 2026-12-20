@@ -49,25 +49,25 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | Build tool      | Vite (Rolldown bundler, Oxc minifier)                           | 8.x     |
 | Styling         | Sass: SCSS modules on a token design system                     | 1.x     |
 | Routing         | wouter                                                          | 3.x     |
-| Chess domain    | `@chessviewer-org/chess-viewer`                                 | 1.x     |
+| Chess domain    | `problemist`                                                    | 1.x     |
 | Drag and drop   | Custom hooks (`useDragDrop`, `useDragState`) — no library       | —       |
 | Page animations | View Transitions API (`navigateWithTransition`)                 | —       |
 | Icons           | Embedded Lucide SVG paths (`src/assets/icons/`) — no package    | —       |
 | ZIP export      | fflate                                                          | 0.8.x   |
 | QR codes        | uqr                                                             | 0.1.x   |
 | Fonts           | Inter variable, self-hosted in `public/fonts/inter/`            | —       |
-| Backend / Auth  | Custom Supabase client (`src/auth/core/Supabase.ts`)            | —       |
+| Backend / Auth  | Custom Supabase client (`src/modules/auth/core/Supabase.ts`)    | —       |
 | Prerender       | Puppeteer (build time only)                                     | 25.x    |
 | Hosting         | Cloudflare Pages (`wrangler pages deploy`); Docker/nginx option | —       |
 | Package manager | pnpm                                                            | 12.x    |
 
 > **Preact instead of React** — `@preact/preset-vite` aliases `react` and `react-dom` to Preact at build time. Source code uses the React API; Preact provides it with a smaller runtime. `preact` and `@types/react` coexist in `package.json` for this reason.
 
-> **Chess domain package** — `@chessviewer-org/chess-viewer` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [chess-viewer-utils](https://github.com/chessviewer-org/chess-viewer-utils).
+> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [problemist](https://github.com/chessviewer-org/problemist).
 
 > **Icon system** — `lucide-react` is not installed. The SVG path data for the icons in use lives in `src/assets/icons/index.tsx`, and `createLucideIcon` in `src/assets/icons/createIcon.tsx` turns each path list into a component with the Lucide API. Icon paths come from [Lucide](https://lucide.dev); the bundled [notice](../../public/licenses/lucide/LICENSE.txt) covers Lucide ISC and Feather-derived MIT icons.
 
-> **Supabase client** — `@supabase/supabase-js` is not installed. `src/auth/core/Supabase.ts` is a hand-written HTTP client that covers only the APIs in use: Auth (sign-in, sign-up, MFA, sessions), PostgREST queries and RPC calls. The exported `supabase` singleton is the only approved entry point.
+> **Supabase client** — `@supabase/supabase-js` is not installed. `src/modules/auth/core/Supabase.ts` is a hand-written HTTP client that covers only the APIs in use: Auth (sign-in, sign-up, MFA, sessions), PostgREST queries and RPC calls. The exported `supabase` singleton is the only approved entry point.
 
 > **Page animations** — `framer-motion` is not installed. `src/app/routes/navigation.ts` passes `navigateWithTransition` to wouter's `<Router aroundNav>`. A navigation that changes the path runs inside `document.startViewTransition`, resets scroll and cross-fades the pages for 180 ms. Tab switches on Settings, About, Export and Advanced FEN use the same transition. It falls back to an instant navigation when the API is missing or the user prefers reduced motion (`canAnimateViewTransition`).
 
@@ -75,119 +75,69 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 ## Project Structure
 
+`src/` is split into layers. A layer imports only from itself and the layers below it, and `pnpm lint` fails on any import that points upward (`scripts/structure-rules.ts`, tested in `tests/tooling/structure.test.ts`).
+
+| Rank | Layer                | Holds                                                         | May import                  |
+| ---- | -------------------- | ------------------------------------------------------------- | --------------------------- |
+| 0    | `styles/`, `assets/` | Global Sass layers, fonts, icons, logo                        | —                           |
+| 1    | `config/`            | SEO metadata and project links                                | `lib`, `config`             |
+| 1    | `lib/`               | Domain-agnostic and chess-core code with no feature knowledge | `lib`, `config`             |
+| 2    | `ui/`                | Design system: controls, dialogs, page layout primitives      | `lib`, `config`, `ui`       |
+| 3    | `modules/`           | Feature modules, one folder per domain                        | everything below, `modules` |
+| 4    | `views/`             | One folder per route; a view never imports another view       | everything below            |
+| 5    | `app/`               | Composition root: boot, providers, routing, app shell         | everything                  |
+
+Code shared by two views moves down into a module. Code shared by two modules that has no feature knowledge moves down into `lib/`.
+
 ```
 src/
 ├── index.tsx                      # Entry: hydrate or render, snapshot restore, prefetch
 │
-├── app/                           # Everything that boots and frames the app
+├── app/                           # Composition root
 │   ├── App.tsx, AppShell.tsx      # Root providers and navigation shell
-│   ├── theme/                     # Theme lifecycle (useAppTheme)
 │   ├── boot/                      # Inlined into index.html at build time (CSP-hashed)
-│   │   ├── theme-init.js          # Applies the saved theme before first paint
-│   │   ├── route-guard.js         # Restores the reload snapshot or flags a stale prerender
-│   │   └── retire-service-worker.js # Unregisters legacy service workers
-│   └── routes/
-│       ├── Router.tsx             # wouter <Switch> rendered from the route registry
-│       ├── pages.ts               # Route registry with cached page imports
-│       ├── loadedLocation.ts      # Destination loading and prefetch on intent
-│       ├── pageModule.ts          # Shared, retryable dynamic import wrapper
-│       └── navigation.ts          # navigateWithTransition
+│   ├── layout/Navbar/             # App navigation bar (depends on auth)
+│   ├── routes/                    # Route registry, Router, destination loading, navigation
+│   ├── snapshot/                  # Reload snapshot: capture and restore the rendered page
+│   └── theme/                     # Theme lifecycle (useAppTheme)
 │
-├── auth/                          # Self-contained auth module
-│   ├── core/                      # Supabase.ts client, AuthProvider, context, useAuth
-│   ├── mfa/                       # TOTP API, useMfa, TwoFactor setup components
-│   ├── profile/                   # profile.ts (display name)
-│   ├── security/                  # securityEvents.ts (recent sign-in events)
-│   └── storage/                   # syncStorage.ts (user_data KV), dataMigration.ts
+├── views/                         # Route pages: <view>/<Name>Page.tsx plus page-only parts
+│   ├── home/  fairy/  latex/  export/  advancedFen/  history/
+│   └── settings/  auth/  docs/  about/  notFound/
 │
-├── components/
-│   ├── board/                     # MiniPreview — thumbnail board for history cards
-│   ├── features/
-│   │   ├── BoardStyle/            # BoardStylePanel, DisplayOptions
-│   │   ├── ColorPicker/           # HSV/HEX picker
-│   │   ├── Export/                # ExportProgress overlay
-│   │   ├── Fen/                   # FENInputField, FENInputToolbar, FenToolbar
-│   │   └── History/               # HistoryFilters, StatusBadge, ConfirmationModal
-│   ├── interactions/
-│   │   ├── Analysis/              # Computer analysis: tree/, session/, preview/,
-│   │   │                          #   components/, hooks/, styles/
-│   │   ├── Board/                 # InteractiveBoard, BoardRank, DroppableSquare,
-│   │   │                          #   DraggablePiece, BoardShapes, MoveAnimation, TrashZone,
-│   │   │                          #   useBoardKeyboard, useBoardDrawing, styles/board.module.scss
-│   │   ├── Editor/                # DiagramWorkspace, ChessEditor, CommandBar,
-│   │   │                          #   database/, ShareDialog, DragProvider
-│   │   ├── FairySetup/            # FairyCatalogue, FairyProblem (Problem tab), KeywordEditor,
-│   │   │                          #   StipulationField, CompositionLegend, Listbox, SearchField,
-│   │   │                          #   Segmented
-│   │   └── PiecePalette/          # PiecePalette, FairySymbolPalette
-│   └── layout/
-│       ├── Navbar/                # Navbar, NavbarMenu, visibility and menu state
-│       └── Sidebar/               # PageSidebarLayout, PageTabs
+├── modules/                       # Feature modules
+│   ├── analysis/                  # Analysis tree, engine sessions, move preview
+│   ├── appearance/                # Board style, colour picker, theme and piece preferences
+│   ├── auth/                      # Supabase client, sessions, MFA, profile, sync storage
+│   ├── board/                     # Interactive board, piece palette, drag and drop, mini preview
+│   ├── editor/                    # Diagram workspace, FEN tools, database search, drafts
+│   ├── export/                    # Raster and SVG rendering, delivery, export state
+│   ├── fairy/                     # Fairy setup: catalogue, problem tab, keyword editor
+│   ├── history/                   # History store (IndexedDB) and cloud sync
+│   └── latex/                     # LaTeX projects and the hand-off from other pages
 │
-├── engines/                       # Analysis domain logic, no UI (see engines/README.md)
-│   ├── core/                      # Shared types, search limits, board arrows, saved-state validation
-│   ├── rules/                     # Chess rules: piece tables, moves, legality, editor glue
-│   ├── popeye/                    # Fairy solver client, input, output, source runs, settings
-│   └── stockfish/                 # UCI client, output parser, models, settings
+├── ui/                            # Design system
+│   ├── layout/                    # PageSidebarLayout, PageTabs, StudioSplit
+│   ├── Modal/  DatePicker/  form/  Pagination/  SectionTabs/  PageHeader/
+│   ├── hooks/                     # useNotifications
+│   └── styles/                    # Shared control, field and dialog styles
 │
-├── pages/
-│   ├── HomePage/                  # Standard workspace
-│   ├── FairyChessPage/            # Fairy Chess Studio: header, Diagram and Problem tabs
-│   ├── LatexPage/                 # LaTeX Studio: diagrams, document, export
-│   ├── ExportPage/                # Board style and export settings
-│   ├── AdvancedFENInputPage/      # Batch export of up to 10 positions
-│   ├── FENHistoryPage/            # History with filters, favourites and archive
-│   ├── SettingsPage/              # Account, appearance, accessibility, data
-│   ├── DocsPage/                  # User documentation (/docs)
-│   ├── AboutPage/                 # About, FAQ, privacy, changelog, donate
-│   ├── AuthPages/                 # Sign in, sign up, forgot password, MFA
-│   └── NotFoundPage/
+├── lib/                           # Foundations
+│   ├── chess/                     # FEN, board cells, fairy pieces and catalogue, rules/
+│   ├── popeye/                    # Popeye documents, language tables, translation, captions
+│   ├── engines/                   # Stockfish and Popeye clients, shared engine core
+│   ├── pieces/                    # Piece sets, artwork, loading and SVG sources
+│   ├── platform/                  # Browser services: storage, logging, files, view transitions
+│   ├── preferences/               # Motion, contrast, colour vision and theme mode
+│   ├── hooks/                     # Generic hooks: DOM, keyboard, storage, pagination
+│   ├── color/  utils/  types/
 │
-├── shared/
-│   ├── constants/                 # chessConstants, fairyCatalogue, fairyPieces, popeyeLanguage,
-│   │                              #   dragDropConstants, seoConstants; re-exports the domain
-│   │                              #   package (themes, quality presets, piece sets)
-│   ├── contexts/                  # FENBatchContext, ModalContext
-│   ├── hooks/                     # useInteractiveBoard, useFENHistory, usePieceImages,
-│   │                              #   useDragDrop, useTheme, usePreferenceSetting …
-│   ├── styles/                    # ui.module.scss (shared form controls and dialogs)
-│   ├── types/                     # Canonical types — import via @/shared/types
-│   ├── ui/                        # PageHeader, SectionTabs, Seo, Modal, CustomSelect, Pagination …
-│   └── utils/                     # Export, pieces, Popeye, snapshots, sync, logging …
-│
-└── styles/
-    ├── main.scss                  # Single global entry, in cascade-layer order
-    ├── _layers.scss               # @layer theme, base, components, utilities
-    ├── abstracts/                 # Sass-only tools: variables, palette, functions, mixins
-    ├── themes/                    # Palettes, semantic color and type tokens (generated from maps)
-    ├── base/                      # Reset, fonts, document defaults, interaction, states, print
-    ├── components/                # Global patterns (card, input-field…), page frame, shell
-    ├── motion/                    # Keyframes, view and theme transitions
-    ├── utilities/                 # sr-only and form-control utilities
-    └── layout/                    # Page and app-shell CSS modules
+├── config/                        # seo/, projectLinks.ts
+├── assets/                        # Fonts, icons, logo
+└── styles/                        # Global Sass: layers, abstracts, themes, base, motion
 ```
 
-Notable utilities in `src/shared/utils/`:
-
-| File                                                        | Role                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------------ |
-| `canvasExporter.ts`, `exportRaster.ts`, `canvasRenderer.ts` | Raster export                                          |
-| `svgExporter.ts`                                            | SVG export with embedded pieces and fairy legend       |
-| `imageOptimizer.ts`, `exportState.ts`                       | Dimension math, Safari cap, cancel/pause state         |
-| `pieceUtils.ts`, `pieceSources.ts`, `pieceRequest.ts`       | Piece image loading, shared cache, embedding           |
-| `fenParser.ts`, `boardCells.ts`, `fairyCells.ts`            | FEN / Fairy FEN helpers around the domain package      |
-| `fairyLatex.ts`, `compositionCaption.ts`                    | Fairy LaTeX, legends                                   |
-| `popeyeKeywords.ts`                                         | Popeye condition and option line grammar               |
-| `popeye/`, `popeyeTranslation/`                             | Popeye documents; German/French ↔ English, collections |
-| `pageSnapshot.ts`, `stateFingerprint.ts`, `hydration.ts`    | Reload snapshot and hydration guards                   |
-| `syncHydration.ts`, `pendingWrites.ts`                      | Deferred cloud hydration, flushing writes before hide  |
-| `latexHandoff.ts`                                           | sessionStorage hand-off of positions to LaTeX Studio   |
-| `analytics.ts`                                              | Optional Web Analytics loader (`VITE_CF_BEACON_TOKEN`) |
-| `humanVerification.ts`, `databaseSearch.ts`                 | Turnstile token and Lichess/ChessDB lookups            |
-| `saveBlob.ts`, `zipFiles.ts`, `saveToFolder.ts`             | Download, ZIP packing (fflate) and folder export       |
-| `historyDb.ts`, `historyLifecycle.ts`, `cloudSync.ts`       | History in IndexedDB, archiving and per-card sync      |
-
-Outside `src/`: `public/wasm/<engine>/` holds engine binaries and workers only. `public/licenses/` holds every third-party notice: one folder per component, shared license texts in `texts/`, and an index in `README.md`. Popeye's complete source and its build inputs are published under `public/licenses/popeye/`; the `native/` build workspace is local and ignored by Git. All styling is written in Sass: CSS modules for components and `src/styles/main.scss` for global layers (see [Import Conventions](#import-conventions) and ADR-016). Each large module is an entry file that `@use`s partials (`styles/editor/`, `styles/analysis/`, `styles/board/`).
+Outside `src/`: `public/wasm/<engine>/` holds engine binaries and workers only. `public/licenses/` holds every third-party notice: one folder per component, shared license texts in `texts/`, and an index in `README.md`. Popeye's complete source and its build inputs are published under `public/licenses/popeye/`; the `native/` build workspace is local and ignored by Git. All styling is written in Sass: CSS modules for components and `src/styles/main.scss` for global layers (see [Import Conventions](#import-conventions) and ADR-016).
 
 ---
 
@@ -195,12 +145,12 @@ Outside `src/`: `public/wasm/<engine>/` holds engine binaries and workers only. 
 
 One alias, defined once in `tsconfig.json` (`"@/*": ["./src/*"]`). `vite.config.js` and the test loader read it from there through `scripts/path-aliases.mjs`, so the three can never drift apart.
 
-| Import target                                  | Form                                            |
-| ---------------------------------------------- | ----------------------------------------------- |
-| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                          |
-| Anything else inside `src/`                    | `@/area/path` (e.g. `@/shared/utils/fenParser`) |
-| Packages                                       | the package name                                |
-| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)              |
+| Import target                                  | Form                                               |
+| ---------------------------------------------- | -------------------------------------------------- |
+| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                             |
+| Anything else inside `src/`                    | `@/layer/path` (e.g. `@/lib/pieces/standInGlyphs`) |
+| Packages                                       | the package name                                   |
+| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)                 |
 
 ESLint enforces this: any `..` path segment in `src/` (static or dynamic `import()`), any former alias (`@utils`, `@constants`, `@app-types`, `@components`, `@pages`, `@hooks`, `@contexts`) and tests reaching `src/` through relative paths are errors. Imports are sorted automatically (`pnpm lint:fix`) into four groups separated by a blank line: packages, `@/` paths, `./` paths, then side-effect style imports, whose relative order is kept.
 
@@ -239,7 +189,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 2. **`scripts/update-csp-hash.mjs`** — hashes every inline script and writes the hashes into the `script-src` directive of `dist/_headers`. No inline script runs without a matching hash.
 3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache.
 
-**SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/shared/constants/seoConstants.ts`.
+**SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.
 
 **Reload snapshot** — on `pagehide` the app stores the rendered `#root` HTML, keyed by build and a fingerprint of local and session storage. On reload `route-guard.js` restores it before scripts load, and `index.tsx` hydrates on top of it. When there is no matching snapshot, a prerendered page that does not fit the current URL or local state is hidden until the app renders (`prerender-stale`) or rendered from scratch (`prerender-dirty`).
 
@@ -300,7 +250,7 @@ See [EXPORT_PIPELINE.md](../reference/EXPORT_PIPELINE.md) for the full reference
 
 ## Authentication and Cloud Sync
 
-Authentication is optional; the app is fully functional without an account. All auth code lives in `src/auth/`, and nothing outside it calls Supabase directly.
+Authentication is optional; the app is fully functional without an account. All auth code lives in `src/modules/auth/`, and nothing outside it calls Supabase directly.
 
 | Module                       | Role                                                  |
 | ---------------------------- | ----------------------------------------------------- |

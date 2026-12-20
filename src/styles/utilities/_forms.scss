@@ -1,3 +1,5 @@
+@use '@/styles/abstracts' as *;
+
 @layer utilities {
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
@@ -40,7 +42,7 @@
       var(--color-surface-elevated),
       var(--color-surface-hover)
     );
-    border-radius: 2px;
+    border-radius: radius(sm);
     outline: none;
   }
 

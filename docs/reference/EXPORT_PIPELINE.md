@@ -51,7 +51,7 @@ effectiveDPI = 300 × multiplier
 | 3×     | 900   | 1,417 × 1,417 px | 2,126 × 2,126 px | 2,835 × 2,835 px |
 | 4×     | 1,200 | 1,890 × 1,890 px | 2,835 × 2,835 px | 3,780 × 3,780 px |
 
-The values above are board-only dimensions. When coordinate borders are enabled, a border strip sized by `getCoordinateParams()` from `@chessviewer-org/chess-viewer` is added along the left and bottom edges. A thin frame, when enabled, is `max(2, round(boardPixels × 0.003))` px.
+The values above are board-only dimensions. When coordinate borders are enabled, a border strip sized by `getCoordinateParams()` from `problemist` is added along the left and bottom edges. A thin frame, when enabled, is `max(2, round(boardPixels × 0.003))` px.
 
 All four presets are well within the 16,384 px Safari canvas limit and the 8,192 px limit applied to high-density phone screens.
 
@@ -63,7 +63,7 @@ All four presets are well within the 16,384 px Safari canvas limit and the 8,192
 
 - Lossless compression
 - Transparent background supported
-- DPI embedded via the `pHYs` chunk (`changeDPI` from `@chessviewer-org/chess-viewer`)
+- DPI embedded via the `pHYs` chunk (`changeDPI` from `problemist`)
 - Best for print diagrams and archival
 
 ### JPEG
@@ -207,7 +207,7 @@ Progress is reported per-file and globally across the batch.
 | `saveToFolder.ts`                           | `chooseFolderLocation`, `writeFolder` — File System Access API folder export           |
 | `exportJobs.ts`                             | Runs one job per format, collects failures, default file and folder names              |
 | `pages/AdvancedFENInputPage/useAdvancedFEN` | Batch export and ZIP packing (fflate)                                                  |
-| `@chessviewer-org/chess-viewer` `changeDPI` | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                |
+| `problemist` `changeDPI`                    | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                |
 
 ---
 

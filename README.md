@@ -112,7 +112,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 Preact 11, TypeScript 7, Vite 8.3 (Rolldown/Oxc), Sass (SCSS modules), wouter, fflate. Public routes are prerendered at build time with Puppeteer and hosted on Cloudflare Pages. TypeScript 6’s API package is used only by ESLint, following Microsoft’s recommended setup for TypeScript 7. No active service worker.
 
-Supabase is used for auth and cloud sync via a custom hand-written client (`src/auth/core/Supabase.ts`) — the `@supabase/supabase-js` SDK is not installed. Icons are Lucide SVG paths embedded directly in `src/assets/icons/` under the [Lucide and Feather notices](public/licenses/lucide/LICENSE.txt) — `lucide-react` is not installed. Page transition animations are CSS-based — `framer-motion` is not installed.
+Supabase is used for auth and cloud sync via a custom hand-written client (`src/modules/auth/core/Supabase.ts`) — the `@supabase/supabase-js` SDK is not installed. Icons are Lucide SVG paths embedded directly in `src/assets/icons/` under the [Lucide and Feather notices](public/licenses/lucide/LICENSE.txt) — `lucide-react` is not installed. Page transition animations are CSS-based — `framer-motion` is not installed.
 
 ---
 

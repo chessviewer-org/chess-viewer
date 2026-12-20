@@ -1,0 +1,65 @@
+@use 'metrics' as g;
+
+.editorBoardSquare {
+  --coordinate-gap: clamp(3px, var(--square-size) * 0.08, 8px);
+  --coordinate-font-size: clamp(
+    #{g.$label-min},
+    var(--square-size) * #{g.$label-scale},
+    #{g.$label-max}
+  );
+  display: grid;
+  grid-template-columns: max-content var(--board-size);
+  grid-template-rows: var(--board-size) minmax(0, 1fr);
+  column-gap: calc(#{g.$frame-gap} + var(--coordinate-gap));
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding-right: g.$frame-gap;
+}
+
+.editorBoardFrame {
+  position: absolute;
+  inset: -(g.$frame-gap);
+  z-index: 10;
+  box-sizing: border-box;
+  border: g.$frame-line solid var(--frame-color);
+  box-shadow: inset 0 0 0 g.$frame-hairline rgb(0 0 0 / 0.9);
+  pointer-events: none;
+}
+
+.editorRanks {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+}
+
+.editorFiles {
+  --coordinate-text-overhang: 0px;
+  display: flex;
+  grid-area: 2 / 2;
+  align-self: start;
+  padding-top: calc(
+    #{g.$frame-gap} + var(--coordinate-gap) + var(--coordinate-text-overhang)
+  );
+}
+
+.editorCoord {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: var(--coordinate-font-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.editorRank {
+  height: g.$square-share;
+  justify-content: flex-end;
+}
+
+.editorFile {
+  flex: 1;
+  align-items: flex-start;
+}

@@ -3,18 +3,18 @@ import { StrictMode } from 'react';
 
 import { prefetchOnIntent } from '@/app/routes/loadedLocation';
 import { preloadPage } from '@/app/routes/pages';
-import { AuthProvider } from '@/auth/core/AuthProvider';
-import { supabase } from '@/auth/core/Supabase';
-import { ErrorBoundary, ErrorFallback } from '@/shared/ui/ErrorBoundary';
-import { loadAnalyticsBeacon } from '@/shared/utils/analytics';
-import { duringHydration } from '@/shared/utils/hydration';
-import { logger } from '@/shared/utils/logger';
 import {
   inlineDocumentPieces,
   restoreSnapshot,
   snapshotOnHide
-} from '@/shared/utils/pageSnapshot';
-import { suppressTransitionsUntilPainted } from '@/shared/utils/viewTransition';
+} from '@/app/snapshot/pageSnapshot';
+import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
+import { duringHydration } from '@/lib/platform/hydration';
+import { logger } from '@/lib/platform/logger';
+import { suppressTransitionsUntilPainted } from '@/lib/platform/viewTransition';
+import { AuthProvider } from '@/modules/auth/core/AuthProvider';
+import { supabase } from '@/modules/auth/core/Supabase';
+import { ErrorBoundary, ErrorFallback } from '@/ui/ErrorBoundary';
 
 import { App } from './app/App';
 
@@ -114,12 +114,12 @@ async function mount() {
     preloadPage(path).catch(() => {}),
     prepareLatexFont(),
     restoringStockfish &&
-      import('@/components/interactions/Analysis/session/stockfish')
+      import('@/modules/analysis/session/stockfish')
         .then(({ stockfishEvaluations }) => stockfishEvaluations.prefetch())
         .catch(() => {}),
     path === '/fen-history' &&
       recovered
-        .then(() => import('@/shared/utils/historyUtils'))
+        .then(() => import('@/modules/history/store/historyUtils'))
         .then(({ preloadCards }) => preloadCards())
         .catch(() => {})
   ]);

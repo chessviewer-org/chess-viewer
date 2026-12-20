@@ -2,13 +2,15 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const VIEW_PAGE = /^src\/views\/[a-z][A-Za-z0-9]*\/[A-Z][A-Za-z0-9]*Page$/;
 const TEMPLATES = fileURLToPath(new URL('templates/', import.meta.url));
 const SAFE_TARGET = /^src(\/[A-Za-z0-9-]+)+$/;
 const PASCAL_NAME = /^[A-Z][A-Za-z0-9]*$/;
 const CAMEL_NAME = /^[a-z][A-Za-z0-9]*$/;
+const TEST_TARGET = /^[a-z][A-Za-z0-9]*\/[a-z][A-Za-z0-9]*$/;
 const HOOK_NAME = /^use[A-Z][A-Za-z0-9]*$/;
 const USAGE =
-  'Usage: pnpm new <component|hook|util|page|test> <src/path/Name | testName>';
+  'Usage: pnpm new <component|hook|util|page|test> <src/layer/path/Name | area/testName>';
 
 export interface PlannedFile {
   path: string;
@@ -18,7 +20,9 @@ export interface PlannedFile {
 export type ModuleKind = 'component' | 'hook' | 'util' | 'page' | 'test';
 
 const kebabCase = (name: string) =>
-  name.replace(/(?<=[a-z0-9])[A-Z]/g, (letter) => `-${letter}`).toLowerCase();
+  name
+    .replaceAll(/(?<=[a-z0-9])[A-Z]/g, (letter) => `-${letter}`)
+    .toLowerCase();
 
 function render(template: string, name: string) {
   return readFileSync(path.join(TEMPLATES, `${template}.tpl`), 'utf8')
@@ -41,9 +45,15 @@ function styled(template: string, target: string, name: string): PlannedFile[] {
 
 export function planModule(kind: ModuleKind, target: string): PlannedFile[] {
   if (kind === 'test') {
-    ensure(CAMEL_NAME.test(target), 'a test name must be camelCase');
+    ensure(
+      TEST_TARGET.test(target),
+      'a test target is a camelCase area and name, such as ui/fooBar'
+    );
     return [
-      { path: `tests/${target}.test.ts`, content: render('test.ts', target) }
+      {
+        path: `tests/${target}.test.ts`,
+        content: render('test.ts', path.basename(target))
+      }
     ];
   }
   ensure(SAFE_TARGET.test(target), 'the target must be a path inside src/');
@@ -60,8 +70,8 @@ export function planModule(kind: ModuleKind, target: string): PlannedFile[] {
       'a page name must be PascalCase and end in Page'
     );
     ensure(
-      target === `src/pages/${name}/${name}`,
-      `a page lives at src/pages/${name}/${name}`
+      VIEW_PAGE.test(target),
+      'a page lives at src/views/<view>/<Name>Page'
     );
     return styled('page.tsx', target, name);
   }
@@ -84,7 +94,7 @@ export function writePlannedFiles(files: readonly PlannedFile[], root: string) {
 
 const KINDS = new Set<string>(['component', 'hook', 'util', 'page', 'test']);
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === import.meta.filename) {
   const [kind, target] = process.argv.slice(2);
   try {
     ensure(

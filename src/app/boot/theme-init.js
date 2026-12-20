@@ -13,7 +13,7 @@
   function readPreference(raw) {
     if (!raw) return null;
     let value = raw;
-    if (raw.charCodeAt(0) === 34 /* '"' */) {
+    if (raw.startsWith('"')) {
       try {
         const parsed = JSON.parse(raw);
         value = typeof parsed === 'string' ? parsed : '';

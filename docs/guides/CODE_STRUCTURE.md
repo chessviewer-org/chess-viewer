@@ -7,11 +7,11 @@ Every module in ChessViewer has the same shape. `pnpm new` creates that shape, a
 ## Create a Module
 
 ```bash
-pnpm new component src/components/features/Foo/FooBar
-pnpm new hook src/components/features/Foo/hooks/useFooBar
-pnpm new util src/shared/utils/fooBar
-pnpm new page src/pages/FooPage/FooPage
-pnpm new test fooBar
+pnpm new component src/modules/foo/FooBar
+pnpm new hook src/modules/foo/hooks/useFooBar
+pnpm new util src/lib/utils/fooBar
+pnpm new page src/views/foo/FooPage
+pnpm new test ui/fooBar
 ```
 
 The generator refuses paths outside `src/`, names that break the rules below and files that already exist. A new test starts with `assert.fail`, so it stays red until it asserts a real result. A new page also needs its route in `src/app/routes/pages.ts`.
@@ -22,19 +22,22 @@ Templates live in `scripts/templates/`.
 
 ## Rules Checked Automatically
 
-`scripts/check-structure.ts` runs in `pnpm lint`. The rules are in `scripts/structure-rules.ts` and are tested in `tests/structure.test.ts`.
+`scripts/check-structure.ts` runs in `pnpm lint`. The rules are in `scripts/structure-rules.ts` and are tested in `tests/tooling/structure.test.ts`.
 
-| Rule           | Requirement                                                              |
-| -------------- | ------------------------------------------------------------------------ |
-| `hook-folder`  | A `useX` file is inside a `hooks/` folder                                |
-| `hook-export`  | A `useX` file exports at least one `use*` function                       |
-| `named-export` | Default exports exist only in route pages (`*Page.tsx`)                  |
-| `style-folder` | A `*.module.scss` file is inside a `styles/` folder                      |
-| `style-types`  | A `*.module.scss` file has a `*.module.scss.d.ts` file next to it        |
-| `file-name`    | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase |
-| `file-name`    | A PascalCase `.ts` file declares a class                                 |
+| Rule             | Requirement                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `hook-folder`    | A `useX` file is inside a `hooks/` folder                                             |
+| `hook-export`    | A `useX` file exports at least one `use*` function                                    |
+| `named-export`   | Default exports exist only in route pages (`src/views/<view>/*Page.tsx`)              |
+| `layer-folder`   | Every top-level folder in `src/` is a layer                                           |
+| `layer-import`   | An import never points to a higher layer (`lib` < `ui` < `modules` < `views` < `app`) |
+| `view-isolation` | A view never imports another view                                                     |
+| `style-folder`   | A `*.module.scss` file is inside a `styles/` folder                                   |
+| `style-types`    | A `*.module.scss` file has a `*.module.scss.d.ts` file next to it                     |
+| `file-name`      | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase              |
+| `file-name`      | A PascalCase `.ts` file declares a class                                              |
 
-`tests/styles.test.ts` also checks that each declaration lists exactly the classes its module defines.
+`tests/app/styles.test.ts` also checks that each declaration lists exactly the classes its module defines.
 
 ---
 

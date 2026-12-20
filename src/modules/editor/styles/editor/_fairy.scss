@@ -1,0 +1,12 @@
+@use '@/styles/abstracts/mixins' as m;
+@use '@/styles/abstracts' as *;
+@use 'metrics' as g;
+
+.editorRoot[data-palette-mode='fairy'] {
+  &[data-analysis-open='true'] .editorPanel {
+    @include m.editor-side-by-side {
+      height: auto;
+      @include g.panel-height(min-height);
+    }
+  }
+}

@@ -1,0 +1,27 @@
+@use '@/styles/abstracts/functions' as *;
+
+$radius: 2px;
+
+.box {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: $radius;
+  background: var(--color-bg);
+
+  &:focus-within {
+    background: color-mix(in srgb, var(--color-surface-hover) 55%, transparent);
+  }
+
+  &[data-open] {
+    border-bottom-color: alpha(border, 0.6);
+    border-radius: $radius $radius 0 0;
+  }
+
+  &[data-invalid] {
+    border-color: alpha(error, 0.7);
+  }
+}
