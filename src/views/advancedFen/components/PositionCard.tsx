@@ -1,7 +1,15 @@
 import { memo, useId, useMemo } from 'react';
 
-import { AlertCircle, Check, Clipboard, Star, Trash2 } from '@/assets/icons';
+import {
+  AlertCircle,
+  Check,
+  Clipboard,
+  Copy,
+  Star,
+  Trash2
+} from '@/assets/icons';
 import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
+import { useCopyToClipboard } from '@/lib/hooks/useDOM';
 import { countNoun } from '@/lib/utils/plural';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';
 import {
@@ -43,6 +51,7 @@ export const PositionCard = memo(function PositionCard({
   const format = positionFormat(fen);
   const valid = format !== null && !error;
   const messageId = useId();
+  const [copied, copy] = useCopyToClipboard();
   const message = duplicate || error ? messageId : undefined;
   const summary = useMemo(
     () => (valid && format === 'popeye' ? popeyeSummary(fen) : null),
@@ -87,15 +96,30 @@ export const PositionCard = memo(function PositionCard({
               />
             </button>
           )}
+          {fen && (
+            <button
+              type="button"
+              onClick={() => copy(fen)}
+              className={styles.tool}
+              aria-label={`Copy position ${index + 1}`}
+              title="Copy to clipboard"
+            >
+              {copied ? (
+                <Check className={styles.doneIcon} aria-hidden="true" />
+              ) : (
+                <Copy className={styles.toolIcon} aria-hidden="true" />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onPasteFEN(index)}
-            className={styles.paste}
+            className={styles.tool}
             aria-label={`Paste into position ${index + 1}`}
             title="Paste from clipboard"
           >
             {pasted ? (
-              <Check className={styles.pastedIcon} aria-hidden="true" />
+              <Check className={styles.doneIcon} aria-hidden="true" />
             ) : (
               <Clipboard className={styles.toolIcon} aria-hidden="true" />
             )}

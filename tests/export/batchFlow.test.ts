@@ -10,6 +10,7 @@ import {
 } from '@tests/support/appHarness';
 import {
   cleanup,
+  clipboard,
   downloads,
   screen,
   user
@@ -65,6 +66,21 @@ describe('Batch Export positions', () => {
       'the invalid slot removed'
     );
     assert.match(mainText(), /2 valid/);
+  });
+
+  test('copies a filled slot and offers no copy for an empty one', async () => {
+    await batchWithTwoPositions();
+    assert.equal(
+      screen.queryByRole('button', { name: 'Copy position 3' }),
+      null
+    );
+    const copy = screen.getByRole('button', { name: 'Copy position 2' });
+    user.click(copy);
+    await waitFor(
+      () => copy.querySelector('.lucide-check') !== null,
+      'the copy marked done'
+    );
+    assert.equal(clipboard.text, START);
   });
 
   test('shows nothing to preview until a position is valid', async () => {
