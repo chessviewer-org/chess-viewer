@@ -1,7 +1,7 @@
+import { validateFEN } from 'problemist/fairy';
 import { type ComponentType, lazy, memo, Suspense, useState } from 'react';
 
 import { SlidersHorizontal } from '@/assets/icons';
-import { validateFEN } from '@/lib/chess/fenParser';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { Notify } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';

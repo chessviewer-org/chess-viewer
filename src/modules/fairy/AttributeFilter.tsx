@@ -1,4 +1,4 @@
-import { FAIRY_ATTRIBUTES } from '@/lib/chess/fairyCatalogue';
+import { FAIRY_ATTRIBUTES } from 'problemist/fairy';
 
 import styles from './styles/fairy-catalogue.module.scss';
 

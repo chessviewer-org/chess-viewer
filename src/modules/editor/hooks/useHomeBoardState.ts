@@ -1,10 +1,6 @@
+import { isFairyFEN, MAX_POSITION_LENGTH, validateFEN } from 'problemist/fairy';
 import { useEffect } from 'react';
 
-import {
-  isFairyFEN,
-  MAX_POSITION_LENGTH,
-  validateFEN
-} from '@/lib/chess/fenParser';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { normalizeExportQuality } from '@/lib/platform/imageOptimizer';
 import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';

@@ -4,6 +4,7 @@ import {
   isLightSquare,
   type SquarePattern
 } from 'problemist';
+import type { CaptionLayout } from 'problemist/popeye';
 
 import {
   assertBoardArtwork,
@@ -11,7 +12,6 @@ import {
   getPieceKey,
   waitForPieceImage
 } from '@/lib/pieces/pieceUtils';
-import type { CaptionLayout } from '@/lib/popeye/compositionCaption';
 import type { ChessBoard } from '@/lib/types';
 import {
   drawBoardPiece,

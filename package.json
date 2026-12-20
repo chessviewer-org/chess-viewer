@@ -10,7 +10,7 @@
   "dependencies": {
     "fflate": "^0.8.4",
     "preact": "^11.3.0",
-    "problemist": "npm:@chessviewer-org/chess-viewer@^1.7.0",
+    "problemist": "^0.1.0",
     "uqr": "^0.1.3",
     "wouter": "^3.13.0"
   },

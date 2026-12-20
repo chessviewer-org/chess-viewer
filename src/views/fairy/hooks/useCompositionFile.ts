@@ -1,14 +1,14 @@
-import { useCallback } from 'react';
-
 import {
   parseFEN,
   positionContext,
   validateFENDetailed
-} from '@/lib/chess/fenParser';
+} from 'problemist/fairy';
+import { serializePopeye } from 'problemist/popeye';
+import { popeyeProblems } from 'problemist/popeye';
+import { useCallback } from 'react';
+
 import type { Notify } from '@/lib/engines/core/types';
 import { saveBlob } from '@/lib/platform/saveBlob';
-import { serializePopeye } from '@/lib/popeye/document';
-import { popeyeProblems } from '@/lib/popeye/translation';
 
 const MAX_FILE_BYTES = 1024 * 1024;
 

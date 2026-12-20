@@ -1,4 +1,4 @@
-import { type LatexPackage } from 'problemist';
+import { type LatexPackage } from 'problemist/latex';
 
 import type { StudioSettings } from './latexProject';
 

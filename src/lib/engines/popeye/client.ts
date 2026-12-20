@@ -1,11 +1,11 @@
-import type { AnalysisStatus } from '@/lib/engines/core/types';
-
+import type { AnalysisSettings } from 'problemist/popeye';
 import {
   analysisProblemError,
   decodePreviewMove,
   type PopeyeMove
-} from './output';
-import type { AnalysisSettings } from './settings';
+} from 'problemist/popeye';
+
+import type { AnalysisStatus } from '@/lib/engines/core/types';
 
 export interface AnalysisState {
   status: AnalysisStatus;

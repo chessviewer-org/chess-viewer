@@ -1,6 +1,6 @@
+import type { BoardAnimation } from 'problemist/rules';
 import { type CSSProperties, memo, useLayoutEffect, useRef } from 'react';
 
-import type { BoardAnimation } from '@/lib/engines/animation';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';

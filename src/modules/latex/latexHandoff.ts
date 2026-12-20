@@ -1,6 +1,7 @@
-import { LATEX_MAX_POSITIONS, safeJSONParse } from 'problemist';
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
+import { safeJSONParse } from '@/lib/utils/json';
 
 export const LATEX_HANDOFF_KEY = 'cv_latex_incoming';
 

@@ -5,7 +5,7 @@ import {
   type LATEX_PACKAGES,
   LATEX_PAPER_SIZES,
   type LatexBoardSize
-} from 'problemist';
+} from 'problemist/latex';
 
 export const PACKAGE_COPY: Record<
   (typeof LATEX_PACKAGES)[number],

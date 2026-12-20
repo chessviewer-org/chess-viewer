@@ -1,4 +1,5 @@
-import { positionContext, serializePosition } from '@/lib/chess/fenParser';
+import { positionContext, serializePosition } from 'problemist/fairy';
+
 import type { PreviewMove } from '@/lib/engines/core/types';
 import {
   boardsEqual,

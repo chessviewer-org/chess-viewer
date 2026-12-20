@@ -1,6 +1,7 @@
-import { serializePosition } from '@/lib/chess/fenParser';
-import { boardMove, isOrthodoxBoard } from '@/lib/chess/rules/position';
-import { directMoveAnimation } from '@/lib/engines/animation';
+import { serializePosition } from 'problemist/fairy';
+import { boardMove, isOrthodoxBoard } from 'problemist/rules';
+import { directMoveAnimation } from 'problemist/rules';
+
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { moveBoardCell } from '@/modules/board/boardUpdates';
 

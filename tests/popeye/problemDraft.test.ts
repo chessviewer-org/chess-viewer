@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { positionContext } from 'problemist/fairy';
+import { type ProblemFields } from 'problemist/popeye';
 
-import { positionContext } from '@/lib/chess/fenParser';
 import { useProblemDraft } from '@/modules/fairy/hooks/useProblemDraft';
-import { type ProblemFields } from '@/modules/fairy/problemModel';
 
 import { applied, FEN_A, FEN_B } from '@tests/support/appDataFixtures';
 import { actSync, renderHook } from '@tests/support/dom';

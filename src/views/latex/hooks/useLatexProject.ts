@@ -1,7 +1,7 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { isFairyFEN } from 'problemist/fairy';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { isFairyFEN } from '@/lib/chess/fenParser';
 import { logger } from '@/lib/platform/logger';
 import { readProject } from '@/modules/latex/project/projectLibrary';
 import { type BulkEdit, editSelected } from '@/views/latex/utils/bulkEdits';

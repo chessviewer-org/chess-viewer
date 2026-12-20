@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { createEmptyBoard, STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { logger } from '@/lib/platform/logger';
 import type { ChessBoard } from '@/lib/types';
 import { restoreAnalysisTree } from '@/modules/analysis/tree/storage';

@@ -2,7 +2,7 @@ import {
   LATEX_PACKAGE_META,
   LATEX_PACKAGES,
   type LatexPackage
-} from 'problemist';
+} from 'problemist/latex';
 
 import { PACKAGE_COPY } from './options';
 import styles from './styles/settings-panel.module.scss';

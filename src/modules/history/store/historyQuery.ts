@@ -1,5 +1,4 @@
-import { calculateStatus } from 'problemist';
-
+import { calculateStatus } from '@/lib/history/entries';
 import type {
   BaseHistoryEntry,
   HistoryEntryMeta,

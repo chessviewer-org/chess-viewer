@@ -1,4 +1,4 @@
-import { safeJSONParse } from 'problemist';
+import { safeJSONParse } from '@/lib/utils/json';
 
 export function readPreference<T extends string>(
   key: string,

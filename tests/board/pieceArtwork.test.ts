@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
+import { FAIRY_WALKS } from 'problemist/fairy';
+import { parseFEN } from 'problemist/fairy';
 
-import { FAIRY_WALKS } from '@/lib/chess/fairyCatalogue';
-import { parseFEN } from '@/lib/chess/fenParser';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 
 import {

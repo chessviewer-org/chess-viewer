@@ -1,3 +1,6 @@
+import type { AnalysisSettings } from 'problemist/popeye';
+import { buildAnalysisInput } from 'problemist/popeye';
+
 import {
   isPreviewMove,
   isRecord,
@@ -5,9 +8,7 @@ import {
   restoredBase
 } from '@/lib/engines/core/restore';
 import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
-import { buildAnalysisInput } from '@/lib/engines/popeye/input';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
-import type { AnalysisSettings } from '@/lib/engines/popeye/settings';
 
 import type { EngineAdapter } from './controller';
 import { EvaluationStore } from './evaluationStore';

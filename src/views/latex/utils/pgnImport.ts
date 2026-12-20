@@ -1,14 +1,13 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
+import { parsePgnGames, pgnContinuation, type PgnNode } from 'problemist/pgn';
+import { positionFen } from 'problemist/rules';
 
-import { positionFen } from '@/lib/chess/rules/position';
 import { createPosition } from '@/modules/latex/project/positions';
 import {
   LONG_TEXT_LIMIT,
   type StudioPosition,
   TEXT_LIMIT
 } from '@/modules/latex/project/projectModel';
-
-import { parsePgnGames, pgnContinuation, type PgnNode } from './pgnParser';
 
 export type PgnPositionMode = 'final' | 'mainline' | 'variations';
 export interface PgnImportOptions {

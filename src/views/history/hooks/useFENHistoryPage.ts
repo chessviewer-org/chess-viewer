@@ -1,7 +1,7 @@
+import { isFairyFEN } from 'problemist/fairy';
 import { useCallback, useState } from 'react';
 import { useLocation } from 'wouter';
 
-import { isFairyFEN } from '@/lib/chess/fenParser';
 import { useEscapeKey } from '@/lib/hooks/useKeyboard';
 import type { HistoryFilters } from '@/lib/types';
 import type { HistoryFilterState } from '@/modules/history';

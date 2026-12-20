@@ -1,4 +1,4 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
 import { createPosition } from '@/modules/latex/project/positions';
 import type { LatexProject } from '@/modules/latex/project/projectModel';

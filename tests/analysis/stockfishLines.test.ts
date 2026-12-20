@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
+import { orthodoxMoveAnimation } from 'problemist/rules';
+import { parseUciMove, play } from 'problemist/rules';
+import { boardMove, flipTurn, moveDestinations } from 'problemist/rules';
+import { directMoveAnimation } from 'problemist/rules';
 
-import { parseFEN } from '@/lib/chess/fenParser';
-import { orthodoxMoveAnimation } from '@/lib/chess/rules/animation';
-import { parseUciMove, play } from '@/lib/chess/rules/moves';
-import {
-  boardMove,
-  flipTurn,
-  moveDestinations
-} from '@/lib/chess/rules/position';
 import { hintColor, threatColor } from '@/lib/color/accent';
-import { directMoveAnimation } from '@/lib/engines/animation';
 import { lineArrows, moveArrow } from '@/lib/engines/core/arrows';
 import { recommendedHash } from '@/lib/engines/core/device';
 import { type AnalysisState } from '@/lib/engines/stockfish/client';

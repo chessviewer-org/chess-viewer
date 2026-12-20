@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
+import { buildAnalysisInput } from 'problemist/popeye';
+import { solutionLines } from 'problemist/popeye';
+import { DEFAULT_ANALYSIS_SETTINGS as POPEYE_SETTINGS } from 'problemist/popeye';
+import { positionFromFen } from 'problemist/rules';
 
-import { parseFEN } from '@/lib/chess/fenParser';
-import { positionFromFen } from '@/lib/chess/rules/moves';
 import { EMPTY_ANALYSIS as EMPTY_POPEYE } from '@/lib/engines/popeye/client';
-import { buildAnalysisInput } from '@/lib/engines/popeye/input';
-import { solutionLines } from '@/lib/engines/popeye/output';
-import { DEFAULT_ANALYSIS_SETTINGS as POPEYE_SETTINGS } from '@/lib/engines/popeye/settings';
 import { EMPTY_ANALYSIS as EMPTY_STOCKFISH } from '@/lib/engines/stockfish/client';
 import { searchLine } from '@/lib/engines/stockfish/output';
 import { EngineSession } from '@/modules/analysis/session/controller';

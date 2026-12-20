@@ -1,4 +1,5 @@
 import { STARTING_FEN } from 'problemist';
+import { isPopeye } from 'problemist/popeye';
 import {
   type ChangeEvent,
   useEffect,
@@ -9,7 +10,6 @@ import {
 } from 'react';
 
 import { Clipboard, Eraser, History, Plus, Upload } from '@/assets/icons';
-import { isPopeye } from '@/lib/popeye/document';
 import { countNoun } from '@/lib/utils/plural';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import type { StudioPosition } from '@/modules/latex/project/projectModel';

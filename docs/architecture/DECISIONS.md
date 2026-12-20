@@ -57,7 +57,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Date:** 2025-12-28 | **Status:** Accepted
 
-**Decision:** FEN and Fairy FEN parsing run on the client. The parser lives in `problemist`; `src/lib/chess/fenParser.ts` wraps it for the app. `MAX_FEN_LENGTH = 93` is enforced for orthodox FEN before any parse attempt; Fairy FEN has its own bounded limit.
+**Decision:** FEN and Fairy FEN parsing run on the client. The parsers live in `problemist` (`problemist` for orthodox FEN, `problemist/fairy` for Fairy FEN). `MAX_FEN_LENGTH = 93` is enforced for orthodox FEN before any parse attempt; Fairy FEN has its own bounded limit.
 
 **Rationale:** No server round-trip, instant validation feedback, works offline. A full chess engine (chess.js: ~80 KB) is unnecessary since we only need position parsing, not move validation.
 

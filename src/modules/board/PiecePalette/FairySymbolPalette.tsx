@@ -1,13 +1,13 @@
-import { memo, useId, useState } from 'react';
-
-import { ChevronDown } from '@/assets/icons';
-import { parseCellCode, symbolCell } from '@/lib/chess/boardCells';
-import { parseNamedCell } from '@/lib/chess/fairyCells';
+import { parseCellCode, symbolCell } from 'problemist/fairy';
+import { parseNamedCell } from 'problemist/fairy';
 import {
   FAIRY_ROTATIONS,
   type FairyColor,
   type FairyRotation
-} from '@/lib/chess/fairyPieces';
+} from 'problemist/fairy';
+import { memo, useId, useState } from 'react';
+
+import { ChevronDown } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { usePagination } from '@/lib/hooks/usePagination';
 import { useVisited } from '@/lib/hooks/useVisited';

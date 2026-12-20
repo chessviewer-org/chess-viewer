@@ -1,5 +1,5 @@
 import { boardOutlineWidth } from 'problemist';
-import { LATEX_PACKAGE_META } from 'problemist';
+import { LATEX_PACKAGE_META } from 'problemist/latex';
 import {
   type CSSProperties,
   memo,

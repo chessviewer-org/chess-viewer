@@ -1,4 +1,4 @@
-import { type LatexCaptionStyle, type LatexPackage } from 'problemist';
+import { type LatexCaptionStyle, type LatexPackage } from 'problemist/latex';
 
 interface CaptionStyleOption {
   value: LatexCaptionStyle;

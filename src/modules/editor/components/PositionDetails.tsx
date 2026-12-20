@@ -1,8 +1,8 @@
+import type { Color } from 'problemist/rules';
 import { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { SlidersHorizontal } from '@/assets/icons';
-import type { Color } from '@/lib/chess/rules/pieces';
 import type { ChessBoard } from '@/lib/types';
 import {
   availablePositionRights,

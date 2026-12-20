@@ -1,6 +1,5 @@
+import { POPEYE_GOALS } from 'problemist/popeye';
 import { memo, type Ref, useId, useState } from 'react';
-
-import { POPEYE_GOALS } from '@/lib/popeye/popeyeLanguage';
 
 import { Listbox, type ListboxOption } from './Listbox';
 import styles from './styles/keyword-editor.module.scss';

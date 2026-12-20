@@ -1,10 +1,10 @@
 import type { SquarePattern } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
+import { isPopeye } from 'problemist/popeye';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { shouldForceCoordinateBorder } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
-import { isPopeye } from '@/lib/popeye/document';
 import { type ChessBoard, isChessBoard } from '@/lib/types';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
 import { loadPieceVectors } from '@/modules/export/render/svgPieceVectors';

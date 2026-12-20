@@ -1,11 +1,9 @@
-import { isFairyCell, parseCellCode } from '@/lib/chess/boardCells';
-import { fairyLetterSVG, parseNamedCell } from '@/lib/chess/fairyCells';
-import { FAIRY_DIR } from '@/lib/chess/fairyPieces';
+import { isFairyCell, parseCellCode } from 'problemist/fairy';
+import { fairyLetterSVG, parseNamedCell } from 'problemist/fairy';
+import { FAIRY_DIR } from 'problemist/fairy';
+import { compositionSymbolSVG, isCompositionSymbol } from 'problemist/popeye';
+
 import { logger } from '@/lib/platform/logger';
-import {
-  compositionSymbolSVG,
-  isCompositionSymbol
-} from '@/lib/popeye/compositionSymbols';
 
 import { pieceSrc } from './pieceSources';
 import { buildPieceVector, fetchPieceSvgText } from './pieceSvg';

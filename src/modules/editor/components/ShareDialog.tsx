@@ -1,8 +1,8 @@
+import { isPopeye } from 'problemist/popeye';
 import { memo, useEffect, useRef } from 'react';
 
 import { Check, Link2, Share2, X } from '@/assets/icons';
 import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';
-import { isPopeye } from '@/lib/popeye/document';
 import styles from '@/modules/editor/styles/share-dialog.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
 

@@ -1,6 +1,6 @@
-import { touchEntry } from 'problemist';
 import { useMemo } from 'react';
 
+import { touchEntry } from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   HistoryConflict,

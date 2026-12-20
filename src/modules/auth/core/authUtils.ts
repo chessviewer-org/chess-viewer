@@ -1,4 +1,4 @@
-import { safeJSONParse } from 'problemist';
+import { safeJSONParse } from '@/lib/utils/json';
 
 import type {
   AuthError,

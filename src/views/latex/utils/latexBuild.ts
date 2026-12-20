@@ -1,4 +1,4 @@
-import type { LatexPosition } from 'problemist';
+import type { LatexPosition } from 'problemist/latex';
 
 import { generatePositionLatex as generateLatexDocument } from '@/modules/latex/fairyLatex';
 import { fenProblem, usableFen } from '@/modules/latex/project/fenCheck';

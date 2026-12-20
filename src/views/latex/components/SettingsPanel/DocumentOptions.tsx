@@ -1,4 +1,4 @@
-import { LATEX_MARGIN_RANGE_MM } from 'problemist';
+import { LATEX_MARGIN_RANGE_MM } from 'problemist/latex';
 
 import { TextField } from '@/ui/form/Fields';
 import { Segmented } from '@/ui/form/Segmented';

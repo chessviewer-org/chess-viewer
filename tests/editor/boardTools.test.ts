@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN, positionContext } from 'problemist/fairy';
+import { translatePopeye } from 'problemist/popeye';
 
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
-import { translatePopeye } from '@/lib/popeye/translation';
 import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
 import { readSnapshotArrows } from '@/modules/editor/hooks/snapshotArrows';
 import { useBoardTransforms } from '@/modules/editor/hooks/useBoardTransforms';

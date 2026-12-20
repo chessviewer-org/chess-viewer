@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, mock } from 'node:test';
+import type { PopeyeKeyword } from 'problemist/popeye';
+import { applyProblem, type ProblemFields } from 'problemist/popeye';
 
 import { type ExportFile } from '@/lib/platform/saveToFolder';
-import type { PopeyeKeyword } from '@/lib/popeye/popeyeLanguage';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import { supabase } from '@/modules/auth/core/Supabase';
-import { applyProblem, type ProblemFields } from '@/modules/fairy/problemModel';
 import { revise } from '@/modules/history/store/historyRevision';
 import {
   rememberLatestCards,

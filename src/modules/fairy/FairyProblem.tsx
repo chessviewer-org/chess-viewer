@@ -1,7 +1,7 @@
+import { CONDITION_GRAMMAR, OPTION_GRAMMAR } from 'problemist/popeye';
+import { POPEYE_CONDITIONS, POPEYE_OPTIONS } from 'problemist/popeye';
 import { memo, useId } from 'react';
 
-import { CONDITION_GRAMMAR, OPTION_GRAMMAR } from '@/lib/popeye/popeyeKeywords';
-import { POPEYE_CONDITIONS, POPEYE_OPTIONS } from '@/lib/popeye/popeyeLanguage';
 import { Section } from '@/ui/form/Section';
 
 import { useProblemDraft } from './hooks/useProblemDraft';

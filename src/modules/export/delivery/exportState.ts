@@ -1,10 +1,6 @@
 import { isValidHexColor, MAX_FEN_LENGTH } from 'problemist';
+import { isFairyFEN, MAX_POSITION_LENGTH, validateFEN } from 'problemist/fairy';
 
-import {
-  isFairyFEN,
-  MAX_POSITION_LENGTH,
-  validateFEN
-} from '@/lib/chess/fenParser';
 import {
   estimateFileSizes,
   getExportMode,

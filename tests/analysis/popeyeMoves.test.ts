@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN, positionContext, serializePosition } from 'problemist/fairy';
+import type { PopeyeMove } from 'problemist/popeye';
 
-import {
-  parseFEN,
-  positionContext,
-  serializePosition
-} from '@/lib/chess/fenParser';
 import { PopeyeMoveResolver } from '@/lib/engines/popeye/moves';
-import type { PopeyeMove } from '@/lib/engines/popeye/output';
 import type { ChessBoard } from '@/lib/types';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
 

@@ -1,5 +1,4 @@
-import { partitionByArchiveStatus } from 'problemist';
-
+import { partitionByArchiveStatus } from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   ArchiveSource,

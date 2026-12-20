@@ -1,6 +1,6 @@
+import { validateFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
-import { validateFEN } from '@/lib/chess/fenParser';
 import { loadExportPieces } from '@/lib/pieces/pieceLoader';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { logger } from '@/lib/platform/logger';

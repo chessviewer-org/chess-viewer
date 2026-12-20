@@ -1,7 +1,7 @@
 import { type SquarePattern } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 
 import { drawCoordinates } from '@/lib/chess/coordinateCalculations';
-import { parseFEN } from '@/lib/chess/fenParser';
 import { calculatePositionSurfaceSize } from '@/lib/popeye/compositionCaption';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { parseFEN } from 'problemist/fairy';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { loadPieceVectors } from '@/modules/export/render/svgPieceVectors';
 
 import { deferred, restoreStubs, stubGlobal } from '@tests/support/globals';

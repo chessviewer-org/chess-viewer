@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN, positionContext } from 'problemist/fairy';
 
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
 import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 import { useStudioBoard } from '@/views/latex/hooks/useStudioBoard';
 

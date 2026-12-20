@@ -1,3 +1,4 @@
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { memo, useId, useMemo } from 'react';
 
 import {
@@ -8,7 +9,6 @@ import {
   Star,
   Trash2
 } from '@/assets/icons';
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
 import { countNoun } from '@/lib/utils/plural';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';

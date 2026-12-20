@@ -1,11 +1,7 @@
-import { orthodoxMoveAnimation } from '@/lib/chess/rules/animation';
-import {
-  parseUciMove,
-  play,
-  type Position,
-  sanMove
-} from '@/lib/chess/rules/moves';
-import { positionFen } from '@/lib/chess/rules/position';
+import { orthodoxMoveAnimation } from 'problemist/rules';
+import { parseUciMove, play, type Position, sanMove } from 'problemist/rules';
+import { positionFen } from 'problemist/rules';
+
 import type { SolutionLine } from '@/lib/engines/core/types';
 
 const MAX_PLIES = 16;

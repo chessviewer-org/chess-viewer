@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parsePgnGames, pgnContinuation } from 'problemist/pgn';
+import { positionFen } from 'problemist/rules';
 
-import { positionFen } from '@/lib/chess/rules/position';
 import { importPgn } from '@/views/latex/utils/pgnImport';
-import { parsePgnGames, pgnContinuation } from '@/views/latex/utils/pgnParser';
 
 const options = { mode: 'mainline', includeInitial: false } as const;
 const final = (text: string) =>

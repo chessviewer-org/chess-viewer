@@ -1,25 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { MAX_FEN_LENGTH, STARTING_FEN } from 'problemist';
-
 import {
   baseCells,
   boardToFEN,
   cellName,
   positionPieceCounts,
   symbolCell
-} from '@/lib/chess/boardCells';
+} from 'problemist/fairy';
 import {
   fairyDiscSVG,
   fairyLetterSVG,
   namedCell,
   parseNamedCell
-} from '@/lib/chess/fairyCells';
+} from 'problemist/fairy';
 import {
   FAIRY_COLORS,
   FAIRY_PIECE_TYPES,
   FAIRY_ROTATIONS
-} from '@/lib/chess/fairyPieces';
+} from 'problemist/fairy';
 import {
   isFairyFEN,
   MAX_FFEN_LENGTH,
@@ -28,7 +27,8 @@ import {
   parseFEN,
   validateFEN,
   validateFENDetailed
-} from '@/lib/chess/fenParser';
+} from 'problemist/fairy';
+
 import {
   fairyDiagramPieces,
   generatePositionLatex

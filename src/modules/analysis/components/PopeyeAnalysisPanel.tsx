@@ -1,14 +1,11 @@
+import { compositionStipulation } from 'problemist/popeye';
+import { solutionLines } from 'problemist/popeye';
+import { DEFAULT_ANALYSIS_SETTINGS, POPEYE_VERSION } from 'problemist/popeye';
 import { memo, useMemo } from 'react';
 
 import { EMPTY_ANALYSIS } from '@/lib/engines/popeye/client';
-import { compositionStipulation } from '@/lib/engines/popeye/input';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
-import { solutionLines } from '@/lib/engines/popeye/output';
-import {
-  analysisSettings,
-  DEFAULT_ANALYSIS_SETTINGS,
-  POPEYE_VERSION
-} from '@/lib/engines/popeye/settings';
+import { analysisSettings } from '@/lib/engines/popeye/settings';
 import { SolutionRows } from '@/modules/analysis/preview/SolutionRows';
 import { popeyeStatus } from '@/modules/analysis/session/engineStatus';
 import { useElapsedTime } from '@/modules/analysis/session/hooks/useElapsedTime';

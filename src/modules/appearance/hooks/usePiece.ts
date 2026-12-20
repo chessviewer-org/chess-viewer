@@ -1,4 +1,3 @@
-import { safeJSONParse } from 'problemist';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
@@ -8,6 +7,7 @@ import {
   sortPieceSets
 } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 import { hydrateFromSync } from '@/modules/auth/storage/syncHydration';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 

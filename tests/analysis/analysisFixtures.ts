@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { STARTING_FEN } from 'problemist';
-
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
+import { parseFEN, positionContext } from 'problemist/fairy';
 import {
   legalMoves,
   play,
   type Position,
   positionFromFen
-} from '@/lib/chess/rules/moves';
+} from 'problemist/rules';
+
 import { contrastRatio, hueChroma, parseColor, toLab } from '@/lib/color/space';
 import {
   type AnalysisState,

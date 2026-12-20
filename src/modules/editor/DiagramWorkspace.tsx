@@ -1,3 +1,4 @@
+import { isFairyFEN, validateFENDetailed } from 'problemist/fairy';
 import type React from 'react';
 import { useCallback } from 'react';
 import { useLocation } from 'wouter';
@@ -8,7 +9,6 @@ import {
   SOFTWARE_APP_SCHEMA,
   WEBSITE_SCHEMA
 } from '@/config/seo/seoSchemas';
-import { isFairyFEN, validateFENDetailed } from '@/lib/chess/fenParser';
 import type { FairySymbolPaletteProps } from '@/modules/board/PiecePalette/FairySymbolPalette';
 import { ChessEditor } from '@/modules/editor/components/ChessEditor';
 import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';

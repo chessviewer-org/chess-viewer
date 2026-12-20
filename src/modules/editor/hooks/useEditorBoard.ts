@@ -1,8 +1,8 @@
+import type { PopeyeMove } from 'problemist/popeye';
+import { moveDestinations } from 'problemist/rules';
 import { useCallback, useLayoutEffect, useMemo } from 'react';
 
-import { moveDestinations } from '@/lib/chess/rules/position';
 import type { Notify } from '@/lib/engines/core/types';
-import type { PopeyeMove } from '@/lib/engines/popeye/output';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';

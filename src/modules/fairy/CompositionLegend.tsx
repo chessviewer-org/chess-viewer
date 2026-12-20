@@ -1,10 +1,7 @@
+import { compositionPieces, compositionSummary } from 'problemist/popeye';
 import { memo } from 'react';
 
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
-import {
-  compositionPieces,
-  compositionSummary
-} from '@/lib/popeye/compositionCaption';
 
 import styles from './styles/composition-legend.module.scss';
 

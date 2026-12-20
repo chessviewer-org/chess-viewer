@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
-
-import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import {
   getFENValidationError,
   MAX_POSITION_LENGTH,
   validateFEN
-} from '@/lib/chess/fenParser';
+} from 'problemist/fairy';
+import { useMemo, useState } from 'react';
+
+import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { logger } from '@/lib/platform/logger';
 import { useFENBatch } from '@/modules/editor/Fen/FENBatchContext';

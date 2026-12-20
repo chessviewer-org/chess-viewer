@@ -1,12 +1,8 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { parseFEN, positionContext, serializePosition } from 'problemist/fairy';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
+import { isPopeye } from 'problemist/popeye';
+import { POPEYE_FOREIGN_TABLES } from 'problemist/popeye';
 
-import {
-  parseFEN,
-  positionContext,
-  serializePosition
-} from '@/lib/chess/fenParser';
-import { isPopeye } from '@/lib/popeye/document';
-import { POPEYE_FOREIGN_TABLES } from '@/lib/popeye/translation/languages';
 import { consumeStagedPositions } from '@/modules/latex/latexHandoff';
 
 import { usableFen } from './fenCheck';

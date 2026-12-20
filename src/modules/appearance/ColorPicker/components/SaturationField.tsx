@@ -1,6 +1,7 @@
-import { hsvToRgb, rgbToHex } from 'problemist';
+import { rgbToHex } from 'problemist';
 import { useCallback, useRef } from 'react';
 
+import { hsvToRgb } from '@/lib/color/hsv';
 import styles from '@/modules/appearance/ColorPicker/styles/saturation-field.module.scss';
 
 export function SaturationField({

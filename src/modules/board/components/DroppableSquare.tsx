@@ -1,7 +1,7 @@
 import { indicesToSquare } from 'problemist';
+import { cellName } from 'problemist/fairy';
 import { memo } from 'react';
 
-import { cellName } from '@/lib/chess/boardCells';
 import type { BoardCell } from '@/lib/types';
 import { useDroppable } from '@/modules/board/hooks/useDragDrop';
 import styles from '@/modules/board/styles/board.module.scss';

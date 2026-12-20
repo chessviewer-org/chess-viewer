@@ -1,6 +1,5 @@
-import { safeJSONParse } from 'problemist';
-
 import { mirrorWorkspaceValue } from '@/lib/platform/workspaceStore';
+import { safeJSONParse } from '@/lib/utils/json';
 import {
   clearEvaluations,
   evaluationBytes

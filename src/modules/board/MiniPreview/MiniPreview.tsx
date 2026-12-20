@@ -1,7 +1,7 @@
 import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 import { type CSSProperties, memo, useMemo } from 'react';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';

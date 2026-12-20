@@ -1,9 +1,9 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { isFairyFEN } from 'problemist/fairy';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { useCallback, useId, useState } from 'react';
 
 import { Plus } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
-import { isFairyFEN } from '@/lib/chess/fenParser';
 import { useNotifications } from '@/ui/hooks/useNotifications';
 import { NotificationContainer } from '@/ui/NotificationContainer';
 import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';

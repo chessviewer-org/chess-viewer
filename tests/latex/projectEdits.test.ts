@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
 import {
   CLASS_OPTIONS,

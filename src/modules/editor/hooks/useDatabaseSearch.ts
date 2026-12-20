@@ -1,6 +1,6 @@
+import { isFairyFEN, validateFEN } from 'problemist/fairy';
 import { useCallback, useMemo, useState } from 'react';
 
-import { isFairyFEN, validateFEN } from '@/lib/chess/fenParser';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import {

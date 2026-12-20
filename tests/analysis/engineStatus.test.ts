@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import type { Notify } from '@/lib/engines/core/types';
 import { useStartError } from '@/modules/analysis/hooks/useStartError';
 import {

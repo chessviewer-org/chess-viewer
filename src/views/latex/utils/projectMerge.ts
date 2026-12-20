@@ -1,4 +1,4 @@
-import { LATEX_MAX_POSITIONS } from 'problemist';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
 import { usableFen } from '@/modules/latex/project/fenCheck';
 import type {

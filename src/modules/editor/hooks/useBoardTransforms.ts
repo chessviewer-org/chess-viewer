@@ -1,8 +1,4 @@
-import { useCallback } from 'react';
-
-import { positionContext } from '@/lib/chess/fenParser';
-import type { ChessBoard } from '@/lib/types';
-import { boardsEqual } from '@/modules/board/boardUpdates';
+import { positionContext } from 'problemist/fairy';
 import {
   type MirrorAxis,
   mirrorBoard,
@@ -19,7 +15,11 @@ import {
   swapColours,
   type Turn,
   withoutRights
-} from '@/modules/editor/boardTransforms';
+} from 'problemist/fairy';
+import { useCallback } from 'react';
+
+import type { ChessBoard } from '@/lib/types';
+import { boardsEqual } from '@/modules/board/boardUpdates';
 import type { useEditorBoard } from '@/modules/editor/hooks/useEditorBoard';
 
 interface Params {

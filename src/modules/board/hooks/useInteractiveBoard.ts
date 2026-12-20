@@ -1,7 +1,7 @@
 import { createEmptyBoard } from 'problemist';
+import { serializePosition } from 'problemist/fairy';
 import { useCallback, useMemo } from 'react';
 
-import { serializePosition } from '@/lib/chess/fenParser';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import type { BoardCell, ChessBoard } from '@/lib/types';

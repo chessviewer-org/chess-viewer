@@ -1,13 +1,8 @@
-import {
-  hexToRgb,
-  hsvToRgb,
-  rgbToHex,
-  rgbToHsv,
-  sanitizeHexColor
-} from 'problemist';
+import { hexToRgb, rgbToHex, sanitizeHexColor } from 'problemist';
 import { BOARD_THEMES } from 'problemist';
 import { useCallback, useMemo, useState } from 'react';
 
+import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
 import { focusOnMount } from '@/lib/preferences/a11yUtils';
 import { plainText } from '@/lib/utils/plainText';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';

@@ -1,11 +1,24 @@
+import type { PieceSymbol } from 'problemist';
+
 import type {
   ActiveHistoryEntry as PackageActiveEntry,
   ArchivedHistoryEntry as PackageArchivedEntry,
-  HistoryFilters as PackageHistoryFilters,
-  PieceSymbol
-} from 'problemist';
+  HistoryFilters as PackageHistoryFilters
+} from '@/lib/history/entries';
 
+export type {
+  ArchivedHistoryEntry,
+  ArchiveSource,
+  BaseHistoryEntry,
+  FreshnessStatus,
+  HistorySource
+} from '@/lib/history/entries';
 export * from 'problemist';
+
+export interface PieceSet {
+  id: string;
+  name: string;
+}
 
 export type HistoryKind = 'standard' | 'fairy' | 'popeye';
 export type HistorySort = 'recent' | 'created' | 'title';

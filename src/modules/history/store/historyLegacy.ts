@@ -1,4 +1,4 @@
-import { safeJSONParse } from 'problemist';
+import { safeJSONParse } from '@/lib/utils/json';
 
 import { asArchived, type Card } from './historyDbCore';
 import { mergeEntries } from './historyRevision';

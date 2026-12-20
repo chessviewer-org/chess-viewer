@@ -145,12 +145,12 @@ Outside `src/`: `public/wasm/<engine>/` holds engine binaries and workers only. 
 
 One alias, defined once in `tsconfig.json` (`"@/*": ["./src/*"]`). `vite.config.js` and the test loader read it from there through `scripts/path-aliases.mjs`, so the three can never drift apart.
 
-| Import target                                  | Form                                          |
-| ---------------------------------------------- | --------------------------------------------- |
-| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                        |
-| Anything else inside `src/`                    | `@/layer/path` (e.g. `@/lib/chess/fenParser`) |
-| Packages                                       | the package name                              |
-| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)            |
+| Import target                                  | Form                                               |
+| ---------------------------------------------- | -------------------------------------------------- |
+| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                             |
+| Anything else inside `src/`                    | `@/layer/path` (e.g. `@/lib/pieces/standInGlyphs`) |
+| Packages                                       | the package name                                   |
+| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)                 |
 
 ESLint enforces this: any `..` path segment in `src/` (static or dynamic `import()`), any former alias (`@utils`, `@constants`, `@app-types`, `@components`, `@pages`, `@hooks`, `@contexts`) and tests reaching `src/` through relative paths are errors. Imports are sorted automatically (`pnpm lint:fix`) into four groups separated by a blank line: packages, `@/` paths, `./` paths, then side-effect style imports, whose relative order is kept.
 

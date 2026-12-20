@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN, positionContext } from 'problemist/fairy';
+import { positionFromFen } from 'problemist/rules';
 
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
-import { positionFromFen } from '@/lib/chess/rules/moves';
 import { type PreviewMove } from '@/lib/engines/core/types';
 import { searchLine } from '@/lib/engines/stockfish/output';
 import { stateFingerprint } from '@/lib/utils/stateFingerprint';

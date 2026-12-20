@@ -6,7 +6,7 @@ import {
   type LatexOutputMode,
   type LatexPackage,
   type LatexPaperSize
-} from 'problemist';
+} from 'problemist/latex';
 
 import { LATEX_SOLUTION_LIMIT } from '@/modules/latex/latexHandoff';
 

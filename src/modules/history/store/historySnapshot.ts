@@ -1,6 +1,10 @@
-import { createHistoryEntry, sortByMostRecent, touchEntry } from 'problemist';
+import { isPopeye } from 'problemist/popeye';
 
-import { isPopeye } from '@/lib/popeye/document';
+import {
+  createHistoryEntry,
+  sortByMostRecent,
+  touchEntry
+} from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   HistoryConflict,

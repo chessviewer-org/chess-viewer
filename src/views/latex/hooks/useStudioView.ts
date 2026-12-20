@@ -1,6 +1,6 @@
-import { isRecord, safeJSONParse } from 'problemist';
 import { useCallback, useLayoutEffect, useState } from 'react';
 
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 
 const STUDIO_VIEW_KEY = 'cv_latex_view';

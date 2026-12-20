@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { createEmptyBoard, STARTING_FEN } from 'problemist';
+import { cellName, symbolCell } from 'problemist/fairy';
+import { namedCell, parseNamedCell } from 'problemist/fairy';
+import { parseFEN, positionContext, serializePosition } from 'problemist/fairy';
 
-import { cellName, symbolCell } from '@/lib/chess/boardCells';
-import { namedCell, parseNamedCell } from '@/lib/chess/fairyCells';
-import {
-  parseFEN,
-  positionContext,
-  serializePosition
-} from '@/lib/chess/fenParser';
 import {
   boardsEqual,
   moveBoardCell,

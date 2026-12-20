@@ -1,4 +1,4 @@
-import { sanitizeFileName } from 'problemist';
+import { sanitizeFileName } from '@/lib/utils/safeFileName';
 
 const URL_REVOKE_DELAY_MS = 100;
 

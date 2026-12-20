@@ -1,4 +1,5 @@
-import { positionContext } from '@/lib/chess/fenParser';
+import { positionContext } from 'problemist/fairy';
+
 import type { SolutionLine } from '@/lib/engines/core/types';
 
 export function stockfishSolution(

@@ -1,5 +1,4 @@
-import { safeJSONParse } from 'problemist';
-
+import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 import { loadCards, writeCards } from '@/modules/history/store/historyDb';
 import { CURSOR_PREFIX } from '@/modules/history/store/historyDbCore';

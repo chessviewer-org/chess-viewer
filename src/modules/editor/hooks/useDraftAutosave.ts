@@ -1,3 +1,4 @@
+import { validateFEN } from 'problemist/fairy';
 import {
   type Dispatch,
   type RefObject,
@@ -8,7 +9,6 @@ import {
   useState
 } from 'react';
 
-import { validateFEN } from '@/lib/chess/fenParser';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import {

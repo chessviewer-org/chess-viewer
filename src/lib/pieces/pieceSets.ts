@@ -1,15 +1,52 @@
-import { PIECE_SET_POPULARITY, PIECE_SETS as ALL_PIECE_SETS } from 'problemist';
-
 import type { PieceSet } from '@/lib/types';
 
 export type PieceSort = 'popular' | 'name';
 
-// Constants
-const UNAVAILABLE_PIECE_IDS = new Set(['alpha', 'reillycraig', 'riohacha']);
+export const AVAILABLE_PIECE_SETS: PieceSet[] = [
+  { id: 'cardinal', name: 'Cardinal' },
+  { id: 'california', name: 'California' },
+  { id: 'cburnett', name: 'Classic (CBurnett)' },
+  { id: 'companion', name: 'Companion' },
+  { id: 'dubrovny', name: 'Dubrovny' },
+  { id: 'fantasy', name: 'Fantasy' },
+  { id: 'fresca', name: 'Fresca' },
+  { id: 'gioco', name: 'Gioco' },
+  { id: 'governor', name: 'Governor' },
+  { id: 'horsey', name: 'Horsey' },
+  { id: 'icpieces', name: 'IC Pieces' },
+  { id: 'kosal', name: 'Kosal' },
+  { id: 'leipzig', name: 'Leipzig' },
+  { id: 'merida', name: 'Merida' },
+  { id: 'maestro', name: 'Maestro' },
+  { id: 'pirouetti', name: 'Pirouetti' },
+  { id: 'pixel', name: 'Pixel' },
+  { id: 'spatial', name: 'Spatial' },
+  { id: 'staunty', name: 'Staunty' },
+  { id: 'tatiana', name: 'Tatiana' }
+];
 
-export const AVAILABLE_PIECE_SETS: PieceSet[] = ALL_PIECE_SETS.filter(
-  (set) => !UNAVAILABLE_PIECE_IDS.has(set.id)
-);
+const PIECE_SET_POPULARITY: readonly string[] = [
+  'cburnett',
+  'merida',
+  'staunty',
+  'maestro',
+  'horsey',
+  'fantasy',
+  'leipzig',
+  'pixel',
+  'gioco',
+  'governor',
+  'tatiana',
+  'dubrovny',
+  'fresca',
+  'cardinal',
+  'icpieces',
+  'companion',
+  'california',
+  'pirouetti',
+  'kosal',
+  'spatial'
+];
 
 const POPULARITY_RANK = new Map(
   PIECE_SET_POPULARITY.map((id, index) => [id, index])

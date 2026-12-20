@@ -1,5 +1,4 @@
 /* eslint-disable react-refresh/only-export-components */
-import { safeJSONParse } from 'problemist';
 import type React from 'react';
 import {
   createContext,
@@ -12,6 +11,7 @@ import {
 } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
+import { safeJSONParse } from '@/lib/utils/json';
 
 // Types
 export interface FENBatchContextValue {

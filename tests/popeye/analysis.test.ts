@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
-
-import { parseFEN, validateFEN } from '@/lib/chess/fenParser';
-import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
-import { buildAnalysisInput } from '@/lib/engines/popeye/input';
+import { parseFEN, validateFEN } from 'problemist/fairy';
+import { buildAnalysisInput } from 'problemist/popeye';
 import {
   analysisProblemError,
   decodePreviewMove,
   solutionLines
-} from '@/lib/engines/popeye/output';
-import {
-  analysisSettings,
-  DEFAULT_ANALYSIS_SETTINGS
-} from '@/lib/engines/popeye/settings';
+} from 'problemist/popeye';
+import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
+
+import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
+import { analysisSettings } from '@/lib/engines/popeye/settings';
 
 import { solvePopeye } from '@tests/support/popeye';
 import { POPEYE_PROBLEMS } from '@tests/support/popeyeProblems';

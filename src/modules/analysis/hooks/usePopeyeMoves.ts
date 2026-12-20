@@ -1,14 +1,14 @@
+import { parseCellCode } from 'problemist/fairy';
+import { parseNamedCell } from 'problemist/fairy';
+import { positionContext, serializePosition } from 'problemist/fairy';
+import type { PopeyeMove } from 'problemist/popeye';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { parseCellCode } from '@/lib/chess/boardCells';
-import { parseNamedCell } from '@/lib/chess/fairyCells';
-import { positionContext, serializePosition } from '@/lib/chess/fenParser';
 import type { Notify } from '@/lib/engines/core/types';
 import type {
   PopeyeMoveResolver,
   PreviousMove
 } from '@/lib/engines/popeye/moves';
-import type { PopeyeMove } from '@/lib/engines/popeye/output';
 import type { ChessBoard } from '@/lib/types';
 
 interface Props {

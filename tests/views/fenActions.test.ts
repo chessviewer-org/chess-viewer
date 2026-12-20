@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 import { EMPTY_FEN, STARTING_FEN } from 'problemist';
+import { validateFENDetailed } from 'problemist/fairy';
 
-import { validateFENDetailed } from '@/lib/chess/fenParser';
 import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
 import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
 import { useFavoriteFen } from '@/modules/editor/Fen/hooks/useFavoriteFen';

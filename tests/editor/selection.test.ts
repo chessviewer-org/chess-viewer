@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 import type { MoveNote } from '@/modules/analysis/tree/model';

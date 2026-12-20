@@ -1,6 +1,7 @@
-import { cellName, parseCellCode } from '@/lib/chess/boardCells';
-import { parseNamedCell } from '@/lib/chess/fairyCells';
-import { parseFEN } from '@/lib/chess/fenParser';
+import { cellName, parseCellCode } from 'problemist/fairy';
+import { parseNamedCell } from 'problemist/fairy';
+import { parseFEN } from 'problemist/fairy';
+
 import type { ChessBoard } from '@/lib/types';
 
 export function getPieceKey(fenPiece: string): string | null {

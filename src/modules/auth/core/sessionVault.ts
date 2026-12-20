@@ -1,6 +1,5 @@
-import { isRecord, safeJSONParse } from 'problemist';
-
 import { hasObjectStorage, withObjectStore } from '@/lib/platform/objectStore';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 const DATABASE = 'chessviewer-auth';
 const STORE = 'keys';

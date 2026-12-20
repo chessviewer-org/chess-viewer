@@ -1,6 +1,7 @@
-import { parseCellCode, symbolCell } from '@/lib/chess/boardCells';
-import { namedCell, parseNamedCell } from '@/lib/chess/fairyCells';
-import type { FairyColor, FairyRotation } from '@/lib/chess/fairyPieces';
+import type { FairyColor, FairyRotation } from 'problemist/fairy';
+import { parseCellCode, symbolCell } from 'problemist/fairy';
+import { namedCell, parseNamedCell } from 'problemist/fairy';
+
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 

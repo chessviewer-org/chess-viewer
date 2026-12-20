@@ -1,6 +1,6 @@
-import { sortByMostRecent } from 'problemist';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
+import { sortByMostRecent } from '@/lib/history/entries';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { logger } from '@/lib/platform/logger';
 import type { ActiveHistoryEntry } from '@/lib/types';

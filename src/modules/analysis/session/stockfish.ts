@@ -1,4 +1,5 @@
-import { flipTurn, mustAnswerCheck } from '@/lib/chess/rules/position';
+import { flipTurn, mustAnswerCheck } from 'problemist/rules';
+
 import {
   isPreviewMove,
   isRecord,

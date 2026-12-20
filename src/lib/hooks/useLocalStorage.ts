@@ -1,4 +1,3 @@
-import { safeJSONParse } from 'problemist';
 import {
   useCallback,
   useEffect,
@@ -16,6 +15,7 @@ import {
   mirrorWorkspaceValue,
   readWorkspaceValue
 } from '@/lib/platform/workspaceStore';
+import { safeJSONParse } from '@/lib/utils/json';
 
 const subscribeNever = () => () => {};
 const clientSnapshot = () => false;
