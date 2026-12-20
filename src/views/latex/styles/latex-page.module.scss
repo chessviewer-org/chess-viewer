@@ -18,8 +18,7 @@ html:has(.page) {
   padding-block: space(4);
 
   @media (min-width: 640px) {
-    gap: space(5);
-    padding-block: space(8);
+    padding-block: space(6);
   }
 }
 
@@ -36,15 +35,15 @@ html:has(.page) {
   gap: space(4);
 
   @media (min-width: 640px) {
-    gap: space(6);
+    gap: space(5);
   }
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   }
 
   @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
   }
 }
 

@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 
-import { AlertCircle, ChevronRight } from '@/assets/icons';
+import { AlertCircle } from '@/assets/icons';
 import { Checkbox } from '@/ui/Checkbox';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import {
@@ -57,7 +57,7 @@ export const DiagramRow = memo(function DiagramRow({
         joined([position.award, position.remark], ' · '),
         context.composition.join(' · ')
       ];
-  const details = lines.filter(Boolean);
+  const detail = lines.find(Boolean);
 
   return (
     <li className={styles.row}>
@@ -103,20 +103,12 @@ export const DiagramRow = memo(function DiagramRow({
                 {count && <span className={styles.pieceCount}>{count}</span>}
                 <span className={styles.toMove}>{context.toMove}</span>
               </span>
-              {details.map((line) => (
-                <span key={line} className={styles.rowDetails} title={line}>
-                  <span>{line}</span>
-                </span>
-              ))}
-              {!credit && details.length === 0 && (
-                <span className={styles.rowDetails}>
-                  <span>No credits yet</span>
-                </span>
-              )}
+              <span className={styles.rowDetails} title={detail}>
+                <span>{detail ?? (credit ? '' : 'No credits yet')}</span>
+              </span>
             </>
           )}
         </span>
-        <ChevronRight className={styles.rowArrow} aria-hidden="true" />
       </button>
     </li>
   );

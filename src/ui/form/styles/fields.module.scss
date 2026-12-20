@@ -3,7 +3,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--field-gap, 0.5rem);
 }
 
 .label {
@@ -16,11 +16,11 @@
 .input {
   width: 100%;
   min-width: 0;
-  min-height: 2.625rem;
+  min-height: var(--field-height, 2.625rem);
   resize: none;
   border: 1px solid var(--color-border);
   border-radius: radius(sm);
-  padding: 0.625rem;
+  padding: var(--field-padding, 0.625rem);
   color: var(--color-text-primary);
   background: var(--color-bg);
   font: 400 0.8125rem / 1.5 var(--font-ui);

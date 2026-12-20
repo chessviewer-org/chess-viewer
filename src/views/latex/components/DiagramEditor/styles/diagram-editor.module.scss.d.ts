@@ -2,7 +2,6 @@ declare const styles: {
   readonly applyButton: string;
   readonly backButton: string;
   readonly board: string;
-  readonly cardHead: string;
   readonly deleteButton: string;
   readonly disclosure: string;
   readonly disclosureIcon: string;
@@ -11,16 +10,11 @@ declare const styles: {
   readonly hint: string;
   readonly identity: string;
   readonly marks: string;
-  readonly metadata: string;
-  readonly metadataCard: string;
   readonly moveEarlier: string;
   readonly noteFields: string;
   readonly notes: string;
   readonly pieceCounts: string;
   readonly positionSource: string;
-  readonly preview: string;
-  readonly sectionLabel: string;
-  readonly flipRow: string;
   readonly summary: string;
   readonly toolButton: string;
   readonly toolGroup: string;
@@ -28,5 +22,11 @@ declare const styles: {
   readonly tools: string;
   readonly total: string;
   readonly workspace: string;
+  readonly boardColumn: string;
+  readonly group: string;
+  readonly groupHead: string;
+  readonly properties: string;
+  readonly view: string;
+  readonly views: string;
 };
 export default styles;
