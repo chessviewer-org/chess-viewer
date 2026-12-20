@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { LATEX_MAX_POSITIONS } from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS } from 'problemist';
 
 import {
   CLASS_OPTIONS,

@@ -1,4 +1,4 @@
-import { getCoordinateParams } from '@chessviewer-org/chess-viewer';
+import { getCoordinateParams } from 'problemist';
 
 // Types
 interface TextMetricsExt {

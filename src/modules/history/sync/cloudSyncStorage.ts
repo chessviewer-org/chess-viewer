@@ -1,4 +1,4 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse } from 'problemist';
 
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 import { loadCards, writeCards } from '@/modules/history/store/historyDb';

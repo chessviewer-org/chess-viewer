@@ -1,4 +1,4 @@
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
 
 export const SVG_BOARD_PX = 800;
 export const SVG_COORD_BORDER_RATIO = 0.05;

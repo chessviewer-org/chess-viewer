@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
-import { EMPTY_FEN, STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { EMPTY_FEN, STARTING_FEN } from 'problemist';
 
 import { validateFENDetailed } from '@/lib/chess/fenParser';
 import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';

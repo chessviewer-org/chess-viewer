@@ -5,7 +5,7 @@ import {
   pieceHaloFilterSVG,
   pieceHaloRadius,
   sanitizeInput
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { namespacePieceIds, type PieceVector } from '@/lib/pieces/pieceSvg';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';

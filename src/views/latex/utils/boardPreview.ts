@@ -3,7 +3,7 @@ import {
   BOARD_THEMES,
   type SquareHighlight,
   squareToIndices
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { usableFen } from '@/modules/latex/project/fenCheck';
 import {

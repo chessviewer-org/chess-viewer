@@ -1,4 +1,4 @@
-import type { SquarePattern } from '@chessviewer-org/chess-viewer';
+import type { SquarePattern } from 'problemist';
 import { memo, useCallback, useRef, useState } from 'react';
 
 import { X } from '@/assets/icons';

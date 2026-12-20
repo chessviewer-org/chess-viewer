@@ -1,7 +1,4 @@
-import {
-  LATEX_MAX_POSITIONS,
-  safeJSONParse
-} from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS, safeJSONParse } from 'problemist';
 
 import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 

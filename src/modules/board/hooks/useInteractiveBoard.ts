@@ -1,4 +1,4 @@
-import { createEmptyBoard } from '@chessviewer-org/chess-viewer';
+import { createEmptyBoard } from 'problemist';
 import { useCallback, useMemo } from 'react';
 
 import { serializePosition } from '@/lib/chess/fenParser';

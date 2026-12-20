@@ -1,4 +1,4 @@
-import { LATEX_PACKAGE_META } from '@chessviewer-org/chess-viewer';
+import { LATEX_PACKAGE_META } from 'problemist';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { positionPieceCounts } from '@/lib/chess/boardCells';

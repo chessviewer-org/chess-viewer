@@ -1,7 +1,4 @@
-import {
-  PIECE_SET_POPULARITY,
-  PIECE_SETS as ALL_PIECE_SETS
-} from '@chessviewer-org/chess-viewer';
+import { PIECE_SET_POPULARITY, PIECE_SETS as ALL_PIECE_SETS } from 'problemist';
 
 import type { PieceSet } from '@/lib/types';
 

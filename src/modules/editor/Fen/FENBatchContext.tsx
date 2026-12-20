@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse } from 'problemist';
 import type React from 'react';
 import {
   createContext,

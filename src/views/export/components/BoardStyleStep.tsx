@@ -1,8 +1,5 @@
-import { sanitizeHexColor } from '@chessviewer-org/chess-viewer';
-import {
-  DEFAULT_DARK_SQUARE,
-  DEFAULT_LIGHT_SQUARE
-} from '@chessviewer-org/chess-viewer';
+import { sanitizeHexColor } from 'problemist';
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 import { useCallback } from 'react';
 
 import { BoardStylePanel } from '@/modules/appearance/BoardStyle/BoardStylePanel';

@@ -1,4 +1,4 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse } from 'problemist';
 import { useEffect, useState } from 'react';
 
 import { isHydrating } from '@/lib/platform/hydration';

@@ -4,8 +4,8 @@ import {
   rgbToHex,
   rgbToHsv,
   sanitizeHexColor
-} from '@chessviewer-org/chess-viewer';
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+} from 'problemist';
+import { BOARD_THEMES } from 'problemist';
 import { useCallback, useMemo, useState } from 'react';
 
 import { focusOnMount } from '@/lib/preferences/a11yUtils';

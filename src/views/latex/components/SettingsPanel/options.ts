@@ -5,7 +5,7 @@ import {
   type LATEX_PACKAGES,
   LATEX_PAPER_SIZES,
   type LatexBoardSize
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 export const PACKAGE_COPY: Record<
   (typeof LATEX_PACKAGES)[number],

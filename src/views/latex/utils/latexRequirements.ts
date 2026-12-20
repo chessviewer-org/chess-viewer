@@ -1,4 +1,4 @@
-import { type LatexPackage } from '@chessviewer-org/chess-viewer';
+import { type LatexPackage } from 'problemist';
 
 import type { StudioSettings } from './latexProject';
 

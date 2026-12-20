@@ -1,4 +1,4 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse } from 'problemist';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';

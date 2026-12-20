@@ -1,8 +1,4 @@
-import {
-  createHistoryEntry,
-  sortByMostRecent,
-  touchEntry
-} from '@chessviewer-org/chess-viewer';
+import { createHistoryEntry, sortByMostRecent, touchEntry } from 'problemist';
 
 import { isPopeye } from '@/lib/popeye/document';
 import type {

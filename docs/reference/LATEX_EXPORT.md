@@ -281,10 +281,7 @@ The stored project is untrusted on load: `sanitizeProject` rebuilds every field,
 ## API
 
 ```ts
-import {
-  generateBoardLatex,
-  generateLatexDocument
-} from '@chessviewer-org/chess-viewer';
+import { generateBoardLatex, generateLatexDocument } from 'problemist';
 
 const snippet = generateBoardLatex({
   fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
@@ -328,14 +325,14 @@ The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incomi
 
 ## File Reference
 
-| File                                                                       | Role                                       |
-| -------------------------------------------------------------------------- | ------------------------------------------ |
-| `@chessviewer-org/chess-viewer` (`src/latex-core.ts`, `latex-document.ts`) | Markup generation, escaping and validation |
-| `src/views/latex/LatexPage.tsx`                                            | Page shell, project file and download      |
-| `src/views/latex/hooks/useLatexProject.ts`                                 | Project state, persistence and actions     |
-| `src/views/latex/utils/latexProject.ts`                                    | Project model, parsing, sanitising, build  |
-| `src/views/latex/components/`                                              | Diagram list, editor, settings and output  |
-| `src/modules/latex/latexHandoff.ts`                                        | sessionStorage hand-off from other pages   |
-| `src/views/advancedFen/components/InteractiveBoardColumn.tsx`              | Advanced FEN entry point                   |
-| `tests/latex/`                                                             | Project, preview and requirements tests    |
-| `@chessviewer-org/chess-viewer` (`src/latex*.test.ts`)                     | Generator tests                            |
+| File                                                          | Role                                       |
+| ------------------------------------------------------------- | ------------------------------------------ |
+| `problemist` (`src/latex-core.ts`, `latex-document.ts`)       | Markup generation, escaping and validation |
+| `src/views/latex/LatexPage.tsx`                               | Page shell, project file and download      |
+| `src/views/latex/hooks/useLatexProject.ts`                    | Project state, persistence and actions     |
+| `src/views/latex/utils/latexProject.ts`                       | Project model, parsing, sanitising, build  |
+| `src/views/latex/components/`                                 | Diagram list, editor, settings and output  |
+| `src/modules/latex/latexHandoff.ts`                           | sessionStorage hand-off from other pages   |
+| `src/views/advancedFen/components/InteractiveBoardColumn.tsx` | Advanced FEN entry point                   |
+| `tests/latex/`                                                | Project, preview and requirements tests    |
+| `problemist` (`src/latex*.test.ts`)                           | Generator tests                            |

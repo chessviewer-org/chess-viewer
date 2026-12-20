@@ -1,4 +1,4 @@
-import { LATEX_MAX_POSITIONS } from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS } from 'problemist';
 
 import { createPosition } from '@/modules/latex/project/positions';
 import type { LatexProject } from '@/modules/latex/project/projectModel';

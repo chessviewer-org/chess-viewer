@@ -11,7 +11,7 @@ import {
   LATEX_PAPER_SIZES,
   type LatexCaptionStyle,
   safeJSONParse
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 

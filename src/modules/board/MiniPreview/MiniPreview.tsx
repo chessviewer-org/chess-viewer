@@ -1,7 +1,4 @@
-import {
-  DEFAULT_DARK_SQUARE,
-  DEFAULT_LIGHT_SQUARE
-} from '@chessviewer-org/chess-viewer';
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 import { type CSSProperties, memo, useMemo } from 'react';
 
 import { parseFEN } from '@/lib/chess/fenParser';

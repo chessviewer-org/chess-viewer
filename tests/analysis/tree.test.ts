@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
 
 import { namedCell } from '@/lib/chess/fairyCells';
 import { parseFEN, positionContext } from '@/lib/chess/fenParser';

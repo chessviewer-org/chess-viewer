@@ -1,4 +1,4 @@
-import { sanitizeFileName } from '@chessviewer-org/chess-viewer';
+import { sanitizeFileName } from 'problemist';
 
 const URL_REVOKE_DELAY_MS = 100;
 

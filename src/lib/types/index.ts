@@ -3,9 +3,9 @@ import type {
   ArchivedHistoryEntry as PackageArchivedEntry,
   HistoryFilters as PackageHistoryFilters,
   PieceSymbol
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
-export * from '@chessviewer-org/chess-viewer';
+export * from 'problemist';
 
 export type HistoryKind = 'standard' | 'fairy' | 'popeye';
 export type HistorySort = 'recent' | 'created' | 'title';

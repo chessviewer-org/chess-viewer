@@ -1,8 +1,5 @@
-import {
-  boardOutlineWidth,
-  getCoordinateParams
-} from '@chessviewer-org/chess-viewer';
-import { QUALITY_PRESETS } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth, getCoordinateParams } from 'problemist';
+import { QUALITY_PRESETS } from 'problemist';
 
 import { logger } from '@/lib/platform/logger';
 

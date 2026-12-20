@@ -1,4 +1,4 @@
-import { touchEntry } from '@chessviewer-org/chess-viewer';
+import { touchEntry } from 'problemist';
 import { useMemo } from 'react';
 
 import type {

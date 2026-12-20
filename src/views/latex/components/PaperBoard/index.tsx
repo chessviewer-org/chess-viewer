@@ -1,5 +1,5 @@
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
-import { LATEX_PACKAGE_META } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
+import { LATEX_PACKAGE_META } from 'problemist';
 import {
   type CSSProperties,
   memo,

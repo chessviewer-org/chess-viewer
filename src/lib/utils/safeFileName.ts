@@ -1,4 +1,4 @@
-import { sanitizeFileName } from '@chessviewer-org/chess-viewer';
+import { sanitizeFileName } from 'problemist';
 
 const FORBIDDEN_CHARS = /[<>:"/\\|?*\p{Cc}]/gu;
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i;

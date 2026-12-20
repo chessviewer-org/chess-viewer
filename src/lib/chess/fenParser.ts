@@ -4,7 +4,7 @@ import {
   parseFEN as parseStandardFEN,
   validateFENDetailed as validateStandardFEN,
   type ValidationResult
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import {
   isCompositionSymbol,

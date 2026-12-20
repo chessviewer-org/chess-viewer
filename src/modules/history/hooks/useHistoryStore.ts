@@ -1,4 +1,4 @@
-import { sortByMostRecent } from '@chessviewer-org/chess-viewer';
+import { sortByMostRecent } from 'problemist';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';

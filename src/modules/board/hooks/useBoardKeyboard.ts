@@ -1,4 +1,4 @@
-import { indicesToSquare as squareName } from '@chessviewer-org/chess-viewer';
+import { indicesToSquare as squareName } from 'problemist';
 import { useCallback, useMemo, useState } from 'react';
 
 import { cellName } from '@/lib/chess/boardCells';

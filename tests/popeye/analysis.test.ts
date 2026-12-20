@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
 
 import { parseFEN, validateFEN } from '@/lib/chess/fenParser';
 import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';

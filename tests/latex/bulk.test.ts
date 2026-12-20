@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  LATEX_MAX_POSITIONS,
-  STARTING_FEN
-} from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS, STARTING_FEN } from 'problemist';
 
 import { editSelected } from '@/views/latex/utils/bulkEdits';
 import {

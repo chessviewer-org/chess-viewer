@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createEmptyBoard, STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { createEmptyBoard, STARTING_FEN } from 'problemist';
 
 import {
   baseCells,

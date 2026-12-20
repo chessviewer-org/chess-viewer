@@ -1,4 +1,4 @@
-import { getPieceSVG } from '@chessviewer-org/chess-viewer';
+import { getPieceSVG } from 'problemist';
 
 import { buildPieceVector, namespacePieceIds } from '@/lib/pieces/pieceSvg';
 

@@ -1,4 +1,4 @@
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+import { BOARD_THEMES } from 'problemist';
 import {
   lazy,
   type ReactNode,

@@ -5,7 +5,7 @@ import {
   pieceHaloRadius,
   type SquareBounds,
   type SquarePattern
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { readPreference } from '@/lib/preferences/a11yUtils';
 

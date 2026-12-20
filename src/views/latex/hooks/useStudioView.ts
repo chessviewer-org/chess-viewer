@@ -1,4 +1,4 @@
-import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { isRecord, safeJSONParse } from 'problemist';
 import { useCallback, useLayoutEffect, useState } from 'react';
 
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';

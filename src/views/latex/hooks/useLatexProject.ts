@@ -1,4 +1,4 @@
-import { LATEX_MAX_POSITIONS } from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS } from 'problemist';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { isFairyFEN } from '@/lib/chess/fenParser';

@@ -1,4 +1,4 @@
-import { HATCH_DIVISIONS, hatchLineWidth } from '@chessviewer-org/chess-viewer';
+import { HATCH_DIVISIONS, hatchLineWidth } from 'problemist';
 import { memo, useId } from 'react';
 
 import styles from '@/modules/board/styles/board.module.scss';

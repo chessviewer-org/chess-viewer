@@ -1,4 +1,4 @@
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
 
 import { parseFEN } from '@/lib/chess/fenParser';
 import {

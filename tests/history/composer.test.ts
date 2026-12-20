@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, mock, test } from 'node:test';
-import { calculateStatus } from '@chessviewer-org/chess-viewer';
+import { calculateStatus } from 'problemist';
 
 import { type ActiveHistoryEntry } from '@/lib/types';
 import {

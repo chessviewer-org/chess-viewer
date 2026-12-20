@@ -209,7 +209,7 @@ Two kings only. No castling. No en passant. 50 halfmoves since last capture/pawn
 
 ## Validation Rules
 
-**Source:** `validateFEN` and `parseFEN` in `@chessviewer-org/chess-viewer`, wrapped by `src/lib/chess/fenParser.ts`.
+**Source:** `validateFEN` and `parseFEN` in `problemist`, wrapped by `src/lib/chess/fenParser.ts`.
 
 ### Length
 
@@ -269,7 +269,7 @@ Philidor Position:
 
 **Source files:**
 
-- Orthodox parsing and validation: `@chessviewer-org/chess-viewer`
+- Orthodox parsing and validation: `problemist`
 - App entry points: `src/lib/chess/fenParser.ts` (`parseFEN`, `validateFEN`, `validateFENDetailed`, `normalizePositionFEN`, `serializePosition`)
 - Board-to-FEN: `src/lib/chess/boardCells.ts`
 

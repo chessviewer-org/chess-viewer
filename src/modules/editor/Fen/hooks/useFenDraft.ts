@@ -1,4 +1,4 @@
-import { EMPTY_FEN, STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { EMPTY_FEN, STARTING_FEN } from 'problemist';
 import {
   useCallback,
   useEffect,

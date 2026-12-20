@@ -1,4 +1,4 @@
-import { hsvToRgb, rgbToHex } from '@chessviewer-org/chess-viewer';
+import { hsvToRgb, rgbToHex } from 'problemist';
 import { useCallback, useRef } from 'react';
 
 import styles from '@/modules/appearance/ColorPicker/styles/saturation-field.module.scss';

@@ -3,7 +3,7 @@ import {
   type DiagramOptions,
   EMPTY_FEN,
   generateDiagram
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { cellToFenPiece, parseCellCode } from '@/lib/chess/boardCells';
 import { fairyLetterSVG, parseNamedCell } from '@/lib/chess/fairyCells';

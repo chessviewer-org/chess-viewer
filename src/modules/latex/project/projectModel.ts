@@ -6,7 +6,7 @@ import {
   type LatexOutputMode,
   type LatexPackage,
   type LatexPaperSize
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { LATEX_SOLUTION_LIMIT } from '@/modules/latex/latexHandoff';
 

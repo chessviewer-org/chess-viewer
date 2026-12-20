@@ -1,7 +1,4 @@
-import {
-  type LatexCaptionStyle,
-  type LatexPackage
-} from '@chessviewer-org/chess-viewer';
+import { type LatexCaptionStyle, type LatexPackage } from 'problemist';
 
 interface CaptionStyleOption {
   value: LatexCaptionStyle;

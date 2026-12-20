@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
 
 import { intrinsicPxOf, resizePieceSvg } from '@/lib/pieces/pieceUtils';
 import {

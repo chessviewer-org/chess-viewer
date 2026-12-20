@@ -5,7 +5,7 @@ import {
   indicesToSquare,
   type LatexDocumentConfig,
   type LatexPosition
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import type { CellCode } from '@/lib/chess/boardCells';
 import { baseCells, parseCellCode } from '@/lib/chess/boardCells';

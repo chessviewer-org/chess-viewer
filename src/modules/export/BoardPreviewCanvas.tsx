@@ -1,5 +1,5 @@
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
+import { BOARD_THEMES } from 'problemist';
 import {
   type CSSProperties,
   memo,

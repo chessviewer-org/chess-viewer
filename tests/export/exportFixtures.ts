@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { after, before } from 'node:test';
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
 
 import { SVG_BOARD_PX } from '@/modules/export/render/svgExporter';
 

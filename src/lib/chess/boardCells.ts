@@ -2,7 +2,7 @@ import {
   describeBoardPosition as describeStandardBoard,
   indicesToSquare,
   pieceToName as fenPieceToName
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import {
   fairyCode,

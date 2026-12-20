@@ -1,4 +1,4 @@
-import type { SquarePattern } from '@chessviewer-org/chess-viewer';
+import type { SquarePattern } from 'problemist';
 
 import { parseFEN } from '@/lib/chess/fenParser';
 import { shouldForceCoordinateBorder } from '@/lib/platform/imageOptimizer';

@@ -1,4 +1,4 @@
-import { PIECE_MAP } from '@chessviewer-org/chess-viewer';
+import { PIECE_MAP } from 'problemist';
 
 import { parseNamedCell } from '@/lib/chess/fairyCells';
 import { isFairyFEN, parseFEN } from '@/lib/chess/fenParser';

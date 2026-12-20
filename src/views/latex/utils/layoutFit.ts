@@ -1,8 +1,5 @@
-import type {
-  LatexBoardSize,
-  LatexPackage
-} from '@chessviewer-org/chess-viewer';
-import { LATEX_COLUMN_RANGE } from '@chessviewer-org/chess-viewer';
+import type { LatexBoardSize, LatexPackage } from 'problemist';
+import { LATEX_COLUMN_RANGE } from 'problemist';
 
 import type { StudioSettings } from './latexProject';
 

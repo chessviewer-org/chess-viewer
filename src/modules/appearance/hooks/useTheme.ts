@@ -1,4 +1,4 @@
-import { safeJSONParse, sanitizeHexColor } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse, sanitizeHexColor } from 'problemist';
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { logger } from '@/lib/platform/logger';

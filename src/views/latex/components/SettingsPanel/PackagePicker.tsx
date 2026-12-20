@@ -2,7 +2,7 @@ import {
   LATEX_PACKAGE_META,
   LATEX_PACKAGES,
   type LatexPackage
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { PACKAGE_COPY } from './options';
 import styles from './styles/settings-panel.module.scss';

@@ -1,4 +1,4 @@
-import type { SquarePattern } from '@chessviewer-org/chess-viewer';
+import type { SquarePattern } from 'problemist';
 
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { BoardCell } from '@/lib/types';

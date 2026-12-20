@@ -1,4 +1,4 @@
-import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { isRecord, safeJSONParse } from 'problemist';
 
 import { hasObjectStorage, withObjectStore } from '@/lib/platform/objectStore';
 

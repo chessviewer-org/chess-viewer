@@ -1,4 +1,4 @@
-import { validateFEN } from '@chessviewer-org/chess-viewer';
+import { validateFEN } from 'problemist';
 
 import { verifyHuman } from '@/lib/platform/humanVerification';
 import {

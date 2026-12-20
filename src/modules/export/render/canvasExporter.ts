@@ -1,4 +1,4 @@
-import { changeDPI, type SquarePattern } from '@chessviewer-org/chess-viewer';
+import { changeDPI, type SquarePattern } from 'problemist';
 
 import { type FileSizeEstimates } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';

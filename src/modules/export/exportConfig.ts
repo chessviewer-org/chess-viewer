@@ -1,8 +1,4 @@
-import {
-  isRecord,
-  safeJSONParse,
-  STARTING_FEN
-} from '@chessviewer-org/chess-viewer';
+import { isRecord, safeJSONParse, STARTING_FEN } from 'problemist';
 
 import { validateFEN } from '@/lib/chess/fenParser';
 

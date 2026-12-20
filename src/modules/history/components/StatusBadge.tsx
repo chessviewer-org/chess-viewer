@@ -1,4 +1,4 @@
-import { calculateStatus } from '@chessviewer-org/chess-viewer';
+import { calculateStatus } from 'problemist';
 import { memo } from 'react';
 
 import { CircleCheck, Clock, Hourglass } from '@/assets/icons';

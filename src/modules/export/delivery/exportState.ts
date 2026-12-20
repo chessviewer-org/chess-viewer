@@ -1,4 +1,4 @@
-import { isValidHexColor, MAX_FEN_LENGTH } from '@chessviewer-org/chess-viewer';
+import { isValidHexColor, MAX_FEN_LENGTH } from 'problemist';
 
 import {
   isFairyFEN,
