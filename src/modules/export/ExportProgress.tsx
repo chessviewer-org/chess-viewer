@@ -58,9 +58,8 @@ export const ExportProgress = memo(function ExportProgress({
   }, [progress, isExporting, isPaused]);
 
   useEffect(() => {
-    if (!isExporting) {
-      setDisplayProgress(0);
-    }
+    if (!isExporting) return;
+    return () => setDisplayProgress(0);
   }, [isExporting]);
 
   if (!isExporting) return null;

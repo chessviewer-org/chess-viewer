@@ -14,7 +14,7 @@ export interface HookHandle<P, R> {
   unmount: () => void;
 }
 
-function hookRoot(): Element {
+export function hookRoot(): Element {
   return Object.assign(new EventTarget(), {
     childNodes: [],
     firstChild: null,

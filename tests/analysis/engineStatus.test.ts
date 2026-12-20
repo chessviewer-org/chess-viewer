@@ -43,7 +43,7 @@ describe('useElapsedTime', () => {
   test('ticks every 100 ms from the base time while running', (t) => {
     const now = clock(t);
     const hook = mount({ running: true, base: 500 });
-    assert.equal(hook.current, 0);
+    assert.equal(hook.current, 500);
     now.value += 100;
     actSync(() => t.mock.timers.tick(100));
     assert.equal(hook.current, 600);
@@ -87,6 +87,7 @@ describe('useElapsedTime', () => {
     hook.rerender({ running: false, base: 0 });
     assert.equal(hook.current, 0);
     hook.rerender({ running: true, base: 0 });
+    assert.equal(hook.current, 0);
     now.value += 100;
     actSync(() => t.mock.timers.tick(100));
     assert.equal(hook.current, 100);

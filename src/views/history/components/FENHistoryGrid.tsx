@@ -46,7 +46,8 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
   handleEdit
 }: FENHistoryGridProps) {
   // Load artwork only for the history cards currently rendered.
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [paging, setPaging] = useState({ key: resetKey, count: PAGE_SIZE });
+  const visibleCount = paging.key === resetKey ? paging.count : PAGE_SIZE;
   const visibleFens = useMemo(
     () => data.slice(0, visibleCount).map((entry) => entry.fen),
     [data, visibleCount]
@@ -55,10 +56,6 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
     positions: visibleFens
   });
   const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [resetKey]);
 
   const hasMore = visibleCount < data.length;
 
@@ -69,14 +66,21 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisibleCount((c) => Math.min(c + PAGE_SIZE, data.length));
+          setPaging((current) => ({
+            key: resetKey,
+            count: Math.min(
+              (current.key === resetKey ? current.count : PAGE_SIZE) +
+                PAGE_SIZE,
+              data.length
+            )
+          }));
         }
       },
       { rootMargin: '600px' }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, data.length]);
+  }, [hasMore, data.length, resetKey]);
 
   return (
     <>
