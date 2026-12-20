@@ -65,6 +65,6 @@
     "wrangler": "^4.173.1"
   },
   "optionalDependencies": {
-    "puppeteer": "^25.16.0"
+    "puppeteer": "^26.2.0"
   }
 }
