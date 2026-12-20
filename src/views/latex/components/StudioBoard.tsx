@@ -15,7 +15,6 @@ import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { InteractiveBoard } from '@/modules/board';
 import { PiecePalette } from '@/modules/board/PiecePalette/PiecePalette';
 import { useDragState } from '@/modules/editor/hooks/useDragState';
-import { Segmented } from '@/ui/form/Segmented';
 import { useStudioBoard } from '@/views/latex/hooks/useStudioBoard';
 
 import styles from './styles/studio-board.module.scss';
@@ -33,16 +32,19 @@ interface StudioBoardProps {
   fen: string;
   flipped: boolean;
   onChange: (fen: string) => void;
-  header?: ReactNode;
   footer?: ReactNode;
   sideContent?: ReactNode;
 }
+
+const PALETTES = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'fairy', label: 'Fairy' }
+] as const;
 
 export function StudioBoard({
   fen,
   flipped,
   onChange,
-  header,
   footer,
   sideContent
 }: StudioBoardProps) {
@@ -79,15 +81,12 @@ export function StudioBoard({
   }, [valid]);
   if (!snapshot)
     return (
-      <div className={styles.root}>
-        <div className={styles.boardColumn}>
-          {header}
-          <p role="status" className={styles.empty}>
-            Enter a valid position to edit the board.
-          </p>
-        </div>
+      <>
+        <p role="status" className={styles.empty}>
+          Enter a valid position to edit the board.
+        </p>
         <div className={styles.controls}>{sideContent}</div>
-      </div>
+      </>
     );
   return (
     <DragProvider onDragEnd={onDragEnd} onDragStart={selection.clearSelection}>
@@ -104,43 +103,61 @@ export function StudioBoard({
         }}
       >
         <div className={styles.boardColumn}>
-          {header}
-          <div className={styles.coordinates}>
-            <div className={styles.ranks} aria-hidden="true">
-              {(flipped ? [...RANKS].reverse() : RANKS).map((rank) => (
-                <span key={rank}>{rank}</span>
-              ))}
-            </div>
-            <div ref={boardRef} className={styles.board}>
-              <InteractiveBoard
-                drawingEnabled={false}
-                squarePattern="hatched"
-                board={snapshot.board}
-                lightSquare={PRINT.light}
-                darkSquare={PRINT.dark}
-                pieceImages={pieceImages}
-                flipped={flipped}
-                onPieceDrop={drop}
-                onPieceRemove={remove}
-                onSquareSelect={selectSquare}
-                selectedSquare={selection.selectedSquare}
-                tool={selection.tool === 'erase' ? 'erase' : null}
-                onKeyboardApi={selection.registerKeyboardApi}
-                onKeyboardInteraction={selection.clearPointerSelection}
-              />
-            </div>
-            <div className={styles.files} aria-hidden="true">
-              {(flipped ? [...FILES].reverse() : FILES).map((file) => (
-                <span key={file}>{file}</span>
-              ))}
-            </div>
+          <div className={styles.ranks} aria-hidden="true">
+            {(flipped ? [...RANKS].reverse() : RANKS).map((rank) => (
+              <span key={rank}>{rank}</span>
+            ))}
           </div>
-          {footer}
+          <div ref={boardRef} className={styles.board}>
+            <InteractiveBoard
+              drawingEnabled={false}
+              squarePattern="hatched"
+              board={snapshot.board}
+              lightSquare={PRINT.light}
+              darkSquare={PRINT.dark}
+              pieceImages={pieceImages}
+              flipped={flipped}
+              onPieceDrop={drop}
+              onPieceRemove={remove}
+              onSquareSelect={selectSquare}
+              selectedSquare={selection.selectedSquare}
+              tool={selection.tool === 'erase' ? 'erase' : null}
+              onKeyboardApi={selection.registerKeyboardApi}
+              onKeyboardInteraction={selection.clearPointerSelection}
+            />
+          </div>
+          <div className={styles.files} aria-hidden="true">
+            {(flipped ? [...FILES].reverse() : FILES).map((file) => (
+              <span key={file}>{file}</span>
+            ))}
+          </div>
+          <div className={styles.footer}>{footer}</div>
         </div>
         <div className={styles.controls}>
           <section className={styles.palette} aria-label="Piece Palette">
-            <div className={styles.heading}>
-              <h3>Piece Palette</h3>
+            <div className={styles.paletteBar}>
+              <h3 className={styles.paletteTitle}>Piece Palette</h3>
+              <div
+                className={styles.paletteTabs}
+                role="group"
+                aria-label="Pieces"
+              >
+                {PALETTES.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={styles.tool}
+                    aria-pressed={palette === value}
+                    onClick={() => {
+                      selection.clearSelection();
+                      selection.clearTool();
+                      setPalette(value);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 className={styles.tool}
@@ -152,26 +169,15 @@ export function StudioBoard({
                 Erase
               </button>
             </div>
-            <Segmented
-              label="Pieces"
-              value={palette}
-              onChange={(value) => {
-                selection.clearSelection();
-                selection.clearTool();
-                setPalette(value);
-              }}
-              options={[
-                { value: 'standard', label: 'Standard' },
-                { value: 'fairy', label: 'Fairy' }
-              ]}
-            />
             {palette === 'standard' ? (
-              <PiecePalette
-                pieceImages={pieceImages}
-                selectedPiece={selection.selectedPalettePiece}
-                onSelect={selection.togglePalettePiece}
-                onKeyboardPick={selection.pickFromPalette}
-              />
+              <div className={styles.pieces}>
+                <PiecePalette
+                  pieceImages={pieceImages}
+                  selectedPiece={selection.selectedPalettePiece}
+                  onSelect={selection.togglePalettePiece}
+                  onKeyboardPick={selection.pickFromPalette}
+                />
+              </div>
             ) : (
               <Suspense fallback={<p role="status">Loading fairy pieces…</p>}>
                 <FairyPalette

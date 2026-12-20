@@ -4,7 +4,6 @@ import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
-import { Segmented } from '@/ui/form/Segmented';
 import { Switch } from '@/ui/Switch';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import { StudioBoard } from '@/views/latex/components/StudioBoard';
@@ -21,7 +20,7 @@ import {
 } from '@/views/latex/utils/latexProject';
 
 import { ApplyToAllButton } from './ApplyToAllButton';
-import { EditorToolbar } from './EditorToolbar';
+import { type BoardView, EditorToolbar } from './EditorToolbar';
 import { MarksSection } from './MarksSection';
 import { MetadataFields } from './MetadataFields';
 import { NotesSection } from './NotesSection';
@@ -63,7 +62,7 @@ export const DiagramEditor = memo(function DiagramEditor({
   const meta = LATEX_PACKAGE_META[settings.latexPackage];
   const isDiagram = settings.latexPackage === 'diagram';
   const [wide] = useState(isWide);
-  const [boardView, setBoardView] = useState<'edit' | 'print'>('edit');
+  const [boardView, setBoardView] = useState<BoardView>('edit');
   const style = effectiveCaptionStyle(
     settings.latexPackage,
     position.captionStyle ?? settings.captionStyle
@@ -111,30 +110,19 @@ export const DiagramEditor = memo(function DiagramEditor({
     );
   };
 
-  const boardSwitch = (
-    <Segmented
-      label="Board view"
-      value={boardView}
-      onChange={setBoardView}
-      options={[
-        { value: 'edit', label: 'Edit board' },
-        { value: 'print', label: 'Print preview' }
-      ]}
-    />
-  );
   const pieceCounter = counts && (
     <p className={styles.pieceCounts}>
       White {counts.white} · Black {counts.black}
       {counts.neutral > 0 && ` · Neutral ${counts.neutral}`}
     </p>
   );
-  const metadata = (
-    <section className={styles.metadataCard} aria-labelledby="caption-title">
-      <div className={styles.cardHead}>
-        <h3 id="caption-title">Caption</h3>
-        <ApplyToAllButton canShare={total > 1} onApplyToAll={applyShared} />
-      </div>
-      <div className={styles.metadata}>
+  const properties = (
+    <div className={styles.properties}>
+      <section className={styles.group} aria-labelledby="caption-title">
+        <div className={styles.groupHead}>
+          <h3 id="caption-title">Caption</h3>
+          <ApplyToAllButton canShare={total > 1} onApplyToAll={applyShared} />
+        </div>
         <MetadataFields
           position={position}
           settings={settings}
@@ -142,77 +130,13 @@ export const DiagramEditor = memo(function DiagramEditor({
           patch={patch}
         />
         {meta.supportsFlip && (
-          <div className={styles.flipRow}>
-            <Switch
-              label="Black at the bottom"
-              checked={position.flipped}
-              onChange={(flipped) => patch({ flipped })}
-            />
-          </div>
-        )}
-      </div>
-    </section>
-  );
-
-  return (
-    <section
-      aria-labelledby="diagram-editor-title"
-      className={styles.editor}
-      data-mobile-hidden={hiddenOnMobile || undefined}
-    >
-      <EditorToolbar
-        number={number}
-        total={total}
-        previousId={previousId}
-        nextId={nextId}
-        positionId={id}
-        actions={actions}
-        onBack={onBack}
-      />
-
-      <div className={styles.positionSource}>
-        <span className={styles.sectionLabel}>Position</span>
-        <FENInputField
-          key={id}
-          fen={position.fen}
-          onChange={handleFen}
-          onPaste={() => void handlePaste()}
-          allowBatch={false}
-        />
-      </div>
-
-      <div
-        className={styles.workspace}
-        data-editing={boardView === 'edit' || undefined}
-      >
-        {boardView === 'edit' ? (
-          <StudioBoard
-            key={id}
-            fen={position.fen}
-            flipped={meta.supportsFlip && position.flipped}
-            onChange={(fen) => actions.commitPosition(id, fen)}
-            header={boardSwitch}
-            footer={pieceCounter}
-            sideContent={metadata}
+          <Switch
+            label="Black at the bottom"
+            checked={position.flipped}
+            onChange={(flipped) => patch({ flipped })}
           />
-        ) : (
-          <>
-            <div className={styles.preview}>
-              {boardSwitch}
-              <PaperBoard
-                {...boardPreviewPosition(position)}
-                latexPackage={settings.latexPackage}
-                showCoords={settings.showCoords}
-                alt={`Diagram ${number} as printed`}
-                className={styles.board}
-              />
-              {pieceCounter}
-            </div>
-            {metadata}
-          </>
         )}
-      </div>
-
+      </section>
       {!isGame && (
         <ProblemSection position={position} open={wide} patch={patch} />
       )}
@@ -231,6 +155,63 @@ export const DiagramEditor = memo(function DiagramEditor({
         warnings={warnings}
         patch={patch}
       />
+    </div>
+  );
+
+  return (
+    <section
+      aria-labelledby="diagram-editor-title"
+      className={styles.editor}
+      data-mobile-hidden={hiddenOnMobile || undefined}
+    >
+      <EditorToolbar
+        number={number}
+        total={total}
+        previousId={previousId}
+        nextId={nextId}
+        positionId={id}
+        actions={actions}
+        onBack={onBack}
+        view={boardView}
+        onViewChange={setBoardView}
+      />
+
+      <div className={styles.positionSource}>
+        <FENInputField
+          key={id}
+          fen={position.fen}
+          onChange={handleFen}
+          onPaste={() => void handlePaste()}
+          allowBatch={false}
+        />
+      </div>
+
+      <div className={styles.workspace}>
+        {boardView === 'edit' ? (
+          <StudioBoard
+            key={id}
+            fen={position.fen}
+            flipped={meta.supportsFlip && position.flipped}
+            onChange={(fen) => actions.commitPosition(id, fen)}
+            footer={pieceCounter}
+            sideContent={properties}
+          />
+        ) : (
+          <>
+            <div className={styles.boardColumn}>
+              <PaperBoard
+                {...boardPreviewPosition(position)}
+                latexPackage={settings.latexPackage}
+                showCoords={settings.showCoords}
+                alt={`Diagram ${number} as printed`}
+                className={styles.board}
+              />
+              {pieceCounter}
+            </div>
+            {properties}
+          </>
+        )}
+      </div>
     </section>
   );
 });

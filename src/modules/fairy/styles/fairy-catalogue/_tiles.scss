@@ -3,7 +3,10 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--square-size));
+  grid-template-columns: repeat(
+    var(--fairy-columns, auto-fill),
+    var(--square-size)
+  );
   justify-content: space-between;
   gap: var(--palette-gap);
   touch-action: pan-y;

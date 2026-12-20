@@ -12,7 +12,6 @@ declare const styles: {
   readonly navigator: string;
   readonly pieceCount: string;
   readonly row: string;
-  readonly rowArrow: string;
   readonly rowButton: string;
   readonly rowContent: string;
   readonly rowDetails: string;

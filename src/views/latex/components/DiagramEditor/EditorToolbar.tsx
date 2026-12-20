@@ -21,7 +21,16 @@ interface EditorToolbarProps {
   positionId: string;
   actions: LatexProjectActions;
   onBack: () => void;
+  view: BoardView;
+  onViewChange: (view: BoardView) => void;
 }
+
+export type BoardView = 'edit' | 'print';
+
+const VIEWS: readonly [BoardView, string][] = [
+  ['edit', 'Edit'],
+  ['print', 'Print']
+];
 
 export const EditorToolbar = memo(function EditorToolbar({
   number,
@@ -30,7 +39,9 @@ export const EditorToolbar = memo(function EditorToolbar({
   nextId,
   positionId,
   actions,
-  onBack
+  onBack,
+  view,
+  onViewChange
 }: EditorToolbarProps) {
   return (
     <header className={styles.toolbar}>
@@ -46,6 +57,19 @@ export const EditorToolbar = memo(function EditorToolbar({
         </button>
         <h2 id="diagram-editor-title">Diagram {number}</h2>
         <span className={styles.total}>of {total}</span>
+      </div>
+      <div className={styles.views} role="group" aria-label="Board view">
+        {VIEWS.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={styles.view}
+            aria-pressed={view === value}
+            onClick={() => onViewChange(value)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       <div className={styles.tools}>
         <div

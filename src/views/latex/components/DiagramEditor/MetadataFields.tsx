@@ -46,6 +46,7 @@ export function MetadataFields({ position, settings, style, patch }: Props) {
   return (
     <>
       <CustomSelect
+        compact
         label="Caption style"
         value={
           position.captionStyle

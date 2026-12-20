@@ -104,7 +104,7 @@
 .logoImg {
   object-fit: contain;
   width: auto;
-  height: 2rem;
+  height: 1.75rem;
 }
 
 .logoTextWrapper {
@@ -116,7 +116,7 @@
   font-weight: 500;
   line-height: 1.25;
   color: color(text-primary);
-  font-size: 1.375rem;
+  font-size: 1.1875rem;
   opacity: 0.82;
   transition: opacity 160ms ease;
 }
@@ -129,8 +129,9 @@
   display: inline-flex;
   align-items: center;
   padding-inline: space(3);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
+  letter-spacing: 0.04em;
   color: color(text-secondary);
   position: relative;
   white-space: nowrap;

@@ -2,7 +2,7 @@
 @use '@/styles/abstracts/functions' as *;
 
 .navigator {
-  --navigator-inset: 1.125rem;
+  --navigator-inset: 0.875rem;
 
   min-width: 0;
   overflow: clip;
@@ -29,7 +29,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: var(--navigator-inset);
+  padding: 0.625rem 0.625rem 0.625rem var(--navigator-inset);
 }
 
 .heading {
@@ -41,7 +41,7 @@
 
   h2 {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 650;
     letter-spacing: -0.025em;
   }
@@ -61,6 +61,6 @@
   @include controls.primary;
 
   flex-shrink: 0;
-  min-height: 2.25rem;
-  padding-inline: 0.625rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
 }

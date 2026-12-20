@@ -79,11 +79,11 @@ $family-width: 10.5rem;
   }
 
   .family {
-    --select-compact-height: panel-rem(2);
+    --select-compact-height: #{panel-rem(2)};
   }
 
   .search {
-    --named-search-height: panel-rem(2);
+    --named-search-height: #{panel-rem(2)};
 
     button {
       min-width: panel-rem(2);
