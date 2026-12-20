@@ -1,5 +1,4 @@
-import { partitionByArchiveStatus } from '@chessviewer-org/chess-viewer';
-
+import { partitionByArchiveStatus } from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   ArchiveSource,

@@ -1,4 +1,5 @@
-import { EMPTY_FEN, STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { EMPTY_FEN, STARTING_FEN } from 'problemist';
+import { normalizePositionFEN, validateFEN } from 'problemist/fairy';
 import {
   useCallback,
   useEffect,
@@ -7,7 +8,6 @@ import {
   useState
 } from 'react';
 
-import { normalizePositionFEN, validateFEN } from '@/lib/chess/fenParser';
 import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
 
 function sameFen(draft: string, fen: string): boolean {

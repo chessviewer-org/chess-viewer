@@ -1,7 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-
-import { positionContext, validateFEN } from '@/lib/chess/fenParser';
-import { useValueChange } from '@/lib/hooks/useValueChange';
+import { positionContext, validateFEN } from 'problemist/fairy';
 import {
   applyProblem,
   isProblemDirty,
@@ -10,7 +7,10 @@ import {
   type ProblemFields,
   problemStatus,
   readProblem
-} from '@/modules/fairy/problemModel';
+} from 'problemist/popeye';
+import { useCallback, useMemo, useRef, useState } from 'react';
+
+import { useValueChange } from '@/lib/hooks/useValueChange';
 
 export function useProblemDraft(
   fen: string,

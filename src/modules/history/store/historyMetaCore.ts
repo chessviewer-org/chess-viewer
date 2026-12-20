@@ -1,9 +1,6 @@
-import { isFairyFEN, parseFEN } from '@/lib/chess/fenParser';
-import {
-  isPopeye,
-  parsePopeye,
-  popeyeStipulation
-} from '@/lib/popeye/document';
+import { isFairyFEN, parseFEN } from 'problemist/fairy';
+import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
+
 import type { ChessBoard, HistoryEntryMeta, HistoryKind } from '@/lib/types';
 import { plainText } from '@/lib/utils/plainText';
 

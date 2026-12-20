@@ -198,5 +198,28 @@ describe('LaTeX preview', () => {
       assert.doesNotMatch(fen, /author|origin|stipulation/i);
       assert.deepEqual(splitPopeyeCredits(FEN), { fen: FEN, credits: {} });
     });
+
+    test('joins repeated credits, skips blank ones and leaves oversized text in the problem', () => {
+      const long = 'x'.repeat(501);
+      const { fen, credits } = splitPopeyeCredits(
+        `BeginProblem\nAuthor Loyd\nAuthor Shinkman\nRemark First\nRemark Second\nTitle ${long}\nAward 1st Prize\nOrigin \nPieces White Kf7 Qg6 Black Kh8\nEndProblem`
+      );
+      assert.deepEqual(credits, {
+        author: 'Loyd; Shinkman',
+        remark: 'First Second',
+        award: '1st Prize'
+      });
+      assert.match(fen, new RegExp(`title ${long}`, 'i'));
+      assert.doesNotMatch(fen, /author|remark|award/i);
+    });
+
+    test('a Popeye problem without credits is returned unchanged', () => {
+      const source =
+        'BeginProblem\nCondition Circe\nPieces White Kf7 Qg6 Black Kh8\nEndProblem';
+      assert.deepEqual(splitPopeyeCredits(source), {
+        fen: source,
+        credits: {}
+      });
+    });
   });
 });

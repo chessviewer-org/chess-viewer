@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
 import { useHomeBoardState } from '@/modules/editor/hooks/useHomeBoardState';
 

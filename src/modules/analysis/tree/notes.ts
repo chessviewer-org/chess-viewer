@@ -1,5 +1,6 @@
-import { cellName } from '@/lib/chess/boardCells';
-import { squareName } from '@/lib/chess/rules/moves';
+import { cellName } from 'problemist/fairy';
+import { squareName } from 'problemist/rules';
+
 import type { ChessBoard } from '@/lib/types';
 
 import type { MoveNote } from './model';

@@ -64,6 +64,10 @@ export class TestNode {
     return this.insertBefore(child, null);
   }
 
+  prepend(child: TestNode) {
+    this.insertBefore(child, this.firstChild);
+  }
+
   insertBefore<T extends TestNode>(child: T, reference: TestNode | null): T {
     child.parentNode?.removeChild(child);
     const index =

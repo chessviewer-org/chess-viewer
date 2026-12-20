@@ -1,22 +1,9 @@
+import {
+  type AnalysisSettings,
+  DEFAULT_ANALYSIS_SETTINGS
+} from 'problemist/popeye';
+
 import { MEMORY_SIZES, SEARCH_TIMES } from '@/lib/engines/core/limits';
-
-export const POPEYE_VERSION = '4.103';
-
-export interface AnalysisSettings {
-  seconds: number;
-  memoryMb: number;
-  solutions: number;
-  variations: boolean;
-  threats: boolean;
-}
-
-export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
-  seconds: 30,
-  memoryMb: 32,
-  solutions: 3,
-  variations: true,
-  threats: true
-};
 
 export function analysisSettings(value: unknown): AnalysisSettings {
   const saved = value && typeof value === 'object' ? value : {};

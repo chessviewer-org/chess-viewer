@@ -1,6 +1,6 @@
+import { validateFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
-import { validateFEN } from '@/lib/chess/fenParser';
 import { useFENBatch } from '@/modules/editor/Fen/FENBatchContext';
 
 type Notify = (message: string, type: 'error' | 'warning' | 'info') => void;

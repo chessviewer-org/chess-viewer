@@ -1,11 +1,11 @@
-import { parseFEN, validateFENDetailed } from '@/lib/chess/fenParser';
-import { isPopeye, parsePopeye, serializePopeye } from '@/lib/popeye/document';
-import { keywordSegments, OPTION_GRAMMAR } from '@/lib/popeye/popeyeKeywords';
+import { parseFEN, validateFENDetailed } from 'problemist/fairy';
+import type { PopeyeMove } from 'problemist/popeye';
+import { isPopeye, parsePopeye, serializePopeye } from 'problemist/popeye';
+import { keywordSegments, OPTION_GRAMMAR } from 'problemist/popeye';
+import { assertNativePieces, popeyeFenOptions } from 'problemist/popeye';
+import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
 
 import { PopeyeClient } from './client';
-import { assertNativePieces, popeyeFenOptions } from './input';
-import type { PopeyeMove } from './output';
-import { DEFAULT_ANALYSIS_SETTINGS } from './settings';
 
 const LEGALITY_OPTIONS = new Set([
   'NoCastling',

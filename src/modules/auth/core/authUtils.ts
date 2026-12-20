@@ -1,4 +1,4 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { safeJSONParse } from '@/lib/utils/json';
 
 import type {
   AuthError,

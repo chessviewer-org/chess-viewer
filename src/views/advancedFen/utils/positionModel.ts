@@ -1,10 +1,6 @@
-import { isFairyFEN } from '@/lib/chess/fenParser';
-import {
-  isPopeye,
-  parsePopeye,
-  popeyeStipulation
-} from '@/lib/popeye/document';
-import { popeyeProblems } from '@/lib/popeye/translation';
+import { isFairyFEN } from 'problemist/fairy';
+import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
+import { popeyeProblems } from 'problemist/popeye';
 
 export type PositionFormat = 'fen' | 'fairy' | 'popeye';
 

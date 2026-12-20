@@ -141,3 +141,51 @@ describe('evaluation storage', () => {
     assert.equal(sessionStorage.getItem('other'), 'kept');
   });
 });
+
+describe('prefetched and resumed evaluations', () => {
+  const RESUME = 'cv_analysis_resume:stockfish';
+
+  test('a prefetched map is handed out exactly once', async () => {
+    store().record('a', probe(12));
+    await flushWrites();
+    const evaluations = store();
+    assert.equal(evaluations.takePrefetched(), undefined);
+    await evaluations.prefetch();
+    assert.deepEqual([...evaluations.takePrefetched()!], [['a', probe(12)]]);
+    assert.equal(evaluations.takePrefetched(), undefined);
+  });
+
+  test('only a resume entry with a key and a restorable state is used', async () => {
+    for (const saved of [
+      'not json',
+      '7',
+      JSON.stringify({ key: 3, state: probe(4) }),
+      JSON.stringify({ key: 'a', state: null })
+    ]) {
+      sessionStorage.setItem(RESUME, saved);
+      assert.deepEqual([...(await store().load())], [], saved);
+    }
+    sessionStorage.setItem(
+      RESUME,
+      JSON.stringify({ key: 'b', state: probe(4) })
+    );
+    assert.deepEqual([...(await store().load())], [['b', probe(4)]]);
+  });
+
+  test('a session storage that refuses access never breaks saving', async (t) => {
+    const evaluations = store();
+    evaluations.record('a', probe(8, 'running'));
+    const refuse = () => {
+      throw new Error('denied');
+    };
+    t.mock.method(sessionStorage, 'setItem', refuse);
+    t.mock.method(sessionStorage, 'getItem', refuse);
+    t.mock.method(sessionStorage, 'key', refuse);
+    evaluations.flush();
+    await flushWrites();
+    assert.deepEqual(storedIds(), ['stockfish:a']);
+    assert.equal((await store().load()).get('a')?.status, 'stopped');
+    await clearEvaluations();
+    assert.deepEqual(storedIds(), []);
+  });
+});

@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from '@/lib/chess/fairyCatalogue';
-import { MAX_COMPOSITION_LENGTH } from '@/lib/popeye/document/document';
-import {
-  isPopeye,
-  parsePopeye,
-  serializePopeye
-} from '@/lib/popeye/document/index';
+import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from 'problemist/fairy';
+import { MAX_COMPOSITION_LENGTH } from 'problemist/popeye';
+import { isPopeye, parsePopeye, serializePopeye } from 'problemist/popeye';
 import {
   CONDITION_GRAMMAR,
   itemsText,
@@ -15,7 +10,7 @@ import {
   OPTION_GRAMMAR,
   selectedKeywords,
   unknownKeyword
-} from '@/lib/popeye/popeyeKeywords';
+} from 'problemist/popeye';
 import {
   POPEYE_COLOURS,
   POPEYE_COMMANDS,
@@ -29,7 +24,7 @@ import {
   popeyeCondition,
   popeyeLookup,
   popeyeOption
-} from '@/lib/popeye/popeyeLanguage';
+} from 'problemist/popeye';
 
 import { english, pieceCodes } from '@tests/support/popeyeSource';
 

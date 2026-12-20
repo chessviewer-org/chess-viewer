@@ -3,16 +3,13 @@ import {
   type DiagramOptions,
   EMPTY_FEN,
   generateDiagram
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
+import { cellToFenPiece, parseCellCode } from 'problemist/fairy';
+import { fairyLetterSVG, parseNamedCell } from 'problemist/fairy';
+import { isFairyFEN, parseFEN } from 'problemist/fairy';
+import { compositionSymbolSVG, isCompositionSymbol } from 'problemist/popeye';
 
-import { cellToFenPiece, parseCellCode } from '@/lib/chess/boardCells';
-import { fairyLetterSVG, parseNamedCell } from '@/lib/chess/fairyCells';
-import { isFairyFEN, parseFEN } from '@/lib/chess/fenParser';
 import { standInBoard } from '@/lib/pieces/standInGlyphs';
-import {
-  compositionSymbolSVG,
-  isCompositionSymbol
-} from '@/lib/popeye/compositionSymbols';
 
 import { type PreviewGlyphs, withPreviewPieces } from './previewPieces';
 

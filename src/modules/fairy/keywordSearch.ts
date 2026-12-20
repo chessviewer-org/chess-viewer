@@ -1,4 +1,4 @@
-import type { PopeyeKeyword } from '@/lib/popeye/popeyeLanguage';
+import type { PopeyeKeyword } from 'problemist/popeye';
 
 export const needsParameters = (keyword: PopeyeKeyword | undefined) =>
   !!keyword?.syntax && !keyword.syntax.startsWith('Optional');

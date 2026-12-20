@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
+import { popeyeProblems } from 'problemist/popeye';
 
-import { popeyeProblems } from '@/lib/popeye/translation';
 import { useCompositionFile } from '@/views/fairy/hooks/useCompositionFile';
 import { useProblemCollection } from '@/views/fairy/hooks/useProblemCollection';
 

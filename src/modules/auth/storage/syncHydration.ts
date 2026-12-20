@@ -1,6 +1,5 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
 export async function hydrateFromSync(

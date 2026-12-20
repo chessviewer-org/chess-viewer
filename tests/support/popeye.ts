@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-
-import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import {
   analysisProblemError,
   decodePreviewMove,
   type PopeyeMove
-} from '@/lib/engines/popeye/output';
+} from 'problemist/popeye';
+
+import type { PreviousMove } from '@/lib/engines/popeye/moves';
 
 const RUNNER = fileURLToPath(new URL('./popeyeRunner.mjs', import.meta.url));
 

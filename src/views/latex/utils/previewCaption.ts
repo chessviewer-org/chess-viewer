@@ -1,6 +1,6 @@
-import { positionPieceCounts } from '@/lib/chess/boardCells';
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
-import { compositionCaption } from '@/lib/popeye/compositionCaption';
+import { positionPieceCounts } from 'problemist/fairy';
+import { parseFEN, positionContext } from 'problemist/fairy';
+import { compositionCaption } from 'problemist/popeye';
 
 import {
   type StudioPosition,

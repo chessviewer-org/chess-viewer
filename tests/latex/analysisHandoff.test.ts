@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import {
-  LATEX_MAX_POSITIONS,
-  STARTING_FEN
-} from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import type { SolutionLine } from '@/lib/engines/core/types';
 import { logger } from '@/lib/platform/logger';
 import { stockfishSolution } from '@/modules/analysis/latexSolution';

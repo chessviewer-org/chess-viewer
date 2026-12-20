@@ -1,8 +1,8 @@
+import { validateFENDetailed } from 'problemist/fairy';
+import { parsePopeye, popeyeStipulation } from 'problemist/popeye';
 import { useCallback, useState } from 'react';
 
-import { validateFENDetailed } from '@/lib/chess/fenParser';
 import type { Notify } from '@/lib/engines/core/types';
-import { parsePopeye, popeyeStipulation } from '@/lib/popeye/document';
 
 export interface CollectionProblem {
   source: string;

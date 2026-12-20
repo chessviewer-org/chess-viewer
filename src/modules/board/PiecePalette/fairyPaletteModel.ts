@@ -1,10 +1,10 @@
-import { cellName, symbolCell } from '@/lib/chess/boardCells';
+import { cellName, symbolCell } from 'problemist/fairy';
 import {
   COMPOSITION_SYMBOL_TYPES,
   type FairyColor,
   type FairyPieceType,
   type FairyRotation
-} from '@/lib/chess/fairyPieces';
+} from 'problemist/fairy';
 
 import type { PaletteGroup } from './PiecePalette';
 

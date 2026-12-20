@@ -1,4 +1,5 @@
-import { describeBoardPosition } from '@/lib/chess/boardCells';
+import { describeBoardPosition } from 'problemist/fairy';
+
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import styles from '@/modules/analysis/styles/analysis.module.scss';

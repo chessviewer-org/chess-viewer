@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, mock, test } from 'node:test';
-import { calculateStatus } from '@chessviewer-org/chess-viewer';
 
+import { calculateStatus } from '@/lib/history/entries';
 import { type ActiveHistoryEntry } from '@/lib/types';
 import {
   describePosition,
@@ -78,6 +78,30 @@ describe('history composer', () => {
     history = recordPosition(history, B, 'drag', 's1');
     assert.equal(history.length, 2);
     assert.ok(history.some((e) => e.fen === A));
+  });
+
+  test('a manual save of a new position finishes the running draft in place', () => {
+    let history = recordPosition([], A, 'drag', 's1');
+    const draftId = history[0]!.id;
+    history = recordPosition(history, B, 'manual', 's1');
+    assert.deepEqual(
+      history.map((e) => [e.id, e.fen, e.source, e.dragSessionId]),
+      [[draftId, B, 'manual', undefined]]
+    );
+    history = recordPosition(history, A, 'drag', 's1');
+    assert.equal(history.length, 2);
+  });
+
+  test('positions saved without a session never join a draft', () => {
+    let history = recordPosition([], A, 'drag', 's1');
+    history = recordPosition(history, B, 'export');
+    assert.deepEqual(
+      history.map((e) => [e.fen, e.source, e.dragSessionId]),
+      [
+        [B, 'export', undefined],
+        [A, 'drag', 's1']
+      ]
+    );
   });
 
   test('favorite and titled drafts are protected from autosave overwrites', () => {

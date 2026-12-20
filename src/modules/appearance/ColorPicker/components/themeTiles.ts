@@ -1,4 +1,4 @@
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+import { BOARD_THEMES } from 'problemist';
 
 export const MAX_NAME_LEN = 10;
 export const DEFAULT_LIGHT = BOARD_THEMES['classic']?.light ?? '#f0d9b5';

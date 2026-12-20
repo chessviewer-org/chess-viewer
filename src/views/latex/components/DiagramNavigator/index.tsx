@@ -1,7 +1,4 @@
-import {
-  LATEX_MAX_POSITIONS,
-  LATEX_PACKAGE_META
-} from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS, LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useId, useRef, useState } from 'react';
 
 import { Plus, Search, X } from '@/assets/icons';

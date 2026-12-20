@@ -1,3 +1,4 @@
+import { describeBoardPosition } from 'problemist/fairy';
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -9,7 +10,6 @@ import {
   useRef
 } from 'react';
 
-import { describeBoardPosition } from '@/lib/chess/boardCells';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { BoardCell } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';

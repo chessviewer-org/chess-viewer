@@ -1,7 +1,6 @@
-import { PIECE_MAP } from '@chessviewer-org/chess-viewer';
+import { parseNamedCell } from 'problemist/fairy';
+import { isFairyFEN, parseFEN } from 'problemist/fairy';
 
-import { parseNamedCell } from '@/lib/chess/fairyCells';
-import { isFairyFEN, parseFEN } from '@/lib/chess/fenParser';
 import type { BoardCell } from '@/lib/types';
 
 import { getPieceKey } from './pieceUtils';
@@ -48,6 +47,21 @@ function selectedShapes(
   ]);
 }
 
+const PIECE_KEYS = [
+  'wK',
+  'wQ',
+  'wR',
+  'wB',
+  'wN',
+  'wP',
+  'bK',
+  'bQ',
+  'bR',
+  'bB',
+  'bN',
+  'bP'
+] as const;
+
 export function requestedPieceMap(
   request: PieceImageRequest
 ): Record<string, string> {
@@ -55,7 +69,7 @@ export function requestedPieceMap(
   const glyphs = standInGlyphs(cells);
   const { selectedPiece } = request;
   const map: Record<string, string> = Object.fromEntries(
-    Object.keys(PIECE_MAP).map((key) => [key, ''])
+    PIECE_KEYS.map((key) => [key, ''])
   );
   const addCell = (cell: BoardCell, shapes: ReadonlyMap<string, string>) => {
     const key = getPieceKey(cell);

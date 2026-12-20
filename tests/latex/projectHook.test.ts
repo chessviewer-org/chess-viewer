@@ -6,7 +6,7 @@ import {
   test,
   type TestContext
 } from 'node:test';
-import { LATEX_MAX_POSITIONS } from '@chessviewer-org/chess-viewer';
+import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 import {

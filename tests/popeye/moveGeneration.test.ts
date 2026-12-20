@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { parseFEN } from '@/lib/chess/fenParser';
-import {
-  buildMoveInput,
-  matchingMoves,
-  type PreviousMove
-} from '@/lib/engines/popeye/moves';
+import { parseFEN } from 'problemist/fairy';
 import {
   emptyBoard,
   parseForsyth,
   parsePieces,
   squareIndices
-} from '@/lib/popeye/document/board';
+} from 'problemist/popeye';
+
+import {
+  buildMoveInput,
+  matchingMoves,
+  type PreviousMove
+} from '@/lib/engines/popeye/moves';
 
 import { solvePopeye } from '@tests/support/popeye';
 

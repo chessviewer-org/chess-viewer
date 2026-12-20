@@ -1,4 +1,4 @@
-import type { LatexCaptionStyle } from '@chessviewer-org/chess-viewer';
+import type { LatexCaptionStyle } from 'problemist/latex';
 
 import { CustomSelect } from '@/ui/CustomSelect';
 import { TextField } from '@/ui/form/Fields';

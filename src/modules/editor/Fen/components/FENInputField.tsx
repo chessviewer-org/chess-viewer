@@ -1,7 +1,7 @@
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
+import { isPopeye } from 'problemist/popeye';
 import { memo, useCallback } from 'react';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
-import { isPopeye } from '@/lib/popeye/document';
 import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
 import { useFavoriteFen } from '@/modules/editor/Fen/hooks/useFavoriteFen';
 import { useFenDraft } from '@/modules/editor/Fen/hooks/useFenDraft';

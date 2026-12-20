@@ -1,6 +1,5 @@
-import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
-
 import { logger } from '@/lib/platform/logger';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 import {
   decodeUnverifiedJwtPayload,

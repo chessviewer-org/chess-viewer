@@ -1,14 +1,14 @@
-import { memo, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-
-import { SlidersHorizontal } from '@/assets/icons';
+import type { FairyColor } from 'problemist/fairy';
 import {
   FAIRY_ATTRIBUTES,
   FAIRY_FAMILIES,
   FAIRY_WALKS
-} from '@/lib/chess/fairyCatalogue';
-import { fairyDiscSVG, namedCell } from '@/lib/chess/fairyCells';
-import type { FairyColor } from '@/lib/chess/fairyPieces';
+} from 'problemist/fairy';
+import { fairyDiscSVG, namedCell } from 'problemist/fairy';
+import { memo, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+import { SlidersHorizontal } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { usePagination } from '@/lib/hooks/usePagination';
 import type { BoardCell } from '@/lib/types';

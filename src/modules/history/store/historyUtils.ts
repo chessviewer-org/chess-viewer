@@ -1,5 +1,4 @@
-import { sortByMostRecent } from '@chessviewer-org/chess-viewer';
-
+import { sortByMostRecent } from '@/lib/history/entries';
 import { logger } from '@/lib/platform/logger';
 import type { ActiveHistoryEntry } from '@/lib/types';
 

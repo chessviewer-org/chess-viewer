@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { DEFAULT_ANALYSIS_SETTINGS as POPEYE_DEFAULTS } from 'problemist/popeye';
 import { createElement as h } from 'react';
 
-import { DEFAULT_ANALYSIS_SETTINGS as POPEYE_DEFAULTS } from '@/lib/engines/popeye/settings';
 import type { AnalysisSettings } from '@/lib/engines/stockfish/settings';
 import { PopeyeSettingsForm } from '@/modules/analysis/components/PopeyeSettingsForm';
 import { StockfishSettingsForm } from '@/modules/analysis/components/StockfishSettingsForm';

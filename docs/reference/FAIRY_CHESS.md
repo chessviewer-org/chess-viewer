@@ -196,9 +196,9 @@ in the Problem tab and **Save .inp** write it back in German or French, while
 the solver always receives the English form. The translation uses Popeye 4.103's own index-aligned
 language tables from `output/plaintext/language_dependant.c` (commands, colours,
 attributes, walks, conditions, extra conditions, options, condition variants
-and twinnings) in `src/lib/popeye/translation/tables/`, and Popeye's
-abbreviation rule in the native language. The translator lives in
-`src/lib/popeye/translation/`:
+and twinnings) and Popeye's
+abbreviation rule in the native language. The translator is `translatePopeye` from
+`problemist/popeye`:
 
 | Native input                                   | English                                      |
 | ---------------------------------------------- | -------------------------------------------- |

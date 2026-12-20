@@ -1,18 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { namedCell } from '@/lib/chess/fairyCells';
-import {
-  compositionCaption,
-  compositionCaptionLayout,
-  compositionSummary,
-  PRINT_CAPTION_KEY
-} from '@/lib/popeye/compositionCaption';
-import { parsePopeye } from '@/lib/popeye/document';
-import {
-  toggleHighlight,
-  toggleShape
-} from '@/modules/board/hooks/useBoardDrawing';
+import { namedCell } from 'problemist/fairy';
 import {
   canShift,
   mirrorBoard,
@@ -26,8 +14,19 @@ import {
   swapColours,
   swappedCell,
   withoutRights
-} from '@/modules/editor/boardTransforms';
-import { applyProblem, readProblem } from '@/modules/fairy/problemModel';
+} from 'problemist/fairy';
+import { compositionCaption, compositionSummary } from 'problemist/popeye';
+import { parsePopeye } from 'problemist/popeye';
+import { applyProblem, readProblem } from 'problemist/popeye';
+
+import {
+  compositionCaptionLayout,
+  PRINT_CAPTION_KEY
+} from '@/lib/popeye/compositionCaption';
+import {
+  toggleHighlight,
+  toggleShape
+} from '@/modules/board/hooks/useBoardDrawing';
 
 import {
   memoryStorage,

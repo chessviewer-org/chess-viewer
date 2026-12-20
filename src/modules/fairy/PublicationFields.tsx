@@ -1,11 +1,10 @@
-import {
-  POPEYE_TWIN_TEMPLATES,
-  POPEYE_ZERO_TEMPLATE
-} from '@/lib/popeye/popeyeLanguage';
+import { POPEYE_TWIN_TEMPLATES, POPEYE_ZERO_TEMPLATE } from 'problemist/popeye';
+import { type MetadataKey } from 'problemist/popeye';
+
 import { TextField } from '@/ui/form/Fields';
 import { Section } from '@/ui/form/Section';
 
-import { METADATA_LABELS, type MetadataKey } from './problemModel';
+import { METADATA_LABELS } from './problemModel';
 import styles from './styles/fairy-problem.module.scss';
 
 interface Props {

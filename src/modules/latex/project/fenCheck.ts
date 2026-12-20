@@ -1,7 +1,8 @@
 import {
   normalizePositionFEN as normalizeFEN,
   validateFENDetailed
-} from '@/lib/chess/fenParser';
+} from 'problemist/fairy';
+
 import { memoizeString } from '@/lib/utils/memoize';
 
 const checkedFen = memoizeString(

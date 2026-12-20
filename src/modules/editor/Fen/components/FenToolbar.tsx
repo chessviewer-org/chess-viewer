@@ -1,9 +1,9 @@
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
+import { isPopeye } from 'problemist/popeye';
 import { memo, useCallback } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { History, ListPlus } from '@/assets/icons';
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
-import { isPopeye } from '@/lib/popeye/document';
 import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
 
 import { FENInputField, type NotificationType } from './FENInputField';

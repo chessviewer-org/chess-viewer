@@ -1,6 +1,6 @@
+import { validateFENDetailed } from 'problemist/fairy';
 import { useEffect, useState } from 'react';
 
-import { validateFENDetailed } from '@/lib/chess/fenParser';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 
 export function useFenValidation(

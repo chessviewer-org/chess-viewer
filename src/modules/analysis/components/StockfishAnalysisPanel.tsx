@@ -1,6 +1,6 @@
+import { mustAnswerCheck } from 'problemist/rules';
 import { memo, useMemo } from 'react';
 
-import { mustAnswerCheck } from '@/lib/chess/rules/position';
 import { EMPTY_ANALYSIS } from '@/lib/engines/stockfish/client';
 import {
   analysisSettings,

@@ -1,4 +1,5 @@
-import { parseFEN, positionContext, validateFEN } from '@/lib/chess/fenParser';
+import { parseFEN, positionContext, validateFEN } from 'problemist/fairy';
+
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { logger } from '@/lib/platform/logger';
 import type { BoardCell } from '@/lib/types';

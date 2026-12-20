@@ -1,7 +1,7 @@
-import { calculateStatus } from '@chessviewer-org/chess-viewer';
 import { memo } from 'react';
 
 import { CircleCheck, Clock, Hourglass } from '@/assets/icons';
+import { calculateStatus } from '@/lib/history/entries';
 import styles from '@/modules/history/styles/status-badge.module.scss';
 
 interface StatusBadgeProps {

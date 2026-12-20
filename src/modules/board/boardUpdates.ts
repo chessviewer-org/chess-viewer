@@ -1,4 +1,5 @@
-import type { PositionContext } from '@/lib/chess/fenParser';
+import type { PositionContext } from 'problemist/fairy';
+
 import type { BoardCell, ChessBoard } from '@/lib/types';
 
 function hasSquare(board: ChessBoard, row: number, col: number): boolean {

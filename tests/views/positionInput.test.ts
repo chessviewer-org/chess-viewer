@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { describe, test } from 'node:test';
-
-import { FAIRY_FAMILIES, FAIRY_WALKS } from '@/lib/chess/fairyCatalogue';
-import { dropdownPlacement } from '@/lib/platform/dropdownPlacement';
-import { parsePopeye } from '@/lib/popeye/document';
+import { FAIRY_FAMILIES, FAIRY_WALKS } from 'problemist/fairy';
+import { parsePopeye } from 'problemist/popeye';
 import {
   POPEYE_GOALS,
   POPEYE_TWIN_TEMPLATES,
   POPEYE_TWINNINGS
-} from '@/lib/popeye/popeyeLanguage';
+} from 'problemist/popeye';
+
+import { dropdownPlacement } from '@/lib/platform/dropdownPlacement';
 import {
   normalizePositionInput,
   popeyeSummary,

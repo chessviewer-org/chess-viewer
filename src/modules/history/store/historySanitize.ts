@@ -1,5 +1,6 @@
-import { validateFEN } from '@/lib/chess/fenParser';
-import { MAX_COMPOSITION_LENGTH } from '@/lib/popeye/document';
+import { validateFEN } from 'problemist/fairy';
+import { MAX_COMPOSITION_LENGTH } from 'problemist/popeye';
+
 import type {
   ActiveHistoryEntry,
   ConflictField,

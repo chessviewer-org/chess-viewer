@@ -1,7 +1,7 @@
-import { createEmptyBoard } from '@chessviewer-org/chess-viewer';
+import { createEmptyBoard } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 import { useMemo } from 'react';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { logger } from '@/lib/platform/logger';
 import type { ChessBoard } from '@/lib/types';
 

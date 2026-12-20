@@ -1,5 +1,6 @@
+import type { AnalysisSettings } from 'problemist/popeye';
+
 import { MEMORY_SIZES, SEARCH_TIMES } from '@/lib/engines/core/limits';
-import type { AnalysisSettings } from '@/lib/engines/popeye/settings';
 import { Checkbox } from '@/ui/Checkbox';
 
 import { EngineSettings, RangeSetting } from './EngineSettings';

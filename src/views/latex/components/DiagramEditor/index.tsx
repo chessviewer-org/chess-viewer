@@ -1,8 +1,8 @@
-import { LATEX_PACKAGE_META } from '@chessviewer-org/chess-viewer';
+import { positionPieceCounts } from 'problemist/fairy';
+import { parseFEN } from 'problemist/fairy';
+import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
-import { positionPieceCounts } from '@/lib/chess/boardCells';
-import { parseFEN } from '@/lib/chess/fenParser';
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
 import { Segmented } from '@/ui/form/Segmented';
 import { Switch } from '@/ui/Switch';

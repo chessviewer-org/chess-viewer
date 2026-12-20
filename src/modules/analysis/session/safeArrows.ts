@@ -1,4 +1,5 @@
-import { parseFEN } from '@/lib/chess/fenParser';
+import { parseFEN } from 'problemist/fairy';
+
 import { type BoardArrow, lineArrows } from '@/lib/engines/core/arrows';
 
 export function safeLineArrows(

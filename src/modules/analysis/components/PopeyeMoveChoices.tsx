@@ -1,6 +1,6 @@
+import type { PopeyeMove } from 'problemist/popeye';
 import { useEffect } from 'react';
 
-import type { PopeyeMove } from '@/lib/engines/popeye/output';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import { ModalShell } from '@/ui/Modal/ModalShell';
 

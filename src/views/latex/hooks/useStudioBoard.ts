@@ -1,6 +1,6 @@
+import { serializePosition } from 'problemist/fairy';
 import { useCallback, useMemo } from 'react';
 
-import { serializePosition } from '@/lib/chess/fenParser';
 import type { BoardCell } from '@/lib/types';
 import { resolveBoardClick } from '@/modules/board/clickSelection';
 import {

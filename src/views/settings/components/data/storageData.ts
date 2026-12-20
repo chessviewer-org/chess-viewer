@@ -1,6 +1,5 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-
 import { mirrorWorkspaceValue } from '@/lib/platform/workspaceStore';
+import { safeJSONParse } from '@/lib/utils/json';
 import {
   clearEvaluations,
   evaluationBytes

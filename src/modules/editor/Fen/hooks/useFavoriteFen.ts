@@ -1,7 +1,7 @@
-import { isRecord, safeJSONParse } from '@chessviewer-org/chess-viewer';
+import { validateFEN } from 'problemist/fairy';
 import { useCallback, useLayoutEffect, useState } from 'react';
 
-import { validateFEN } from '@/lib/chess/fenParser';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import type { NotificationType } from '@/modules/editor/Fen/components/FENInputField';
 
 interface UseFavoriteFenOptions {

@@ -1,7 +1,7 @@
+import { positionContext, serializePosition } from 'problemist/fairy';
+import { boardMove } from 'problemist/rules';
 import { useCallback } from 'react';
 
-import { positionContext, serializePosition } from '@/lib/chess/fenParser';
-import { boardMove } from '@/lib/chess/rules/position';
 import type { Notify, PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 import type { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';

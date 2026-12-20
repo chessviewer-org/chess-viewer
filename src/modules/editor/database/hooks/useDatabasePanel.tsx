@@ -1,6 +1,6 @@
+import { isFairyFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
-import { isFairyFEN } from '@/lib/chess/fenParser';
 import type { Notify } from '@/lib/engines/core/types';
 import {
   buildManualDatabaseUrl,

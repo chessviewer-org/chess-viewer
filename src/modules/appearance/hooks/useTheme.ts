@@ -1,7 +1,8 @@
-import { safeJSONParse, sanitizeHexColor } from '@chessviewer-org/chess-viewer';
+import { sanitizeHexColor } from 'problemist';
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
 export interface UseThemeResult {

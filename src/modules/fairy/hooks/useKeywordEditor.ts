@@ -1,12 +1,12 @@
-import { type KeyboardEvent, type Ref, useMemo, useRef, useState } from 'react';
-
-import { useValueChange } from '@/lib/hooks/useValueChange';
+import type { PopeyeKeyword } from 'problemist/popeye';
 import {
   itemsText,
   type KeywordGrammar,
   keywordItems
-} from '@/lib/popeye/popeyeKeywords';
-import type { PopeyeKeyword } from '@/lib/popeye/popeyeLanguage';
+} from 'problemist/popeye';
+import { type KeyboardEvent, type Ref, useMemo, useRef, useState } from 'react';
+
+import { useValueChange } from '@/lib/hooks/useValueChange';
 import {
   needsParameters,
   rankKeywords,

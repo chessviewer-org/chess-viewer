@@ -1,6 +1,5 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 
 import type { JsonValue, PostgrestError, Session } from './types';
 

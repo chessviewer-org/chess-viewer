@@ -49,7 +49,7 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | Build tool      | Vite (Rolldown bundler, Oxc minifier)                           | 8.x     |
 | Styling         | Sass: SCSS modules on a token design system                     | 1.x     |
 | Routing         | wouter                                                          | 3.x     |
-| Chess domain    | `@chessviewer-org/chess-viewer`                                 | 1.x     |
+| Chess domain    | `problemist`                                                    | 1.x     |
 | Drag and drop   | Custom hooks (`useDragDrop`, `useDragState`) — no library       | —       |
 | Page animations | View Transitions API (`navigateWithTransition`)                 | —       |
 | Icons           | Embedded Lucide SVG paths (`src/assets/icons/`) — no package    | —       |
@@ -63,7 +63,7 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 > **Preact instead of React** — `@preact/preset-vite` aliases `react` and `react-dom` to Preact at build time. Source code uses the React API; Preact provides it with a smaller runtime. `preact` and `@types/react` coexist in `package.json` for this reason.
 
-> **Chess domain package** — `@chessviewer-org/chess-viewer` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [chess-viewer-utils](https://github.com/chessviewer-org/chess-viewer-utils).
+> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [problemist](https://github.com/chessviewer-org/problemist).
 
 > **Icon system** — `lucide-react` is not installed. The SVG path data for the icons in use lives in `src/assets/icons/index.tsx`, and `createLucideIcon` in `src/assets/icons/createIcon.tsx` turns each path list into a component with the Lucide API. Icon paths come from [Lucide](https://lucide.dev); the bundled [notice](../../public/licenses/lucide/LICENSE.txt) covers Lucide ISC and Feather-derived MIT icons.
 
@@ -145,12 +145,12 @@ Outside `src/`: `public/wasm/<engine>/` holds engine binaries and workers only. 
 
 One alias, defined once in `tsconfig.json` (`"@/*": ["./src/*"]`). `vite.config.js` and the test loader read it from there through `scripts/path-aliases.mjs`, so the three can never drift apart.
 
-| Import target                                  | Form                                          |
-| ---------------------------------------------- | --------------------------------------------- |
-| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                        |
-| Anything else inside `src/`                    | `@/layer/path` (e.g. `@/lib/chess/fenParser`) |
-| Packages                                       | the package name                              |
-| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)            |
+| Import target                                  | Form                                               |
+| ---------------------------------------------- | -------------------------------------------------- |
+| A file in the same folder or a subfolder of it | `./file`, `./sub/file`                             |
+| Anything else inside `src/`                    | `@/layer/path` (e.g. `@/lib/pieces/standInGlyphs`) |
+| Packages                                       | the package name                                   |
+| `CHANGELOG.md` as raw text                     | `/CHANGELOG.md?raw` (project root)                 |
 
 ESLint enforces this: any `..` path segment in `src/` (static or dynamic `import()`), any former alias (`@utils`, `@constants`, `@app-types`, `@components`, `@pages`, `@hooks`, `@contexts`) and tests reaching `src/` through relative paths are errors. Imports are sorted automatically (`pnpm lint:fix`) into four groups separated by a blank line: packages, `@/` paths, `./` paths, then side-effect style imports, whose relative order is kept.
 

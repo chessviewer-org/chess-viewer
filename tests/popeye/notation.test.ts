@@ -1,26 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { positionPieceCounts } from '@/lib/chess/boardCells';
-import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from '@/lib/chess/fairyCatalogue';
-import { namedCell, parseNamedCell } from '@/lib/chess/fairyCells';
+import { positionPieceCounts } from 'problemist/fairy';
+import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from 'problemist/fairy';
+import { namedCell, parseNamedCell } from 'problemist/fairy';
 import {
   normalizePositionFEN,
   parseFEN,
   positionContext,
   serializePosition,
   validateFEN
-} from '@/lib/chess/fenParser';
-import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
-import {
-  compositionCaption,
-  compositionCaptionLayout
-} from '@/lib/popeye/compositionCaption';
+} from 'problemist/fairy';
+import { compositionCaption } from 'problemist/popeye';
 import {
   parsePopeye,
   popeyeStipulation,
   serializePopeye
-} from '@/lib/popeye/document/index';
+} from 'problemist/popeye';
+
+import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
+import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
 import {
   fairyDiagramPieces,
   generatePositionLatex

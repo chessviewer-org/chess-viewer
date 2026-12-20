@@ -3,7 +3,7 @@ import {
   getSquareBounds,
   isLightSquare,
   type SquarePattern
-} from '@chessviewer-org/chess-viewer';
+} from 'problemist';
 
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';

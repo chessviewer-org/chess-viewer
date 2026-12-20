@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createEmptyBoard, STARTING_FEN } from '@chessviewer-org/chess-viewer';
-
+import { createEmptyBoard, STARTING_FEN } from 'problemist';
 import {
   baseCells,
   boardToFEN,
@@ -10,15 +9,16 @@ import {
   isFairyCell,
   parseCellCode,
   positionPieceCounts
-} from '@/lib/chess/boardCells';
-import { namedCell } from '@/lib/chess/fairyCells';
+} from 'problemist/fairy';
+import { namedCell } from 'problemist/fairy';
 import {
   FAIRY_COLORS,
   FAIRY_PIECE_TYPES,
   FAIRY_ROTATIONS,
   fairyCode
-} from '@/lib/chess/fairyPieces';
-import { parseFEN } from '@/lib/chess/fenParser';
+} from 'problemist/fairy';
+import { parseFEN } from 'problemist/fairy';
+
 import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
 import { type ChessBoard, type PieceSymbol } from '@/lib/types';
 import { moveBoardCell, setBoardCell } from '@/modules/board/boardUpdates';

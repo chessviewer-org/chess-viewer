@@ -1,4 +1,5 @@
-import type { PositionContext } from '@/lib/chess/fenParser';
+import type { PositionContext } from 'problemist/fairy';
+
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 

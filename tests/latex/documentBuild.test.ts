@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 import {
   buildLatex,
   createDefaultProject,

@@ -1,6 +1,5 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
-
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 import { supabase } from '@/modules/auth/core/Supabase';
 
 export interface Profile {

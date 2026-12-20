@@ -1,5 +1,6 @@
+import { isValidHexColor } from 'problemist';
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import {
-  isValidHexColor,
   LATEX_BOARD_SIZES,
   LATEX_CAPTION_STYLES,
   LATEX_COLUMN_RANGE,
@@ -9,11 +10,10 @@ import {
   LATEX_MAX_POSITIONS,
   LATEX_PACKAGES,
   LATEX_PAPER_SIZES,
-  type LatexCaptionStyle,
-  safeJSONParse
-} from '@chessviewer-org/chess-viewer';
+  type LatexCaptionStyle
+} from 'problemist/latex';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
+import { safeJSONParse } from '@/lib/utils/json';
 
 import { createDefaultProject, newPositionId, newProjectId } from './positions';
 import {

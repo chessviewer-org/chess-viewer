@@ -1,10 +1,10 @@
+import { isPopeye } from 'problemist/popeye';
+
 import {
   createHistoryEntry,
   sortByMostRecent,
   touchEntry
-} from '@chessviewer-org/chess-viewer';
-
-import { isPopeye } from '@/lib/popeye/document';
+} from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   HistoryConflict,

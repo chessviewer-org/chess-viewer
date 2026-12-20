@@ -1,6 +1,6 @@
-import { touchEntry } from '@chessviewer-org/chess-viewer';
 import { useMemo } from 'react';
 
+import { touchEntry } from '@/lib/history/entries';
 import type {
   ActiveHistoryEntry,
   HistoryConflict,

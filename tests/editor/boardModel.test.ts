@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createEmptyBoard, STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { createEmptyBoard, STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { hintColor, threatColor } from '@/lib/color/accent';
 import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';

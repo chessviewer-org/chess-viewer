@@ -1,4 +1,5 @@
-import type { BoardAnimation } from '@/lib/engines/animation';
+import type { BoardAnimation } from 'problemist/rules';
+
 import type { ChessBoard } from '@/lib/types';
 
 export type AnalysisStatus =

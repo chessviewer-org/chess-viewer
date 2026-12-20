@@ -1,4 +1,4 @@
-import { serializePosition, validateFEN } from '@/lib/chess/fenParser';
+import { serializePosition, validateFEN } from 'problemist/fairy';
 
 import { type AnalysisTree, MOVE_ANNOTATIONS } from './model';
 

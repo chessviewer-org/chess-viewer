@@ -1,3 +1,11 @@
+import { positionPieceCounts } from 'problemist/fairy';
+import {
+  canShift,
+  type MirrorAxis,
+  type ShiftDirection,
+  type Turn
+} from 'problemist/fairy';
+import { pieceCount } from 'problemist/popeye';
 import { memo, useId, useRef } from 'react';
 
 import {
@@ -11,16 +19,8 @@ import {
   RotateCcw,
   Trash2
 } from '@/assets/icons';
-import { positionPieceCounts } from '@/lib/chess/boardCells';
-import { pieceCount } from '@/lib/popeye/compositionCaption';
 import type { ChessBoard } from '@/lib/types';
 import type { BoardTool } from '@/modules/board/components/interactiveBoardTypes';
-import {
-  canShift,
-  type MirrorAxis,
-  type ShiftDirection,
-  type Turn
-} from '@/modules/editor/boardTransforms';
 import { ToolMenu } from '@/modules/editor/components/ToolMenu';
 import styles from '@/modules/editor/styles/board-tools.module.scss';
 

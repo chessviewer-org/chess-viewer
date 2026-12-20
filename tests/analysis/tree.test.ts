@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { namedCell } from 'problemist/fairy';
+import { parseFEN, positionContext } from 'problemist/fairy';
+import { type PopeyeMove } from 'problemist/popeye';
+import { positionFromFen } from 'problemist/rules';
 
-import { namedCell } from '@/lib/chess/fairyCells';
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
-import { positionFromFen } from '@/lib/chess/rules/moves';
 import { type PreviewMove, type SolutionLine } from '@/lib/engines/core/types';
-import { type PopeyeMove } from '@/lib/engines/popeye/output';
 import { searchLine } from '@/lib/engines/stockfish/output';
 import { solutionSequence } from '@/modules/analysis/preview/lines';
 import { analysisBoardMove } from '@/modules/analysis/tree/editorMoves';

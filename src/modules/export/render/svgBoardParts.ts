@@ -3,13 +3,12 @@ import {
   hatchPatternSVG,
   isLightSquare,
   pieceHaloFilterSVG,
-  pieceHaloRadius,
-  sanitizeInput
-} from '@chessviewer-org/chess-viewer';
+  pieceHaloRadius
+} from 'problemist';
+import type { CaptionLayout } from 'problemist/popeye';
 
 import { namespacePieceIds, type PieceVector } from '@/lib/pieces/pieceSvg';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
-import type { CaptionLayout } from '@/lib/popeye/compositionCaption';
 import type { ChessBoard } from '@/lib/types';
 
 import {
@@ -41,12 +40,12 @@ export function defsSVG(
         g.squarePx,
         g.boardX,
         g.boardY,
-        sanitizeInput(darkSquare)
+        escapeXmlAttr(darkSquare)
       ),
       pieceHaloFilterSVG(
         HALO_ID,
         pieceHaloRadius(g.squarePx),
-        sanitizeInput(lightSquare)
+        escapeXmlAttr(lightSquare)
       )
     );
   }
@@ -109,7 +108,7 @@ export function squaresSVG(
     const x = g.boardX + visCol * g.squarePx;
     const y = g.boardY + visRow * g.squarePx;
     const rect = `<rect x="${x}" y="${y}" width="${g.squarePx}" height="${g.squarePx}" `;
-    parts.push(`${rect}fill="${sanitizeInput(color)}"/>`);
+    parts.push(`${rect}fill="${escapeXmlAttr(color)}"/>`);
     if (hatched && !isLight) parts.push(`${rect}fill="url(#${HATCH_ID})"/>`);
   });
   return parts;
@@ -145,8 +144,8 @@ export function coordinatesSVG(g: BoardGeometry, flipped: boolean): string[] {
   const ranks = flipped ? [...RANKS].reverse() : RANKS;
   const fontSize = Math.round(Math.max(10, Math.min(480, g.borderPx * 0.72)));
   const textAttrs =
-    `font-family="${sanitizeInput(FONT_FAMILY)}" font-size="${fontSize}" ` +
-    `font-weight="600" fill="${sanitizeInput('#000000')}" text-anchor="middle"`;
+    `font-family="${escapeXmlAttr(FONT_FAMILY)}" font-size="${fontSize}" ` +
+    `font-weight="600" fill="${escapeXmlAttr('#000000')}" text-anchor="middle"`;
   const parts: string[] = [];
 
   for (let col = 0; col < 8; col++) {
@@ -154,14 +153,14 @@ export function coordinatesSVG(g: BoardGeometry, flipped: boolean): string[] {
     const y =
       g.boardY + g.boardPx + g.outline + g.borderPx * 0.55 + fontSize * 0.35;
     parts.push(
-      `<text x="${x}" y="${y}" ${textAttrs}>${sanitizeInput(files[col])}</text>`
+      `<text x="${x}" y="${y}" ${textAttrs}>${escapeXmlAttr(files[col]!)}</text>`
     );
   }
   for (let row = 0; row < 8; row++) {
     const x = g.frameOffset + g.borderPx * 0.5;
     const y = g.boardY + row * g.squarePx + g.squarePx / 2 + fontSize * 0.35;
     parts.push(
-      `<text x="${x}" y="${y}" ${textAttrs}>${sanitizeInput(ranks[row])}</text>`
+      `<text x="${x}" y="${y}" ${textAttrs}>${escapeXmlAttr(ranks[row]!)}</text>`
     );
   }
   return parts;

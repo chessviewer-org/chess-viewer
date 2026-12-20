@@ -1,5 +1,6 @@
-import { boardOutlineWidth } from '@chessviewer-org/chess-viewer';
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+import { boardOutlineWidth } from 'problemist';
+import { BOARD_THEMES } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
 import {
   type CSSProperties,
   memo,
@@ -8,7 +9,6 @@ import {
   useRef
 } from 'react';
 
-import { parseFEN } from '@/lib/chess/fenParser';
 import { useElementWidth } from '@/lib/hooks/useElementWidth';
 import { boardImagesReady } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';

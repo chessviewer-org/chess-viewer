@@ -1,6 +1,7 @@
-import { positionContext } from '@/lib/chess/fenParser';
-import { positionFromFen } from '@/lib/chess/rules/chessPosition';
-import type { Color } from '@/lib/chess/rules/pieces';
+import { positionContext } from 'problemist/fairy';
+import type { Color } from 'problemist/rules';
+import { positionFromFen } from 'problemist/rules';
+
 import type { ChessBoard } from '@/lib/types';
 
 export const CASTLING_RIGHTS = [

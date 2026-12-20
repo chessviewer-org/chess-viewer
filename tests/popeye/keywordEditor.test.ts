@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
 import {
   CONDITION_GRAMMAR,
   type KeywordGrammar,
   OPTION_GRAMMAR
-} from '@/lib/popeye/popeyeKeywords';
+} from 'problemist/popeye';
+
 import { useKeywordEditor } from '@/modules/fairy/hooks/useKeywordEditor';
 
 import { KEYWORDS } from '@tests/support/appDataFixtures';

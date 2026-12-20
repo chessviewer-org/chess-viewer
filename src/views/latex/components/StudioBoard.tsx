@@ -1,4 +1,5 @@
-import { BOARD_THEMES } from '@chessviewer-org/chess-viewer';
+import { BOARD_THEMES } from 'problemist';
+import { isFairyFEN } from 'problemist/fairy';
 import {
   lazy,
   type ReactNode,
@@ -9,7 +10,6 @@ import {
 } from 'react';
 
 import { Eraser } from '@/assets/icons';
-import { isFairyFEN } from '@/lib/chess/fenParser';
 import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { InteractiveBoard } from '@/modules/board';

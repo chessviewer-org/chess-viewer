@@ -1,8 +1,8 @@
-import { safeJSONParse } from '@chessviewer-org/chess-viewer';
 import { useEffect, useState } from 'react';
 
 import { isHydrating } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
+import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
 const CUSTOM_THEME_PRESETS_KEY = 'custom-theme-presets';

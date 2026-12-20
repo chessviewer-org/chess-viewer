@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { parseFEN, positionContext, validateFEN } from '@/lib/chess/fenParser';
+import { parseFEN, positionContext, validateFEN } from 'problemist/fairy';
 import {
   applyProblem,
   isProblemDirty,
   type ProblemFields,
   problemStatus,
   readProblem
-} from '@/modules/fairy/problemModel';
+} from 'problemist/popeye';
 
 import { applied, FEN_A } from '@tests/support/appDataFixtures';
 

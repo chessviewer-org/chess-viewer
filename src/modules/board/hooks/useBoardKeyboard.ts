@@ -1,7 +1,7 @@
-import { indicesToSquare as squareName } from '@chessviewer-org/chess-viewer';
+import { indicesToSquare as squareName } from 'problemist';
+import { cellName } from 'problemist/fairy';
 import { useCallback, useMemo, useState } from 'react';
 
-import { cellName } from '@/lib/chess/boardCells';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import type { BoardCell } from '@/lib/types';
 

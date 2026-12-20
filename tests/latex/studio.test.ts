@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { MAX_POSITION_LENGTH } from '@/lib/chess/fenParser';
 import {
   deleteProject,
   listProjects,

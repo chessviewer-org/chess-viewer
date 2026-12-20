@@ -1,15 +1,15 @@
-import { normalizePositionFEN, parseFEN } from '@/lib/chess/fenParser';
+import { normalizePositionFEN, parseFEN } from 'problemist/fairy';
 import {
   inCheck,
   legalMoves,
   type Move,
   type Position
-} from '@/lib/chess/rules/moves';
+} from 'problemist/rules';
 import {
   checkedPosition,
   isOrthodoxBoard,
   positionFen
-} from '@/lib/chess/rules/position';
+} from 'problemist/rules';
 
 export interface SearchInput {
   fen: string;

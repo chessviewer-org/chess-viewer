@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { solutionLines } from '@/lib/engines/popeye/output';
-import { parsePopeye, serializePopeye } from '@/lib/popeye/document/index';
+import { solutionLines } from 'problemist/popeye';
+import { parsePopeye, serializePopeye } from 'problemist/popeye';
 import {
   popeyeLanguage,
   popeyeProblems,
   translatePopeye
-} from '@/lib/popeye/translation/index';
-import { POPEYE_FOREIGN_TABLES } from '@/lib/popeye/translation/languages/index';
+} from 'problemist/popeye';
+import { POPEYE_FOREIGN_TABLES } from 'problemist/popeye';
 
 import { solvePopeye } from '@tests/support/popeye';
 import { isWalkCode, pieceSlots, table } from '@tests/support/popeyeSource';

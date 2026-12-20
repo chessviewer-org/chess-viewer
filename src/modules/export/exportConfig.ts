@@ -1,10 +1,7 @@
-import {
-  isRecord,
-  safeJSONParse,
-  STARTING_FEN
-} from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { validateFEN } from 'problemist/fairy';
 
-import { validateFEN } from '@/lib/chess/fenParser';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 export const EXPORT_CONFIG_KEY = 'cv_export_config';
 export const EXPORT_BOARD_SIZE_MIN_CM = 4;

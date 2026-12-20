@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { parseFEN, positionContext } from 'problemist/fairy';
 
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { useTreeNavigation } from '@/modules/analysis/hooks/useTreeNavigation';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { parseFEN } from 'problemist/fairy';
+import { directMoveAnimation } from 'problemist/rules';
 
-import { parseFEN } from '@/lib/chess/fenParser';
-import { directMoveAnimation } from '@/lib/engines/animation';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 import { useEditorCommands } from '@/modules/editor/hooks/useEditorCommands';

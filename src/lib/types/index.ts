@@ -1,11 +1,24 @@
+import type { PieceSymbol } from 'problemist';
+
 import type {
   ActiveHistoryEntry as PackageActiveEntry,
   ArchivedHistoryEntry as PackageArchivedEntry,
-  HistoryFilters as PackageHistoryFilters,
-  PieceSymbol
-} from '@chessviewer-org/chess-viewer';
+  HistoryFilters as PackageHistoryFilters
+} from '@/lib/history/entries';
 
-export * from '@chessviewer-org/chess-viewer';
+export type {
+  ArchivedHistoryEntry,
+  ArchiveSource,
+  BaseHistoryEntry,
+  FreshnessStatus,
+  HistorySource
+} from '@/lib/history/entries';
+export * from 'problemist';
+
+export interface PieceSet {
+  id: string;
+  name: string;
+}
 
 export type HistoryKind = 'standard' | 'fairy' | 'popeye';
 export type HistorySort = 'recent' | 'created' | 'title';

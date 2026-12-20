@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
+import { getFENValidationError, MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import {
-  getFENValidationError,
-  MAX_POSITION_LENGTH
-} from '@/lib/chess/fenParser';
 import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
 import {
   MIN_FEN_SLOTS,

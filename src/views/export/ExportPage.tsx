@@ -1,4 +1,5 @@
-import { STARTING_FEN } from '@chessviewer-org/chess-viewer';
+import { STARTING_FEN } from 'problemist';
+import { isPopeye } from 'problemist/popeye';
 import { useCallback, useState } from 'react';
 
 import { Download, LayoutGrid } from '@/assets/icons';
@@ -8,7 +9,6 @@ import {
   EXPORT_HOWTO_SCHEMA
 } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
-import { isPopeye } from '@/lib/popeye/document';
 import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
 import { DEFAULT_EXPORT_FILE_NAME } from '@/modules/export/delivery/exportJobs';
 import {

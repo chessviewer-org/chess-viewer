@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { parseFEN, positionContext } from 'problemist/fairy';
 
-import { parseFEN, positionContext } from '@/lib/chess/fenParser';
 import { popeyeReport } from '@/modules/analysis/session/popeye';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { variationStartNode } from '@/modules/analysis/tree/navigation';
