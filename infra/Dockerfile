@@ -31,7 +31,7 @@ COPY . .
 EXPOSE 5173
 CMD ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
 
-FROM docker.io/library/nginx:1.30.6-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311 AS production
+FROM docker.io/library/nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7 AS production
 LABEL org.opencontainers.image.title="ChessViewer" \
       org.opencontainers.image.description="Static ChessViewer build served by unprivileged nginx" \
       org.opencontainers.image.source="https://github.com/chessviewer-org/chess-viewer" \
