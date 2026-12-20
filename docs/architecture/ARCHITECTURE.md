@@ -63,7 +63,7 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 > **Preact instead of React** — `@preact/preset-vite` aliases `react` and `react-dom` to Preact at build time. Source code uses the React API; Preact provides it with a smaller runtime. `preact` and `@types/react` coexist in `package.json` for this reason.
 
-> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [chess-viewer-utils](https://github.com/chessviewer-org/problemist).
+> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [problemist](https://github.com/chessviewer-org/problemist).
 
 > **Icon system** — `lucide-react` is not installed. The SVG path data for the icons in use lives in `src/assets/icons/index.tsx`, and `createLucideIcon` in `src/assets/icons/createIcon.tsx` turns each path list into a component with the Lucide API. Icon paths come from [Lucide](https://lucide.dev); the bundled [notice](../../public/licenses/lucide/LICENSE.txt) covers Lucide ISC and Feather-derived MIT icons.
 
