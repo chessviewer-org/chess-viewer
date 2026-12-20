@@ -15,10 +15,10 @@ declare const styles: {
   readonly validityError: string;
   readonly tools: string;
   readonly favorite: string;
-  readonly paste: string;
+  readonly tool: string;
   readonly remove: string;
   readonly toolIcon: string;
-  readonly pastedIcon: string;
+  readonly doneIcon: string;
   readonly input: string;
   readonly message: string;
   readonly errorMessage: string;

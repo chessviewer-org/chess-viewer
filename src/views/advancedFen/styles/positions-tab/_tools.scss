@@ -23,7 +23,7 @@
   }
 }
 
-.paste {
+.tool {
   @include transition;
   padding: space(1.5);
   border-radius: radius(lg);
@@ -62,7 +62,7 @@
   height: space(3.5);
 }
 
-.pastedIcon {
+.doneIcon {
   width: space(3.5);
   height: space(3.5);
   color: color(success);
