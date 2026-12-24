@@ -1,6 +1,6 @@
 import { getPieceSVG } from 'problemist';
 
-import { buildPieceVector, namespacePieceIds } from '@/lib/pieces/pieceSvg';
+import { buildPieceVector, namespacePieceIds } from '@/lib/pieces/pieceVector';
 
 export interface PreviewGlyphs {
   readonly pieces: ReadonlyMap<string, string>;

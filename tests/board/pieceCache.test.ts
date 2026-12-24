@@ -172,7 +172,7 @@ describe('piece image cache', () => {
       pieceImages
     });
     const svg = await blob.text();
-    assert.equal(svg.match(/<symbol /g)?.length, 1);
+    assert.equal(svg.match(/<g id="cv-p-/g)?.length, 1);
     assert.equal(svg.match(/<use /g)?.length, 2);
     assert.doesNotMatch(svg, /<image/);
   });
@@ -197,16 +197,15 @@ describe('piece image cache', () => {
       pieceImages
     });
     const svg = await blob.text();
-    const pieces = [
-      ...svg.matchAll(/<symbol id="([^"]+)"[^>]*>(.*?)<\/symbol>/gs)
-    ];
+    const pieces = [...svg.matchAll(/<g id="(cv-p-[^"]+)">(.*)<\/g>/g)];
     assert.equal(pieces.length, 2);
     const star = pieces.find((piece) => piece[2]!.includes('rotate(90'));
     const dame = pieces.find((piece) => piece[2]!.includes('<circle'));
     assert.ok(star && dame);
     assert.notEqual(star[1], dame[1]);
     assert.match(star[2]!, /<(?:path|polygon)/);
-    assert.match(dame[2]!, /<linearGradient/);
+    assert.ok(dame[2]!.includes(`fill="url(#${dame[1]}-symbol-fill)"`));
+    assert.ok(svg.includes(`<linearGradient id="${dame[1]}-symbol-fill"`));
     assert.deepEqual(
       [...svg.matchAll(/<use[^>]*href="#([^"]+)"/g)]
         .map((use) => use[1])

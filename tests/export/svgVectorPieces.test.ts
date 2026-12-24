@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 
-import { buildPieceVector, namespacePieceIds } from '@/lib/pieces/pieceSvg';
+import { buildPieceVector, namespacePieceIds } from '@/lib/pieces/pieceVector';
 import { generateBoardSVG } from '@/modules/export/render/svgExporter';
 
 import {
@@ -129,6 +129,20 @@ describe('SVG vector pieces', () => {
       assert.ok(out.includes('href="#P-x"'));
     });
 
+    test('prefixes class names in attributes and selectors only', () => {
+      const vector = {
+        viewBox: '0 0 10 10',
+        content:
+          '<style type="text/css">.a, .b-1{fill:url(x.png);opacity:.5}\n.a.c{r:1.5}</style>' +
+          '<path class="a  b-1" data-class="a"/>'
+      };
+      assert.equal(
+        namespacePieceIds(vector, 'P-'),
+        '<style type="text/css">.P-a, .P-b-1{fill:url(x.png);opacity:.5}\n.P-a.P-c{r:1.5}</style>' +
+          '<path class="P-a  P-b-1" data-class="a"/>'
+      );
+    });
+
     test('handles ids with digits, dashes and underscores', () => {
       const vector = {
         viewBox: '0 0 10 10',
@@ -137,6 +151,50 @@ describe('SVG vector pieces', () => {
       const out = namespacePieceIds(vector, 'cv-p-wK-');
       assert.ok(out.includes('id="cv-p-wK-grad-1_a"'));
       assert.ok(out.includes('url(#cv-p-wK-grad-1_a)'));
+    });
+  });
+
+  describe('piece sets that need care in one document', () => {
+    test('no set needs features that desktop viewers lack', async () => {
+      for (const set of ['california', 'cardinal', 'fantasy', 'pixel']) {
+        const svg = await generateBoardSVG({
+          ...baseConfig(pieceImagesFor(set)),
+          squarePattern: 'hatched'
+        });
+        assert.equal(countMatches(svg, /<svg\b/g), 1, set);
+        assert.equal(countMatches(svg, /<defs\b/g), 1, set);
+        assert.doesNotMatch(svg, /<(?:symbol|pattern|image)\b/, set);
+        assert.equal(countMatches(svg, /<g id="cv-p-\w+">/g), 12, set);
+      }
+    });
+
+    test('kosal pieces keep their own colours', async () => {
+      const svg = await generateBoardSVG(baseConfig(pieceImagesFor('kosal')));
+      const rules = [...svg.matchAll(/\.([\w-]+)\s*\{([^}]*)\}/g)];
+      const names = rules.map(([, name]) => name!);
+      assert.equal(new Set(names).size, names.length, 'a class is set twice');
+      for (const key of ['wK', 'bR']) {
+        const source = await readFile(
+          join(PIECE_DIR, 'kosal', `${key}.svg`),
+          'utf8'
+        );
+        const own = [...source.matchAll(/\.([\w-]+)\s*\{([^}]*)\}/g)];
+        assert.ok(own.length > 0, `${key} has no rules`);
+        assert.deepEqual(
+          rules
+            .filter(([, name]) => name!.startsWith(`cv-p-${key}-`))
+            .map(([, name, body]) => [name, body]),
+          own.map(([, name, body]) => [`cv-p-${key}-${name}`, body])
+        );
+      }
+      const used = [...svg.matchAll(/class="([^"]+)"/g)].flatMap(([, value]) =>
+        value!.split(' ')
+      );
+      assert.ok(used.length > 0);
+      assert.deepEqual(
+        used.filter((name) => !name.startsWith('cv-p-')),
+        []
+      );
     });
   });
 
@@ -158,22 +216,22 @@ describe('SVG vector pieces', () => {
       assert.ok(!svg.includes('base64'), 'no base64 payloads allowed');
     });
 
-    test('12 piece symbols defined, 32 pieces placed via <use>', () => {
-      assert.equal(countMatches(svg, /<symbol /g), 12);
+    test('12 piece shapes defined, 32 pieces placed via <use>', () => {
+      assert.equal(countMatches(svg, /<g id="cv-p-/g), 12);
       assert.equal(countMatches(svg, /<use /g), pieceCountInFen(START_FEN));
       assert.equal(countMatches(svg, /<use /g), 32);
     });
 
-    test('all symbol ids follow cv-p-{key} scheme', () => {
+    test('all shape ids follow cv-p-{key} scheme', () => {
       for (const key of PIECE_KEYS) {
         assert.ok(
-          svg.includes(`<symbol id="cv-p-${key}"`),
-          `missing symbol for ${key}`
+          svg.includes(`<g id="cv-p-${key}"`),
+          `missing shape for ${key}`
         );
       }
     });
 
-    test('every href reference resolves to a defined symbol', () => {
+    test('every href reference resolves to a defined shape', () => {
       const ids = new Set(collectIds(svg));
       for (const ref of collectHrefRefs(svg)) {
         assert.ok(ids.has(ref), `dangling href reference: #${ref}`);
@@ -192,7 +250,7 @@ describe('SVG vector pieces', () => {
       const refs = collectUrlRefs(hatched);
       assert.ok(
         refs.length > 0,
-        'a hatched board must reference its pattern and halo definitions'
+        'a hatched board must reference its halo definition'
       );
       const ids = new Set(collectIds(hatched));
       assert.deepEqual(
@@ -205,21 +263,6 @@ describe('SVG vector pieces', () => {
     test('all ids in the document are unique', () => {
       const ids = collectIds(svg);
       assert.equal(new Set(ids).size, ids.length, 'duplicate id detected');
-    });
-
-    test('source viewBox preserved verbatim in every symbol', async () => {
-      for (const key of PIECE_KEYS) {
-        const text = await readFile(
-          join(PIECE_DIR, 'cburnett', `${key}.svg`),
-          'utf8'
-        );
-        const vector = buildPieceVector(text);
-        assert.ok(vector);
-        assert.ok(
-          svg.includes(`<symbol id="cv-p-${key}" viewBox="${vector.viewBox}"`),
-          `viewBox lost for ${key}`
-        );
-      }
     });
 
     test('vector path data is preserved losslessly (every source d= attr present)', async () => {

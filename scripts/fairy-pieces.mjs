@@ -1,3 +1,9 @@
+import {
+  buildPieceVector,
+  fitPiece,
+  namespacePieceIds
+} from '../src/lib/pieces/pieceVector.ts';
+
 export const FAIRY_ROTATIONS = [90, 180, 270];
 export const PIECE_TYPES = ['K', 'Q', 'R', 'B', 'N', 'P'];
 export const BASE_COLORS = ['w', 'b'];
@@ -10,13 +16,17 @@ const SIZE = 100;
 const HALF = SIZE / 2;
 const PIXELS = 512;
 
-function dataUri(svg) {
-  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+function artwork(svg, prefix) {
+  const vector = buildPieceVector(svg);
+  if (!vector) throw new Error('Piece artwork has no usable viewBox or body');
+  return `<g transform="${fitPiece(vector, 0, 0, SIZE)}">${namespacePieceIds(vector, prefix)}</g>`;
 }
 
-function image(svg, clip) {
-  const clipAttr = clip ? ` clip-path="url(#${clip})"` : '';
-  return `<image width="${SIZE}" height="${SIZE}" href="${dataUri(svg)}"${clipAttr}/>`;
+function halfMask(id, x) {
+  return (
+    `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${SIZE}" height="${SIZE}">` +
+    `<rect x="${x}" width="${HALF}" height="${SIZE}" fill="#fff"/></mask>`
+  );
 }
 
 function wrap(body, rotation, defs = '') {
@@ -24,25 +34,21 @@ function wrap(body, rotation, defs = '') {
     ? `<g transform="rotate(${rotation} ${HALF} ${HALF})">${body}</g>`
     : body;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${PIXELS}" height="${PIXELS}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${SIZE} ${SIZE}" width="${PIXELS}" height="${PIXELS}">` +
     `${defs}${content}</svg>\n`
   );
 }
 
 export function rotatedPiece(svg, rotation) {
-  return wrap(image(svg), rotation);
+  return wrap(artwork(svg, 'p-'), rotation);
 }
 
 export function neutralPiece(whiteSvg, blackSvg, rotation = 0) {
-  const defs =
-    '<defs>' +
-    `<clipPath id="left"><rect width="${HALF}" height="${SIZE}"/></clipPath>` +
-    `<clipPath id="right"><rect x="${HALF}" width="${HALF}" height="${SIZE}"/></clipPath>` +
-    '</defs>';
   return wrap(
-    image(whiteSvg, 'left') + image(blackSvg, 'right'),
+    `<g mask="url(#left)">${artwork(whiteSvg, 'w-')}</g>` +
+      `<g mask="url(#right)">${artwork(blackSvg, 'b-')}</g>`,
     rotation,
-    defs
+    `<defs>${halfMask('left', 0)}${halfMask('right', HALF)}</defs>`
   );
 }
 

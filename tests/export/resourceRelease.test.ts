@@ -119,7 +119,7 @@ describe('export resources', () => {
     assert.ok(canvases[0]!.drawings.every((image) => image === used.element));
     assert.ok(canvas.width > 0);
     const svg = await generateBoardSVG(config);
-    assert.equal((svg.match(/<symbol /g) ?? []).length, 1);
+    assert.equal((svg.match(/<g id="cv-p-/g) ?? []).length, 1);
     assert.equal((svg.match(/<use /g) ?? []).length, 2);
     assert.equal(unusedTouched, false);
   });
