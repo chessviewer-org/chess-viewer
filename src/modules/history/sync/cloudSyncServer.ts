@@ -1,4 +1,4 @@
-import { type JsonValue, supabase } from '@/modules/auth/core/Supabase';
+import { supabase } from '@/modules/auth/core/Supabase';
 import { sanitizeCard } from '@/modules/history/store/historyMeta';
 
 import type { SyncServer } from './cloudSyncEngine';
@@ -20,7 +20,7 @@ export const supabaseServer: SyncServer = {
   async push(items) {
     const { data, error } = await supabase.rpc<PushRow[]>(
       'push_history_cards',
-      { p_cards: items as unknown as JsonValue }
+      { p_cards: items }
     );
     if (error) throw error;
     return (data ?? []).map((row) => ({

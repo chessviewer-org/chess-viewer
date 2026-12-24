@@ -24,7 +24,7 @@ describe('first open', () => {
       history: { keyPath: 'id', rows: [card(1)] },
       sync: { keyPath: 'id', rows: [] }
     });
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(await db.loadCards(), [card(1)]);
     assert.notEqual(storage.getItem(PARTITION_MARKER), null);
   });
@@ -34,26 +34,26 @@ describe('history owner', () => {
   test('starts as guest', async () => {
     begin();
     const { owner } = await api();
-    assert.equal(owner.historyOwner(), null);
+    assert.equal(owner.accountOwner(), null);
   });
 
   test('setting an owner is reported by historyOwner', async () => {
     begin();
     const { owner } = await api();
-    owner.setHistoryOwner('A');
-    assert.equal(owner.historyOwner(), 'A');
+    owner.setAccountOwner('A');
+    assert.equal(owner.accountOwner(), 'A');
   });
 
-  test('listeners receive the next and previous owner before setHistoryOwner returns', async () => {
+  test('listeners receive the next and previous owner before setAccountOwner returns', async () => {
     begin();
     const { owner } = await api();
     const calls: Array<[string | null, string | null]> = [];
-    owner.subscribeHistoryOwner((next, previous) =>
+    owner.subscribeAccountOwner((next, previous) =>
       calls.push([next, previous])
     );
-    owner.setHistoryOwner('A');
+    owner.setAccountOwner('A');
     assert.deepEqual(calls, [['A', null]]);
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(calls, [
       ['A', null],
       [null, 'A']
@@ -63,12 +63,12 @@ describe('history owner', () => {
   test('setting the same owner calls no listener', async () => {
     begin();
     const { owner } = await api();
-    owner.setHistoryOwner('A');
+    owner.setAccountOwner('A');
     const calls: Array<[string | null, string | null]> = [];
-    owner.subscribeHistoryOwner((next, previous) =>
+    owner.subscribeAccountOwner((next, previous) =>
       calls.push([next, previous])
     );
-    owner.setHistoryOwner('A');
+    owner.setAccountOwner('A');
     assert.deepEqual(calls, []);
   });
 
@@ -76,10 +76,10 @@ describe('history owner', () => {
     begin();
     const { owner } = await api();
     const calls: Array<[string | null, string | null]> = [];
-    owner.subscribeHistoryOwner((next, previous) =>
+    owner.subscribeAccountOwner((next, previous) =>
       calls.push([next, previous])
     );
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(calls, []);
   });
 
@@ -87,11 +87,11 @@ describe('history owner', () => {
     begin();
     const { owner } = await api();
     const calls: Array<[string | null, string | null]> = [];
-    const unsubscribe = owner.subscribeHistoryOwner((next, previous) =>
+    const unsubscribe = owner.subscribeAccountOwner((next, previous) =>
       calls.push([next, previous])
     );
     unsubscribe();
-    owner.setHistoryOwner('A');
+    owner.setAccountOwner('A');
     assert.deepEqual(calls, []);
   });
 
@@ -108,41 +108,41 @@ describe('per-account history databases', () => {
     begin();
     const modules = await api();
     const a = newOwner('a');
-    modules.owner.setHistoryOwner(a);
+    modules.owner.setAccountOwner(a);
     await modules.db.writeCards([card(1), card(2)]);
     return { ...modules, a };
   }
 
   test('another account does not see the cards', async () => {
     const { owner, db } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     assert.deepEqual(await db.loadCards(), []);
   });
 
   test('another account has an empty outbox', async () => {
     const { owner, db } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     assert.deepEqual(await db.readOutbox(), []);
   });
 
   test('the guest does not see the cards', async () => {
     const { owner, db } = await accountA();
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(await db.loadCards(), []);
   });
 
   test('returning to the account restores its cards', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
-    owner.setHistoryOwner(null);
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(newOwner('b'));
+    owner.setAccountOwner(null);
+    owner.setAccountOwner(a);
     assert.deepEqual(await db.loadCards(), [card(1), card(2)]);
   });
 
   test('returning to the account keeps its dirty outbox', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(newOwner('b'));
+    owner.setAccountOwner(a);
     assert.deepEqual(await db.readOutbox(), [
       { card: card(1), version: 0, token: 1 },
       { card: card(2), version: 0, token: 1 }
@@ -156,19 +156,19 @@ describe('per-account history databases', () => {
     await db.writeCards([card(3)], target);
     assert.deepEqual(await asOwner(null, db.loadCards), []);
     assert.deepEqual(await asOwner(target, db.loadCards), [card(3)]);
-    assert.equal(owner.historyOwner(), target);
+    assert.equal(owner.accountOwner(), target);
   });
 
   test('wiping one account leaves another account untouched', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     await db.wipeCards();
     assert.deepEqual(await asOwner(a, db.loadCards), [card(1), card(2)]);
   });
 
   test('wiping the current account empties its cards and outbox', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(a);
     await db.wipeCards();
     assert.deepEqual(await db.loadCards(), []);
     assert.deepEqual(await db.readOutbox(), []);
@@ -176,14 +176,14 @@ describe('per-account history databases', () => {
 
   test('remote cards applied for another account never reach this account', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     await db.applyRemoteCards([{ card: card(9), version: 4 }]);
     assert.deepEqual(ids(await asOwner(a, db.loadCards)), [1, 2]);
   });
 
   test('acknowledgements for another account never clean this account outbox', async () => {
     const { owner, db, a } = await accountA();
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     await db.acknowledgePushed([{ id: 1, version: 5, token: 1 }]);
     assert.deepEqual(await asOwner(a, db.readOutbox), [
       { card: card(1), version: 0, token: 1 },
@@ -196,7 +196,7 @@ describe('adopting guest cards', () => {
   async function guestWith(...cards: Card[]) {
     begin();
     const modules = await api();
-    modules.owner.setHistoryOwner(null);
+    modules.owner.setAccountOwner(null);
     await modules.db.writeCards(cards);
     return modules;
   }
@@ -210,7 +210,7 @@ describe('adopting guest cards', () => {
     const { owner, db } = await guestWith(card(1));
     const a = newOwner('a');
     await db.adoptGuestCards(a);
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(a);
     assert.deepEqual(await db.loadCards(), [card(1)]);
     const outbox = await db.readOutbox();
     assert.deepEqual(
@@ -222,7 +222,7 @@ describe('adopting guest cards', () => {
   test('the guest database is empty afterwards', async () => {
     const { owner, db } = await guestWith(card(1));
     await db.adoptGuestCards(newOwner('a'));
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(await db.loadCards(), []);
     assert.deepEqual(await db.readOutbox(), []);
   });
@@ -232,7 +232,7 @@ describe('adopting guest cards', () => {
     await db.adoptGuestCards(newOwner('a'));
     const b = newOwner('b');
     assert.equal(await db.adoptGuestCards(b), 0);
-    owner.setHistoryOwner(b);
+    owner.setAccountOwner(b);
     assert.deepEqual(await db.loadCards(), []);
   });
 
@@ -246,7 +246,7 @@ describe('adopting guest cards', () => {
     const a = newOwner('a');
     const b = newOwner('b');
     await db.adoptGuestCards(a);
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     await db.writeCards([card(2)]);
     assert.equal(await db.adoptGuestCards(b), 1);
     assert.deepEqual(ids(await asOwner(b, db.loadCards)), [2]);

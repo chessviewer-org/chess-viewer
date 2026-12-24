@@ -10,29 +10,32 @@ import type { FetchClient } from './FetchClient';
 import { isSealed, seal, unseal } from './sessionVault';
 import type {
   AuthStateChangeCallback,
+  Factor,
   PostgrestError,
   Session,
   TokenResponse
 } from './types';
 
-const STORAGE_KEY = 'sb-chess-vision-auth-token';
+const STORAGE_KEY = 'sb-chess-viewer-auth-token';
 const REFRESH_MARGIN_MS = 60000;
 const RECOVERY_TIMEOUT_MS = 3000;
 const REFRESH_RETRY_MS = 30000;
 
-function isTemporaryFailure({ status = 0 }: PostgrestError): boolean {
-  return status === 0 || status === 429 || status >= 500;
+function isTemporaryFailure({ status }: PostgrestError): boolean {
+  return !status || status === 429 || status >= 500;
 }
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function parseStoredSession(raw: string | null): Session | null {
-  const session = safeJSONParse<unknown>(raw, null);
-  if (!isRecord(session)) return null;
+const isFactor = (value: unknown): value is Factor =>
+  isRecord(value) &&
+  (value['status'] === 'verified' || value['status'] === 'unverified');
 
-  const { access_token, refresh_token, token_type, expires_in, user } = session;
+function isSession(value: unknown): value is Session {
+  if (!isRecord(value)) return false;
+  const { access_token, refresh_token, token_type, expires_in, user } = value;
   if (
     !isNonEmptyString(access_token) ||
     !isNonEmptyString(refresh_token) ||
@@ -43,21 +46,16 @@ function parseStoredSession(raw: string | null): Session | null {
     !isRecord(user) ||
     !isNonEmptyString(user['id'])
   )
-    return null;
-
+    return false;
   const factors = user['factors'];
-  if (
-    factors !== undefined &&
-    (!Array.isArray(factors) ||
-      !factors.every(
-        (factor) =>
-          isRecord(factor) &&
-          (factor['status'] === 'verified' || factor['status'] === 'unverified')
-      ))
-  )
-    return null;
+  return (
+    factors === undefined || (Array.isArray(factors) && factors.every(isFactor))
+  );
+}
 
-  return session as unknown as Session;
+function parseStoredSession(raw: string | null): Session | null {
+  const session = safeJSONParse<unknown>(raw, null);
+  return isSession(session) ? session : null;
 }
 
 async function unsealInTime(raw: string): Promise<string | null> {
@@ -83,7 +81,7 @@ export class SessionManager {
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
   private refreshPending: Promise<void> | null = null;
   private recovering = false;
-  private revision = 0;
+  private revision: object = {};
 
   constructor(private fetchClient: FetchClient) {
     if (typeof window !== 'undefined') {
@@ -111,7 +109,7 @@ export class SessionManager {
   }
 
   private async receive(raw: string | null) {
-    const revision = ++this.revision;
+    const revision = (this.revision = {});
     if (!isSealed(raw)) {
       this.adopt(parseStoredSession(raw));
       return;
@@ -142,12 +140,12 @@ export class SessionManager {
 
   private persist(session: Session | null) {
     if (typeof window === 'undefined') return;
-    const revision = ++this.revision;
+    const revision = (this.revision = {});
     if (session) void this.store(JSON.stringify(session), revision);
     else localStorage.removeItem(STORAGE_KEY);
   }
 
-  private async store(text: string, revision: number) {
+  private async store(text: string, revision: object) {
     try {
       const sealed = await seal(text);
       if (revision !== this.revision) return;
@@ -197,7 +195,6 @@ export class SessionManager {
 
   private restore(session: Session) {
     this.fetchClient.setSession(session);
-    this.scheduleRefresh(session);
     void this.checkAndRefreshSession();
   }
 
@@ -216,7 +213,7 @@ export class SessionManager {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
     }
-    if (!session?.access_token || !session?.refresh_token) return;
+    if (!session) return;
 
     const payload = decodeUnverifiedJwtPayload(session.access_token);
     if (!payload) {

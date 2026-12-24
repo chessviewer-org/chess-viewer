@@ -57,6 +57,7 @@ interface FakeAnchor {
   download: string;
   rel: string;
   click: () => void;
+  remove: () => void;
 }
 
 export function downloads() {
@@ -74,12 +75,6 @@ export function downloads() {
     appended: [] as FakeAnchor[],
     appendChild(link: FakeAnchor) {
       this.appended.push(link);
-    },
-    contains(link: FakeAnchor) {
-      return this.appended.includes(link);
-    },
-    removeChild(link: FakeAnchor) {
-      this.appended.splice(this.appended.indexOf(link), 1);
     }
   };
   stubGlobal(
@@ -93,6 +88,9 @@ export function downloads() {
         click() {
           const index = Number(this.href.slice('blob:'.length)) - 1;
           saved.push({ name: this.download, blob: blobs[index] as Blob });
+        },
+        remove() {
+          body.appended.splice(body.appended.indexOf(this), 1);
         }
       })
     })

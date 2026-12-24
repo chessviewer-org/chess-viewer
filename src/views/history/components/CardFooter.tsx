@@ -27,61 +27,58 @@ export function CardFooter({
   onToggleFavorite
 }: Props) {
   return (
-    <div className={styles['footer']}>
+    <div className={styles.footer}>
       {timestamp !== undefined && (
-        <div className={styles['timestamp']}>
-          <span className={styles['timestampPart']}>
-            <CalendarDays
-              className={styles['timestampIcon']}
-              aria-hidden="true"
-            />
+        <div className={styles.timestamp}>
+          <span className={styles.timestampPart}>
+            <CalendarDays className={styles.timestampIcon} aria-hidden="true" />
             {formatDate(timestamp)}
           </span>
-          <span className={styles['timestampPart']}>
-            <Clock className={styles['timestampIcon']} aria-hidden="true" />
+          <span className={styles.timestampPart}>
+            <Clock className={styles.timestampIcon} aria-hidden="true" />
             {formatTime(timestamp)}
           </span>
         </div>
       )}
 
       {archived ? (
-        <div className={styles['actions']}>
+        <div className={styles.actions}>
           <button
             type="button"
             onClick={() => onReactivate(entry.id)}
-            className={styles['primaryAction']}
+            className={styles.primaryAction}
           >
             Reactivate
           </button>
           <button
             type="button"
             onClick={() => onDelete(entry.id)}
-            className={styles['deleteAction']}
+            className={styles.deleteAction}
             aria-label="Delete"
           >
-            <Trash2 className={styles['actionIcon']} aria-hidden="true" />
+            <Trash2 className={styles.actionIcon} aria-hidden="true" />
           </button>
         </div>
       ) : (
-        <div className={styles['actions']}>
+        <div className={styles.actions}>
           <button
             type="button"
             onClick={() => onLoad(entry.fen)}
-            className={`${styles['primaryAction']} ${styles['loadAction']}`}
+            className={`${styles.primaryAction} ${styles.loadAction}`}
           >
             Load
           </button>
           <button
             type="button"
             onClick={() => onToggleFavorite(entry.id)}
-            className={styles['favoriteAction']}
+            className={styles.favoriteAction}
             aria-pressed={entry.isFavorite}
             aria-label={
               entry.isFavorite ? 'Remove from favorites' : 'Add to favorites'
             }
           >
             <Star
-              className={styles['actionIcon']}
+              className={styles.actionIcon}
               fill={entry.isFavorite ? 'currentColor' : 'none'}
               aria-hidden="true"
             />
@@ -89,10 +86,10 @@ export function CardFooter({
           <button
             type="button"
             onClick={() => onDelete(entry.id)}
-            className={styles['archiveAction']}
+            className={styles.archiveAction}
             aria-label="Archive"
           >
-            <Inbox className={styles['actionIcon']} aria-hidden="true" />
+            <Inbox className={styles.actionIcon} aria-hidden="true" />
           </button>
         </div>
       )}

@@ -1,20 +1,12 @@
 import { logger } from '@/lib/platform/logger';
-import { setHistoryOwner } from '@/modules/history/store/historyOwner';
+import { setAccountOwner } from '@/modules/auth/core/accountOwner';
 
 import { AuthClient } from './AuthClient';
 import { verifiedSession } from './authUtils';
 import { FunctionsClient, RpcClient } from './edgeClients';
 import { FetchClient } from './FetchClient';
 import { PostgrestQueryBuilder } from './postgrest';
-import type { JsonValue } from './types';
 
-export {
-  AuthClient,
-  FetchClient,
-  FunctionsClient,
-  PostgrestQueryBuilder,
-  RpcClient
-};
 export * from './types';
 
 let supabaseUrl: string = import.meta.env.VITE_SUPABASE_URL || '';
@@ -46,7 +38,7 @@ class SupabaseClient {
     return new PostgrestQueryBuilder(this.fetchClient, table);
   }
 
-  rpc<T = unknown>(fn: string, args?: JsonValue) {
+  rpc<T = unknown>(fn: string, args?: object) {
     return this.rpcClient.call<T>(fn, args);
   }
 }
@@ -54,11 +46,10 @@ class SupabaseClient {
 export const supabase = new SupabaseClient(supabaseUrl, supabaseAnonKey);
 
 supabase.auth.onAuthStateChange((_, session) =>
-  setHistoryOwner(verifiedSession(session)?.user.id ?? null)
+  setAccountOwner(verifiedSession(session)?.user.id ?? null)
 );
 
 export function getAuthErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
   if (error && typeof error === 'object' && 'message' in error) {
     return String(error.message);
   }

@@ -1,6 +1,7 @@
 import { hydrate, render } from 'preact';
 import { StrictMode } from 'react';
 
+import { syncAccountHistory } from '@/app/accountSync';
 import { prefetchOnIntent } from '@/app/routes/loadedLocation';
 import { preloadPage } from '@/app/routes/pages';
 import {
@@ -31,7 +32,7 @@ const root = mountElement();
 const app = (
   <StrictMode>
     <ErrorBoundary>
-      <AuthProvider>
+      <AuthProvider onSignedIn={syncAccountHistory}>
         <App />
       </AuthProvider>
     </ErrorBoundary>

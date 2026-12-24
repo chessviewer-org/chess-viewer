@@ -23,28 +23,28 @@ export function CardBadges({
 }: Props) {
   const tags = entry.tags ?? [];
   return (
-    <div className={styles['badges']}>
+    <div className={styles.badges}>
       {showStatus && entry.lastActiveAt !== undefined && (
         <StatusBadge lastActiveAt={entry.lastActiveAt} />
       )}
-      {kind !== 'standard' && <span className={styles['kind']}>{kind}</span>}
+      {kind !== 'standard' && <span className={styles.kind}>{kind}</span>}
       {(entry.conflicts?.length ?? 0) > 0 && (
         <button
           type="button"
           onClick={() => onEdit(entry.id)}
-          className={styles['conflict']}
+          className={styles.conflict}
         >
           Conflict
         </button>
       )}
-      {isDraft && <span className={styles['draft']}>Draft</span>}
+      {isDraft && <span className={styles.draft}>Draft</span>}
       {tags.slice(0, MAX_VISIBLE_TAGS).map((tag) => (
-        <span key={tag} className={styles['tag']}>
+        <span key={tag} className={styles.tag}>
           {tag}
         </span>
       ))}
       {tags.length > MAX_VISIBLE_TAGS && (
-        <span className={styles['moreTags']}>
+        <span className={styles.moreTags}>
           +{tags.length - MAX_VISIBLE_TAGS}
         </span>
       )}

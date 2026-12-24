@@ -1,10 +1,4 @@
-import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-
-const POPEYE_RUNNER = fileURLToPath(
-  new URL('./popeyeRunner.mjs', import.meta.url)
-);
+import { runPopeye } from './popeye';
 
 export const STOCKFISH_LINE =
   'info depth 14 seldepth 18 multipv 1 score cp 35 nodes 120000 nps 600000 time 200 pv e2e4 e7e5 g1f3';
@@ -60,16 +54,7 @@ class EngineWorker {
     input: string;
     previousMove?: unknown;
   }) {
-    const { stdout } = await promisify(execFile)(
-      process.execPath,
-      [
-        POPEYE_RUNNER,
-        input,
-        ...(previousMove ? [JSON.stringify(previousMove)] : [])
-      ],
-      { timeout: 20_000, maxBuffer: 16 * 1024 * 1024 }
-    );
-    const result = JSON.parse(stdout) as { output: string; moves: unknown[] };
+    const result = await runPopeye(input, previousMove);
     this.reply({ type: 'output', text: result.output, moves: result.moves });
     this.reply({ type: 'done' });
   }

@@ -12,7 +12,7 @@ export function safeJSONParse<T>(
   jsonString: string | null | undefined,
   fallback: T
 ): T {
-  if (!jsonString || typeof jsonString !== 'string') return fallback;
+  if (typeof jsonString !== 'string') return fallback;
   try {
     const parsed: unknown = JSON.parse(jsonString, (key, value: unknown) =>
       key !== '' && PROTOTYPE_POISON_KEYS.has(key) ? undefined : value

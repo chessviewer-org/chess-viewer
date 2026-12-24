@@ -11,7 +11,7 @@
   border-bottom-right-radius: radius(xl);
   border-bottom-left-radius: radius(xl);
   background-color: color(surface);
-  box-shadow: var(--card-ring, 0 0 #0000);
+  box-shadow: var(--card-ring, 0 0 transparent);
 
   &[data-selected] {
     --card-ring: 0 0 0 1px #{color(accent)};
@@ -20,7 +20,7 @@
 
   @include hover {
     box-shadow:
-      var(--card-ring, 0 0 #0000),
+      var(--card-ring, 0 0 transparent),
       0 10px 15px -3px alpha(accent, 0.05),
       0 4px 6px -4px alpha(accent, 0.05);
   }

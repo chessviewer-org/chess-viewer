@@ -65,15 +65,15 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
     const isDraft = entry.dragSessionId !== undefined && !entry.isFavorite;
 
     return (
-      <div className={styles['card']} data-selected={selected || undefined}>
-        <div className={styles['preview']}>
-          <label className={styles['selectHit']}>
+      <div className={styles.card} data-selected={selected || undefined}>
+        <div className={styles.preview}>
+          <label className={styles.selectHit}>
             <input
               type="checkbox"
               checked={selected}
               onChange={() => handleSelect(entry.id)}
               aria-label={`Select ${heading}`}
-              className={styles['select']}
+              className={styles.select}
             />
           </label>
           <MiniPreview
@@ -85,11 +85,11 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
           />
         </div>
 
-        <div className={styles['body']}>
-          <div className={styles['header']}>
-            <div className={styles['titleRow']}>
+        <div className={styles.body}>
+          <div className={styles.header}>
+            <div className={styles.titleRow}>
               <h3
-                className={`${styles['title']} ${entry.title || info.title ? '' : styles['titleUntitled']}`}
+                className={`${styles.title} ${entry.title || info.title ? '' : styles.titleUntitled}`}
                 title={heading}
               >
                 {heading}
@@ -97,29 +97,29 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
               <button
                 type="button"
                 onClick={() => handleEdit(entry.id)}
-                className={styles['iconButton']}
+                className={styles.iconButton}
                 title="Edit title, notes and tags"
                 aria-label="Edit details"
               >
-                <Pencil className={styles['tinyIcon']} aria-hidden="true" />
+                <Pencil className={styles.tinyIcon} aria-hidden="true" />
               </button>
             </div>
-            <p className={styles['meta']}>{details.join(' · ')}</p>
+            <p className={styles.meta}>{details.join(' · ')}</p>
           </div>
 
-          <div className={styles['fenRow']}>
-            <code className={styles['fen']}>{entry.fen}</code>
+          <div className={styles.fenRow}>
+            <code className={styles.fen}>{entry.fen}</code>
             <button
               type="button"
               onClick={handleCopy}
-              className={styles['iconButton']}
+              className={styles.iconButton}
               title={copied ? 'Copied' : 'Copy FEN'}
               aria-label="Copy FEN to clipboard"
             >
               {copied ? (
-                <Check className={styles['copiedIcon']} />
+                <Check className={styles.copiedIcon} />
               ) : (
-                <Copy className={styles['tinyIcon']} />
+                <Copy className={styles.tinyIcon} />
               )}
             </button>
           </div>
@@ -132,9 +132,9 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
             onEdit={handleEdit}
           />
 
-          {entry.note && <p className={styles['note']}>{entry.note}</p>}
+          {entry.note && <p className={styles.note}>{entry.note}</p>}
 
-          <div className={styles['spacer']} />
+          <div className={styles.spacer} />
 
           <CardFooter
             entry={entry}

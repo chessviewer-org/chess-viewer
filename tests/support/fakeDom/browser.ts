@@ -5,6 +5,7 @@ import { memoryStorage } from '@tests/support/globals';
 
 import { testDocument } from './document';
 import { TestElement } from './element';
+import { TestKeyboardEvent } from './keyboardEvent';
 import { mediaFeatures, TestObserver, TestResizeObserver } from './layout';
 import { TestCanvas, TestImage } from './media';
 import { TestNode, TestText } from './node';
@@ -182,7 +183,12 @@ for (const [key, value] of Object.entries({
   Text: TestText,
   Element: TestElement,
   HTMLElement: TestElement,
+  KeyboardEvent: TestKeyboardEvent,
   HTMLAnchorElement: tagClass('a'),
+  HTMLInputElement: tagClass('input'),
+  HTMLTextAreaElement: tagClass('textarea'),
+  HTMLSelectElement: tagClass('select'),
+  NodeFilter: { SHOW_TEXT: 4 },
   Image: TestImage,
   HTMLCanvasElement: TestCanvas,
   HTMLImageElement: TestImage,

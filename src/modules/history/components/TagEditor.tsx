@@ -33,16 +33,16 @@ export function TagEditor({
     .slice(0, MAX_SUGGESTIONS);
 
   return (
-    <div className={styles['group']}>
-      <span className={styles['label']}>Tags</span>
-      <div className={styles['chips']}>
+    <div className={styles.group}>
+      <span className={styles.label}>Tags</span>
+      <div className={styles.chips}>
         {tags.map((tag) => (
           <button
             key={tag}
             type="button"
             onClick={() => onTagsChange(tags.filter((value) => value !== tag))}
             aria-label={`Remove tag ${tag}`}
-            className={styles['tag']}
+            className={styles.tag}
           >
             {tag} ×
           </button>
@@ -59,16 +59,16 @@ export function TagEditor({
           event.preventDefault();
           addTags(draft);
         }}
-        className={uiStyles['inputBase']}
+        className={uiStyles.inputBase}
       />
       {suggestions.length > 0 && (
-        <div className={styles['suggestions']}>
+        <div className={styles.suggestions}>
           {suggestions.map((tag) => (
             <button
               key={tag}
               type="button"
               onClick={() => addTags(tag)}
-              className={styles['suggestion']}
+              className={styles.suggestion}
             >
               + {tag}
             </button>

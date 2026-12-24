@@ -13,22 +13,22 @@ export const STATUS_OPTIONS = [
   {
     value: '',
     label: 'All Status',
-    icon: <Filter className={styles['optionIcon']} />
+    icon: <Filter className={styles.optionIcon} />
   },
   {
     value: 'green',
     label: 'Fresh (< 7 days)',
-    icon: <CircleCheck className={styles['optionIconFresh']} />
+    icon: <CircleCheck className={styles.optionIconFresh} />
   },
   {
     value: 'yellow',
     label: 'Aging (< 30 days)',
-    icon: <Clock className={styles['optionIconAging']} />
+    icon: <Clock className={styles.optionIconAging} />
   },
   {
     value: 'red',
     label: 'Stale (< 90 days)',
-    icon: <Hourglass className={styles['optionIconStale']} />
+    icon: <Hourglass className={styles.optionIconStale} />
   }
 ];
 
@@ -36,22 +36,22 @@ export const SOURCE_OPTIONS = [
   {
     value: '',
     label: 'All Sources',
-    icon: <Filter className={styles['optionIcon']} />
+    icon: <Filter className={styles.optionIcon} />
   },
   {
     value: 'manual',
     label: 'Manual Input',
-    icon: <Edit className={styles['optionIcon']} />
+    icon: <Edit className={styles.optionIcon} />
   },
   {
     value: 'export',
     label: 'Export',
-    icon: <Download className={styles['optionIcon']} />
+    icon: <Download className={styles.optionIcon} />
   },
   {
     value: 'drag',
     label: 'Drag & Drop',
-    icon: <MousePointer className={styles['optionIcon']} />
+    icon: <MousePointer className={styles.optionIcon} />
   }
 ];
 

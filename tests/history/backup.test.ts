@@ -8,8 +8,10 @@ import {
   rememberPersisted,
   subscribeHistoryChanges
 } from '@/modules/history/store/historyUtils';
+import { storedCursor } from '@/modules/history/sync/cloudSyncStorage';
 import {
   clearBoardEvaluations,
+  clearHistoryData,
   importHistoryBackup,
   loadEvaluationBytes,
   loadHistoryBackup
@@ -102,5 +104,16 @@ describe('history backup', () => {
     stubGlobal('indexedDB', undefined);
     assert.equal(await loadEvaluationBytes(), 0);
     assert.equal(await clearBoardEvaluations(), undefined);
+  });
+
+  test('clearing the history forgets the sync position and is announced', async () => {
+    setup();
+    await persistHistory([entry(1, A)]);
+    storedCursor('u1').set(7);
+    const changes = countChanges();
+    await clearHistoryData();
+    assert.deepEqual(await loadCards(), []);
+    assert.equal(storedCursor('u1').get(), 0);
+    assert.equal(changes(), 1);
   });
 });

@@ -95,6 +95,27 @@ describe('FEN History', () => {
     assert.deepEqual(cardTitles(), ['Loyd study']);
   });
 
+  test('brings an archived position back and opens one in the editor', async () => {
+    await historyWithTwoPositions();
+    user.click(card('Loyd study').querySelector('[aria-label="Archive"]')!);
+    await waitFor(() => tabs()[0] === 'Active (1)', 'the archived position');
+    user.click(screen.getByRole('tab', { name: /^Archive/ }));
+    await settle(50);
+    user.click(screen.getByRole('button', { name: 'Reactivate' }));
+    await waitFor(() => tabs()[0] === 'Active (2)', 'the returned position');
+    user.click(screen.getByRole('tab', { name: /^Active/ }));
+    await settle(50);
+    user.click(
+      [...card('Loyd study').querySelectorAll('button')].find(
+        (button) => button.textContent === 'Load'
+      )!
+    );
+    const input = () =>
+      screen.queryByRole('textbox', { name: 'FEN notation input' });
+    await waitFor(() => input()?.value === LOYD, 'the loaded position');
+    assert.equal(window.location.pathname, '/');
+  });
+
   test('archives a position and deletes it from the archive after confirming', async () => {
     await historyWithTwoPositions();
     user.click(card('Loyd study').querySelector('[aria-label="Archive"]')!);

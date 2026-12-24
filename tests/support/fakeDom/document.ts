@@ -1,8 +1,9 @@
 import { HTML_NAMESPACE } from './constants';
 import { descendants, TestElement } from './element';
 import { emptyRect } from './layout';
+import { textNodes } from './markup';
 import { TestCanvas, TestImage } from './media';
-import { TestNode, TestText } from './node';
+import { TestComment, TestNode, TestText } from './node';
 
 export class TestDocument extends TestNode {
   readonly documentElement: TestElement;
@@ -54,6 +55,15 @@ export class TestDocument extends TestNode {
 
   createTextNode(text: string) {
     return new TestText(text, this);
+  }
+
+  createComment(text: string) {
+    return new TestComment(text, this);
+  }
+
+  createTreeWalker(root: TestNode) {
+    const nodes = textNodes(root);
+    return { nextNode: () => nodes.shift() ?? null };
   }
 
   getElementById(id: string) {

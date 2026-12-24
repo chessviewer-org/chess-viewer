@@ -1,5 +1,5 @@
-import { deleteObjectDatabase } from '@/lib/platform/objectStore';
-import { done, settle } from '@/lib/platform/objectStore';
+import { deleteObjectDatabase, done, settle } from '@/lib/platform/objectStore';
+import { storageKeys } from '@/lib/utils/storageKeys';
 
 import {
   type Card,
@@ -21,9 +21,9 @@ interface LegacyEntry {
 }
 
 function cursorKeys(): string[] {
-  return Array.from({ length: localStorage.length }, (_, index) =>
-    localStorage.key(index)
-  ).filter((key): key is string => key?.startsWith(CURSOR_PREFIX) ?? false);
+  return storageKeys(localStorage).filter((key) =>
+    key.startsWith(CURSOR_PREFIX)
+  );
 }
 
 async function readLegacy(db: IDBDatabase): Promise<LegacyEntry[]> {

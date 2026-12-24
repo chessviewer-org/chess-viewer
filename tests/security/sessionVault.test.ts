@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 
+import { AuthClient } from '@/modules/auth/core/AuthClient';
+import { FetchClient } from '@/modules/auth/core/FetchClient';
 import { isSealed, seal, unseal } from '@/modules/auth/core/sessionVault';
-import {
-  AuthClient,
-  FetchClient,
-  type Session
-} from '@/modules/auth/core/Supabase';
+import { type Session } from '@/modules/auth/core/Supabase';
 
 import {
   type FakeIndexedDb,
@@ -18,7 +16,7 @@ import {
   stubGlobal
 } from '@tests/support/globals';
 
-const STORAGE_KEY = 'sb-chess-vision-auth-token';
+const STORAGE_KEY = 'sb-chess-viewer-auth-token';
 const DATABASE = 'chessviewer-auth';
 
 const encode = (value: object) =>
@@ -174,11 +172,24 @@ describe('stored session', () => {
   test('a reload restores the session and announces it exactly once', async () => {
     const session = makeSession('alice');
     const sealed = await storeSealed(session);
+    const started = mock.method(globalThis, 'setTimeout');
+    const stopped = mock.method(globalThis, 'clearTimeout');
     const { auth, calls } = openTab();
     assert.deepEqual(calls, []);
     assert.deepEqual((await auth.getSession()).data.session, session);
     assert.deepEqual(calls, [['INITIAL_SESSION', 'alice']]);
     assert.equal(stored(), sealed);
+    const limit = started.mock.calls.find(
+      ({ arguments: [, ms] }) => ms === 3000
+    )?.result;
+    assert.ok(limit);
+    assert.equal(
+      stopped.mock.calls.some(({ arguments: [timer] }) => timer === limit),
+      true
+    );
+    const later: string[] = [];
+    auth.onAuthStateChange((event) => later.push(event));
+    assert.deepEqual(later, ['INITIAL_SESSION']);
   });
 
   test('a session stored in clear text stays signed in and is encrypted', async () => {

@@ -1,9 +1,12 @@
 import { sortByMostRecent } from '@/lib/history/entries';
-import { logger } from '@/lib/platform/logger';
+import { reportStorageFailure } from '@/lib/platform/storageHealth';
 import type { ActiveHistoryEntry } from '@/lib/types';
+import {
+  accountOwner,
+  subscribeAccountOwner
+} from '@/modules/auth/core/accountOwner';
 
 import { loadCards, writeCards } from './historyDb';
-import { historyOwner, subscribeHistoryOwner } from './historyOwner';
 import { fingerprint, mergeNewest } from './historyRevision';
 
 const CHANNEL_NAME = 'chessviewer-history';
@@ -14,7 +17,7 @@ const localChanges = new EventTarget();
 let channel: BroadcastChannel | null | undefined;
 let latest: ActiveHistoryEntry[] | null = null;
 
-subscribeHistoryOwner(() => {
+subscribeAccountOwner(() => {
   latest = null;
   persisted.clear();
 });
@@ -53,14 +56,14 @@ export function rememberLatestCards(cards: ActiveHistoryEntry[]): void {
 
 export async function preloadCards(): Promise<void> {
   if (latest !== null) return;
-  const owner = historyOwner();
+  const owner = accountOwner();
   const cards = await Promise.race([
     loadCards(),
     new Promise<null>((resolve) =>
       setTimeout(resolve, PRELOAD_TIMEOUT_MS, null)
     )
   ]);
-  if (!cards || latest !== null || historyOwner() !== owner) return;
+  if (!cards || latest !== null || accountOwner() !== owner) return;
   rememberPersisted(cards);
   latest = sortByMostRecent(cards);
 }
@@ -97,21 +100,18 @@ export function sameCards(
 
 export async function persistHistory(
   history: ActiveHistoryEntry[]
-): Promise<ActiveHistoryEntry[]> {
-  const owner = historyOwner();
+): Promise<void> {
+  const owner = accountOwner();
   try {
     const puts = history.filter(
       (entry) => persisted.get(entry.id) !== fingerprint(entry)
     );
-    if (puts.length === 0) return [];
+    if (puts.length === 0) return;
     const merged = await writeCards(puts, owner);
     announceHistoryChange();
-    if (historyOwner() !== owner) return [];
-    const local = new Map(puts.map((entry) => [entry.id, fingerprint(entry)]));
+    if (accountOwner() !== owner) return;
     for (const entry of merged) persisted.set(entry.id, fingerprint(entry));
-    return merged.filter((entry) => local.get(entry.id) !== fingerprint(entry));
   } catch (error) {
-    logger.error('Save failed', error);
-    return [];
+    reportStorageFailure('Could not save the history', error);
   }
 }

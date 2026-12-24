@@ -12,16 +12,16 @@ interface FENHistoryEmptyStateProps {
 export const FENHistoryEmptyState: React.FC<FENHistoryEmptyStateProps> = memo(
   ({ activeTab }) => {
     return (
-      <div className={styles['empty']}>
-        <Clock className={styles['emptyIcon']} />
-        <p className={styles['emptyTitle']}>
+      <div className={styles.empty}>
+        <Clock className={styles.emptyIcon} />
+        <p className={styles.emptyTitle}>
           {activeTab === 'archive'
             ? 'No archived positions yet'
             : activeTab === 'favorites'
               ? 'No favorite positions yet'
               : 'No FEN history yet'}
         </p>
-        <p className={styles['emptyHint']}>
+        <p className={styles.emptyHint}>
           {activeTab === 'archive'
             ? 'Positions older than 90 days are automatically archived'
             : activeTab === 'favorites'

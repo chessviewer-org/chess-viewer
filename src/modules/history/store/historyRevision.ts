@@ -25,8 +25,6 @@ import {
 
 export {
   fingerprint,
-  getDeviceId,
-  observeCard,
   REVISION_GROUPS
 } from '@/modules/history/sync/revisionVector';
 
@@ -64,6 +62,11 @@ export function revise<T extends Card>(
   return { ...after, updatedAt: Date.now(), revs };
 }
 
+function copyField<K extends keyof Card>(target: Card, source: Card, key: K) {
+  if (source[key] === undefined) Reflect.deleteProperty(target, key);
+  else target[key] = source[key];
+}
+
 export function mergeEntries<T extends Card>(x: T, y: T): T {
   if (fingerprint(x) === fingerprint(y)) return x;
   observeCard(x);
@@ -71,19 +74,14 @@ export function mergeEntries<T extends Card>(x: T, y: T): T {
   const newest =
     compareRevisions(newestRevision(x), newestRevision(y)) ||
     fingerprint(x).localeCompare(fingerprint(y));
-  const merged = {
-    ...(newest >= 0 ? x : y)
-  } as unknown as Record<string, unknown>;
+  const result = { ...(newest >= 0 ? x : y) };
+  const merged: Card = result;
   const revs: Partial<Record<RevisionGroup, Revision>> = {};
   const detected: HistoryConflict[] = [];
 
   for (const group of VALUE_GROUPS) {
     const [winner, loser] = pickWinner(x, y, group);
-    const source = winner as unknown as Record<string, unknown>;
-    for (const key of GROUPS[group]) {
-      if (source[key] === undefined) delete merged[key];
-      else merged[key] = source[key];
-    }
+    for (const key of GROUPS[group]) copyField(merged, winner, key);
     const wr = revOf(winner, group);
     const lr = revOf(loser, group);
     if (wr) revs[group] = wr;
@@ -116,14 +114,14 @@ export function mergeEntries<T extends Card>(x: T, y: T): T {
   ]);
   const listRevision = revOf(listOwner, 'conflicts');
   if (listRevision) revs.conflicts = listRevision;
-  if (conflicts.length > 0) merged['conflicts'] = conflicts;
-  else delete merged['conflicts'];
+  if (conflicts.length > 0) merged.conflicts = conflicts;
+  else delete merged.conflicts;
 
-  merged['revs'] = revs;
-  merged['createdAt'] = Math.min(x.createdAt, y.createdAt);
-  merged['lastActiveAt'] = Math.max(x.lastActiveAt, y.lastActiveAt);
-  merged['updatedAt'] = Math.max(x.updatedAt ?? 0, y.updatedAt ?? 0);
-  return merged as unknown as T;
+  merged.revs = revs;
+  merged.createdAt = Math.min(x.createdAt, y.createdAt);
+  merged.lastActiveAt = Math.max(x.lastActiveAt, y.lastActiveAt);
+  merged.updatedAt = Math.max(x.updatedAt ?? 0, y.updatedAt ?? 0);
+  return result;
 }
 
 export function mergeNewest<T extends Card>(primary: T[], secondary: T[]): T[] {

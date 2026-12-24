@@ -33,6 +33,8 @@ class DatabaseRecord {
   version = 0;
   readonly stores = new Map<string, StoreData>();
   readonly connections = new Set<FakeConnection>();
+  writeError: Error | null = null;
+  readError: Error | null = null;
 }
 
 export class FakeRequest<T> {
@@ -149,6 +151,8 @@ class FakeTransaction {
     request.transaction = this;
     this.queue.push(() => {
       try {
+        const failure = writes ? this.record.writeError : this.record.readError;
+        if (failure) throw failure;
         request.result = run();
       } catch (error) {
         request.error =
@@ -179,6 +183,7 @@ class FakeTransaction {
 
 class FakeConnection {
   onversionchange: Handler = null;
+  onclose: Handler = null;
   closed = false;
   upgrade: FakeTransaction | null = null;
 
@@ -246,6 +251,10 @@ export class FakeIndexedDb {
     return request;
   }
 
+  version(name: string): number {
+    return this.existing(name).version;
+  }
+
   databaseNames(): string[] {
     return [...this.databases.keys()].sort();
   }
@@ -272,6 +281,23 @@ export class FakeIndexedDb {
     return data.sortedKeys().map((key) => structuredClone(data.rows.get(key)));
   }
 
+  failWrites(name: string, error: Error | null): void {
+    this.existing(name).writeError = error;
+  }
+
+  failReads(name: string, error: Error | null): void {
+    this.existing(name).readError = error;
+  }
+
+  dropConnections(name: string): void {
+    for (const connection of [
+      ...(this.databases.get(name)?.connections ?? [])
+    ]) {
+      connection.close();
+      connection.onclose?.();
+    }
+  }
+
   clear(): void {
     for (const record of this.databases.values())
       for (const store of record.stores.values()) store.rows.clear();
@@ -280,6 +306,12 @@ export class FakeIndexedDb {
   shutdown(): void {
     for (const record of this.databases.values())
       this.releaseConnections(record);
+  }
+
+  private existing(name: string): DatabaseRecord {
+    const record = this.databases.get(name);
+    if (!record) throw new Error(`${name} does not exist`);
+    return record;
   }
 
   private releaseConnections(record: DatabaseRecord): void {

@@ -23,9 +23,7 @@ export function saveBlob(
     document.body.appendChild(link);
     link.click();
   } finally {
-    if (document.body.contains(link)) {
-      document.body.removeChild(link);
-    }
+    link.remove();
     setTimeout(() => URL.revokeObjectURL(url), URL_REVOKE_DELAY_MS);
   }
 }

@@ -48,8 +48,8 @@ export const HistoryToolbar = memo(function HistoryToolbar({
   const isArchive = activeTab === 'archive';
 
   return (
-    <div className={styles['toolbar']}>
-      <p className={styles['summary']} aria-live="polite">
+    <div className={styles.toolbar}>
+      <p className={styles.summary} aria-live="polite">
         {selecting
           ? `${selectedCount} selected`
           : shown === total
@@ -63,9 +63,9 @@ export const HistoryToolbar = memo(function HistoryToolbar({
             <button
               type="button"
               onClick={onFavorite}
-              className={styles['action']}
+              className={styles.action}
             >
-              <Star className={styles['actionIcon']} aria-hidden="true" />
+              <Star className={styles.actionIcon} aria-hidden="true" />
               {allFavorite ? 'Unfavorite' : 'Favorite'}
             </button>
           )}
@@ -74,65 +74,50 @@ export const HistoryToolbar = memo(function HistoryToolbar({
               <button
                 type="button"
                 onClick={onReactivate}
-                className={styles['action']}
+                className={styles.action}
               >
-                <RotateCcw
-                  className={styles['actionIcon']}
-                  aria-hidden="true"
-                />
+                <RotateCcw className={styles.actionIcon} aria-hidden="true" />
                 Reactivate
               </button>
               <button
                 type="button"
                 onClick={onDelete}
-                className={`${styles['action']} ${styles['actionDanger']}`}
+                className={`${styles.action} ${styles.actionDanger}`}
               >
-                <Trash2 className={styles['actionIcon']} aria-hidden="true" />
+                <Trash2 className={styles.actionIcon} aria-hidden="true" />
                 Delete
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={onArchive}
-              className={styles['action']}
-            >
-              <Inbox className={styles['actionIcon']} aria-hidden="true" />
+            <button type="button" onClick={onArchive} className={styles.action}>
+              <Inbox className={styles.actionIcon} aria-hidden="true" />
               Archive
             </button>
           )}
-          <button type="button" onClick={onExport} className={styles['action']}>
-            <Download className={styles['actionIcon']} aria-hidden="true" />
+          <button type="button" onClick={onExport} className={styles.action}>
+            <Download className={styles.actionIcon} aria-hidden="true" />
             Export
           </button>
           <button
             type="button"
             onClick={onClearSelection}
-            className={styles['action']}
+            className={styles.action}
           >
             Clear
           </button>
         </>
       ) : (
         <>
-          <button
-            type="button"
-            onClick={onSelectAll}
-            className={styles['action']}
-          >
+          <button type="button" onClick={onSelectAll} className={styles.action}>
             Select all
           </button>
-          <button type="button" onClick={onExport} className={styles['action']}>
-            <Download className={styles['actionIcon']} aria-hidden="true" />
+          <button type="button" onClick={onExport} className={styles.action}>
+            <Download className={styles.actionIcon} aria-hidden="true" />
             Export
           </button>
           {!isArchive && (
-            <button
-              type="button"
-              onClick={onImport}
-              className={styles['action']}
-            >
-              <Upload className={styles['actionIcon']} aria-hidden="true" />
+            <button type="button" onClick={onImport} className={styles.action}>
+              <Upload className={styles.actionIcon} aria-hidden="true" />
               Import
             </button>
           )}

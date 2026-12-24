@@ -1,36 +1,81 @@
 import { elementOrNull, type TestElement } from './element';
 
-type Compound = {
-  tag: string | null;
-  id: string | null;
-  classes: string[];
-  attributes: Array<{ name: string; value: string | null }>;
-};
+type Test = (element: TestElement) => boolean;
+
+type Compound = Test[];
 
 type Chain = Array<{ compound: Compound; combinator: ' ' | '>' }>;
 
-function parseCompound(source: string): Compound {
-  const compound: Compound = {
-    tag: null,
-    id: null,
-    classes: [],
-    attributes: []
+const VALUE_TESTS: Record<string, (actual: string, value: string) => boolean> =
+  {
+    '=': (actual, value) => actual === value,
+    '^=': (actual, value) => value !== '' && actual.startsWith(value),
+    '$=': (actual, value) => value !== '' && actual.endsWith(value),
+    '*=': (actual, value) => value !== '' && actual.includes(value)
   };
-  const pattern =
-    /^([a-zA-Z][\w-]*|\*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]/g;
-  for (const match of source.matchAll(pattern)) {
-    if (match[1] && match[1] !== '*') compound.tag = match[1].toLowerCase();
-    if (match[2]) compound.id = match[2];
-    if (match[3]) compound.classes.push(match[3]);
-    if (match[4])
-      compound.attributes.push({ name: match[4], value: match[5] ?? null });
+
+const STATES: Record<string, Test> = {
+  disabled: (element) => element.hasAttribute('disabled'),
+  'focus-visible': (element) => element.ownerDocument?.activeElement === element
+};
+
+const SIMPLE_SELECTOR =
+  /^(?:(?<tag>[a-zA-Z][\w-]*|\*)|#(?<id>[\w-]+)|\.(?<name>[\w-]+)|\[(?<attribute>[\w-]+)(?:(?<operator>[\^$*]?=)["']?(?<value>[^"'\]]*)["']?)?\]|:not\((?<not>(?:\[[^\]]*\]|[^)[])+)\)|:(?<state>[\w-]+))/;
+
+function parseSimple(source: string): { test: Test; length: number } {
+  const match = SIMPLE_SELECTOR.exec(source);
+  const parts = match?.groups;
+  if (!match || !parts) throw new Error(`Unsupported selector: ${source}`);
+  const { tag, id, name, attribute, operator, value = '', not, state } = parts;
+  const { length } = match[0];
+  const found = (test: Test) => ({ test, length });
+  if (tag)
+    return found(
+      (element) => tag === '*' || element.localName === tag.toLowerCase()
+    );
+  if (id) return found((element) => element.id === id);
+  if (name)
+    return found((element) => element.className.split(/\s+/).includes(name));
+  if (attribute) {
+    if (!operator) return found((element) => element.hasAttribute(attribute));
+    const compare = VALUE_TESTS[operator]!;
+    return found((element) => {
+      const actual = element.getAttribute(attribute);
+      return actual !== null && compare(actual, value);
+    });
+  }
+  if (not) {
+    const inner = parseCompound(not);
+    return found((element) => !matchesCompound(element, inner));
+  }
+  const test = state && STATES[state];
+  if (!test) throw new Error(`Unsupported selector: ${source}`);
+  return found(test);
+}
+
+function parseCompound(source: string): Compound {
+  const compound: Compound = [];
+  for (let rest = source; rest;) {
+    const { test, length } = parseSimple(rest);
+    compound.push(test);
+    rest = rest.slice(length);
   }
   return compound;
 }
 
 const SELECTOR_TOKEN = /\[[^\]]*\]|"[^"]*"|'[^']*'|\s*>\s*|\s+|,|[^\s>,["']+/g;
 
-export function selectorGroups(selector: string): Chain[] {
+const knownSelectors = new Map<string, readonly Chain[]>();
+
+export function selectorGroups(selector: string): readonly Chain[] {
+  const known = knownSelectors.get(selector);
+  if (known) return known;
+  const groups = parseSelector(selector);
+  knownSelectors.set(selector, groups);
+  return groups;
+}
+
+function parseSelector(selector: string): Chain[] {
   const groups: Chain[] = [[]];
   let compound = '';
   let combinator: ' ' | '>' = ' ';
@@ -55,17 +100,7 @@ export function selectorGroups(selector: string): Chain[] {
 }
 
 function matchesCompound(element: TestElement, compound: Compound) {
-  const classes = element.className.split(/\s+/);
-  return (
-    (compound.tag === null || element.localName === compound.tag) &&
-    (compound.id === null || element.id === compound.id) &&
-    compound.classes.every((name) => classes.includes(name)) &&
-    compound.attributes.every(({ name, value }) =>
-      value === null
-        ? element.hasAttribute(name)
-        : element.getAttribute(name) === value
-    )
-  );
+  return compound.every((test) => test(element));
 }
 
 export function matchesChain(element: TestElement, chain: Chain): boolean {

@@ -30,8 +30,8 @@ export const ConflictList = memo(function ConflictList({
   if (conflicts.length === 0) return null;
   const visible = showAll ? conflicts : conflicts.slice(0, VISIBLE_CONFLICTS);
   return (
-    <section aria-label="Conflicting versions" className={styles['conflict']}>
-      <p className={styles['conflictTitle']}>
+    <section aria-label="Conflicting versions" className={styles.conflict}>
+      <p className={styles.conflictTitle}>
         This card was changed on two devices at the same time. Nothing was
         discarded: choose which version to keep.
       </p>
@@ -40,21 +40,21 @@ export const ConflictList = memo(function ConflictList({
           key={`${conflict.field}-${conflict.rev.a}-${conflict.rev.c}`}
           role="group"
           aria-label={`Other ${CONFLICT_LABELS[conflict.field]}`}
-          className={styles['conflictVersion']}
+          className={styles.conflictVersion}
         >
-          <p className={styles['conflictLabel']}>
+          <p className={styles.conflictLabel}>
             Other {CONFLICT_LABELS[conflict.field]}
           </p>
-          <p className={styles['conflictValue']}>
+          <p className={styles.conflictValue}>
             {Array.isArray(conflict.value)
               ? conflict.value.join(', ') || '(no tags)'
               : conflict.value || '(empty)'}
           </p>
-          <div className={styles['chips']}>
+          <div className={styles.chips}>
             <button
               type="button"
               onClick={() => onResolve(entry.id, conflict, 'use')}
-              className={styles['conflictButton']}
+              className={styles.conflictButton}
             >
               Use this
             </button>
@@ -62,7 +62,7 @@ export const ConflictList = memo(function ConflictList({
               <button
                 type="button"
                 onClick={() => onResolve(entry.id, conflict, 'copy')}
-                className={styles['conflictButton']}
+                className={styles.conflictButton}
               >
                 Keep as separate card
               </button>
@@ -70,7 +70,7 @@ export const ConflictList = memo(function ConflictList({
             <button
               type="button"
               onClick={() => onResolve(entry.id, conflict, 'dismiss')}
-              className={styles['conflictButton']}
+              className={styles.conflictButton}
             >
               Dismiss
             </button>
@@ -81,7 +81,7 @@ export const ConflictList = memo(function ConflictList({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className={styles['conflictButton']}
+          className={styles.conflictButton}
         >
           Show all {conflicts.length} versions
         </button>

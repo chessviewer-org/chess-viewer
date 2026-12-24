@@ -17,20 +17,29 @@ export interface PopeyeSolution {
   moves: PopeyeMove[];
 }
 
-export async function solvePopeye(
+interface PopeyeRun {
+  code: number;
+  output: string;
+  moves: unknown[];
+}
+
+export async function runPopeye(
   input: string,
-  previousMove?: PreviousMove
-): Promise<PopeyeSolution> {
+  previousMove?: unknown
+): Promise<PopeyeRun> {
   const { stdout } = await promisify(execFile)(
     process.execPath,
     [RUNNER, input, ...(previousMove ? [JSON.stringify(previousMove)] : [])],
     { timeout: 20_000, maxBuffer: 16 * 1024 * 1024 }
   );
-  const result = JSON.parse(stdout) as {
-    code: number;
-    output: string;
-    moves: unknown[];
-  };
+  return JSON.parse(stdout) as PopeyeRun;
+}
+
+export async function solvePopeye(
+  input: string,
+  previousMove?: PreviousMove
+): Promise<PopeyeSolution> {
+  const result = await runPopeye(input, previousMove);
   assert.equal(result.code, 0, result.output);
   assert.equal(analysisProblemError(result.output), undefined, result.output);
   const moves = result.moves.map((move, index) => {

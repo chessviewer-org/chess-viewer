@@ -10,7 +10,7 @@ class PostgrestFilterBuilder<T> {
   constructor(
     protected fetchClient: FetchClient,
     protected table: string,
-    protected method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    protected method: 'GET' | 'POST' | 'DELETE',
     protected body?: RowInput,
     protected headers: Record<string, string> = {}
   ) {}
@@ -31,13 +31,9 @@ class PostgrestFilterBuilder<T> {
     return this;
   }
 
-  order(
-    column: string,
-    options?: { ascending?: boolean; nullsFirst?: boolean }
-  ) {
-    const asc = options?.ascending ?? true;
-    const nulls = options?.nullsFirst ? 'nullsfirst' : 'nullslast';
-    this.params.append('order', `${column}.${asc ? 'asc' : 'desc'}.${nulls}`);
+  order(column: string, options?: { ascending?: boolean }) {
+    const direction = (options?.ascending ?? true) ? 'asc' : 'desc';
+    this.params.append('order', `${column}.${direction}.nullslast`);
     return this;
   }
 
@@ -47,7 +43,15 @@ class PostgrestFilterBuilder<T> {
   }
 
   returns<U>() {
-    return this as unknown as PostgrestFilterBuilder<U>;
+    const typed = new PostgrestFilterBuilder<U>(
+      this.fetchClient,
+      this.table,
+      this.method,
+      this.body,
+      this.headers
+    );
+    typed.params = this.params;
+    return typed;
   }
 
   async maybeSingle<U = T>(): Promise<PostgrestResponse<U>> {
@@ -67,17 +71,8 @@ class PostgrestFilterBuilder<T> {
         statusText: response.statusText
       };
 
-    if (Array.isArray(data) && data.length > 0) {
-      return {
-        data: (data[0] !== undefined ? data[0] : null) as U | null,
-        error: null,
-        status: response.status,
-        statusText: response.statusText
-      };
-    }
-
     return {
-      data: null,
+      data: (Array.isArray(data) ? data[0] : null) ?? null,
       error: null,
       status: response.status,
       statusText: response.statusText
@@ -110,14 +105,13 @@ class PostgrestFilterBuilder<T> {
       | undefined
       | null
   ): Promise<TResult1 | TResult2> {
-    return this.executeRequest<T>().then((res) => {
-      const value: PostgrestResponse<T> = {
-        data: res.data,
-        error: res.error,
-        status: res.response.status
-      };
-      return onfulfilled ? onfulfilled(value) : (value as unknown as TResult1);
-    }, onrejected);
+    return this.executeRequest<T>()
+      .then(({ data, error, response }): PostgrestResponse<T> => ({
+        data,
+        error,
+        status: response.status
+      }))
+      .then(onfulfilled, onrejected);
   }
 }
 

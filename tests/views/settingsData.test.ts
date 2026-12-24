@@ -14,13 +14,13 @@ import {
   user
 } from '@tests/support/domEnvironment';
 
-const FAVORITES = '["8/8/8/8/8/8/8/K6k w - - 0 1"]';
+const POSITIONS = '["8/8/8/8/8/8/8/K6k w - - 0 1"]';
 const THEMES = '[{"name":"Mine"}]';
 
 beforeEach(async () => {
   await resetBrowser();
   downloads.splice(0);
-  localStorage.setItem('favoriteFens', FAVORITES);
+  localStorage.setItem('fenBatchList', POSITIONS);
   localStorage.setItem('custom-theme-presets', THEMES);
 });
 afterEach(cleanup);
@@ -56,7 +56,7 @@ describe('Settings data management', () => {
     await openData();
     assert.equal(usage('History & favorites'), '43 B');
     assert.equal(usage('Custom themes'), '37 B');
-    assert.equal('favoriteFens'.length + FAVORITES.length, 43);
+    assert.equal('fenBatchList'.length + POSITIONS.length, 43);
     assert.equal('custom-theme-presets'.length + THEMES.length, 37);
   });
 
@@ -69,7 +69,7 @@ describe('Settings data management', () => {
       string,
       string
     >;
-    assert.equal(backup['favoriteFens'], FAVORITES);
+    assert.equal(backup['fenBatchList'], POSITIONS);
     assert.equal(backup['custom-theme-presets'], THEMES);
     assert.match(mainText(), /Data exported/);
   });
@@ -78,7 +78,12 @@ describe('Settings data management', () => {
     await openData();
     user.upload(document.querySelector('main input[type=file]')!, [
       new File(
-        [JSON.stringify({ favoriteFens: '["imported"]', unknown: 'ignored' })],
+        [
+          JSON.stringify({
+            fenBatchList: '["imported"]',
+            unknown: 'ignored'
+          })
+        ],
         'b.json',
         {
           type: 'application/json'
@@ -92,7 +97,7 @@ describe('Settings data management', () => {
         ),
       'the import message'
     );
-    assert.equal(localStorage.getItem('favoriteFens'), '["imported"]');
+    assert.equal(localStorage.getItem('fenBatchList'), '["imported"]');
     assert.equal(localStorage.getItem('unknown'), null);
   });
 
@@ -106,17 +111,18 @@ describe('Settings data management', () => {
       dialog().textContent,
       /Import FailedInvalid backup file format\./
     );
-    assert.equal(localStorage.getItem('favoriteFens'), FAVORITES);
+    assert.equal(localStorage.getItem('fenBatchList'), POSITIONS);
   });
 
   test('clearing history waits for confirmation', async () => {
+    localStorage.setItem('fen-history-skip-delete-confirm', 'true');
     await openData();
     user.click(screen.getByRole('button', { name: 'Clear History' }));
     await settle();
     assert.match(dialog().textContent, /^Clear FEN History/);
     user.click(dialogButton('Cancel'));
     await settle();
-    assert.notEqual(localStorage.getItem('favoriteFens'), null);
+    assert.notEqual(localStorage.getItem('fenBatchList'), null);
     user.click(screen.getByRole('button', { name: 'Clear History' }));
     await settle();
     user.click(dialogButton('Confirm'));
@@ -124,8 +130,8 @@ describe('Settings data management', () => {
       () => mainText().includes('FEN history cleared.'),
       'the cleared message'
     );
-    assert.equal(localStorage.getItem('favoriteFens'), null);
-    assert.equal(usage('History & favorites'), '0 B');
+    assert.equal(localStorage.getItem('fen-history-skip-delete-confirm'), null);
+    assert.equal(usage('History & favorites'), '43 B');
     assert.notEqual(localStorage.getItem('custom-theme-presets'), null);
   });
 
@@ -144,7 +150,7 @@ describe('Settings data management', () => {
       'the cleared message'
     );
     assert.equal(localStorage.getItem('custom-theme-presets'), null);
-    assert.notEqual(localStorage.getItem('favoriteFens'), null);
+    assert.notEqual(localStorage.getItem('fenBatchList'), null);
   });
 
   test('reset removes every saved value', async () => {
@@ -156,7 +162,7 @@ describe('Settings data management', () => {
       () => mainText().includes('Data reset. Refresh the page to start clean.'),
       'the reset'
     );
-    assert.equal(localStorage.getItem('favoriteFens'), null);
+    assert.equal(localStorage.getItem('fenBatchList'), null);
     assert.equal(localStorage.getItem('custom-theme-presets'), null);
   });
 });

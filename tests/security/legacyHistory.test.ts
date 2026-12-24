@@ -23,7 +23,7 @@ describe('without IndexedDB', () => {
   test('guest cards live under the unscoped legacy keys', async () => {
     begin({ idb: false });
     const { owner, db } = await api();
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     await db.writeCards([card(1)]);
     assert.deepEqual(JSON.parse(storage.getItem('fen-history') ?? 'null'), [
       card(1)
@@ -34,7 +34,7 @@ describe('without IndexedDB', () => {
     begin({ idb: false });
     const { owner, db } = await api();
     const a = newOwner('a');
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(a);
     await db.writeCards([card(2)]);
     assert.deepEqual(
       JSON.parse(storage.getItem(`fen-history:${a}`) ?? 'null'),
@@ -48,9 +48,9 @@ describe('without IndexedDB', () => {
     const { owner, db } = await api();
     const a = newOwner('a');
     const b = newOwner('b');
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     await db.writeCards([card(1)]);
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(a);
     await db.writeCards([card(2)]);
     assert.deepEqual(await asOwner(a, db.loadCards), [card(2)]);
     assert.deepEqual(await asOwner(b, db.loadCards), []);
@@ -63,7 +63,7 @@ describe('without IndexedDB', () => {
     const a = newOwner('a');
     storage.setItem(`fen-archive:${a}`, JSON.stringify([card(4)]));
     storage.setItem('fen-archive', JSON.stringify([card(5)]));
-    owner.setHistoryOwner(a);
+    owner.setAccountOwner(a);
     assert.deepEqual(await db.loadCards(), [
       {
         ...card(4),
@@ -78,7 +78,7 @@ describe('without IndexedDB', () => {
     begin({ idb: false });
     const { owner, db } = await api();
     const a = newOwner('a');
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     await db.writeCards([card(1), card(2)]);
     assert.equal(await db.adoptGuestCards(a), 2);
     assert.deepEqual(await asOwner(a, db.loadCards), [card(1), card(2)]);
@@ -93,7 +93,7 @@ describe('importing the old fen-history key', () => {
     begin();
     const { owner, db } = await api();
     storage.setItem('fen-history', legacyKey());
-    owner.setHistoryOwner(newOwner('a'));
+    owner.setAccountOwner(newOwner('a'));
     assert.deepEqual(await db.loadCards(), []);
     assert.equal(storage.getItem('fen-history'), legacyKey());
   });
@@ -102,7 +102,7 @@ describe('importing the old fen-history key', () => {
     begin();
     const { owner, db } = await api();
     storage.setItem('fen-history', legacyKey());
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(await db.loadCards(), [card(7)]);
     assert.equal(storage.getItem('fen-history'), null);
   });
@@ -150,10 +150,20 @@ describe('legacy database partition', () => {
 
   test('with no known account, synced cards stay unread in the legacy database', async () => {
     const { db, partitionLegacyHistory } = await partition([]);
-    seedLegacy([card(1), card(3)], [record(3, 4)]);
+    seedLegacy([card(1), card(3)], [record(1, 0), record(3, 4)]);
     await partitionLegacyHistory();
     assert.deepEqual(ids(await asOwner(null, db.loadCards)), [1]);
     assert.deepEqual(fake.rows(LEGACY_DATABASE, 'history'), [card(3)]);
+    assert.deepEqual(fake.rows(LEGACY_DATABASE, 'sync'), [record(3, 4)]);
+  });
+
+  test('a card synced only once belongs to the account', async () => {
+    const account = newOwner('acc');
+    const { db, partitionLegacyHistory } = await partition([account]);
+    seedLegacy([card(3)], [record(3, 1)]);
+    await partitionLegacyHistory();
+    assert.deepEqual(ids(await asOwner(account, db.loadCards)), [3]);
+    assert.deepEqual(await asOwner(null, db.loadCards), []);
   });
 
   test('with one known account, synced cards move to it with their record', async () => {
@@ -251,7 +261,7 @@ describe('legacy database partition', () => {
     seedLegacy([card(1)], []);
     await partitionLegacyHistory();
     seedLegacy([card(9)], []);
-    owner.setHistoryOwner(null);
+    owner.setAccountOwner(null);
     assert.deepEqual(await db.loadCards(), [card(1)]);
     assert.deepEqual(fake.rows(LEGACY_DATABASE, 'history'), [card(9)]);
   });

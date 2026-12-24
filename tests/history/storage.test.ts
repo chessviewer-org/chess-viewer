@@ -3,9 +3,17 @@ import { afterEach, describe, test } from 'node:test';
 
 import { type ActiveHistoryEntry } from '@/lib/types';
 import { plainText } from '@/lib/utils/plainText';
+import {
+  setAccountOwner,
+  subscribeAccountOwner
+} from '@/modules/auth/core/accountOwner';
 import { loadCards } from '@/modules/history/store/historyDb';
 import { changeLifecycle } from '@/modules/history/store/historyLifecycle';
-import { normalizeTags } from '@/modules/history/store/historyMetaCore';
+import {
+  describePosition,
+  normalizeTags,
+  sanitizeMeta
+} from '@/modules/history/store/historyMetaCore';
 import { revise } from '@/modules/history/store/historyRevision';
 import {
   persistHistory,
@@ -97,9 +105,8 @@ describe('history storage', () => {
     const newer = revise({ ...base, title: 'Newer title' }, base);
     await persistHistory([newer]);
     rememberPersisted([]);
-    const adopted = await persistHistory([base]);
+    await persistHistory([base]);
     assert.equal(stored()[0]?.title, 'Newer title');
-    assert.equal(adopted[0]?.title, 'Newer title');
   });
 
   test('reconciling keeps local unsaved edits and adopts changes made in other tabs', () => {
@@ -129,5 +136,48 @@ describe('plain text fields', () => {
       normalizeTags([' Mate  in 2 ', 'mate in 2', 7, '', 'Fairy']),
       ['Mate in 2', 'Fairy']
     );
+  });
+
+  test('titles, notes and tags are cut at their limits', () => {
+    const meta = sanitizeMeta({
+      title: 't'.repeat(121),
+      note: 'n'.repeat(4001),
+      tags: Array.from({ length: 17 }, (_, tag) =>
+        String.fromCharCode(97 + tag).repeat(33)
+      )
+    });
+    assert.deepEqual(
+      [meta.title?.length, meta.note?.length, meta.tags?.length],
+      [120, 4000, 16]
+    );
+    assert.deepEqual([...new Set(meta.tags?.map((tag) => tag.length))], [32]);
+  });
+
+  test('positions tell their side to move only when they have one', () => {
+    const kings = '8/8/8/8/8/8/8/K6k';
+    assert.deepEqual(describePosition(`${kings} b - - 0 1`), {
+      kind: 'standard',
+      pieces: 2,
+      sideToMove: 'b'
+    });
+    assert.equal(describePosition(`${kings} w`).sideToMove, 'w');
+    assert.equal('sideToMove' in describePosition(kings), false);
+    assert.equal('sideToMove' in describePosition(`${kings} x`), false);
+    assert.equal(
+      describePosition(`${kings} w`),
+      describePosition(`${kings} w`)
+    );
+  });
+
+  test('a listener hears owner changes until it leaves', () => {
+    const heard: Array<[string | null, string | null]> = [];
+    const leave = subscribeAccountOwner((next, previous) =>
+      heard.push([next, previous])
+    );
+    setAccountOwner('u1');
+    setAccountOwner('u1');
+    leave();
+    setAccountOwner(null);
+    assert.deepEqual(heard, [['u1', null]]);
   });
 });

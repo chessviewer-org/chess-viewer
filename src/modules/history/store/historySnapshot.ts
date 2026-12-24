@@ -79,10 +79,26 @@ export function mergeImported(
     byKey.set(key, next);
     added.push(next);
   }
-  return sortByMostRecent([
-    ...added,
-    ...history.map((entry) => merged.get(entry) ?? entry)
-  ]);
+  return sortByMostRecent(
+    [...added, ...history].map((entry) => merged.get(entry) ?? entry)
+  );
+}
+
+function uniqueId(cards: ActiveHistoryEntry[], preferred: number): number {
+  const ids = new Set(cards.map((card) => card.id));
+  let id = preferred;
+  while (ids.has(id)) id++;
+  return id;
+}
+
+function newCard(
+  cards: ActiveHistoryEntry[],
+  fen: string,
+  source: HistorySource,
+  sessionId?: string
+): ActiveHistoryEntry {
+  const card = createHistoryEntry(fen, source, sessionId);
+  return { ...card, id: uniqueId(cards, card.id) };
 }
 
 export function recordPosition(
@@ -126,20 +142,39 @@ export function recordPosition(
 
   return sortByMostRecent([
     revise(
-      createHistoryEntry(fen, source, source === 'drag' ? sessionId : undefined)
+      newCard(history, fen, source, source === 'drag' ? sessionId : undefined)
     ),
     ...history
   ]);
 }
 
-export type ConflictAction = 'use' | 'copy' | 'dismiss';
-
-function uniqueId(cards: ActiveHistoryEntry[], preferred: number): number {
-  const ids = new Set(cards.map((card) => card.id));
-  let id = preferred;
-  while (ids.has(id)) id++;
-  return id;
+export function favoriteKeys(history: ActiveHistoryEntry[]): Set<string> {
+  return new Set(
+    history
+      .filter((entry) => isActive(entry) && entry.isFavorite)
+      .map((entry) => getPositionKey(entry.fen))
+  );
 }
+
+export function setPositionFavorite(
+  history: ActiveHistoryEntry[],
+  fen: string,
+  isFavorite: boolean
+): ActiveHistoryEntry[] {
+  const key = getPositionKey(fen);
+  const recorded = isFavorite
+    ? recordPosition(history, fen, 'manual')
+    : history;
+  return recorded.map((entry) =>
+    isActive(entry) &&
+    entry.isFavorite !== isFavorite &&
+    getPositionKey(entry.fen) === key
+      ? revise({ ...detachDraft(entry), isFavorite }, entry)
+      : entry
+  );
+}
+
+export type ConflictAction = 'use' | 'copy' | 'dismiss';
 
 export function resolveConflict(
   cards: ActiveHistoryEntry[],
@@ -172,11 +207,9 @@ export function resolveConflict(
   );
   if (action !== 'copy' || conflict.field !== 'composition') return updated;
   if (typeof conflict.value !== 'string') return updated;
-  const copy = createHistoryEntry(conflict.value, 'manual');
   return sortByMostRecent([
     revise({
-      ...copy,
-      id: uniqueId(updated, copy.id),
+      ...newCard(updated, conflict.value, 'manual'),
       ...(card.title ? { title: `${card.title} (other version)` } : {}),
       ...(card.tags ? { tags: card.tags } : {})
     }),

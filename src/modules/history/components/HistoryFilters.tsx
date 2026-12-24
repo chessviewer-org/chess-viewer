@@ -28,17 +28,15 @@ export interface HistoryFilterState {
 interface HistoryFiltersProps {
   filters: HistoryFilterState;
   onFiltersChange: (filters: HistoryFilterState) => void;
-  showStatus?: boolean;
-  tags?: string[];
+  showStatus: boolean;
+  tags: string[];
 }
-
-const NO_TAGS: string[] = [];
 
 export const HistoryFilters = memo(function HistoryFilters({
   filters,
   onFiltersChange,
-  showStatus = true,
-  tags = NO_TAGS
+  showStatus,
+  tags
 }: HistoryFiltersProps) {
   const patch = useCallback(
     (changes: Partial<HistoryFilterState>) =>
@@ -53,10 +51,10 @@ export const HistoryFilters = memo(function HistoryFilters({
   ];
 
   return (
-    <div className={styles['filters']}>
-      <div className={styles['selects']}>
+    <div className={styles.filters}>
+      <div className={styles.selects}>
         {showStatus && (
-          <div className={styles['selectWide']}>
+          <div className={styles.selectWide}>
             <CustomSelect
               value={filters.status ?? ''}
               onChange={(value) => patch({ status: orUndefined(value) })}
@@ -67,7 +65,7 @@ export const HistoryFilters = memo(function HistoryFilters({
           </div>
         )}
 
-        <div className={styles['selectNarrow']}>
+        <div className={styles.selectNarrow}>
           <CustomSelect
             value={filters.kind ?? ''}
             onChange={(value) => patch({ kind: orUndefined(value) })}
@@ -77,7 +75,7 @@ export const HistoryFilters = memo(function HistoryFilters({
           />
         </div>
 
-        <div className={styles['selectNarrow']}>
+        <div className={styles.selectNarrow}>
           <CustomSelect
             value={filters.tag ?? ''}
             onChange={(value) => patch({ tag: orUndefined(value) })}
@@ -87,7 +85,7 @@ export const HistoryFilters = memo(function HistoryFilters({
           />
         </div>
 
-        <div className={styles['selectWide']}>
+        <div className={styles.selectWide}>
           <CustomSelect
             value={filters.sort ?? 'recent'}
             onChange={(value) =>
@@ -124,15 +122,15 @@ export const HistoryFilters = memo(function HistoryFilters({
         />
       </div>
 
-      <div className={styles['search']}>
-        <Search className={styles['searchIcon']} aria-hidden="true" />
+      <div className={styles.search}>
+        <Search className={styles.searchIcon} aria-hidden="true" />
         <input
           type="text"
           aria-label="Search history"
           placeholder="Search FEN, title, notes, tags..."
           value={filters.fenSearch ?? ''}
           onChange={(e) => patch({ fenSearch: orUndefined(e.target.value) })}
-          className={uiStyles['inputSearch']}
+          className={uiStyles.inputSearch}
         />
       </div>
     </div>
