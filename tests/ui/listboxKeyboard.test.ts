@@ -213,4 +213,64 @@ describe('useListboxKeyboard', () => {
     h.unmount();
     assert.equal(clear.mock.callCount(), 1);
   });
+
+  test('a list of one option can be used', () => {
+    const { h, calls, press } = mount({ optionCount: 1, selectedIndex: -1 });
+    assert.equal(h.current.activeIndex, 0);
+    press('ArrowDown');
+    press('Enter');
+    assert.deepEqual(calls.select, [0]);
+  });
+
+  test('arrows leave the first option and never scroll the page', () => {
+    const { h, press } = mount({ selectedIndex: 0 });
+    press('ArrowDown');
+    assert.equal(h.current.activeIndex, 1);
+    assert.equal(press('ArrowUp').defaultPrevented, true);
+  });
+
+  test('typeahead without an active option looks from the first one', (t) => {
+    fakeTimers(t);
+    const { h, press } = mount(typeahead);
+    actSync(() => h.current.setActiveIndex(-1));
+    press('b');
+    assert.equal(h.current.activeIndex, 1);
+  });
+
+  test('an earlier keystroke does not end the word being typed', (t) => {
+    fakeTimers(t);
+    const { h, press } = mount({ selectedIndex: 0, ...typeahead });
+    press('b');
+    t.mock.timers.tick(400);
+    press('l');
+    t.mock.timers.tick(400);
+    press('d');
+    assert.equal(h.current.activeIndex, 2);
+    t.mock.timers.tick(500);
+    press('d');
+    assert.equal(h.current.activeIndex, 4);
+  });
+
+  test('nothing is active while closed or without options', () => {
+    assert.equal(mount({ isOpen: false }).h.current.activeIndex, -1);
+    assert.equal(
+      mount({ optionCount: 0, selectedIndex: 0 }).h.current.activeIndex,
+      -1
+    );
+  });
+
+  test('typing on keeps the option that still matches', (t) => {
+    fakeTimers(t);
+    const labels = ['Date', 'Blueberry', 'Blackberry'];
+    const { h, press } = mount({
+      optionCount: 3,
+      selectedIndex: 0,
+      getOptionLabel: (index) => labels[index] ?? ''
+    });
+    press('b');
+    press('l');
+    assert.equal(h.current.activeIndex, 1);
+    press('a');
+    assert.equal(h.current.activeIndex, 2);
+  });
 });

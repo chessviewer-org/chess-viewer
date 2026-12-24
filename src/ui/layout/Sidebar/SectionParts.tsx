@@ -12,15 +12,15 @@ export function SectionHeading({
   title: string;
 }) {
   return (
-    <h2 className={styles['heading']}>
-      <Icon className={styles['headingIcon']} aria-hidden="true" />
+    <h2 className={styles.heading}>
+      <Icon className={styles.headingIcon} aria-hidden="true" />
       {title}
     </h2>
   );
 }
 
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className={styles['lead']}>{children}</p>;
+  return <p className={styles.lead}>{children}</p>;
 }
 
 export function InfoCard({
@@ -31,9 +31,9 @@ export function InfoCard({
   children: ReactNode;
 }) {
   return (
-    <section className={styles['infoCard']}>
-      <h3 className={styles['infoCardTitle']}>{title}</h3>
-      <div className={styles['infoCardBody']}>{children}</div>
+    <section className={styles.infoCard}>
+      <h3 className={styles.infoCardTitle}>{title}</h3>
+      <div className={styles.infoCardBody}>{children}</div>
     </section>
   );
 }
@@ -48,18 +48,18 @@ export function FactRow({
   value: ReactNode;
 }) {
   return (
-    <div className={styles['factRow']}>
-      <span className={styles['factLabel']}>
-        <Icon className={styles['factIcon']} aria-hidden="true" />
+    <div className={styles.factRow}>
+      <span className={styles.factLabel}>
+        <Icon className={styles.factIcon} aria-hidden="true" />
         {label}
       </span>
-      <span className={styles['factValue']}>{value}</span>
+      <span className={styles.factValue}>{value}</span>
     </div>
   );
 }
 
 export function FactList({ children }: { children: ReactNode }) {
-  return <section className={styles['factList']}>{children}</section>;
+  return <section className={styles.factList}>{children}</section>;
 }
 
 export function ExternalLinkButton({
@@ -76,15 +76,15 @@ export function ExternalLinkButton({
   className?: string;
 }) {
   const variantClass =
-    variant === 'primary' ? styles['btnPrimary'] : styles['btnNeutral'];
+    variant === 'primary' ? styles.btnPrimary : styles.btnNeutral;
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${styles['btn']} ${variantClass} ${className}`}
+      className={`${styles.btn} ${variantClass} ${className}`}
     >
-      <Icon className={styles['btnIcon']} aria-hidden="true" />
+      <Icon className={styles.btnIcon} aria-hidden="true" />
       {children}
     </a>
   );
@@ -109,9 +109,9 @@ export function MailButton({
   return (
     <a
       href={href}
-      className={`${styles['btn']} ${styles['btnNeutral']} ${className}`}
+      className={`${styles.btn} ${styles.btnNeutral} ${className}`}
     >
-      <Icon className={styles['btnIcon']} aria-hidden="true" />
+      <Icon className={styles.btnIcon} aria-hidden="true" />
       {children}
     </a>
   );
@@ -120,21 +120,21 @@ export function MailButton({
 export function FAQItem({ q, a }: { q: string; a: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className={styles['faqItem']}>
+    <div className={styles.faqItem}>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={styles['faqButton']}
+        className={styles.faqButton}
         aria-expanded={isOpen}
       >
-        <span className={styles['faqText']}>{q}</span>
+        <span className={styles.faqText}>{q}</span>
         <ChevronDown
-          className={`${styles['faqIcon']} ${isOpen ? styles['faqIconOpen'] : ''}`}
+          className={`${styles.faqIcon} ${isOpen ? styles.faqIconOpen : ''}`}
         />
       </button>
       {isOpen && (
-        <div className={styles['faqBody']}>
-          <div className={styles['faqBodyText']}>{a}</div>
+        <div className={styles.faqBody}>
+          <div className={styles.faqBodyText}>{a}</div>
         </div>
       )}
     </div>

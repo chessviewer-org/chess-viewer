@@ -1,6 +1,6 @@
-export type DropdownSide = 'below' | 'above';
+type DropdownSide = 'below' | 'above';
 
-export interface DropdownPlacement {
+interface DropdownPlacement {
   side: DropdownSide;
   available: number;
   maxHeight: number;

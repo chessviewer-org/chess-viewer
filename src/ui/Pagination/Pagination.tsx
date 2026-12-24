@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from '@/assets/icons';
 import { getSlots } from './getSlots';
 import styles from './styles/pagination.module.scss';
 
-export interface PaginationProps {
+interface PaginationProps {
   page: number;
   pageCount: number;
   onChange: (page: number) => void;

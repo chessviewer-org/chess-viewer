@@ -145,7 +145,11 @@
   border-style: solid;
   border-radius: radius(sm);
   border-color: rgb(var(--tone));
-  mask-image: linear-gradient(to right, #000 1rem, transparent 1rem);
+  mask-image: linear-gradient(
+    to right,
+    palette('black') 1rem,
+    transparent 1rem
+  );
 }
 
 .progress {

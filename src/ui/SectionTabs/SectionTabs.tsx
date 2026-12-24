@@ -3,7 +3,7 @@ import { type ReactNode, useRef } from 'react';
 import { sectionPanelId, sectionTabId } from './sectionIds';
 import styles from './styles/section-tabs.module.scss';
 
-export interface SectionTab<T extends string> {
+interface SectionTab<T extends string> {
   id: T;
   label: string;
   badge?: ReactNode;
