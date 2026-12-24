@@ -77,7 +77,7 @@ $scroll-fade: space(12);
     scrollbar-gutter: stable;
     mask-image: linear-gradient(
       to bottom,
-      #000 calc(100% - var(--studio-scroll-fade)),
+      palette('black') calc(100% - var(--studio-scroll-fade)),
       transparent
     );
     animation: studio-scroll-fade linear both;

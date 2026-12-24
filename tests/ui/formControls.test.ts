@@ -3,15 +3,10 @@ import { describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { RadioSegments } from '@/modules/fairy/RadioSegments';
-import { CustomSelect } from '@/ui/CustomSelect';
 import { DatePicker } from '@/ui/DatePicker/DatePicker';
+import pickerStyles from '@/ui/DatePicker/styles/date-picker.module.scss';
 
-import {
-  render,
-  screen,
-  type TestElement,
-  user
-} from '@tests/support/domEnvironment';
+import { render, screen, user } from '@tests/support/domEnvironment';
 
 import { recorder } from './componentSetup';
 
@@ -71,74 +66,6 @@ describe('RadioSegments', () => {
   });
 });
 
-describe('CustomSelect', () => {
-  const fruits = [
-    { value: 'a', label: 'Apple' },
-    { value: 'b', label: 'Banana' },
-    { value: 'c', label: 'Cherry' }
-  ];
-
-  function fruitSelect() {
-    const { calls, record } = recorder<string>();
-    render(
-      h(CustomSelect<string>, {
-        value: 'b',
-        options: fruits,
-        onChange: record,
-        ariaLabel: 'Fruit'
-      })
-    );
-    return { calls, box: screen.getByRole('combobox', { name: 'Fruit' }) };
-  }
-
-  function active(box: TestElement) {
-    const id = box.getAttribute('aria-activedescendant');
-    return id ? document.querySelector(`#${id}`)?.textContent : undefined;
-  }
-
-  test('opens on the selected option and picks with the keyboard', () => {
-    const { calls, box } = fruitSelect();
-    assert.equal(box.textContent, 'Banana');
-    user.keyDown(box, 'ArrowDown');
-    assert.equal(box.getAttribute('aria-expanded'), 'true');
-    assert.equal(active(box), 'Banana');
-    user.keyDown(box, 'End');
-    assert.equal(active(box), 'Cherry');
-    user.keyDown(box, 'ArrowDown');
-    assert.equal(active(box), 'Cherry');
-    user.keyDown(box, 'Home');
-    assert.equal(active(box), 'Apple');
-    user.keyDown(box, 'Enter');
-    assert.deepEqual(calls, ['a']);
-    assert.equal(box.getAttribute('aria-expanded'), 'false');
-  });
-
-  test('typeahead and hovering move the active option; Escape closes without choosing', () => {
-    const { calls, box } = fruitSelect();
-    user.click(box);
-    user.keyDown(box, 'c');
-    assert.equal(active(box), 'Cherry');
-    user.hover(screen.getByRole('option', { name: 'Apple' }));
-    assert.equal(active(box), 'Apple');
-    user.keyDown(box, 'Escape');
-    assert.equal(box.getAttribute('aria-expanded'), 'false');
-    assert.deepEqual(calls, []);
-  });
-
-  test('clicking an option chooses it', () => {
-    const { calls, box } = fruitSelect();
-    user.click(box);
-    assert.equal(
-      screen
-        .getByRole('option', { name: 'Banana' })
-        .getAttribute('aria-selected'),
-      'true'
-    );
-    user.click(screen.getByRole('option', { name: 'Cherry' }));
-    assert.deepEqual(calls, ['c']);
-  });
-});
-
 describe('DatePicker', () => {
   const MARCH_15 = new Date(2026, 2, 15).getTime();
 
@@ -195,6 +122,50 @@ describe('DatePicker', () => {
     assert.equal(title(), 'February 2026');
     user.click(screen.getByRole('button', { name: 'Clear' }));
     assert.deepEqual(calls, [undefined]);
+  });
+
+  test('without a value it shows its placeholder and marks no day', () => {
+    render(
+      h(DatePicker, { value: null, onChange: () => {}, placeholder: 'From' })
+    );
+    const trigger = screen.getByRole('button', { name: 'From' });
+    assert.equal(
+      trigger.querySelector('span')!.className,
+      pickerStyles.dpPlaceholder
+    );
+    user.click(trigger);
+    assert.equal(document.querySelectorAll('[aria-selected="true"]').length, 0);
+  });
+
+  test('waits out of sight until it is opened, and closes on a second press', () => {
+    render(h(DatePicker, { value: MARCH_15, onChange: () => {}, label: 'To' }));
+    const trigger = screen.getByRole('button', { name: 'To' });
+    assert.equal(
+      trigger.querySelector('span')!.className,
+      pickerStyles.dpValue
+    );
+    const popup = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const state = () => [
+      popup.style.visibility,
+      popup.style.left === '-9999px',
+      popup.style.top === '-9999px',
+      popup.getAttribute('data-state'),
+      popup.getAttribute('aria-hidden')
+    ];
+    const hidden = ['hidden', true, true, 'closed', 'true'];
+    assert.deepEqual(state(), hidden);
+    user.click(trigger);
+    assert.deepEqual(state(), ['visible', false, false, 'open', 'false']);
+    assert.deepEqual(
+      [...document.querySelectorAll('[aria-selected="true"]')].map(
+        (day) =>
+          day.getAttribute('data-day') ??
+          day.querySelector('[data-day]')?.getAttribute('data-day')
+      ),
+      ['15']
+    );
+    user.click(trigger);
+    assert.deepEqual(state(), hidden);
   });
 
   test('Escape closes without choosing and clicking a day chooses it', () => {

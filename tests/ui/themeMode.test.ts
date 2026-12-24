@@ -24,7 +24,12 @@ import {
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';
-import { deferred, nextTask, stubProperty } from '@tests/support/globals';
+import {
+  captureConsole,
+  deferred,
+  nextTask,
+  stubProperty
+} from '@tests/support/globals';
 import {
   fakeDocument,
   fakeWindow,
@@ -111,6 +116,19 @@ describe('useThemeMode', () => {
       [[THEME_MODE_STORAGE_KEY, '"light"']]
     );
     assert.deepStrictEqual(events, ['changed']);
+  });
+
+  test('a choice that cannot be saved still counts for this visit', (t) => {
+    const errors = captureConsole(t, 'error');
+    const h = renderHook(() => useThemeMode());
+    const before = h.current[0];
+    const next = before === 'light' ? 'dark' : 'light';
+    t.mock.method(storage, 'setItem', () => {
+      throw new Error('full');
+    });
+    actSync(() => h.current[1](next));
+    assert.equal(h.current[0], next);
+    assert.equal(errors().length, 1);
   });
 
   test('follows another tab through storage events', () => {

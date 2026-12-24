@@ -47,7 +47,7 @@ describe('useDropdownPlacement', () => {
       maxWidth: Reflect.get(menu.style, 'maxWidth') as string,
       maxHeight: Reflect.get(menu.style, 'maxHeight') as string
     });
-    return { h, menu, anchor, placed };
+    return { h, menu, anchor, boundary, placed };
   }
 
   test('a menu without room opens above and aligns to the end', () => {
@@ -83,6 +83,48 @@ describe('useDropdownPlacement', () => {
     h.unmount();
   });
 
+  test('without room on either side it takes the wider one', () => {
+    const align = (direction: string, left: number, right: number) => {
+      const { h, anchor, placed } = mountDropdown(2000, 100, direction);
+      anchor.rect = { ...anchor.rect, left, right };
+      fakeWindow.dispatchEvent(new Event('resize'));
+      const { align: side, maxWidth } = placed() as Record<string, string>;
+      h.unmount();
+      return [side, maxWidth];
+    };
+    assert.deepStrictEqual(align('ltr', 700, 780), ['end', '772px']);
+    assert.deepStrictEqual(align('rtl', 700, 780), ['start', '772px']);
+    assert.deepStrictEqual(align('rtl', 200, 280), ['end', '792px']);
+    assert.deepStrictEqual(align('ltr', 460, 540), ['start', '532px']);
+  });
+
+  test('a menu outside its boundary gets no width', () => {
+    const { h, boundary, placed } = mountDropdown(10, 100);
+    boundary.rect = { ...boundary.rect, left: 800, right: 600 };
+    fakeWindow.dispatchEvent(new Event('resize'));
+    assert.equal(placed().maxWidth, '0px');
+    h.unmount();
+  });
+
+  test('nothing is placed while closed or not rendered', () => {
+    const { h, menu } = mountDropdown(300, 300);
+    h.rerender(false);
+    menu.dataset['side'] = 'kept';
+    fakeWindow.dispatchEvent(new Event('resize'));
+    assert.equal(menu.dataset['side'], 'kept');
+    h.unmount();
+    const empty = renderHook(() =>
+      useDropdownPlacement({ current: null }, true, null)
+    );
+    assert.deepStrictEqual(fakeWindow.activeListeners(), []);
+    empty.unmount();
+    const closed = renderHook(() =>
+      useDropdownPlacement(refTo(menu), false, null)
+    );
+    assert.equal(menu.dataset['side'], 'kept');
+    closed.unmount();
+  });
+
   test('it follows page scrolling, not its own, until it closes', () => {
     const { h, menu, anchor, placed } = mountDropdown(300, 300);
     assert.equal(placed().maxHeight, '300px');
@@ -92,8 +134,13 @@ describe('useDropdownPlacement', () => {
     Object.defineProperty(ownScroll, 'target', { value: menu });
     fakeWindow.dispatchEvent(ownScroll);
     assert.equal(menu.dataset['side'], 'above');
-    fakeWindow.dispatchEvent(new Event('scroll'));
+    const pageScroll = new Event('scroll');
+    Object.defineProperty(pageScroll, 'target', { value: anchor });
+    fakeWindow.dispatchEvent(pageScroll);
     assert.equal(menu.dataset['side'], 'below');
+    anchor.rect = { ...anchor.rect, top: 500, bottom: 540 };
+    fakeWindow.dispatchEvent(new Event('resize'));
+    assert.equal(menu.dataset['side'], 'above');
     h.rerender(false);
     assert.deepStrictEqual(fakeWindow.activeListeners(), []);
     h.unmount();
