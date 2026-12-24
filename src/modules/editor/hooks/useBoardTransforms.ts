@@ -18,8 +18,8 @@ import {
 } from 'problemist/fairy';
 import { useCallback } from 'react';
 
+import { boardsEqual } from '@/lib/chess/boardUpdates';
 import type { ChessBoard } from '@/lib/types';
-import { boardsEqual } from '@/modules/board/boardUpdates';
 import type { useEditorBoard } from '@/modules/editor/hooks/useEditorBoard';
 
 interface Params {

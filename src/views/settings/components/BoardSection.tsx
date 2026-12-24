@@ -3,11 +3,11 @@ import { memo } from 'react';
 
 import { LayoutGrid } from '@/assets/icons';
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
-import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
 import {
   BoardThemePicker,
   PieceGridShared as PieceGrid
 } from '@/modules/appearance/ColorPicker';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceSort } from '@/modules/appearance/hooks/usePiece';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { MiniPreview } from '@/modules/board/MiniPreview';
@@ -23,7 +23,7 @@ export const BoardSection = memo(function BoardSection() {
   const { pieceSort, setPieceSort, sortedPieceSets } = usePieceSort();
 
   return (
-    <div className={styles['section']}>
+    <div className={styles.section}>
       <SettingsHeading
         icon={LayoutGrid}
         title="Board Style"
@@ -31,8 +31,8 @@ export const BoardSection = memo(function BoardSection() {
       />
 
       <SettingsBlock title="Square colours">
-        <div className={styles['colours']}>
-          <div className={styles['preview']}>
+        <div className={styles.colours}>
+          <div className={styles.preview}>
             <MiniPreview
               fen={STARTING_FEN}
               lightSquare={lightSquare}
@@ -42,7 +42,7 @@ export const BoardSection = memo(function BoardSection() {
             />
           </div>
 
-          <div className={styles['picker']}>
+          <div className={styles.picker}>
             <BoardThemePicker
               lightSquare={lightSquare}
               darkSquare={darkSquare}
@@ -55,7 +55,7 @@ export const BoardSection = memo(function BoardSection() {
       <SettingsBlock
         title="Piece set"
         action={
-          <div className={styles['sort']}>
+          <div className={styles.sort}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}

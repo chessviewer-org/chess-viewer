@@ -9,10 +9,10 @@ import {
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import type { BoardCell } from '@/lib/types';
 import { PiecePalette } from '@/modules/board/PiecePalette';
-import type { FairySymbolPaletteProps } from '@/modules/board/PiecePalette/FairySymbolPalette';
 import { usePanelCloseMotion } from '@/modules/editor/hooks/usePanelCloseMotion';
 import { usePanelFit } from '@/modules/editor/hooks/usePanelFit';
 import styles from '@/modules/editor/styles/chess-editor.module.scss';
+import type { FairySymbolPaletteProps } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 import { Checkbox } from '@/ui/Checkbox';
 
 const PopeyeAnalysisPanel = lazy(() =>

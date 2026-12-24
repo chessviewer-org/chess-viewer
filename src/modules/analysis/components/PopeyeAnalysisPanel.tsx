@@ -1,5 +1,4 @@
 import { compositionStipulation } from 'problemist/popeye';
-import { solutionLines } from 'problemist/popeye';
 import { DEFAULT_ANALYSIS_SETTINGS, POPEYE_VERSION } from 'problemist/popeye';
 import { memo, useMemo } from 'react';
 
@@ -17,6 +16,12 @@ import {
   popeyeReport,
   retainPopeye
 } from '@/modules/analysis/session/popeye';
+import {
+  popeyeLines,
+  searchLimit,
+  SHOWN_TRIES,
+  sortPopeyeLines
+} from '@/modules/analysis/session/popeyeLines';
 import { safeLineArrows } from '@/modules/analysis/session/safeArrows';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
@@ -27,6 +32,8 @@ import type { BaseAnalysisProps } from './panelProps';
 import { PopeyeSettingsForm } from './PopeyeSettingsForm';
 import { SendToLatexButton } from './SendToLatexButton';
 import { ThreatButton } from './ThreatButton';
+
+const PADDED_ROWS = 10;
 
 interface Props extends BaseAnalysisProps {
   previousMove?: PreviousMove | undefined;
@@ -81,11 +88,11 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
     () => ({
       seconds,
       memoryMb,
-      solutions: solutionLimit,
+      solutions: searchLimit(fen, solutionLimit),
       variations,
       threats
     }),
-    [seconds, memoryMb, solutionLimit, variations, threats]
+    [fen, seconds, memoryMb, solutionLimit, variations, threats]
   );
   const request = useMemo(
     () => ({ fen, stipulation, settings: searchSettings, previousMove }),
@@ -105,22 +112,25 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
 
   const elapsed = useElapsedTime(state.status === 'running', state.elapsedMs);
 
-  const solutions = useMemo(
-    () => solutionLines(state.output, state.moves),
-    [state.output, state.moves]
+  const solvedOutput = state.status === 'error' ? '' : state.output;
+  const { shown: solutions, counts } = useMemo(
+    () =>
+      sortPopeyeLines(popeyeLines(solvedOutput, state.moves), fen, stipulation),
+    [solvedOutput, state.moves, fen, stipulation]
   );
+  const rows = Math.min(settings.solutions, PADDED_ROWS);
   const arrows = useMemo(
     () =>
       safeLineArrows(
         fen,
         solutions
           .slice(0, settings.solutions)
-          .map((solution) => solution.moves[0]?.board)
+          .map((solution) => solution.moves[0])
       ),
     [fen, solutions, settings.solutions]
   );
   const busy = state.status === 'loading' || state.status === 'running';
-  const status = popeyeStatus(state, solutions.length, elapsed, enabled);
+  const status = popeyeStatus(state, counts, elapsed, enabled);
   const timeUsed = Math.min(100, elapsed / (settings.seconds * 10));
 
   return (
@@ -129,7 +139,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       rulesEnabled={rulesEnabled}
       onRulesChange={onRulesChange}
       busy={busy}
-      lineCount={settings.solutions}
+      lineCount={rows}
       history={history}
       id={id}
       onClose={onClose}
@@ -168,9 +178,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
             flipped={flipped}
             caption={'Popeye ' + POPEYE_VERSION}
             solution={state.output.trim()}
-            disabled={
-              busy || state.status === 'error' || solutions.length === 0
-            }
+            disabled={busy || solutions.length === 0}
             onNotify={onNotify}
           />
           <ThreatButton
@@ -192,7 +200,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
           onPlay={onPlay}
           label="Popeye solutions"
           solutions={solutions}
-          limit={settings.solutions}
+          limit={rows}
           emptyText={
             busy
               ? 'Searching…'
@@ -216,6 +224,11 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
             Search limited. More solutions may exist.
           </p>
         )}
+      {counts.tries > SHOWN_TRIES && (
+        <p className={styles.notice}>
+          Showing the first {SHOWN_TRIES} tries. The download has all of them.
+        </p>
+      )}
       {state.status === 'error' && <RetryButton onRetry={retry} />}
     </EnginePanel>
   );

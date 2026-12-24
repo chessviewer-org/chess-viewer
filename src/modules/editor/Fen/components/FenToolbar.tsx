@@ -4,11 +4,12 @@ import { memo, useCallback } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { History, ListPlus } from '@/assets/icons';
+import type { FavoriteStore } from '@/modules/editor/Fen/hooks/useFavoriteFen';
 import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
 
 import { FENInputField, type NotificationType } from './FENInputField';
 
-interface FenToolbarProps {
+interface FenToolbarProps extends FavoriteStore {
   fen: string;
   setFen: (fen: string) => void;
   onNotification?: (message: string, type: NotificationType) => void;
@@ -18,6 +19,8 @@ interface FenToolbarProps {
 export const FenToolbar = memo(function FenToolbar({
   fen,
   setFen,
+  cards,
+  setCards,
   onNotification,
   saveManualFen
 }: FenToolbarProps) {
@@ -25,11 +28,7 @@ export const FenToolbar = memo(function FenToolbar({
 
   const handleFenChange = useCallback(
     (nextValue: string) => {
-      setFen(
-        nextValue.length > MAX_POSITION_LENGTH
-          ? nextValue.slice(0, MAX_POSITION_LENGTH)
-          : nextValue
-      );
+      setFen(nextValue.slice(0, MAX_POSITION_LENGTH));
     },
     [setFen]
   );
@@ -43,10 +42,7 @@ export const FenToolbar = memo(function FenToolbar({
       const text = await navigator.clipboard.readText();
       if (text?.trim()) {
         const rawFen = text.trim();
-        const pastedFen =
-          rawFen.length > MAX_POSITION_LENGTH
-            ? rawFen.slice(0, MAX_POSITION_LENGTH)
-            : rawFen;
+        const pastedFen = rawFen.slice(0, MAX_POSITION_LENGTH);
 
         setFen(pastedFen);
         saveManualFen(pastedFen);
@@ -64,41 +60,43 @@ export const FenToolbar = memo(function FenToolbar({
   }, [setFen, saveManualFen, onNotification]);
 
   return (
-    <div className={styles['toolbarContainer']}>
-      <div className={styles['toolbarInner']}>
-        <div className={styles['toolbarHeader']}>
-          <label className={styles['toolbarLabel']}>
+    <div className={styles.toolbarContainer}>
+      <div className={styles.toolbarInner}>
+        <div className={styles.toolbarHeader}>
+          <label className={styles.toolbarLabel}>
             {isPopeye(fen) ? 'Fairy position · Popeye' : 'FEN Notation'}
           </label>
-          <div className={styles['toolbarActions']}>
+          <div className={styles.toolbarActions}>
             <Link
               href="/advanced-fen"
-              className={styles['actionBtn']}
+              className={styles.actionBtn}
               aria-label="Advanced FEN Input"
               title="Advanced FEN Input"
             >
-              <ListPlus className={styles['actionIcon']} aria-hidden="true" />
-              <span className={styles['actionLabel']}>Advanced</span>
+              <ListPlus className={styles.actionIcon} aria-hidden="true" />
+              <span className={styles.actionLabel}>Advanced</span>
             </Link>
             <button
               type="button"
               onClick={() => navigate('/fen-history')}
-              className={styles['actionBtn']}
+              className={styles.actionBtn}
               aria-label="FEN History"
               title="FEN History"
             >
-              <History className={styles['actionIcon']} aria-hidden="true" />
-              <span className={styles['actionLabel']}>History</span>
+              <History className={styles.actionIcon} aria-hidden="true" />
+              <span className={styles.actionLabel}>History</span>
             </button>
           </div>
         </div>
 
         <FENInputField
           fen={fen}
+          cards={cards}
+          setCards={setCards}
           onChange={handleFenChange}
           onBlur={handleFenBlur}
           onPaste={handlePasteFEN}
-          {...(onNotification && { onNotification })}
+          onNotification={onNotification}
         />
       </div>
     </div>

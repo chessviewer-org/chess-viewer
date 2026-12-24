@@ -11,39 +11,25 @@ export interface ExportPageConfig {
   fen: string;
   pieceStyle: string;
   showCoords: boolean;
-  showCoordinateBorder: boolean;
   showThinFrame: boolean;
   lightSquare: string;
   darkSquare: string;
-  exportQuality: number;
-  boardSize: number;
   flipped: boolean;
-  fileName: string;
 }
 
 const STRING_FIELDS = [
   'fen',
   'pieceStyle',
   'lightSquare',
-  'darkSquare',
-  'fileName'
+  'darkSquare'
 ] as const;
-const BOOLEAN_FIELDS = [
-  'showCoords',
-  'showCoordinateBorder',
-  'showThinFrame',
-  'flipped'
-] as const;
-const NUMBER_FIELDS = ['exportQuality', 'boardSize'] as const;
+const BOOLEAN_FIELDS = ['showCoords', 'showThinFrame', 'flipped'] as const;
 
-export function isExportPageConfig(value: unknown): value is ExportPageConfig {
+function isExportPageConfig(value: unknown): value is ExportPageConfig {
   if (!isRecord(value)) return false;
   return (
     STRING_FIELDS.every((key) => typeof value[key] === 'string') &&
-    BOOLEAN_FIELDS.every((key) => typeof value[key] === 'boolean') &&
-    NUMBER_FIELDS.every(
-      (key) => typeof value[key] === 'number' && Number.isFinite(value[key])
-    )
+    BOOLEAN_FIELDS.every((key) => typeof value[key] === 'boolean')
   );
 }
 

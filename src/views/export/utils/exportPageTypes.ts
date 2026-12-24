@@ -1,6 +1,6 @@
-export interface BatchExportOverrides {
-  boardSize?: number;
-  exportQuality?: number;
+export interface ExportSize {
+  boardSize: number;
+  exportQuality: number;
 }
 
 export interface HomeStateForExport {
@@ -9,17 +9,11 @@ export interface HomeStateForExport {
   setPieceStyle: (style: string) => void;
   showCoords: boolean;
   setShowCoords: (show: boolean) => void;
-  showCoordinateBorder: boolean;
-  setShowCoordinateBorder: (show: boolean) => void;
   showThinFrame: boolean;
   setShowThinFrame: (show: boolean) => void;
   lightSquare: string;
   setLightSquare: (color: string) => void;
   darkSquare: string;
   setDarkSquare: (color: string) => void;
-  exportQuality: number;
-  setExportQuality: (quality: number) => void;
-  boardSize: number;
-  setBoardSize: (size: number) => void;
   flipped: boolean;
 }

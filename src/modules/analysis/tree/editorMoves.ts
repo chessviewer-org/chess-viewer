@@ -2,8 +2,8 @@ import { serializePosition } from 'problemist/fairy';
 import { boardMove, isOrthodoxBoard } from 'problemist/rules';
 import { directMoveAnimation } from 'problemist/rules';
 
+import { moveBoardCell } from '@/lib/chess/boardUpdates';
 import type { PreviewMove } from '@/lib/engines/core/types';
-import { moveBoardCell } from '@/modules/board/boardUpdates';
 
 import type { BoardSnapshot, MoveNote } from './model';
 import { describePieceMove } from './notes';
@@ -15,8 +15,7 @@ export function analysisBoardMove(
   to: [number, number]
 ): { position: BoardSnapshot; note: MoveNote; preview: PreviewMove } | null {
   const { board, metadata } = position;
-  if (!board[from[0]]?.[from[1]] || (from[0] === to[0] && from[1] === to[1]))
-    return null;
+  if (!board[from[0]]?.[from[1]]) return null;
   const fen = serializePosition(board, metadata);
   const legal = isOrthodoxBoard(board) ? boardMove(fen, board, from, to) : null;
   if (legal && legal !== 'free') {

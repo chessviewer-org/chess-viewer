@@ -2,6 +2,7 @@ import type React from 'react';
 import { memo, useMemo, useRef, useState } from 'react';
 
 import { Trash2, Upload } from '@/assets/icons';
+import { getPositionKey } from '@/modules/history/store/historySnapshot';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';
 import { positionRowSpans } from '@/views/advancedFen/utils/positionModel';
@@ -12,7 +13,7 @@ interface PositionsTabProps {
   fens: string[];
   fenErrors: Record<number, string>;
   duplicateWarning: number | null;
-  favorites: Record<string, boolean>;
+  favorites: ReadonlySet<string>;
   pastedIndex: number | null;
   onUpdateFen: (index: number, value: string) => void;
   onRemoveFen: (index: number) => void;
@@ -43,7 +44,7 @@ export const PositionsTab = memo(function PositionsTab({
       fen,
       index,
       id: `fen-slot-${index}`,
-      wide: spans[index] ?? true
+      wide: spans[index] === true
     }));
   }, [fens]);
   const filled = fens.filter((fen) => fen.trim()).length;
@@ -102,9 +103,9 @@ export const PositionsTab = memo(function PositionsTab({
             wide={wide}
             error={fenErrors[index]}
             duplicate={duplicateWarning === index}
-            favorite={!!favorites[fen]}
+            favorite={favorites.has(getPositionKey(fen))}
             pasted={pastedIndex === index}
-            removable={fen.trim().length > 0}
+            removable={fen.trim() !== ''}
             onUpdateFen={onUpdateFen}
             onRemoveFen={onRemoveFen}
             onToggleFavorite={onToggleFavorite}

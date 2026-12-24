@@ -32,9 +32,22 @@ export function engineStatus(
   }
 }
 
+export interface SolutionCounts {
+  solutions: number;
+  tries: number;
+  setPlay: number;
+}
+
+function countLabel({ solutions, tries, setPlay }: SolutionCounts): string {
+  const parts = [`${solutions} solution${solutions === 1 ? '' : 's'}`];
+  if (tries > 0) parts.push(`${tries} ${tries === 1 ? 'try' : 'tries'}`);
+  if (setPlay > 0) parts.push(`${setPlay} set play`);
+  return parts.join(' · ');
+}
+
 export function popeyeStatus(
   state: { status: string; elapsedMs: number },
-  solutionCount: number,
+  counts: SolutionCounts,
   elapsedMs: number,
   enabled: boolean
 ): string {
@@ -44,7 +57,7 @@ export function popeyeStatus(
     case 'running':
       return `Searching · ${seconds(elapsedMs)}`;
     case 'complete':
-      return `${solutionCount} solution${solutionCount === 1 ? '' : 's'} · ${seconds(state.elapsedMs)}`;
+      return `${countLabel(counts)} · ${seconds(state.elapsedMs)}`;
     case 'error':
       return 'Check problem';
     case 'timeout':

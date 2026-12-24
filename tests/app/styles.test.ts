@@ -57,7 +57,7 @@ describe('CSS module type declarations', () => {
 describe('fairy palette tab labels', () => {
   const file = path.join(
     SRC,
-    'modules/board/PiecePalette/styles/fairy-palette.module.scss'
+    'modules/fairy/SymbolPalette/styles/fairy-palette.module.scss'
   );
   const { css } = compile(file, { importers: [aliasImporter] });
   const root = postcss.parse(css);

@@ -6,6 +6,7 @@ import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { createGhost } from '@/modules/board/drag/dragGhost';
 import { useDraggable, useDroppable } from '@/modules/board/hooks/useDragDrop';
 
+import { renderHook } from '@tests/support/dom';
 import { actSync } from '@tests/support/dom';
 import { FakeElement, fire, renderUnder } from '@tests/support/editorEnv';
 
@@ -35,7 +36,6 @@ describe('createGhost', () => {
 describe('useDraggable and useDroppable', () => {
   const DATA: ChessDragData = {
     piece: 'K',
-    pieceKey: null,
     fromRow: 7,
     fromCol: 0,
     isFromPalette: false
@@ -128,9 +128,8 @@ describe('useDraggable and useDroppable', () => {
     }
   });
 
-  test('guards reject disabled, imageless, secondary and busy drags', () => {
+  test('guards reject imageless, secondary and busy drags', () => {
     const cases: [Parameters<typeof mount>[0], Record<string, unknown>][] = [
-      [{ disabled: true }, {}],
       [{ imageSrc: null }, {}],
       [{}, { isPrimary: false }],
       [{}, { button: 2 }]
@@ -254,6 +253,20 @@ describe('useDraggable and useDroppable', () => {
     assert.equal(fire(second, 'touchmove').defaultPrevented, true);
     handle.current.touchRef(null);
     assert.equal(fire(second, 'touchmove').defaultPrevented, false);
+  });
+
+  test('a piece outside a board that can be edited never blocks scrolling', () => {
+    const handle = renderHook(() =>
+      useDraggable({
+        data: { piece: 'K', fromRow: 0, fromCol: 0, isFromPalette: false },
+        imageSrc: '/wK.svg'
+      })
+    );
+    const element = new FakeElement();
+    handle.current.touchRef(element as unknown as HTMLElement);
+    assert.equal(fire(element, 'touchmove').defaultPrevented, false);
+    assert.equal(handle.current.isDragging, false);
+    handle.unmount();
   });
 
   const mountDroppable = (id: string, data: Record<string, unknown>) => {

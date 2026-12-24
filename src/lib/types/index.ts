@@ -7,10 +7,8 @@ import type {
 } from '@/lib/history/entries';
 
 export type {
-  ArchivedHistoryEntry,
   ArchiveSource,
   BaseHistoryEntry,
-  FreshnessStatus,
   HistorySource
 } from '@/lib/history/entries';
 export * from 'problemist';
@@ -79,17 +77,12 @@ interface AdvancedFenIntervalOption {
 
 export interface AdvancedFenConfig {
   MAX_FENS: number;
-  DEFAULT_FENS: string[];
   DEFAULT_INTERVAL: number;
   INTERVAL_OPTIONS: AdvancedFenIntervalOption[];
   TABS: {
     POSITIONS: string;
     PREVIEW: string;
     EXPORT: string;
-  };
-  STORAGE_KEYS: {
-    HISTORY: string;
-    FAVORITES: string;
   };
 }
 

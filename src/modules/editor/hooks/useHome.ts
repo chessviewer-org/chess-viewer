@@ -8,10 +8,9 @@ import { useCopyBoardImage } from './useCopyBoardImage';
 import { useHomeBoardState } from './useHomeBoardState';
 
 export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
-  // State
   const board = useHomeBoardState(variant);
 
-  const { cardsRef, hydratedRef, setCards, save } = useHistoryStore();
+  const { cards, cardsRef, hydratedRef, setCards, save } = useHistoryStore();
   const { saveManualFen, notifyDragAction } = useDraftAutosave({
     fen: board.fen,
     cardsRef,
@@ -25,7 +24,6 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
 
   const handleCopyImage = useCopyBoardImage(board, error);
 
-  // Handlers
   const { setFlipped, setFen } = board;
   const handleFlip = useCallback(() => {
     setFlipped((prev) => !prev);
@@ -54,6 +52,8 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
     removeNotification,
 
     saveManualFen,
+    cards,
+    setCards,
 
     handleFlip,
     handleEditorFenChange,

@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 
 import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { useDraggable, useDroppable } from '@/modules/board/hooks/useDragDrop';
-import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
 import { useDisplayedDrop } from '@/modules/editor/hooks/useDisplayedDrop';
 import { useDragState } from '@/modules/editor/hooks/useDragState';
+import { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 import { actSync, type HookHandle, renderHookInside } from '@tests/support/dom';
 import {
@@ -24,14 +24,12 @@ const POINTER = 7;
 
 const PALETTE_QUEEN: ChessDragData = {
   piece: 'Q',
-  pieceKey: 'wQ',
   fromRow: undefined,
   fromCol: undefined,
   isFromPalette: true
 };
 const BOARD_PAWN: ChessDragData = {
   piece: 'P',
-  pieceKey: 'wP',
   fromRow: 6,
   fromCol: 0,
   isFromPalette: false

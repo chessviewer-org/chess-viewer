@@ -4,16 +4,11 @@ import { useCallback, useState } from 'react';
 
 import { Download, LayoutGrid } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
-import {
-  EXPORT_BREADCRUMB_SCHEMA,
-  EXPORT_HOWTO_SCHEMA
-} from '@/config/seo/seoSchemas';
+import { EXPORT_BREADCRUMB_SCHEMA } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
-import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
-import { DEFAULT_EXPORT_FILE_NAME } from '@/modules/export/delivery/exportJobs';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import {
   editorExportFen,
-  EXPORT_BOARD_SIZE_MAX_CM,
   EXPORT_CONFIG_KEY,
   type ExportPageConfig,
   parseExportPageConfig
@@ -31,10 +26,7 @@ import { useBatchExport } from './hooks/useBatchExport';
 import { type ExportTab, useExportTab } from './hooks/useExportTab';
 import { useExportWizard } from './hooks/useExportWizard';
 import styles from './styles/export-page.module.scss';
-import {
-  type BatchExportOverrides,
-  type HomeStateForExport
-} from './utils/exportPageTypes';
+import type { HomeStateForExport } from './utils/exportPageTypes';
 
 const TABS: PageTabGroup[] = [
   {
@@ -55,22 +47,15 @@ const ExportPage = () => {
     fen: editorExportFen(editorFen),
     pieceStyle,
     showCoords: true,
-    showCoordinateBorder: true,
     showThinFrame: true,
     lightSquare,
     darkSquare,
-    exportQuality: 2,
-    boardSize: EXPORT_BOARD_SIZE_MAX_CM,
-    flipped: false,
-    fileName: DEFAULT_EXPORT_FILE_NAME
+    flipped: false
   };
 
   return (
     <>
-      <Seo
-        {...getRouteSeo('/export')}
-        schema={[EXPORT_HOWTO_SCHEMA, EXPORT_BREADCRUMB_SCHEMA]}
-      />
+      <Seo {...getRouteSeo('/export')} schema={EXPORT_BREADCRUMB_SCHEMA} />
       <ExportPageInner
         key={savedState ? EXPORT_CONFIG_KEY : initialState.fen}
         config={initialState}
@@ -102,12 +87,9 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
     ...boardConfig,
     setPieceStyle: (v) => updateConfig('pieceStyle', v),
     setShowCoords: (v) => updateConfig('showCoords', v),
-    setShowCoordinateBorder: (v) => updateConfig('showCoordinateBorder', v),
     setShowThinFrame: (v) => updateConfig('showThinFrame', v),
     setLightSquare: (v) => updateConfig('lightSquare', v),
-    setDarkSquare: (v) => updateConfig('darkSquare', v),
-    setExportQuality: (v) => updateConfig('exportQuality', v),
-    setBoardSize: (v) => updateConfig('boardSize', v)
+    setDarkSquare: (v) => updateConfig('darkSquare', v)
   };
 
   const handleFinish = useCallback(
@@ -116,20 +98,17 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
       const names = selectedFormats.map(
         (format) => wizard.resolvedFileNames[format]
       );
-      const overrides: BatchExportOverrides = {
+      const size = {
         boardSize: wizard.activeBoardSize,
         exportQuality: wizard.resolution
       };
-      updateConfig('boardSize', wizard.activeBoardSize);
-      updateConfig('exportQuality', wizard.resolution);
-      void exportBatch(selectedFormats, names, overrides, {
+      void exportBatch(selectedFormats, names, size, {
         zip: asZip,
         ...(wizard.folderEnabled && { folder: wizard.resolvedFolderName })
       });
     },
     [
       exportBatch,
-      updateConfig,
       wizard.selectedFormats,
       wizard.resolvedFileNames,
       wizard.activeBoardSize,
@@ -140,7 +119,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
   );
 
   return (
-    <div className={styles['page']}>
+    <div className={styles.page}>
       <PageSidebarLayout
         contentLabel="Export Studio"
         sidebar={

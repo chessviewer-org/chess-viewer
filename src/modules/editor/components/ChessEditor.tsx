@@ -5,7 +5,6 @@ import { SlidersHorizontal } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { Notify } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
-import type { FairySymbolPaletteProps } from '@/modules/board/PiecePalette/FairySymbolPalette';
 import { BoardTools } from '@/modules/editor/components/BoardTools';
 import { useDatabasePanel } from '@/modules/editor/database/hooks/useDatabasePanel';
 import { buildAnalysisProps } from '@/modules/editor/hooks/analysisProps';
@@ -20,6 +19,7 @@ import { useMoveAnimation } from '@/modules/editor/hooks/useMoveAnimation';
 import { useShareDialog } from '@/modules/editor/hooks/useShareDialog';
 import styles from '@/modules/editor/styles/chess-editor.module.scss';
 import { CompositionLegend } from '@/modules/fairy/CompositionLegend';
+import type { FairySymbolPaletteProps } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 
 import { CommandBar } from './CommandBar';
 import { EditorBoardStage } from './EditorBoardStage';

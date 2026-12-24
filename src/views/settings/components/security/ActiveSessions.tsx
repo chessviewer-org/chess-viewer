@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { LogOut } from '@/assets/icons';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
-import { useModal } from '@/ui/Modal/ModalContext';
+import { useModal } from '@/ui/Modal/hooks/useModal';
 import { SettingsCard } from '@/views/settings/components/SettingsParts';
 import styles from '@/views/settings/styles/active-sessions.module.scss';
 
@@ -12,7 +12,6 @@ export function ActiveSessions() {
   const [signingOutAll, setSigningOutAll] = useState(false);
 
   const handleSignOutAll = async () => {
-    if (signingOutAll) return;
     const confirmed = await showConfirm(
       'Sign out everywhere',
       'This signs you out on every device and browser where you are logged in. You will need to sign in again. Continue?',

@@ -9,10 +9,7 @@ import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { DragProvider } from '@/modules/editor/components/DragProvider';
 import { useDragState } from '@/modules/editor/hooks/useDragState';
 import { useMoveAnimation } from '@/modules/editor/hooks/useMoveAnimation';
-import {
-  COPIED_FEEDBACK_MS,
-  useShareBoard
-} from '@/modules/editor/hooks/useShareBoard';
+import { useShareBoard } from '@/modules/editor/hooks/useShareBoard';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';
 import { stubProperty } from '@tests/support/globals';
@@ -35,14 +32,12 @@ describe('useDragState', () => {
   };
   const board: ChessDragData = {
     piece: 'K',
-    pieceKey: null,
     fromRow: 7,
     fromCol: 0,
     isFromPalette: false
   };
   const palette: ChessDragData = {
     piece: 'Q',
-    pieceKey: null,
     fromRow: undefined,
     fromCol: undefined,
     isFromPalette: true
@@ -227,7 +222,7 @@ describe('useShareBoard', () => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const h = track(renderHook(() => useShareBoard({ fen: KINGS })));
     await actAsync(() => h.current.copyLink());
-    actSync(() => t.mock.timers.tick(COPIED_FEEDBACK_MS - 1));
+    actSync(() => t.mock.timers.tick(2000 - 1));
     assert.equal(h.current.copied, true);
     actSync(() => t.mock.timers.tick(1));
     assert.equal(h.current.copied, false);

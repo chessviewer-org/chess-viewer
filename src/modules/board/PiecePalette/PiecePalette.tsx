@@ -8,7 +8,6 @@ import { PALETTE_PIECES } from '@/modules/board/drag/dragDropConstants';
 import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';
 import styles from './styles/piece-palette.module.scss';
 
-// Types
 interface PaletteEntry {
   piece: BoardCell;
   name: string;
@@ -29,7 +28,6 @@ interface PiecePaletteProps {
   onSelect?: ((piece: BoardCell) => void) | undefined;
 }
 
-// Constants
 const STANDARD_GROUPS: readonly PaletteGroup[] = [
   { label: 'White', color: 'w' },
   { label: 'Black', color: 'b' }
@@ -49,7 +47,7 @@ export const PiecePalette = memo(function PiecePalette({
 }: PiecePaletteProps) {
   const keyboardPick = usePaletteKeyboard({
     selected: selectedPiece,
-    fairy: fairy,
+    fairy,
     enabled: keyboardEnabled,
     onPick: onKeyboardPick
   });
@@ -85,8 +83,6 @@ export const PiecePalette = memo(function PiecePalette({
             piece={p.piece}
             pieceImage={pieceImage}
             isFromPalette
-            size="100%"
-            disabled={disabled}
           />
         </button>
       );

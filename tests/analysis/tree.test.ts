@@ -6,6 +6,7 @@ import { parseFEN, positionContext } from 'problemist/fairy';
 import { type PopeyeMove } from 'problemist/popeye';
 import { positionFromFen } from 'problemist/rules';
 
+import { moveBoardCell, setBoardCell } from '@/lib/chess/boardUpdates';
 import { type PreviewMove, type SolutionLine } from '@/lib/engines/core/types';
 import { searchLine } from '@/lib/engines/stockfish/output';
 import { solutionSequence } from '@/modules/analysis/preview/lines';
@@ -18,12 +19,10 @@ import {
   analysisNodeFen,
   appendAnalysisPosition,
   createAnalysisTree,
-  lastAnalysisNode,
   nextAnalysisNode,
   playAnalysisLine,
   selectAnalysisNode
 } from '@/modules/analysis/tree/operations';
-import { moveBoardCell, setBoardCell } from '@/modules/board/boardUpdates';
 
 import { initial, playEditor, snapshot } from './analysisFixtures';
 
@@ -63,7 +62,7 @@ describe('analysis tree', () => {
     assert.equal(nextAnalysisNode(tree), first);
     tree = selectAnalysisNode(tree, second);
     tree = selectAnalysisNode(tree, 0);
-    assert.equal(lastAnalysisNode(tree), second);
+    assert.equal(nextAnalysisNode(tree), second);
   });
 
   test('identical continuations are reused without erasing alternatives or adding duplicate moves', () => {
@@ -91,7 +90,7 @@ describe('analysis tree', () => {
     const tree = playAnalysisLine(createAnalysisTree(start), line.moves, 0);
     assert.equal(Object.keys(tree.nodes).length, 2);
     assert.equal(tree.nodes[tree.current]!.note.text, 'e4');
-    const end = tree.nodes[lastAnalysisNode(tree)]!;
+    const end = tree.nodes[tree.current]!;
     assert.equal(
       analysisNodeFen(end),
       'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1'

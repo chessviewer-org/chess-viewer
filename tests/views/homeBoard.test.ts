@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
+import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { useHomeBoardState } from '@/modules/editor/hooks/useHomeBoardState';
 
 import { actSync, renderHookWithin } from '@tests/support/dom';
@@ -34,7 +35,6 @@ describe('home board state', () => {
     assert.equal(standard.current.fen, START);
     assert.equal(standard.current.boardSize, 4);
     assert.equal(standard.current.pieceStyle, 'cburnett');
-    assert.equal(standard.current.fileName, 'chess-position');
     assert.equal(standard.current.exportQuality, 2);
     assert.equal(standard.current.flipped, false);
     standard.unmount();
@@ -156,6 +156,43 @@ describe('home board state', () => {
     browserWindow.dispatchEvent(new Event('storage'));
     browserDocument.dispatchEvent(new Event('visibilitychange'));
     assert.deepEqual(reads, []);
+  });
+
+  test('each board keeps its own position', () => {
+    storage.setItem('chess-fen', JSON.stringify(OTHER));
+    storage.setItem('fairy-position', JSON.stringify(POPEYE));
+    const standard = mount('standard');
+    assert.equal(standard.current.fen, OTHER);
+    standard.unmount();
+    const fairy = mount('fairy');
+    assert.equal(fairy.current.fen, POPEYE);
+    fairy.unmount();
+  });
+
+  test('a link to a position opened on the same page is followed', () => {
+    const h = mount();
+    location.hash = `#position=${encodeURIComponent(OTHER)}`;
+    location.href = `https://chessviewer.test/${location.hash}`;
+    const change = () =>
+      actSync(() => void browserWindow.dispatchEvent(new Event('hashchange')));
+    change();
+    assert.equal(h.current.fen, OTHER);
+    assert.equal(historyCalls.length, 1);
+    h.unmount();
+    change();
+    assert.equal(historyCalls.length, 1);
+  });
+
+  test('the theme sets both squares and refuses what is not a colour', () => {
+    const h = renderHookWithin(BoardAppearanceProvider, () =>
+      useBoardAppearance()
+    );
+    const squares = () => [h.current.lightSquare, h.current.darkSquare];
+    actSync(() => h.current.applyTheme('#abcdef', '#123456'));
+    assert.deepEqual(squares(), ['#abcdef', '#123456']);
+    actSync(() => h.current.applyTheme('red', 'url(evil)'));
+    assert.deepEqual(squares(), ['#f0d9b5', '#b58863']);
+    h.unmount();
   });
 
   test('normalises a stored export quality', () => {

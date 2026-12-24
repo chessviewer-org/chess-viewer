@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
+import { boardsEqual } from '@/lib/chess/boardUpdates';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { useEditorKeyboard } from '@/lib/hooks/useKeyboard';
-import { boardsEqual } from '@/modules/board/boardUpdates';
 import { resolveBoardClick } from '@/modules/board/clickSelection';
 
 import type { useAnalysisPanel } from './useAnalysisPanel';

@@ -3,12 +3,12 @@ import { useCallback, useMemo } from 'react';
 
 import type { BoardCell } from '@/lib/types';
 import { resolveBoardClick } from '@/modules/board/clickSelection';
+import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
 import {
   positionOf,
   removeAt,
   resolveDrop
-} from '@/modules/board/interactiveBoardModel';
-import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
+} from '@/modules/editor/interactiveBoardModel';
 
 export function useStudioBoard(fen: string, onChange: (fen: string) => void) {
   const snapshot = useMemo(() => positionOf(fen), [fen]);

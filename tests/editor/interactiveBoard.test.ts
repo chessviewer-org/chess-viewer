@@ -6,7 +6,7 @@ import { parseFEN } from 'problemist/fairy';
 import { logger } from '@/lib/platform/logger';
 import type { ChessBoard } from '@/lib/types';
 import { restoreAnalysisTree } from '@/modules/analysis/tree/storage';
-import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
+import { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 import { actSync, renderHook } from '@tests/support/dom';
 
@@ -206,6 +206,16 @@ describe('useInteractiveBoard', () => {
     assert.deepStrictEqual(Object.keys(handle.current.tree.nodes), ['0']);
     actSync(() => handle.current.restoreHistoryEdit());
     assert.deepStrictEqual(handle.current.tree, before);
+    assert.equal(handle.current.canRestoreHistoryEdit, false);
+  });
+
+  test('a position from outside ends the offer to restore', () => {
+    const { handle } = mount();
+    actSync(() =>
+      handle.current.handlePieceDrop('Q', undefined, undefined, 0, 0, true)
+    );
+    actSync(() => handle.current.editHistory({ type: 'delete', id: 1 }));
+    actSync(() => handle.current.syncFromFen('4k3/8/8/8/8/8/8/R3K3 w - - 0 1'));
     assert.equal(handle.current.canRestoreHistoryEdit, false);
   });
 

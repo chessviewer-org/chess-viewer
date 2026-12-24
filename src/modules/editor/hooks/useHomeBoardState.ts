@@ -1,9 +1,9 @@
-import { isFairyFEN, MAX_POSITION_LENGTH, validateFEN } from 'problemist/fairy';
+import { isFairyFEN, validateFEN } from 'problemist/fairy';
 import { useEffect } from 'react';
 
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { normalizeExportQuality } from '@/lib/platform/imageOptimizer';
-import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 
 export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
   const [fen, setFen] = useLocalStorage<string>(
@@ -26,9 +26,7 @@ export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
         );
         return;
       }
-      if (shared.length <= MAX_POSITION_LENGTH && validateFEN(shared)) {
-        setFen(shared);
-      }
+      if (validateFEN(shared)) setFen(shared);
       const url = new URL(window.location.href);
       url.searchParams.delete('fen');
       if (fragment.has('position')) url.hash = '';
@@ -41,19 +39,12 @@ export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
 
   const { pieceStyle, lightSquare, darkSquare } = useBoardAppearance();
 
-  const [boardSize, setBoardSize] = useLocalStorage<number>(
-    'chess-board-size',
-    4
-  );
+  const [boardSize] = useLocalStorage<number>('chess-board-size', 4);
   const [flipped, setFlipped] = useLocalStorage<boolean>(
     'chess-flipped',
     false
   );
-  const [fileName, setFileName] = useLocalStorage<string>(
-    'chess-file-name',
-    'chess-position'
-  );
-  const [storedExportQuality, setExportQuality] = useLocalStorage<number>(
+  const [storedExportQuality] = useLocalStorage<number>(
     'chess-export-quality',
     2
   );
@@ -69,12 +60,8 @@ export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
     lightSquare,
     darkSquare,
     boardSize,
-    setBoardSize,
     flipped,
     setFlipped,
-    fileName,
-    setFileName,
-    exportQuality,
-    setExportQuality
+    exportQuality
   };
 }

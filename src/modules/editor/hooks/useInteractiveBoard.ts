@@ -20,9 +20,9 @@ import {
   positionOf,
   removeAt,
   resolveDrop
-} from '@/modules/board/interactiveBoardModel';
+} from '@/modules/editor/interactiveBoardModel';
 
-export interface UseInteractiveBoardResult {
+interface UseInteractiveBoardResult {
   board: ChessBoard;
   handlePieceDrop: (
     piece: BoardCell,

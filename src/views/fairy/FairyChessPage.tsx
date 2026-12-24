@@ -1,12 +1,11 @@
-import { useCallback, useId, useRef } from 'react';
+import { lazy, Suspense, useCallback, useId, useRef } from 'react';
 
 import { Download, Upload } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useVisited } from '@/lib/hooks/useVisited';
-import { FairySymbolPalette } from '@/modules/board/PiecePalette/FairySymbolPalette';
 import { DiagramWorkspace } from '@/modules/editor/DiagramWorkspace';
 import { useHome } from '@/modules/editor/hooks/useHome';
-import { FairyProblem } from '@/modules/fairy/FairyProblem';
+import { FairySymbolPalette } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';
 import { SectionTabs } from '@/ui/SectionTabs/SectionTabs';
@@ -15,6 +14,12 @@ import { CollectionBar } from './CollectionBar';
 import { useCompositionFile } from './hooks/useCompositionFile';
 import { useProblemCollection } from './hooks/useProblemCollection';
 import styles from './styles/fairy-studio.module.scss';
+
+const FairyProblem = lazy(() =>
+  import('@/modules/fairy/FairyProblem').then(
+    ({ FairyProblem: component }) => ({ default: component })
+  )
+);
 
 type StudioTab = 'diagram' | 'problem';
 const TABS = [
@@ -121,7 +126,12 @@ export default function FairyChessPage() {
     >
       <div {...panel('problem')}>
         {visited('problem') && (
-          <FairyProblem fen={home.fen} onChange={home.handleEditorFenChange} />
+          <Suspense fallback={<p role="status">Loading problem…</p>}>
+            <FairyProblem
+              fen={home.fen}
+              onChange={home.handleEditorFenChange}
+            />
+          </Suspense>
         )}
       </div>
     </DiagramWorkspace>

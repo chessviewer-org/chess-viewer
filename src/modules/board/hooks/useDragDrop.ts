@@ -16,14 +16,9 @@ export * from '@/modules/board/drag/dragContext';
 interface UseDraggableOptions {
   data: ChessDragData;
   imageSrc: string | null;
-  disabled?: boolean;
 }
 
-export function useDraggable({
-  data,
-  imageSrc,
-  disabled
-}: UseDraggableOptions) {
+export function useDraggable({ data, imageSrc }: UseDraggableOptions) {
   const { startDrag, isDragging: dragInProgress } = useContext(DragApiCtx);
   const dataRef = useLatestRef(data);
   const touchElRef = useRef<HTMLElement | null>(null);
@@ -39,7 +34,7 @@ export function useDraggable({
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (disabled || !imageSrc || !e.isPrimary || dragInProgress()) return;
+      if (!imageSrc || !e.isPrimary || dragInProgress()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 
       const el = e.currentTarget;
@@ -100,7 +95,7 @@ export function useDraggable({
       el.addEventListener('pointerup', cleanup);
       el.addEventListener('pointercancel', cleanup);
     },
-    [disabled, imageSrc, startDrag, dragInProgress, dataRef]
+    [imageSrc, startDrag, dragInProgress, dataRef]
   );
 
   const blockTouchScroll = useCallback(

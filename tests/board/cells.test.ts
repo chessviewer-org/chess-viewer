@@ -19,9 +19,9 @@ import {
 } from 'problemist/fairy';
 import { parseFEN } from 'problemist/fairy';
 
+import { moveBoardCell, setBoardCell } from '@/lib/chess/boardUpdates';
 import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
 import { type ChessBoard, type PieceSymbol } from '@/lib/types';
-import { moveBoardCell, setBoardCell } from '@/modules/board/boardUpdates';
 import {
   type PieceSelection,
   resolveBoardClick

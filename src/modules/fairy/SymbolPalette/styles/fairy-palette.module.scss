@@ -181,15 +181,19 @@ $marker-column: 5.5rem;
 }
 
 .dotWhite {
-  background: #fff;
+  background: palette('white');
 }
 
 .dotBlack {
-  background: #000;
+  background: palette('black');
 }
 
 .dotNeutral {
-  background: linear-gradient(to right, #fff 50%, #000 50%);
+  background: linear-gradient(
+    to right,
+    palette('white') 50%,
+    palette('black') 50%
+  );
 }
 
 .error {

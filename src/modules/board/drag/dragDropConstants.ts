@@ -1,24 +1,20 @@
 import type { BoardCell } from '@/lib/types';
 
-// Types
 export interface ChessDragData {
   piece: BoardCell;
-
-  pieceKey: string | null;
 
   fromRow?: number | undefined;
   fromCol?: number | undefined;
   isFromPalette: boolean;
 }
 
-export interface PalettePiece {
+interface PalettePiece {
   id: string;
   piece: BoardCell;
   color: 'w' | 'b';
   name: string;
 }
 
-// Constants
 export const PALETTE_PIECES: PalettePiece[] = [
   { id: 'wK', piece: 'K', color: 'w', name: 'White King' },
   { id: 'wQ', piece: 'Q', color: 'w', name: 'White Queen' },

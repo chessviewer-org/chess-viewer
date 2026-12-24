@@ -2,7 +2,6 @@ import { useRef } from 'react';
 
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
-import { shouldForceCoordinateBorder } from '@/lib/platform/imageOptimizer';
 import { logger } from '@/lib/platform/logger';
 import {
   chooseFolderLocation,
@@ -26,17 +25,14 @@ import {
   waitWhilePaused
 } from '@/modules/export/delivery/exportState';
 import type { ExportConfig } from '@/modules/export/render/canvasExporter';
-import type { BatchExportOverrides } from '@/views/export/utils/exportPageTypes';
+import type { ExportSize } from '@/views/export/utils/exportPageTypes';
 
 import type { ExportFormat } from './useExportWizard';
 
 interface BatchExportOptions {
   fen: string;
   pieceStyle: string;
-  boardSize: number;
-  exportQuality: number;
   showCoords: boolean;
-  showCoordinateBorder: boolean;
   showThinFrame: boolean;
   lightSquare: string;
   darkSquare: string;
@@ -54,7 +50,7 @@ export function useBatchExport(opts: BatchExportOptions) {
   const handleBatchExport = async (
     formats: readonly ExportFormat[],
     fileNames: string[],
-    overrides?: BatchExportOverrides,
+    { boardSize, exportQuality }: ExportSize,
     packaging: ExportPackaging = { zip: false }
   ) => {
     if (exporting.current) return;
@@ -71,18 +67,16 @@ export function useBatchExport(opts: BatchExportOptions) {
           ? await chooseFolderLocation()
           : undefined;
       const { getFormatBlob } = await import('@/views/export/utils/formatBlob');
-      const quality = overrides?.exportQuality ?? opts.exportQuality;
       const config: ExportConfig = {
         fen: opts.fen,
-        boardSize: overrides?.boardSize ?? opts.boardSize,
+        boardSize,
         showCoords: opts.showCoords,
-        showCoordinateBorder:
-          shouldForceCoordinateBorder(quality) || opts.showCoordinateBorder,
+        showCoordinateBorder: true,
         showThinFrame: opts.showThinFrame,
         lightSquare: opts.lightSquare,
         darkSquare: opts.darkSquare,
         flipped: opts.flipped,
-        exportQuality: quality,
+        exportQuality,
         pieceImages: await loadExportPieces(
           opts.pieceStyle,
           requestedPieceMap({ positions: opts.fen })

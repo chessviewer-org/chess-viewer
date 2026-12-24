@@ -6,10 +6,10 @@ import { createElement as h } from 'react';
 import type { AnalysisSettings } from '@/lib/engines/stockfish/settings';
 import { PopeyeSettingsForm } from '@/modules/analysis/components/PopeyeSettingsForm';
 import { StockfishSettingsForm } from '@/modules/analysis/components/StockfishSettingsForm';
-import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
-import { FairySymbolPalette } from '@/modules/board/PiecePalette/FairySymbolPalette';
+import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { ExportProgress } from '@/modules/export/ExportProgress';
 import type { ExportConfig } from '@/modules/export/render/canvasExporter';
+import { FairySymbolPalette } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 
 import { render, screen, user } from '@tests/support/domEnvironment';
 import { restoreStubs, stubGlobal, stubProperty } from '@tests/support/globals';
@@ -59,6 +59,33 @@ describe('ExportProgress', () => {
     assert.match(text, /Creating image\.\.\./);
     assert.match(text, /Resolution: 500 × 500File size: 2 KB0% complete/);
     assert.doesNotMatch(text, /Large export/);
+  });
+
+  test('names the format and guesses the size before it is known', () => {
+    const show = (props: object) => {
+      const view = render(
+        h(ExportProgress, {
+          isExporting: true,
+          progress: 0,
+          currentFormat: 'jpeg',
+          config,
+          ...props
+        })
+      );
+      const text = details();
+      view.unmount();
+      return text;
+    };
+    const estimate = (text: string) =>
+      /File size estimate: ~([\d.]+ (?:KB|MB))/.exec(text)?.[1];
+    const jpeg = estimate(show({}));
+    const png = estimate(show({ currentFormat: 'png' }));
+    assert.equal(typeof jpeg, 'string');
+    assert.notEqual(jpeg, png);
+    assert.equal(estimate(show({ currentFormat: null })), png);
+    assert.equal(estimate(show({ currentFormat: 'other' })), png);
+    assert.equal(estimate(show({ actualBytes: null })), jpeg);
+    assert.match(show({ actualBytes: 0 }), /File size: 0/);
   });
 
   test('the bar eases towards the reported progress', async () => {
@@ -144,6 +171,7 @@ describe('StockfishSettingsForm', () => {
     const threads = screen.getByRole('slider', { name: /^Threads/ });
     assert.equal(threads.disabled, true);
     assert.equal(threads.value, '1');
+    assert.equal(threads.getAttribute('max'), '2');
     assert.match(
       threads.closest('label')!.getAttribute('title')!,
       /^Multi-threading needs a cross-origin isolated page\./
@@ -158,7 +186,12 @@ describe('StockfishSettingsForm', () => {
     const threads = screen.getByRole('slider', { name: /^Threads/ });
     assert.equal(threads.disabled, false);
     assert.equal(threads.value, '3');
-    assert.equal(threads.getAttribute('max'), '8');
+    const range = (name: RegExp) =>
+      ['min', 'max'].map((limit) =>
+        screen.getByRole('slider', { name }).getAttribute(limit)
+      );
+    assert.deepEqual(range(/^Threads/), ['1', '8']);
+    assert.deepEqual(range(/^Lines/), ['1', '3']);
     assert.equal(threads.closest('label')!.getAttribute('title'), null);
     user.type(threads, '6');
     assert.deepEqual(calls, [['threads', 6]]);
@@ -179,6 +212,10 @@ describe('PopeyeSettingsForm', () => {
         .getByRole('slider', { name: /^Time/ })
         .getAttribute('aria-valuetext'),
       '30 seconds'
+    );
+    assert.equal(
+      screen.getByRole('slider', { name: /^Solutions/ }).getAttribute('min'),
+      '1'
     );
     user.type(screen.getByRole('slider', { name: /^Time/ }), '0');
     user.type(screen.getByRole('slider', { name: /^Hash/ }), '3');

@@ -46,11 +46,9 @@ async function deleteOwnAccount(
 }
 
 export function DeleteAccountModal({
-  isOpen,
   onClose,
   onDeleted
 }: {
-  isOpen: boolean;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -89,9 +87,10 @@ export function DeleteAccountModal({
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen
       title="Delete Account"
       type="danger"
+      busy={loading}
       onConfirm={handleDelete}
       onCancel={onClose}
     >

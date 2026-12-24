@@ -1,4 +1,4 @@
-import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 
 export function useHistoryColors() {
   const { lightSquare, darkSquare, pieceStyle } = useBoardAppearance();

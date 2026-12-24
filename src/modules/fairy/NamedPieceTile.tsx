@@ -44,12 +44,7 @@ export function NamedPieceTile({
       }}
     >
       {hasAttributes && <span className={styles.badge} aria-hidden="true" />}
-      <DraggablePiece
-        piece={piece}
-        pieceImage={image}
-        isFromPalette
-        size="100%"
-      />
+      <DraggablePiece piece={piece} pieceImage={image} isFromPalette />
     </button>
   );
 }

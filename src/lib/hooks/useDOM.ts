@@ -6,6 +6,8 @@ import {
   useState
 } from 'react';
 
+import { useLatestRef } from './useLatestRef';
+
 export function useOutsideClick(
   ref:
     | React.RefObject<HTMLElement | null>
@@ -13,26 +15,22 @@ export function useOutsideClick(
   handler: (event: MouseEvent | TouchEvent | KeyboardEvent) => void,
   enabled: boolean = true
 ): void {
-  const handlerRef = useRef(handler);
-  const refs = Array.isArray(ref) ? ref : [ref];
-
-  useEffect(() => {
-    handlerRef.current = handler;
-  }, [handler]);
+  const handlerRef = useLatestRef(handler);
+  const refsRef = useLatestRef(Array.isArray(ref) ? ref : [ref]);
 
   useEffect(() => {
     if (!enabled) return;
 
     const handleClickOutside = (event: MouseEvent | TouchEvent): void => {
       const target = event.target as Node;
-      const isInside = refs.some((r) => r.current?.contains(target));
+      const isInside = refsRef.current.some((r) => r.current?.contains(target));
       if (!isInside) handlerRef.current(event);
     };
 
     const handleEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        handlerRef.current(event);
-      }
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      handlerRef.current(event);
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -44,8 +42,7 @@ export function useOutsideClick(
       document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, ...refs]);
+  }, [enabled, handlerRef, refsRef]);
 }
 
 export function useCopyToClipboard(): [boolean, (text: string) => void] {
@@ -176,4 +173,24 @@ export function useFocusTrap(
       previouslyFocused.current?.focus();
     };
   }, [ref, isActive]);
+}
+
+export function useDialogEscape(
+  ref: RefObject<HTMLElement | null>,
+  isActive: boolean,
+  onClose: (() => void) | undefined
+): void {
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!isActive || !dialog) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented)
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose?.();
+    };
+    dialog.addEventListener('keydown', closeOnEscape);
+    return () => dialog.removeEventListener('keydown', closeOnEscape);
+  }, [ref, isActive, onClose]);
 }

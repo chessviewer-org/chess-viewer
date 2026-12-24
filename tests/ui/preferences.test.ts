@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 
-import { useDebouncedCommit } from '@/lib/hooks/useLocalStorage';
 import {
   syncFromCloud,
   usePreferenceSetting
@@ -18,44 +17,7 @@ import {
 } from '@tests/support/globals';
 import { fakeWindow, storage } from '@tests/support/uiStateEnv';
 
-import { advance, failingStorage, fakeTimers } from './uiSetup';
-
-describe('useDebouncedCommit', () => {
-  test('commits only the last request after the delay', (t) => {
-    fakeTimers(t);
-    const commits: string[] = [];
-    const h = renderHook(() => useDebouncedCommit(200));
-    actSync(() => h.current(() => commits.push('first')));
-    advance(t, 150);
-    actSync(() => h.current(() => commits.push('second')));
-    advance(t, 199);
-    assert.deepStrictEqual(commits, []);
-    advance(t, 1);
-    assert.deepStrictEqual(commits, ['second']);
-  });
-
-  test('commits the pending request on unmount and never again', (t) => {
-    fakeTimers(t);
-    const commits: string[] = [];
-    const h = renderHook(() => useDebouncedCommit(200));
-    actSync(() => h.current(() => commits.push('pending')));
-    h.unmount();
-    assert.deepStrictEqual(commits, ['pending']);
-    advance(t, 1000);
-    assert.deepStrictEqual(commits, ['pending']);
-  });
-
-  test('commits the pending request when the page is hidden', (t) => {
-    fakeTimers(t);
-    const commits: string[] = [];
-    const h = renderHook(() => useDebouncedCommit(200));
-    actSync(() => h.current(() => commits.push('pending')));
-    dispatchEvent(new Event('pagehide'));
-    assert.deepStrictEqual(commits, ['pending']);
-    advance(t, 1000);
-    assert.deepStrictEqual(commits, ['pending']);
-  });
-});
+import { failingStorage, fakeTimers } from './uiSetup';
 
 describe('usePreferenceSetting', () => {
   const KEY = 'pref';

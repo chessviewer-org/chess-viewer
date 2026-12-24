@@ -1,17 +1,27 @@
 import type React from 'react';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useRef } from 'react';
 
 import { type LucideIcon, X } from '@/assets/icons';
-import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';
+import {
+  useDialogEscape,
+  useFocusTrap,
+  useScrollLock
+} from '@/lib/hooks/useDOM';
 
 import styles from './styles/modal.module.scss';
+
+const ICON_TONES = {
+  accent: '',
+  muted: styles.headingIconMuted,
+  danger: styles.headingIconDanger
+};
 
 interface ModalShellProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
   icon?: LucideIcon;
-  iconTone?: 'accent' | 'muted';
+  iconTone?: keyof typeof ICON_TONES;
   children: React.ReactNode;
   size?: 'md' | 'lg';
   showCloseButton?: boolean;
@@ -33,31 +43,19 @@ const ModalShell = memo(
     const dialogRef = useRef<HTMLDivElement>(null);
     useFocusTrap(dialogRef, isOpen);
     useScrollLock(isOpen);
-    useEffect(() => {
-      const dialog = dialogRef.current;
-      if (!isOpen || disableBackdropClick || !dialog) return;
-      const closeOnEscape = (event: KeyboardEvent) => {
-        if (
-          event.key !== 'Escape' ||
-          event.isComposing ||
-          event.defaultPrevented
-        )
-          return;
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      };
-      dialog.addEventListener('keydown', closeOnEscape);
-      return () => dialog.removeEventListener('keydown', closeOnEscape);
-    }, [isOpen, disableBackdropClick, onClose]);
+    useDialogEscape(
+      dialogRef,
+      isOpen,
+      disableBackdropClick ? undefined : onClose
+    );
 
     if (!isOpen) return null;
 
     return (
-      <div className={styles['overlay']}>
+      <div className={styles.overlay}>
         <div
           role="presentation"
-          className={styles['backdrop']}
+          className={styles.backdrop}
           onClick={disableBackdropClick ? undefined : onClose}
         />
         <div
@@ -66,17 +64,17 @@ const ModalShell = memo(
           aria-modal="true"
           aria-labelledby="modal-shell-title"
           tabIndex={-1}
-          className={`${styles['dialog']} ${size === 'md' ? styles['dialogNarrow'] : ''}`}
+          className={`${styles.dialog} ${size === 'md' ? styles.dialogNarrow : ''}`}
         >
-          <div className={styles['header']}>
-            <div className={styles['heading']}>
+          <div className={styles.header}>
+            <div className={styles.heading}>
               {Icon && (
                 <Icon
-                  className={`${styles['headingIcon']} ${iconTone === 'muted' ? styles['headingIconMuted'] : ''}`}
+                  className={`${styles.headingIcon} ${ICON_TONES[iconTone]}`}
                   aria-hidden="true"
                 />
               )}
-              <h3 id="modal-shell-title" className={styles['title']}>
+              <h3 id="modal-shell-title" className={styles.title}>
                 {title}
               </h3>
             </div>
@@ -85,13 +83,13 @@ const ModalShell = memo(
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className={styles['closeButton']}
+                className={styles.closeButton}
               >
-                <X className={styles['closeIconMuted']} aria-hidden="true" />
+                <X className={styles.closeIconMuted} aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className={styles['body']}>{children}</div>
+          <div className={styles.body}>{children}</div>
         </div>
       </div>
     );

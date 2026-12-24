@@ -1,8 +1,12 @@
 import { isPopeye } from 'problemist/popeye';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useRef } from 'react';
 
 import { Check, Link2, Share2, X } from '@/assets/icons';
-import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';
+import {
+  useDialogEscape,
+  useFocusTrap,
+  useScrollLock
+} from '@/lib/hooks/useDOM';
 import styles from '@/modules/editor/styles/share-dialog.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
 
@@ -26,22 +30,14 @@ export const ShareDialog = memo(function ShareDialog({
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, isOpen);
   useScrollLock(isOpen);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+  useDialogEscape(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
   return (
     <div
       role="presentation"
-      className={uiStyles['modalBackdrop']}
+      className={uiStyles.modalBackdrop}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -51,7 +47,8 @@ export const ShareDialog = memo(function ShareDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-dialog-title"
-        className={`${uiStyles['modalContainer']} ${styles.dialog}`}
+        tabIndex={-1}
+        className={`${uiStyles.modalContainer} ${styles.dialog}`}
       >
         <div className={styles.header}>
           <h2 id="share-dialog-title" className={styles.title}>
@@ -61,7 +58,7 @@ export const ShareDialog = memo(function ShareDialog({
           <button
             type="button"
             onClick={onClose}
-            className={`${uiStyles['modalCloseBtn']} ${styles.close}`}
+            className={`${uiStyles.modalCloseBtn} ${styles.close}`}
             aria-label="Close share dialog"
           >
             <X className={styles.icon} />
@@ -85,7 +82,7 @@ export const ShareDialog = memo(function ShareDialog({
         <button
           type="button"
           onClick={onCopyLink}
-          className={`${uiStyles['btnPrimary']} ${styles.copyButton}`}
+          className={`${uiStyles.btnPrimary} ${styles.copyButton}`}
         >
           {copied ? (
             <Check className={styles.icon} aria-hidden="true" />
