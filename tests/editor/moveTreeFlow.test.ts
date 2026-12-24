@@ -167,4 +167,26 @@ describe('Move history context menu', () => {
     await settle();
     assert.deepEqual(playedMoves(), ['Played e4']);
   });
+
+  test('a new variation waits for a move and can be cancelled', async () => {
+    await openGame();
+    const cancel = () =>
+      screen.queryByRole('button', { name: 'Cancel new variation' });
+    await openMenu('Played e5');
+    user.click(menuItem('New variation line'));
+    await settle();
+    assert.notEqual(cancel(), null);
+    user.click(cancel()!);
+    await settle();
+    assert.equal(cancel(), null);
+    assert.deepEqual(playedMoves(), ['Played e4', 'Played e5']);
+
+    await openMenu('Played e5');
+    user.click(menuItem('New variation line'));
+    await settle();
+    await play([1, 2], [3, 2]);
+    await waitFor(() => playedMoves().length === 3, 'the variation');
+    assert.deepEqual(playedMoves(), ['Played e4', 'Played e5', 'Played c5']);
+    assert.equal(cancel(), null);
+  });
 });

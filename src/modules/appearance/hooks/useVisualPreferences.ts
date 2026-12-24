@@ -54,7 +54,6 @@ export function useColorVisionSetting(): [
   );
 }
 
-// Contrast
 export function useContrast(): void {
   useLayoutEffect(() => {
     const apply = () => applyContrast(readContrastPreference());
@@ -91,5 +90,3 @@ export function useContrastSetting(): [
     readContrastPreference
   );
 }
-
-// Reduced motion

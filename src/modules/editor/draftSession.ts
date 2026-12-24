@@ -15,8 +15,6 @@ export interface DraftSession {
   notify: () => void;
   save: (fen: string) => void;
   take: () => ActiveHistoryEntry[] | null;
-  isPending: () => boolean;
-  dispose: () => void;
 }
 
 export function createDraftSession(options: DraftSessionOptions): DraftSession {
@@ -60,9 +58,6 @@ export function createDraftSession(options: DraftSessionOptions): DraftSession {
         'drag',
         sessionId ?? undefined
       );
-    },
-
-    isPending: () => timer !== null,
-    dispose: stop
+    }
   };
 }

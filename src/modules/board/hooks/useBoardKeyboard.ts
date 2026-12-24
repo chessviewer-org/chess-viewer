@@ -12,8 +12,6 @@ import type {
   UseBoardKeyboardResult
 } from './boardKeyboardTypes';
 
-export type { UseBoardKeyboardParams, UseBoardKeyboardResult };
-
 const ARROW_STEPS: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],

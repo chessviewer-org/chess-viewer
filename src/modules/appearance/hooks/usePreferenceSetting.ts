@@ -70,5 +70,3 @@ export function usePreferenceSetting<T extends string>(
 
   return [pref, select];
 }
-
-// Color vision

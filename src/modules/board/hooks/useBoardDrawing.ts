@@ -142,11 +142,12 @@ export function useBoardDrawing(
     [updateAnchor]
   );
 
-  useLayoutEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- End the gesture when its mode or coordinate mapping changes.
-    cancelArrow();
-    return () => activeGesture.current?.cancel();
-  }, [cancelArrow, flipped, tool]);
+  useLayoutEffect(
+    () => () => {
+      cancelArrow();
+    },
+    [cancelArrow, flipped, tool]
+  );
 
   const onPointerDownCapture = useCallback(
     (event: ReactPointerEvent) => {

@@ -1,5 +1,17 @@
 import styles from '@/modules/board/styles/board.module.scss';
 
+function LiveText({ text }: { text: string }) {
+  return (
+    <div
+      className={styles.visuallyHidden}
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {text}
+    </div>
+  );
+}
+
 export function BoardAnnouncements({
   description,
   announcement
@@ -9,16 +21,8 @@ export function BoardAnnouncements({
 }) {
   return (
     <>
-      {[description, announcement].map((text, index) => (
-        <div
-          key={index === 0 ? 'description' : 'announcement'}
-          className={styles.visuallyHidden}
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {text}
-        </div>
-      ))}
+      <LiveText text={description} />
+      <LiveText text={announcement} />
     </>
   );
 }

@@ -1,5 +1,5 @@
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 import { hexToRgb, rgbToHex, sanitizeHexColor } from 'problemist';
-import { BOARD_THEMES } from 'problemist';
 import { useCallback, useMemo, useState } from 'react';
 
 import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
@@ -9,10 +9,14 @@ import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.
 
 import { SaturationField } from './SaturationField';
 
-// Constants
 const MAX_NAME_LEN = 10;
-const DEFAULT_LIGHT = BOARD_THEMES['classic']?.light ?? '#f0d9b5';
-const DEFAULT_DARK = BOARD_THEMES['classic']?.dark ?? '#b58863';
+
+interface PickedColor {
+  h: number;
+  s: number;
+  v: number;
+  hex: string;
+}
 
 export function ColorPickerPanel({
   mode,
@@ -45,35 +49,39 @@ export function ColorPickerPanel({
     [active, light, dark, onLiveChange]
   );
 
+  const [picked, setPicked] = useState<PickedColor | null>(null);
   const hsv = useMemo(() => {
+    if (picked?.hex === selectedHex) return picked;
     const rgb = hexToRgb(selectedHex);
     return rgbToHsv(rgb.r, rgb.g, rgb.b);
-  }, [selectedHex]);
+  }, [picked, selectedHex]);
+
+  const pick = useCallback(
+    (h: number, s: number, v: number) => {
+      const { r, g, b } = hsvToRgb(h, s, v);
+      const hex = rgbToHex(r, g, b);
+      setPicked({ h, s, v, hex });
+      setSelected(hex);
+    },
+    [setSelected]
+  );
 
   const handleHue = useCallback(
-    (hue: number) => {
-      const { r, g, b } = hsvToRgb(hue / 360, hsv.s, hsv.v);
-      setSelected(rgbToHex(r, g, b));
-    },
-    [hsv.s, hsv.v, setSelected]
+    (hue: number) => pick(hue / 360, hsv.s, hsv.v),
+    [hsv.s, hsv.v, pick]
   );
 
   const handleSv = useCallback(
-    (s: number, v: number) => {
-      const { r, g, b } = hsvToRgb(hsv.h, s, v);
-      setSelected(rgbToHex(r, g, b));
-    },
-    [hsv.h, setSelected]
+    (s: number, v: number) => pick(hsv.h, s, v),
+    [hsv.h, pick]
   );
 
   const fieldClass =
-    mode === 'live'
-      ? styles['saturationFieldLive']
-      : styles['saturationFieldSave'];
+    mode === 'live' ? styles.saturationFieldLive : styles.saturationFieldSave;
 
   return (
-    <div className={styles['panelContainer']}>
-      <div className={styles['squareGrid']}>
+    <div className={styles.panelContainer}>
+      <div className={styles.squareGrid}>
         {(['light', 'dark'] as const).map((side) => {
           const hex = side === 'light' ? light : dark;
           const label = side === 'light' ? 'Light square' : 'Dark square';
@@ -83,44 +91,44 @@ export function ColorPickerPanel({
               type="button"
               aria-label={`${label} ${hex}`}
               onClick={() => setActive(side)}
-              className={`${styles['squareBtn']} ${
+              className={`${styles.squareBtn} ${
                 active === side
-                  ? styles['squareBtnActive']
-                  : styles['squareBtnInactive']
+                  ? styles.squareBtnActive
+                  : styles.squareBtnInactive
               }`}
             >
               <span
-                className={styles['squareColorPreview']}
+                className={styles.squareColorPreview}
                 style={{ backgroundColor: hex }}
               />
-              <span className={styles['squareInfo']}>
-                <span className={styles['squareLabel']}>{label}</span>
-                <span className={styles['squareHex']}>{hex}</span>
+              <span className={styles.squareInfo}>
+                <span className={styles.squareLabel}>{label}</span>
+                <span className={styles.squareHex}>{hex}</span>
               </span>
             </button>
           );
         })}
       </div>
 
-      <span className={styles['sectionHeading']}>Color Picker</span>
+      <span className={styles.sectionHeading}>Color Picker</span>
 
       <SaturationField
         hue={hsv.h}
         s={hsv.s}
         v={hsv.v}
         onChange={handleSv}
-        className={fieldClass ?? ''}
+        className={fieldClass}
       />
 
-      <div className={styles['hueContainer']}>
-        <span className={styles['sectionHeading']}>Hue</span>
+      <div className={styles.hueContainer}>
+        <span className={styles.sectionHeading}>Hue</span>
         <input
           type="range"
           min={0}
           max={360}
           value={Math.round(hsv.h * 360)}
           onChange={(e) => handleHue(Number(e.target.value))}
-          className={styles['hueInput']}
+          className={styles.hueInput}
           style={{
             background: `linear-gradient(to right,
               hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),
@@ -132,7 +140,7 @@ export function ColorPickerPanel({
       </div>
 
       {mode === 'save' && (
-        <div className={styles['saveContainer']}>
+        <div className={styles.saveContainer}>
           <input
             id="board-theme-name"
             ref={focusOnMount}
@@ -141,25 +149,25 @@ export function ColorPickerPanel({
             onChange={(e) => setName(e.target.value)}
             placeholder="Name (optional)"
             aria-label="Theme name"
-            className={styles['saveInput']}
+            className={styles.saveInput}
           />
           <button
             type="button"
             onClick={() =>
               onSave?.(
                 plainText(name, MAX_NAME_LEN),
-                sanitizeHexColor(light, DEFAULT_LIGHT),
-                sanitizeHexColor(dark, DEFAULT_DARK)
+                sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE),
+                sanitizeHexColor(dark, DEFAULT_DARK_SQUARE)
               )
             }
-            className={styles['saveBtn']}
+            className={styles.saveBtn}
           >
             Save
           </button>
         </div>
       )}
       {mode === 'save' && error && (
-        <p role="alert" className={styles['saveError']}>
+        <p role="alert" className={styles.saveError}>
           {error}
         </p>
       )}

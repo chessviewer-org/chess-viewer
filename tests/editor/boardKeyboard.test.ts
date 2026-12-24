@@ -16,9 +16,10 @@ describe('useBoardKeyboard', () => {
     flipped?: boolean;
     onActivateSquare?: (row: number, col: number) => boolean;
   }
-  const keyEvent = (key: string) => {
+  const keyEvent = (key: string, init: object = {}) => {
     const prevented: string[] = [];
     return {
+      ...init,
       key,
       prevented,
       preventDefault: () => prevented.push('default'),
@@ -47,8 +48,8 @@ describe('useBoardKeyboard', () => {
         { flipped }
       )
     );
-    const press = (key: string) => {
-      const event = keyEvent(key);
+    const press = (key: string, init?: object) => {
+      const event = keyEvent(key, init);
       actSync(() =>
         handle.current.onKeyDown(
           event as unknown as Parameters<typeof handle.current.onKeyDown>[0]
@@ -96,6 +97,19 @@ describe('useBoardKeyboard', () => {
     assert.equal(handle.current.announcement, 'a8 ');
     assert.deepStrictEqual(event.prevented, ['default']);
     assert.equal(interactions.count, 1);
+  });
+
+  test('shortcuts and unfinished text input are left to the browser', () => {
+    const { handle, press, interactions } = mount();
+    for (const init of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { altKey: true },
+      { nativeEvent: { isComposing: true } }
+    ])
+      assert.deepEqual(press('ArrowRight', init).prevented, []);
+    assert.equal(handle.current.cursor, null);
+    assert.equal(interactions.count, 0);
   });
 
   test('flipped boards start at the opposite corner', () => {

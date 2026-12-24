@@ -89,7 +89,7 @@ export function SearchField({
           onChange={(event) => onChange(event.currentTarget.value)}
           placeholder={placeholder}
           autoComplete="off"
-          spellCheck={false}
+          spellCheck="false"
         />
         {value && (
           <button

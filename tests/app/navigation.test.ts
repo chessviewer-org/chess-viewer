@@ -135,8 +135,11 @@ describe('useSectionsMenu', () => {
     h.current.panelRef.current = asElement(panel);
     h.current.donateRef.current = asElement(donate);
     actSync(() => h.current.setOpen(true));
-    const press = (...args: Parameters<typeof keyEvent>) =>
-      actSync(() => void fakeWindow.dispatchEvent(keyEvent(...args)));
+    const press = (...args: Parameters<typeof keyEvent>) => {
+      const event = keyEvent(...args);
+      actSync(() => void fakeDocument.dispatchEvent(event));
+      assert.equal(event.defaultPrevented, true);
+    };
     return { h, press, toggle, first, second, donate };
   }
 
@@ -153,13 +156,25 @@ describe('useSectionsMenu', () => {
     }
     h.unmount();
     assert.deepStrictEqual(fakeWindow.activeListeners(), []);
+    assert.deepStrictEqual(fakeDocument.activeListeners(), []);
   });
 
-  test('Escape closes the menu and returns focus to its button', () => {
-    const { h, press, toggle } = openMenu();
-    press('Escape');
+  test('Escape closes the menu before the page can react to it', () => {
+    const { h, toggle } = openMenu();
+    const escape = keyEvent('Escape');
+    actSync(() => void fakeDocument.dispatchEvent(escape));
+    assert.equal(escape.defaultPrevented, true);
     assert.equal(h.current.open, false);
     assert.equal(fakeDocument.activeElement, toggle);
+    h.unmount();
+  });
+
+  test('the page behind the open menu does not scroll', () => {
+    const { h } = openMenu();
+    const locked = () => document.body.classList.contains('modal-open');
+    assert.equal(locked(), true);
+    actSync(() => h.current.setOpen(false));
+    assert.equal(locked(), false);
     h.unmount();
   });
 
@@ -221,6 +236,32 @@ describe('usePageTab', () => {
       'pushState /settings?tab=account',
       'pushState /settings?tab=general'
     ]);
+    h.unmount();
+  });
+
+  test('without options it corrects the address, stays put and does not animate', () => {
+    Object.assign(page, { pathname: '/settings', search: '?tab=nope' });
+    let animated = 0;
+    stubProperty(fakeDocument, 'startViewTransition', ((update: () => void) => {
+      animated++;
+      update();
+    }) as never);
+    const h = renderHook(
+      (transition: boolean | undefined) =>
+        usePageTab(
+          groups,
+          'general',
+          transition === undefined ? undefined : { transition }
+        ),
+      undefined as boolean | undefined
+    );
+    assert.deepStrictEqual(navigations, ['replaceState /settings?tab=general']);
+    actSync(() => h.current.selectTab('account'));
+    assert.equal(animated, 0);
+    assert.deepStrictEqual(fakeWindow.scrollToCalls, []);
+    h.rerender(true);
+    h.current.selectTab('general');
+    assert.equal(animated, 1);
     h.unmount();
   });
 

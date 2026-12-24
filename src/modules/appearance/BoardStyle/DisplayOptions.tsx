@@ -26,8 +26,8 @@ function DisplayOptionsComponent({
   setApplyToAll
 }: DisplayOptionsProps) {
   return (
-    <div className={styles['options']}>
-      {!hideLabel && <span className={styles['label']}>Display Options</span>}
+    <div className={styles.options}>
+      {!hideLabel && <span className={styles.label}>Display Options</span>}
 
       <Checkbox
         checked={showCoords}
