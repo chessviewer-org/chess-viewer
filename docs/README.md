@@ -44,14 +44,13 @@ Technical documentation for ChessViewer. ChessViewer is a rolling release: `mast
 
 | Page               | Screenshot                                                                                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Standard editor    | [screenshot-home.png](assets/screenshot-home.png)                                                                                                                                                                  |
+| Standard editor    | [editor](assets/screenshot-home.png), [Stockfish analysis](assets/screenshot-analysis.png)                                                                                                                         |
 | Fairy Chess Studio | [symbols](assets/screenshot-fairy-chess.png), [named pieces](assets/screenshot-fairy-named-pieces.png), [Popeye analysis](assets/screenshot-fairy-analysis.png), [Problem tab](assets/screenshot-fairy-popeye.png) |
 | LaTeX Studio       | [diagrams](assets/screenshot-latex-diagrams.png), [document](assets/screenshot-latex-document.png), [export](assets/screenshot-latex-export.png)                                                                   |
 | Export             | [board style](assets/screenshot-export.png), [export settings](assets/screenshot-export-settings.png)                                                                                                              |
 | Batch export       | [positions](assets/screenshot-advanced-fen.png), [preview](assets/screenshot-advanced-fen-preview.png)                                                                                                             |
-| History            | [screenshot-history.png](assets/screenshot-history.png)                                                                                                                                                            |
-| Settings           | [screenshot-settings.png](assets/screenshot-settings.png)                                                                                                                                                          |
-| Sign in / sign up  | [sign in](assets/screenshot-sign-in.png), [sign up](assets/screenshot-sign-up.png)                                                                                                                                 |
+| History            | [saved positions](assets/screenshot-history.png)                                                                                                                                                                   |
+| Settings           | [appearance and accessibility](assets/screenshot-settings.png)                                                                                                                                                     |
 
 The link preview is [public/og-image.png](../public/og-image.png) (1200 × 630), used for
 `og:image` and `twitter:image`. The repository social card is
@@ -90,4 +89,4 @@ pnpm pieces:fairy     # regenerate public/fairypiece from the base sets
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

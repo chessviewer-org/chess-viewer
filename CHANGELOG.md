@@ -428,4 +428,4 @@ selector with previews, and PNG/JPEG export, built on React 19.
 
 ---
 
-_© 2026 Khatai Huseynzada. AGPL-3.0 License._
+_© 2026 Khatai Huseynzada. AGPL-3.0-only._

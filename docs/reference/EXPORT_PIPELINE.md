@@ -53,7 +53,7 @@ effectiveDPI = 300 × multiplier
 
 The values above are board-only dimensions. When coordinate borders are enabled, a border strip sized by `getCoordinateParams()` from `problemist` is added along the left and bottom edges. A thin frame, when enabled, is `max(2, round(boardPixels × 0.003))` px.
 
-All four presets are well within the 16,384 px Safari canvas limit and the 8,192 px limit applied to high-density phone screens.
+All four presets at 8 cm or below stay within every [browser limit](#browser-limits). On iPhone and iPad, a 4× export of an 8 cm board with a long problem caption can exceed the total area and is then scaled down.
 
 ---
 
@@ -97,7 +97,7 @@ User triggers export
   → saveBlob() / zipFiles() / writeFolder()   # separate files, ZIP or folder
 ```
 
-**Canvas path**: `createRasterBlob` draws to a main-thread `HTMLCanvasElement` via `createUltraQualityCanvas()`. An earlier Web Worker path (`svgRasterWorker.ts`, `OffscreenCanvas` + `createImageBitmap`) was removed in October 2026: workers cannot decode SVG blobs with embedded `data:image/png` pieces, so every worker export failed and fell back to the canvas anyway.
+**Canvas path**: `createRasterBlob` draws to a main-thread `HTMLCanvasElement` via `createUltraQualityCanvas()`. An earlier Web Worker path was removed; [ADR-011](../architecture/DECISIONS.md#adr-011-web-workers-for-large-exports) records why.
 
 ### SVG
 
@@ -114,17 +114,18 @@ User triggers SVG export
 
 ## Resolution Calculation
 
-`calculateRenderSurfaceSize()` in `imageOptimizer.ts` is the single source of truth for all dimension math:
+`calculateRenderSurfaceSize()` in `imageOptimizer.ts` computes the board surface:
 
 ```ts
 boardPixels = round((boardSizeCm / 2.54) * 300 * exportQuality);
 borderSize = showCoords ? getCoordinateParams(boardPixels).borderSize : 0;
-canvasWidth = borderSize + boardPixels;
-canvasHeight = boardPixels + borderSize;
+outline = boardOutlineWidth(boardPixels);
+framePadding = showThinFrame ? 2 * max(2, round(boardPixels * 0.003)) : 0;
+canvasSize = round(borderSize + boardPixels + outline * 2 + framePadding);
 effectiveDPI = 300 * exportQuality * scaleFactor;
 ```
 
-If the computed canvas exceeds `getMaxCanvasSize()`, a `scaleFactor < 1` is applied and a warning is logged. At the current 4× maximum preset with an 8 cm board, the board is 3,780 px — well within every limit.
+`calculatePositionSurfaceSize()` in `src/lib/popeye/compositionCaption.ts` adds the height of the printed problem caption. If the result exceeds `getMaxCanvasSize()` on either side or `getMaxCanvasArea()` in total, every dimension and the DPI are scaled down by the same ratio, so the printed size stays correct.
 
 ---
 
@@ -135,8 +136,8 @@ If the computed canvas exceeds `getMaxCanvasSize()`, a `scaleFactor < 1` is appl
 1. Validates board size, colours, FEN, and piece images
 2. Waits for all piece images to finish loading (`img.complete`)
 3. Creates an off-screen `HTMLCanvasElement` sized to `canvasWidth × canvasHeight`
-4. Draws squares with `ctx.fillRect` (64 total)
-5. Draws pieces with `ctx.drawImage` — skips pieces where `img.naturalWidth === 0`
+4. Draws the 64 squares, with hatching when it is on
+5. Draws pieces with `ctx.drawImage`
 6. Draws coordinate labels with `ctx.fillText` if enabled
 7. Yields to the main thread between row groups via `setTimeout(resolve, 0)`
 
@@ -187,28 +188,31 @@ Progress is reported per-file and globally across the batch.
 | Other browsers on high-density phones | 8,192 px             | Viewport ≤ 768 px and `devicePixelRatio` ≥ 2   |
 | Chrome, Edge, Firefox (otherwise)     | 32,767 px            | —                                              |
 
-`getMaxCanvasSize()` detects Safari via the user agent and phones by viewport width and pixel ratio, and caches the result. If detection throws, it falls back to 16,384 px. The 4× preset at 8 cm produces a 3,780 px board — comfortably below all limits.
+Every browser on iPhone and iPad also has a total-area limit of 4,090 × 4,090 = 16,728,100 px, applied by `getMaxCanvasArea()`. An iPad that identifies itself as a Mac is recognised by its touch points.
+
+`getMaxCanvasSize()` detects Safari via the user agent and phones by viewport width and pixel ratio. The 4× preset at 8 cm produces a 3,780 px board — below the per-side limits.
 
 ---
 
 ## File Reference
 
-| File                                        | Role                                                                                   |
-| ------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `canvasExporter.ts`                         | Public API: `downloadPNG`, `downloadJPEG`, `copyToClipboard`                           |
-| `exportRaster.ts`                           | `createRasterBlob()` — main-thread canvas rasterisation                                |
-| `canvasRenderer.ts`                         | `createUltraQualityCanvas()` — main-thread draw                                        |
-| `exportState.ts`                            | `cancelExport`, `pauseExport`, `resumeExport`, `validateExportConfig`, `getExportInfo` |
-| `imageOptimizer.ts`                         | `calculateRenderSurfaceSize`, `getMaxCanvasSize`, `estimateFileSizes`                  |
-| `svgExporter.ts`                            | `generateBoardSVG`, `downloadSVG`                                                      |
-| `pieceUtils.ts`, `pieceSvg.ts`              | Piece-image loading, SVG source cache and vector extraction                            |
-| `saveBlob.ts`                               | File download via `<a download>`                                                       |
-| `zipFiles.ts`                               | ZIP packing with fflate                                                                |
-| `saveToFolder.ts`                           | `chooseFolderLocation`, `writeFolder` — File System Access API folder export           |
-| `exportJobs.ts`                             | Runs one job per format, collects failures, default file and folder names              |
-| `pages/AdvancedFENInputPage/useAdvancedFEN` | Batch export and ZIP packing (fflate)                                                  |
-| `problemist` `changeDPI`                    | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                |
+| File                                  | Role                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `canvasExporter.ts`                   | Public API: `downloadPNG`, `downloadJPEG`, `copyToClipboard`                              |
+| `exportRaster.ts`                     | `createRasterBlob()` — main-thread canvas rasterisation                                   |
+| `canvasRenderer.ts`                   | `createUltraQualityCanvas()` — main-thread draw                                           |
+| `exportState.ts`                      | `cancelExport`, `pauseExport`, `resumeExport`, `validateExportConfig`, `getExportInfo`    |
+| `imageOptimizer.ts`                   | `calculateRenderSurfaceSize`, `getMaxCanvasSize`, `getMaxCanvasArea`, `estimateFileSizes` |
+| `compositionCaption.ts`               | `calculatePositionSurfaceSize` — board plus printed caption, scaled to browser limits     |
+| `svgExporter.ts`                      | `generateBoardSVG`, `downloadSVG`                                                         |
+| `pieceUtils.ts`, `pieceSvg.ts`        | Piece-image loading, SVG source cache and vector extraction                               |
+| `saveBlob.ts`                         | File download via `<a download>`                                                          |
+| `zipFiles.ts`                         | ZIP packing with fflate                                                                   |
+| `saveToFolder.ts`                     | `chooseFolderLocation`, `writeFolder` — File System Access API folder export              |
+| `exportJobs.ts`                       | Runs one job per format, collects failures, default file and folder names                 |
+| `useAdvancedFEN.ts`, `batchExport.ts` | Batch export and ZIP packing (fflate)                                                     |
+| `problemist` `changeDPI`              | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                   |
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

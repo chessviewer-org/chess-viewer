@@ -25,7 +25,7 @@ The app has three workspaces that share one editor:
 - **Fairy Chess Studio** (`/fairy-chess`) — neutral and rotated symbols, 162 named Popeye walks, all 242 Popeye conditions and 38 options, and Popeye 4.103 solving
 - **LaTeX Studio** (`/latex`) — turns up to 100 positions into `skak`, `chessboard` or `diagram` (`chess-problem-diagrams`) markup
 
-Two more pages share the editor's styling: **Advanced FEN** (`/advanced-fen`) exports up to 10 positions at once, and **Export** (`/export`) sets the board style and output for the current position.
+Two more pages share the editor's styling: **Batch Export** (`/advanced-fen`) exports up to 10 positions at once, and **Export** (`/export`) sets the board style and output for the current position.
 
 Optional sign-in syncs history and settings through a hand-written Supabase client protected by row-level security.
 
@@ -49,7 +49,7 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | Build tool      | Vite (Rolldown bundler, Oxc minifier)                           | 8.x     |
 | Styling         | Sass: SCSS modules on a token design system                     | 1.x     |
 | Routing         | wouter                                                          | 3.x     |
-| Chess domain    | `problemist`                                                    | 1.x     |
+| Chess domain    | `problemist`                                                    | 0.1.x   |
 | Drag and drop   | Custom hooks (`useDragDrop`, `useDragState`) — no library       | —       |
 | Page animations | View Transitions API (`navigateWithTransition`)                 | —       |
 | Icons           | Embedded Lucide SVG paths (`src/assets/icons/`) — no package    | —       |
@@ -57,19 +57,19 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | QR codes        | uqr                                                             | 0.1.x   |
 | Fonts           | Inter variable, self-hosted in `public/fonts/inter/`            | —       |
 | Backend / Auth  | Custom Supabase client (`src/modules/auth/core/Supabase.ts`)    | —       |
-| Prerender       | Puppeteer (build time only)                                     | 25.x    |
+| Prerender       | Puppeteer (build time only)                                     | 26.x    |
 | Hosting         | Cloudflare Pages (`wrangler pages deploy`); Docker/nginx option | —       |
 | Package manager | pnpm                                                            | 12.x    |
 
 > **Preact instead of React** — `@preact/preset-vite` aliases `react` and `react-dom` to Preact at build time. Source code uses the React API; Preact provides it with a smaller runtime. `preact` and `@types/react` coexist in `package.json` for this reason.
 
-> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It is published on npm and developed in [problemist](https://github.com/chessviewer-org/problemist).
+> **Chess domain package** — `problemist` provides FEN and Fairy FEN parsing and validation, board types, orthodox move rules, the fairy piece catalogue, Popeye documents and translation, PGN, SVG diagram generation, DPI metadata (`changeDPI`) and all LaTeX markup. It has no dependencies, is published on npm and is developed in [problemist](https://github.com/chessviewer-org/problemist).
 
 > **Icon system** — `lucide-react` is not installed. The SVG path data for the icons in use lives in `src/assets/icons/index.tsx`, and `createLucideIcon` in `src/assets/icons/createIcon.tsx` turns each path list into a component with the Lucide API. Icon paths come from [Lucide](https://lucide.dev); the bundled [notice](../../public/licenses/lucide/LICENSE.txt) covers Lucide ISC and Feather-derived MIT icons.
 
 > **Supabase client** — `@supabase/supabase-js` is not installed. `src/modules/auth/core/Supabase.ts` is a hand-written HTTP client that covers only the APIs in use: Auth (sign-in, sign-up, MFA, sessions), PostgREST queries and RPC calls. The exported `supabase` singleton is the only approved entry point.
 
-> **Page animations** — `framer-motion` is not installed. `src/app/routes/navigation.ts` passes `navigateWithTransition` to wouter's `<Router aroundNav>`. A navigation that changes the path runs inside `document.startViewTransition`, resets scroll and cross-fades the pages for 180 ms. Tab switches on Settings, About, Export and Advanced FEN use the same transition. It falls back to an instant navigation when the API is missing or the user prefers reduced motion (`canAnimateViewTransition`).
+> **Page animations** — `framer-motion` is not installed. `src/app/routes/navigation.ts` passes `navigateWithTransition` to wouter's `<Router aroundNav>`. A navigation that changes the path runs inside `document.startViewTransition`, resets scroll and cross-fades the pages for 180 ms. Tab switches on Settings, About, Export and Batch Export use the same transition. It falls back to an instant navigation when the API is missing or the user prefers reduced motion (`canAnimateViewTransition`).
 
 ---
 
@@ -125,16 +125,17 @@ src/
 │   └── styles/                    # Shared control, field and dialog styles
 │
 ├── lib/                           # Foundations
-│   ├── chess/                     # FEN, board cells, fairy pieces and catalogue, rules/
-│   ├── popeye/                    # Popeye documents, language tables, translation, captions
+│   ├── chess/                     # Board updates, coordinates and app-wide chess constants
+│   ├── popeye/                    # Export surface size with the printed problem caption
 │   ├── engines/                   # Stockfish and Popeye clients, shared engine core
 │   ├── pieces/                    # Piece sets, artwork, loading and SVG sources
 │   ├── platform/                  # Browser services: storage, logging, files, view transitions
 │   ├── preferences/               # Motion, contrast, colour vision and theme mode
+│   ├── history/                   # History entry types shared by modules
 │   ├── hooks/                     # Generic hooks: DOM, keyboard, storage, pagination
 │   ├── color/  utils/  types/
 │
-├── config/                        # seo/, projectLinks.ts
+├── config/                        # seo/, docsChapters.ts, projectLinks.ts
 ├── assets/                        # Fonts, icons, logo
 └── styles/                        # Global Sass: layers, abstracts, themes, base, motion
 ```
@@ -177,8 +178,9 @@ The route registry in `src/app/routes/pages.ts` resolves each page through one c
 | `/auth/sign-in`         | `SignInPage`           | yes         | no      |
 | `/auth/sign-up`         | `SignUpPage`           | yes         | no      |
 | `/auth/forgot-password` | `ForgotPasswordPage`   | yes         | no      |
-| `/auth/mfa`             | `MfaChallengePage`     | no          | no      |
-| `*`                     | `NotFoundPage`         | no          | no      |
+| `/auth/reset-password`  | `ResetPasswordPage`    | yes         | no      |
+| `/auth/mfa`             | `MfaChallengePage`     | yes         | no      |
+| `*`                     | `NotFoundPage`         | `404.html`  | no      |
 
 Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_redirects`.
 
@@ -186,11 +188,12 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 ## Build, Prerender and Hosting
 
-`pnpm build` runs three steps:
+`pnpm build` runs four steps:
 
 1. **`vite build`** — bundles the app. The `inline-boot-scripts` plugin in `vite.config.js` compiles each `src/app/boot/*.js` file with esbuild and inlines it into `index.html`.
 2. **`scripts/update-csp-hash.mjs`** — hashes every inline script and writes the hashes into the `script-src` directive of `dist/_headers`. No inline script runs without a matching hash.
 3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache.
+4. **`scripts/check-bundle.ts`** — fails the build when any page loads more than 165 KB of JavaScript or 31 KB of CSS (gzip).
 
 **SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.
 
@@ -198,7 +201,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 **Files for crawlers and agents** — `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt` and `public/.well-known/ai-catalog.json`.
 
-**Hosting** — The `deploy` job in `.github/workflows/ci.yml` deploys the `dist/` artifact of a push to `master` to Cloudflare Pages, only after the quality, build and dependency-audit jobs pass. `public/_headers` sets the security headers, CSP and cache lifetimes; hashed assets in `/static/*` and fonts are cached for a year. Cloudflare also injects its cookieless Web Analytics beacon at the edge. A `infra/Dockerfile` with `infra/nginx.conf` remains for self-hosting the same `dist/`.
+**Hosting** — The `deploy` job in `.github/workflows/ci.yml` deploys the `dist/` artifact of a push to `master` to Cloudflare Pages, only after the quality, build and dependency-audit jobs pass. `public/_headers` sets the security headers, CSP and cache lifetimes; hashed assets in `/static/*` and fonts are cached for a year. Cloudflare also injects its cookieless Web Analytics beacon at the edge. An `infra/Dockerfile` with `infra/nginx.conf` remains for self-hosting the same `dist/`.
 
 ---
 
@@ -233,7 +236,7 @@ Piece images are same-origin SVGs in `/piece/<set>/` and `/fairypiece/<set>/`. A
 `createUltraQualityCanvas()` in `canvasRenderer.ts` draws an off-screen `HTMLCanvasElement`:
 
 - Board pixels: `round((cm / 2.54) × 300 × multiplier)`
-- `getMaxCanvasSize()` caps at 16,384 px on Safari, 8,192 px on high-density phone screens and 32,767 px elsewhere
+- `getMaxCanvasSize()` caps each side at 16,384 px on Safari, 8,192 px on high-density phone screens and 32,767 px elsewhere; `getMaxCanvasArea()` caps iPhone and iPad at 4,090² px in total
 - After every `canvas.toBlob()`: `canvas.width = 0; canvas.height = 0` — mandatory for Safari GPU memory release
 
 ---
@@ -273,4 +276,4 @@ Database searches need a Cloudflare Turnstile token (`humanVerification.ts`) bef
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

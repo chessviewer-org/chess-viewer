@@ -1,7 +1,7 @@
 # Third-party notices
 
 ChessViewer application code is licensed under the GNU Affero General Public
-License, version 3 (see `LICENSE` in the repository root). The material below
+License, version 3 only (`AGPL-3.0-only`, see `LICENSE` in the repository root). The material below
 is distributed with the application under its own terms. Each entry names the
 files served from this site, the terms that apply and where the notice and
 corresponding source are kept.
@@ -18,7 +18,7 @@ corresponding source are kept.
 | Chess-art piece sets (fantasy, spatial)    | `/piece/`, `/fairypiece/`      | MIT                                                                   | [License](chess-art/LICENSE.txt), [upstream](https://github.com/maurimo/chess-art)                                                                                          |
 | Other chess piece sets                     | `/piece/`, `/fairypiece/`      | Per set: GPL-2.0+, AGPL-3.0+, CC BY 4.0, CC BY-NC-SA 4.0 or freeware  | [Author and terms by set](../piece/ATTRIBUTION.md)                                                                                                                          |
 | Lucide icon paths                          | Application bundle             | ISC, with MIT for icons derived from Feather                          | [License](lucide/LICENSE.txt), [upstream](https://github.com/lucide-icons/lucide)                                                                                           |
-| Browser runtime packages                   | Application bundle             | AGPL-3.0, MIT or Unlicense                                            | [Notices by package](dependencies/README.md)                                                                                                                                |
+| Browser runtime packages                   | Application bundle             | AGPL-3.0-only, MIT or Unlicense                                       | [Notices by package](dependencies/README.md)                                                                                                                                |
 
 ## License texts
 
@@ -32,7 +32,8 @@ Full texts shared by several entries:
 
 ## Notes on terms
 
-- ChessViewer is a non-commercial AGPL-3.0 project. Ten piece sets are
+- ChessViewer is a non-commercial project and its own code is
+  `AGPL-3.0-only`. Ten piece sets are
   licensed CC BY-NC-SA 4.0; anyone reusing them elsewhere must keep to its
   non-commercial and share-alike terms. The
   [attribution index](../piece/ATTRIBUTION.md) lists which sets these are.

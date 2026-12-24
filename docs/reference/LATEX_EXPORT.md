@@ -27,7 +27,7 @@ LaTeX Studio is a standalone page that turns one or many positions into LaTeX fo
 - Fairy FEN and Popeye positions are accepted; they use `diagram`, whose `\pieces` syntax supports neutral and rotated units, and the other two packages are unavailable while the project contains them
 - Up to 100 positions, added with the regular FEN input (paste, favourites, start/clear), reordered, duplicated, filtered or pasted in bulk (`FEN | author | source | stipulation`)
 - Per-position problem details: stipulation, author, source, award, dedication, after, version, fairy condition, twins, remark, solution and caption
-- Caption styles for the text around each board — Problem (number and credits above, `(white+black)` bottom-left, stipulation bottom-right), Study, Game (players, event and date above, side to move below), Plain and Classic — set for the document and overridable per diagram; game diagrams take White, Black, Event and Date
+- Caption styles for the text around each board, set for the document and overridable per diagram: Problem, Game and Plain for `diagram`; Problem, Study, Game, Plain and Classic for `skak` and `chessboard`. In the Problem style the number and credits stand above the board; `diagram` prints the stipulation bottom-left and `(white+black)` bottom-right, the other two packages the reverse; game diagrams take White, Black, Event and Date
 - `chessboard` highlights, circles and arrows
 - Snippet, full document or cropped standalone figure
 - Document class, paper, font size, margin, title page, columns, numbering, piece count and a Solutions section
@@ -119,11 +119,10 @@ Extra keys are added only when they deviate from the package defaults, and the c
 ```latex
 \usepackage[11pt]{diagram}
 \begin{diagram}
-\author{Loyd, Sam}
-\source{Chess Monthly, 1903}
-\award{1st Prize}
+\author{Composer, Ann}
+\source{Example Magazine, 2026}
 \stipulation{\#2}
-\fen[2+1]{8/8/8/3k4/8/4K3/3Q4/8}
+\fen[3+1]{8/2K5/8/8/8/8/2Q5/2N2k2}
 \end{diagram}
 ```
 
@@ -297,10 +296,10 @@ const book = generateLatexDocument({
   solutions: true,
   positions: [
     {
-      fen: '8/8/8/3k4/8/4K3/3Q4/8 w - - 0 1',
-      author: 'Loyd, Sam',
+      fen: '8/2K5/8/8/8/8/2Q5/2N2k2 w - - 0 1',
+      author: 'Composer, Ann',
       stipulation: '#2',
-      solution: '1.Qd2-c3!'
+      solution: '1.Qc2-h2! Kf1-e1 2.Qh2-e2#'
     }
   ]
 });
@@ -315,11 +314,11 @@ Also exported: `LATEX_PACKAGES`, `LATEX_PACKAGE_META`, `LATEX_BOARD_SIZES`, `LAT
 ## Entry Points
 
 - **Navigation bar** — the **LaTeX** link opens the Studio with the saved project
-- **Advanced FEN** — `Open in LaTeX Studio` (or `Open all N in LaTeX Studio`) under the board preview hands over every valid position of the batch
+- **Batch Export** — `Open in LaTeX Studio` (or `Open all N in LaTeX Studio`) under the board preview hands over every valid position of the batch
 - **History** — `From history` in the Add diagrams dialog opens a picker of distinct, valid history positions to add
 - **Add diagram** — one position per line as `FEN | author | source | stipulation`, or Popeye problems between `BeginProblem` and `EndProblem`
 
-The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incoming`) and navigates to `/latex`. The Studio consumes them once on load: a project that still holds only the untouched starting position is replaced, otherwise new positions are appended and duplicates are skipped.
+The Batch Export page stores the positions in `sessionStorage` (`cv_latex_incoming`) and navigates to `/latex`. The Studio consumes them once on load: a project that still holds only the untouched starting position is replaced, otherwise new positions are appended and duplicates are skipped.
 
 ---
 
@@ -333,6 +332,6 @@ The Advanced FEN page stores the positions in `sessionStorage` (`cv_latex_incomi
 | `src/views/latex/utils/latexProject.ts`                       | Project model, parsing, sanitising, build  |
 | `src/views/latex/components/`                                 | Diagram list, editor, settings and output  |
 | `src/modules/latex/latexHandoff.ts`                           | sessionStorage hand-off from other pages   |
-| `src/views/advancedFen/components/InteractiveBoardColumn.tsx` | Advanced FEN entry point                   |
+| `src/views/advancedFen/components/InteractiveBoardColumn.tsx` | Batch Export entry point                   |
 | `tests/latex/`                                                | Project, preview and requirements tests    |
 | `problemist` (`tests/latex/`)                                 | Generator tests                            |

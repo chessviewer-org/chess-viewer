@@ -7,7 +7,8 @@ for work in progress.
 ## Available now
 
 - Standard and Fairy Chess diagram editors with FEN input, board editing,
-  history, piece palettes, keyboard controls and board styling.
+  position transforms, optional rule checking, history, piece palettes, keyboard
+  controls and board styling.
 - Local computer analysis: Stockfish 18/19 Lite for standard positions and
   Popeye 4.103 for fairy compositions. Both run in browser Web Workers; their
   notation and rules stay separate. See [engine documentation](docs/reference/ENGINES.md).
@@ -29,7 +30,8 @@ for work in progress.
   [#189](https://github.com/chessviewer-org/chess-viewer/issues/189).
 - Image-to-position import:
   [#163](https://github.com/chessviewer-org/chess-viewer/issues/163).
-- PGN and direct game import require their own scoped design and issue before
+- PGN import into the board editors (LaTeX Studio already imports PGN) and direct
+  game import require their own scoped design and issue before
   implementation.
 
 ## Current limits

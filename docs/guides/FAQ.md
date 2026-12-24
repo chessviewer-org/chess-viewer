@@ -16,7 +16,7 @@ No. It runs in a browser. Chrome, Firefox, Safari, or Edge — current versions 
 
 ### Is it free?
 
-Yes. Open source (AGPL-3.0), free to use, free to self-host. No feature is paywalled. If you find it useful, there is a donate link in the About section — entirely optional.
+Yes. Open source (`AGPL-3.0-only`), free to use, free to self-host. No feature is paywalled. If you find it useful, there is a donate link in the About section — entirely optional.
 
 ### Do I need an account?
 
@@ -86,7 +86,7 @@ Yes. Pick 4, 6 or 8 cm, or type any size between 4 and 8 cm on the Export Settin
 
 ### Can I export several positions at once?
 
-Yes. The Advanced FEN Input page lets you enter up to 10 positions and export them all together. You download a single ZIP with every image inside.
+Yes. The Batch Export page (**Advanced** above the FEN field) lets you enter up to 10 positions and export them all together. You download a single ZIP with every image inside.
 
 ### Can I save the files into a folder?
 
@@ -105,7 +105,7 @@ publishing an export; use a set whose terms allow your intended use.
 
 ### The export seems stuck or slow.
 
-Higher quality presets take more time and memory. The progress bar shows what is happening — you can also pause, resume or cancel. If the browser struggles, try a lower preset or a smaller board size. Safari limits a canvas to 16,384 px and high-density phone screens to 8,192 px; larger exports are scaled down to fit.
+Higher quality presets take more time and memory. The progress bar shows what is happening — you can also pause, resume or cancel. If the browser struggles, try a lower preset or a smaller board size. Browsers limit the size of a canvas: 16,384 px per side in Safari, 8,192 px on high-density phone screens and about 16.7 million pixels in total on iPhone and iPad. A larger export is scaled down to fit.
 
 ---
 
@@ -113,7 +113,7 @@ Higher quality presets take more time and memory. The progress bar shows what is
 
 ### What can I put on the fairy chess board?
 
-The six orthodox piece shapes in white, black and neutral, each in four rotations (0°, 90°, 180°, 270°), markers, and 162 named walks from the Popeye manual (Grasshopper, Nightrider, Amazon and so on). Open **Fairy chess** in the navigation bar.
+The six orthodox piece shapes in white, black and neutral, each in four rotations (0°, 90°, 180°, 270°), markers, and 162 named walks from the Popeye manual (Grasshopper, Nightrider, Amazon and so on). Open **Fairy Chess** in the navigation bar.
 
 ### Does ChessViewer check that a fairy problem is sound?
 
@@ -177,7 +177,7 @@ Try a hard refresh (Ctrl+F5 or Cmd+Shift+R). If that does not help, try a differ
 
 ### The FEN I pasted is not loading.
 
-Check that the FEN is valid. ChessViewer shows a validation error inline if something is wrong. The most common issues are extra spaces, wrong separators, or a string that is longer than 93 characters. Fairy FEN (neutral `-B`, rotated `*2N`) only loads on the Fairy chess page.
+Check that the FEN is valid. ChessViewer shows a validation error inline if something is wrong. The most common issues are extra spaces, wrong separators, or a string that is longer than 93 characters. Fairy FEN (neutral `-B`, rotated `*2N`) only loads in Fairy Chess Studio.
 
 ### I cannot copy the image to clipboard.
 
