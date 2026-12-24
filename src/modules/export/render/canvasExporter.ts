@@ -2,13 +2,11 @@ import { changeDPI, type SquarePattern } from 'problemist';
 
 import { type FileSizeEstimates } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';
+import { ExplainedError } from '@/modules/export/delivery/exportJobs';
 import {
-  cancelExport,
   checkCancellation,
   getExportInfo,
-  pauseExport,
-  resetExportState,
-  resumeExport,
+  runExport,
   setProgress,
   validateExportConfig,
   waitWhilePaused
@@ -16,7 +14,6 @@ import {
 
 import { createRasterBlob } from './exportRaster';
 
-// Types
 export type ProgressCallback = (
   progress: number,
   label?: string | null
@@ -37,29 +34,13 @@ export interface ExportConfig {
 }
 
 export interface ExportInfo {
-  canvasWidth: number;
-  canvasHeight: number;
-  exportWidth: number;
-  exportHeight: number;
-  requestedQuality: number;
-  actualQuality: number;
-  maxCanvasSize: number;
-  willBeReduced: boolean;
+  displaySize: string;
   memoryEstimateMB: number;
   isLargeExport: boolean;
-  displaySize: string;
   fileSizeEstimates: FileSizeEstimates;
-  mode: string;
-  physicalSizeCm: number;
-  physicalWidthCm: number;
-  physicalHeightCm: number;
   effectiveDPI: number;
-  forceCoordinateBorder: boolean;
 }
 
-export { cancelExport, getExportInfo, pauseExport, resumeExport };
-
-// Service
 export async function getRasterBlob(
   config: ExportConfig,
   format: 'png' | 'jpeg',
@@ -79,30 +60,19 @@ export async function getRasterBlob(
   return changeDPI(blob, exportInfo.effectiveDPI, format);
 }
 
-async function downloadRaster(
+function downloadRaster(
   config: ExportConfig,
   fileName: string,
   format: 'png' | 'jpeg',
   extension: string,
   onProgress?: ProgressCallback
 ): Promise<number> {
-  resetExportState();
-  try {
-    const finalBlob = await getRasterBlob(config, format, onProgress);
-    saveBlob(finalBlob, fileName, extension);
+  return runExport(`${format.toUpperCase()} export failed`, async () => {
+    const blob = await getRasterBlob(config, format, onProgress);
+    saveBlob(blob, fileName, extension);
     setProgress(onProgress, 100, 'Done');
-    return finalBlob.size;
-  } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Export cancelled') {
-      throw new Error('Export cancelled', { cause: error });
-    }
-    throw new Error(
-      `${format.toUpperCase()} export failed: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error }
-    );
-  } finally {
-    resetExportState();
-  }
+    return blob.size;
+  });
 }
 
 export function downloadPNG(
@@ -128,7 +98,7 @@ async function writeClipboardImage(blob: Blob): Promise<void> {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotAllowedError')
-      throw new Error(
+      throw new ExplainedError(
         'the browser blocked clipboard access, click the page and try again',
         { cause: error }
       );
@@ -136,23 +106,12 @@ async function writeClipboardImage(blob: Blob): Promise<void> {
   }
 }
 
-export async function copyToClipboard(config: ExportConfig): Promise<boolean> {
-  resetExportState();
-  try {
+export function copyToClipboard(config: ExportConfig): Promise<boolean> {
+  return runExport('Copy failed', async () => {
     validateExportConfig(config);
     const blob = await createRasterBlob(config, 'png');
     checkCancellation();
     await writeClipboardImage(blob);
     return true;
-  } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Export cancelled') {
-      throw new Error('Export cancelled', { cause: error });
-    }
-    throw new Error(
-      `Copy failed: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error }
-    );
-  } finally {
-    resetExportState();
-  }
+  });
 }

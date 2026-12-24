@@ -10,16 +10,13 @@ import {
   EXPORT_BOARD_SIZE_MIN_CM as BOARD_SIZE_MIN
 } from '@/modules/export/exportConfig';
 
-// Types
 export type ExportFormat = 'jpeg' | 'png' | 'svg';
-export type ExportResolution = 1 | 2 | 3 | 4;
-export type BoardSizePreset = 4 | 6 | 8 | 'custom';
-export type NameField = 'file' | 'folder';
+type ExportResolution = 1 | 2 | 3 | 4;
+type BoardSizePreset = 4 | 6 | 8 | 'custom';
+type NameField = 'file' | 'folder';
 
-// Constants
 const FORMAT_ORDER: ExportFormat[] = ['jpeg', 'png', 'svg'];
 
-// Helpers
 function clampBoardSize(value: number): number {
   return Math.min(Math.max(value, BOARD_SIZE_MIN), BOARD_SIZE_MAX);
 }
@@ -44,7 +41,6 @@ function getBoardSizeError(input: string): string | null {
 }
 
 export function useExportWizard() {
-  // State
   const [selectedFormats, setSelectedFormats] = useState<ExportFormat[]>([
     'jpeg',
     'png'
@@ -90,7 +86,6 @@ export function useExportWizard() {
     [customBoardSizeInput]
   );
 
-  // Actions
   const toggleFormat = useCallback((format: ExportFormat) => {
     setSelectedFormats((prev) => {
       if (prev.includes(format) && prev.length === 1) return prev;

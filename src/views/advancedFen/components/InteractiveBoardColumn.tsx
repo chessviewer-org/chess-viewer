@@ -13,8 +13,7 @@ import { FORMAT_ORDER } from '@/views/advancedFen/utils/advancedExportHelpers';
 
 import { PlaybackControls } from './PlaybackControls';
 
-// Constants
-const { INTERVAL_OPTIONS } = ADVANCED_FEN_CONFIG;
+const { INTERVAL_OPTIONS, TABS } = ADVANCED_FEN_CONFIG;
 
 const FORMAT_LABEL: Record<ExportFormat, string> = {
   jpeg: 'jpg',
@@ -22,7 +21,6 @@ const FORMAT_LABEL: Record<ExportFormat, string> = {
   svg: 'svg'
 };
 
-// Helpers
 function formatFormats(formats: ExportFormat[]): string {
   const labels = FORMAT_ORDER.filter((f) => formats.includes(f)).map(
     (f) => FORMAT_LABEL[f]
@@ -40,14 +38,13 @@ function SummaryBadge({
   children: ReactNode;
 }) {
   return (
-    <div className={columnStyles['badge']}>
-      <span className={columnStyles['badgeLabel']}>{label}</span>
+    <div className={columnStyles.badge}>
+      <span className={columnStyles.badgeLabel}>{label}</span>
       {children}
     </div>
   );
 }
 
-// Types
 type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
 
 interface InteractiveBoardColumnProps {
@@ -88,7 +85,7 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
   }, [validFens, isFlipped, navigate]);
 
   return (
-    <div className={columnStyles['column']}>
+    <div className={columnStyles.column}>
       <BoardPreviewCanvas
         fen={state.currentFen}
         lightSquare={state.theme.lightSquare}
@@ -100,25 +97,25 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
         flipped={state.isFlipped}
       />
 
-      {state.activeTab === 'export-settings' && (
-        <div className={columnStyles['summary']}>
+      {state.activeTab === TABS.EXPORT && (
+        <div className={columnStyles.summary}>
           <SummaryBadge label="Size">
-            <span className={columnStyles['summaryValue']}>
+            <span className={columnStyles.summaryValue}>
               {summaryParts.size}
             </span>
           </SummaryBadge>
           <SummaryBadge label="Quality">
-            <span className={columnStyles['summaryValue']}>
+            <span className={columnStyles.summaryValue}>
               {summaryParts.quality}
             </span>
           </SummaryBadge>
           <SummaryBadge label="Format">
-            <span className={columnStyles['summaryFormats']}>
+            <span className={columnStyles.summaryFormats}>
               {summaryParts.formats}
             </span>
           </SummaryBadge>
           <SummaryBadge label="Name">
-            <span className={columnStyles['summaryName']}>
+            <span className={columnStyles.summaryName}>
               {summaryParts.name}
             </span>
           </SummaryBadge>
@@ -126,7 +123,7 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
       )}
 
       {state.validFens.length > 1 && (
-        <div className={columnStyles['inset']}>
+        <div className={columnStyles.inset}>
           <PlaybackControls
             isPlaying={state.isPlaying}
             interval={state.intervalTime}
@@ -143,22 +140,22 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
         </div>
       )}
 
-      <div className={columnStyles['inset']}>
+      <div className={columnStyles.inset}>
         <button
           type="button"
           onClick={openLatex}
           disabled={validFens.length === 0}
-          className={columnStyles['latexButton']}
+          className={columnStyles.latexButton}
         >
-          <Code2 className={columnStyles['latexIcon']} aria-hidden="true" />
+          <Code2 className={columnStyles.latexIcon} aria-hidden="true" />
           {validFens.length > 1
             ? `Open all ${validFens.length} in LaTeX Studio`
             : 'Open in LaTeX Studio'}
         </button>
       </div>
 
-      {state.activeTab === 'preview-style' && (
-        <div className={columnStyles['insetSpaced']}>
+      {state.activeTab === TABS.PREVIEW && (
+        <div className={columnStyles.insetSpaced}>
           <DisplayOptions
             showCoords={state.showCoordsLocal}
             setShowCoords={handlers.setShowCoordsLocal}

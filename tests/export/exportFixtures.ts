@@ -4,7 +4,7 @@ import { join, resolve, sep } from 'node:path';
 import { after, before } from 'node:test';
 import { boardOutlineWidth } from 'problemist';
 
-import { SVG_BOARD_PX } from '@/modules/export/render/svgExporter';
+import { SVG_BOARD_PX } from '@/modules/export/render/svgBoardGeometry';
 
 import { stubGlobal, stubProperty } from '@tests/support/globals';
 import { serve, type TestServer } from '@tests/support/server';
