@@ -5,6 +5,7 @@ import { logger } from '@/lib/platform/logger';
 
 const CM_PER_INCH = 2.54;
 const PRINT_DPI = 300;
+const IOS_CANVAS_AREA = 4090 ** 2;
 
 function calculateBoardPixels(
   boardSizeCm: number,
@@ -23,6 +24,15 @@ export function getMaxCanvasSize(): number {
   return window.innerWidth <= 768 && window.devicePixelRatio >= 2
     ? 8192
     : 32767;
+}
+
+export function getMaxCanvasArea(): number {
+  if (typeof window === 'undefined') return Infinity;
+  const { userAgent, maxTouchPoints } = navigator;
+  const isIos =
+    /iPhone|iPad|iPod/.test(userAgent) ||
+    (userAgent.includes('Macintosh') && maxTouchPoints > 1);
+  return isIos ? IOS_CANVAS_AREA : Infinity;
 }
 
 function findQualityPreset(quality: number) {

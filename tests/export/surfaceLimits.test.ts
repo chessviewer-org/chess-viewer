@@ -145,6 +145,30 @@ describe('largest canvas of a device', () => {
     assert.equal(getMaxCanvasSize(), 32_767);
   });
 
+  test('an iPhone or iPad diagram with a caption fits the canvas area', () => {
+    const area = (userAgent: string, maxTouchPoints: number) => {
+      stubGlobal('navigator', { userAgent, maxTouchPoints });
+      stubGlobal('window', { innerWidth: 390, devicePixelRatio: 3 });
+      stubGlobal('localStorage', memoryStorage());
+      const size = calculatePositionSurfaceSize(8, true, 4, true, PROBLEM);
+      return size.canvasWidth * size.canvasHeight;
+    };
+    const mac = 'Macintosh; Intel Mac OS X 10_15_7 Version/18 Safari/605';
+    const full = area(mac, 0);
+    assert.ok(full > 4096 ** 2);
+    for (const [userAgent, touches] of [
+      ['iPhone; CPU iPhone OS 17_0 Version/17 Safari/604', 5],
+      ['iPhone; CPU iPhone OS 17_0 CriOS/120 Safari/604', 5],
+      ['iPad; CPU OS 12_0 Version/12 Safari/604', 5],
+      [mac, 5]
+    ] as const) {
+      const limited = area(userAgent, touches);
+      assert.ok(limited <= 4096 ** 2, userAgent);
+      assert.ok(limited > 4080 ** 2, userAgent);
+    }
+    assert.equal(area('Android 14; Chrome/130 Safari/537', 5), full);
+  });
+
   test('no frame and no coordinates take no room', () => {
     const { borderSize, frameThickness, framePadding } =
       calculateRenderSurfaceSize(5, false, 1);
