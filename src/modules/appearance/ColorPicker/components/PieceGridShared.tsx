@@ -1,19 +1,13 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState
-} from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { usePagination } from '@/lib/hooks/usePagination';
+import { useValueChange } from '@/lib/hooks/useValueChange';
 import { pieceSrc } from '@/lib/pieces/pieceSources';
 import type { PieceSet } from '@/lib/types';
 import styles from '@/modules/appearance/ColorPicker/styles/piece-grid.module.scss';
 import { Pagination } from '@/ui/Pagination/Pagination';
 
-const DEFAULT_PIECE_ROWS = 2;
+const DEFAULT_ROWS = 2;
 const DEFAULT_COLS = 4;
 const SM_COLS = 6;
 
@@ -27,13 +21,12 @@ function slotTier(slot: number, rows: number): 'lg' | 'sm' | undefined {
   return undefined;
 }
 
-export interface PieceGridSharedProps {
+interface PieceGridSharedProps {
   sets: PieceSet[];
 
   resetKey: string;
   pieceStyle: string;
   onSelect: (id: string) => void;
-
   rows?: number;
 }
 
@@ -42,7 +35,7 @@ function PieceGridSharedComponent({
   resetKey,
   pieceStyle,
   onSelect,
-  rows = DEFAULT_PIECE_ROWS
+  rows = DEFAULT_ROWS
 }: PieceGridSharedProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState(DEFAULT_COLS);
@@ -63,9 +56,7 @@ function PieceGridSharedComponent({
     perPage
   );
 
-  useEffect(() => {
-    goTo(0);
-  }, [resetKey, goTo]);
+  useValueChange(resetKey, () => goTo(0));
 
   const pageSets = sets.slice(page * perPage, (page + 1) * perPage);
   const placeholderCount = perPage - pageSets.length;
@@ -83,19 +74,17 @@ function PieceGridSharedComponent({
     [next, prev]
   );
 
-  const showPager = pageCount > 1;
-
   return (
-    <div className={styles['root']}>
+    <div className={styles.root}>
       <div
         role="toolbar"
         aria-label="Piece set, use left and right arrow keys to page"
         tabIndex={0}
         onKeyDown={onKeyDown}
         {...swipeHandlers}
-        className={styles['viewport']}
+        className={styles.viewport}
       >
-        <div ref={gridRef} className={styles['grid']}>
+        <div ref={gridRef} className={styles.grid}>
           {pageSets.map((set, index) => (
             <button
               key={set.id}
@@ -104,7 +93,7 @@ function PieceGridSharedComponent({
               onMouseDown={(e) => e.preventDefault()}
               aria-pressed={pieceStyle === set.id}
               aria-label={set.name}
-              className={`${styles['slot']} ${styles['option']}`}
+              className={`${styles.slot} ${styles.option}`}
               data-tier={slotTier(index, rows)}
             >
               <img
@@ -112,33 +101,31 @@ function PieceGridSharedComponent({
                 alt={set.name}
                 width={44}
                 height={44}
-                className={styles['preview']}
+                className={styles.preview}
               />
-              <span className={styles['name']}>{set.name}</span>
+              <span className={styles.name}>{set.name}</span>
             </button>
           ))}
           {Array.from({ length: placeholderCount }, (_, i) => (
             <div
               key={`ph-${i}`}
               aria-hidden="true"
-              className={`${styles['slot']} ${styles['placeholder']}`}
+              className={`${styles.slot} ${styles.placeholder}`}
               data-tier={slotTier(pageSets.length + i, rows)}
             >
-              <div className={styles['previewSpacer']} />
-              <span className={styles['spacerName']}>&nbsp;</span>
+              <div className={styles.previewSpacer} />
+              <span className={styles.spacerName}>&nbsp;</span>
             </div>
           ))}
         </div>
       </div>
 
-      {showPager && (
-        <Pagination
-          page={page}
-          pageCount={pageCount}
-          onChange={goTo}
-          label="Piece set pages"
-        />
-      )}
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        onChange={goTo}
+        label="Piece set pages"
+      />
     </div>
   );
 }

@@ -37,16 +37,16 @@ export function CalendarGrid({
 
   const dayClass = (day: number) =>
     matches(selected, day)
-      ? styles['dpDaySelected']
+      ? styles.dpDaySelected
       : matches(today, day)
-        ? styles['dpDayToday']
-        : styles['dpDayNormal'];
+        ? styles.dpDayToday
+        : styles.dpDayNormal;
 
   return (
-    <div className={styles['dpBody']}>
-      <div className={styles['dpGrid']} aria-hidden="true">
+    <div className={styles.dpBody}>
+      <div className={styles.dpGrid} aria-hidden="true">
         {WEEK_DAYS.map((day) => (
-          <div key={day} className={styles['dpWeekDay']}>
+          <div key={day} className={styles.dpWeekDay}>
             {day}
           </div>
         ))}
@@ -58,7 +58,7 @@ export function CalendarGrid({
         tabIndex={-1}
         aria-labelledby={labelId}
         onKeyDown={onKeyDown}
-        className={styles['dpGrid']}
+        className={styles.dpGrid}
       >
         {Array.from(
           { length: Math.ceil((firstDay + daysInMonth) / 7) },
@@ -66,7 +66,7 @@ export function CalendarGrid({
             <div
               key={`${year}-${month}-${week}`}
               role="row"
-              className={styles['dpWeek']}
+              className={styles.dpWeek}
             >
               {WEEK_DAYS.map((weekDay, weekIndex) => {
                 const day = week * 7 + weekIndex - firstDay + 1;
@@ -76,7 +76,7 @@ export function CalendarGrid({
                     <div
                       key={weekDay}
                       role="presentation"
-                      className={styles['dpEmptyCell']}
+                      className={styles.dpEmptyCell}
                     />
                   );
                 return (
@@ -89,7 +89,7 @@ export function CalendarGrid({
                     aria-label={formatLongDate(year, month, day)}
                     tabIndex={day === focusedDay ? 0 : -1}
                     onClick={() => onSelect(day)}
-                    className={`${styles['dpDayCell']} ${dayClass(day)}`}
+                    className={`${styles.dpDayCell} ${dayClass(day)}`}
                   >
                     {day}
                   </button>

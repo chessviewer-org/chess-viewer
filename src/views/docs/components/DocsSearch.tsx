@@ -100,7 +100,7 @@ export function DocsSearch({ chapters }: DocsSearchProps) {
           aria-label="Search documentation"
           placeholder="Search the handbook…"
           autoComplete="off"
-          spellCheck={false}
+          spellCheck="false"
           value={query}
           onFocus={() => setOpen(true)}
           onKeyDown={closeOnEscape}

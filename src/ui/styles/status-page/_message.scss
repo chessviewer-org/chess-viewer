@@ -32,7 +32,7 @@ $short-height: 30rem;
     background-position: center;
     mask-image: radial-gradient(
       ellipse 60% 55% at 50% 45%,
-      #000 0%,
+      palette('black') 0%,
       transparent 100%
     );
   }

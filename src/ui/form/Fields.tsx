@@ -81,7 +81,7 @@ export const TextField = memo(function TextField({
             maxLength={maxLength}
             disabled={disabled}
             placeholder={placeholder}
-            spellCheck={false}
+            spellCheck="false"
             onChange={(event) => onChange(event.target.value)}
             className={className}
           />
@@ -96,7 +96,7 @@ export const TextField = memo(function TextField({
             disabled={disabled}
             placeholder={placeholder}
             autoComplete="off"
-            spellCheck={false}
+            spellCheck="false"
             onChange={(event) => onChange(event.target.value)}
             className={className}
           />

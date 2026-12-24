@@ -32,7 +32,8 @@ function Navbar() {
     href === '/about?tab=donate'
       ? location === '/about' &&
         new URLSearchParams(search).get('tab') === 'donate'
-      : location === href;
+      : location === href ||
+        (href === '/docs' && location.startsWith('/docs/'));
   const {
     open: sectionsOpen,
     setOpen: setSectionsOpen,
@@ -49,15 +50,15 @@ function Navbar() {
         ref={navRef}
         aria-label="Main navigation"
         data-menu-open={isAccountOpen || sectionsOpen}
-        className={`vt-nav ${styles['nav']}`}
+        className={`vt-nav ${styles.nav}`}
       >
-        <div className={styles['navInner']}>
-          <div className={`page-container ${styles['navContent']}`}>
-            <div className={styles['navContainer']}>
+        <div className={styles.navInner}>
+          <div className={`page-container ${styles.navContent}`}>
+            <div className={styles.navContainer}>
               <button
                 ref={sectionToggle}
                 type="button"
-                className={styles['sectionsToggle']}
+                className={styles.sectionsToggle}
                 aria-label="Main sections"
                 aria-expanded={sectionsOpen}
                 aria-controls="main-sections-panel"
@@ -67,7 +68,7 @@ function Navbar() {
                 }}
               >
                 <span
-                  className={styles['hamburger']}
+                  className={styles.hamburger}
                   data-open={sectionsOpen}
                   aria-hidden="true"
                 >
@@ -80,23 +81,23 @@ function Navbar() {
                 type="button"
                 onClick={handleLogoClick}
                 aria-label="ChessViewer home"
-                className={styles['logoBtn']}
+                className={styles.logoBtn}
               >
-                <div className={styles['logoInner']}>
-                  <Logo className={styles['logoImg'] ?? ''} />
-                  <div className={styles['logoTextWrapper']}>
-                    <span className={styles['logoText']}>ChessViewer</span>
+                <div className={styles.logoInner}>
+                  <Logo className={styles.logoImg ?? ''} />
+                  <div className={styles.logoTextWrapper}>
+                    <span className={styles.logoText}>ChessViewer</span>
                   </div>
                 </div>
               </button>
 
-              <div className={styles['sectionLinks']}>
+              <div className={styles.sectionLinks}>
                 {SECTIONS.map(([href, label]) => (
                   <Link
                     key={href}
                     href={href}
                     aria-current={isCurrent(href) ? 'page' : undefined}
-                    className={styles['sectionLink']}
+                    className={styles.sectionLink}
                     onClick={() => setIsAccountOpen(false)}
                   >
                     {label}
@@ -109,19 +110,19 @@ function Navbar() {
                 aria-current={
                   isCurrent('/about?tab=donate') ? 'page' : undefined
                 }
-                className={`${styles['sectionLink']} ${styles['donateLink']}`}
+                className={`${styles.sectionLink} ${styles.donateLink}`}
                 onClick={() => {
                   setSectionsOpen(false);
                   setIsAccountOpen(false);
                 }}
               >
-                <span className={styles['donateLabel']}>
-                  <Heart className={styles['donateIcon']} aria-hidden="true" />
+                <span className={styles.donateLabel}>
+                  <Heart className={styles.donateIcon} aria-hidden="true" />
                   Donate
                 </span>
               </Link>
 
-              <div className={styles['navActions']}>
+              <div className={styles.navActions}>
                 <NavbarAccountMenu
                   isAuthenticated={isAuthenticated}
                   isOpen={isAccountOpen}
@@ -138,7 +139,7 @@ function Navbar() {
         </div>
       </nav>
       <div
-        className={styles['sectionsBackdrop']}
+        className={styles.sectionsBackdrop}
         data-open={sectionsOpen || isAccountOpen}
         aria-hidden="true"
         onClick={() => {
@@ -149,7 +150,7 @@ function Navbar() {
       <div
         id="main-sections-panel"
         ref={sectionsRef}
-        className={styles['sectionsPanel']}
+        className={styles.sectionsPanel}
         data-open={sectionsOpen}
         inert={!sectionsOpen}
         aria-hidden={!sectionsOpen}

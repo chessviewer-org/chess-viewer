@@ -21,20 +21,17 @@ declare global {
   }
 }
 
-// Constants
 const SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit';
 const CONTAINER_ID = 'cv-turnstile-container';
 const TOKEN_TIMEOUT_MS = 60_000;
 
-// State
 let scriptPromise: Promise<void> | null = null;
 let widgetId: string | null = null;
 let pendingResolve: ((token: string | null) => void) | null = null;
 let inFlight: Promise<boolean> | null = null;
 let verifiedLocally = false;
 
-// Helpers
 function loadScript(): Promise<void> {
   if (scriptPromise) return scriptPromise;
   scriptPromise = new Promise((resolve, reject) => {
@@ -46,8 +43,11 @@ function loadScript(): Promise<void> {
     const script = document.createElement('script');
     script.src = SCRIPT_SRC;
     script.async = true;
-    script.defer = true;
-    script.onerror = () => reject(new Error('Failed to load Turnstile'));
+    script.onerror = () => {
+      scriptPromise = null;
+      script.remove();
+      reject(new Error('Failed to load Turnstile'));
+    };
     document.head.appendChild(script);
   });
   return scriptPromise;
@@ -120,7 +120,6 @@ async function runVerification(): Promise<boolean> {
   }
 }
 
-// Service
 export function verifyHuman(): Promise<boolean> {
   if (verifiedLocally) return Promise.resolve(true);
   inFlight ??= runVerification().finally(() => {

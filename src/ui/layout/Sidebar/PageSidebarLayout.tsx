@@ -25,15 +25,11 @@ const PageSidebarLayout = memo(function PageSidebarLayout({
 
   return (
     <div
-      className={`page-container ${styles['layout']}`}
+      className={`page-container ${styles.layout}`}
       data-stable-sidebar={stableSidebar || undefined}
     >
-      <div className={styles['aside']}>{sidebar}</div>
-      <div
-        role="region"
-        aria-label={contentLabel}
-        className={styles['content']}
-      >
+      <div className={styles.aside}>{sidebar}</div>
+      <div role="region" aria-label={contentLabel} className={styles.content}>
         {children}
       </div>
     </div>

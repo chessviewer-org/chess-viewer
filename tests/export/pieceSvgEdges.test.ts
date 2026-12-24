@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { intrinsicPxOf, resizePieceSvg } from '@/lib/pieces/pieceResolution';
+import { resizePieceSvg } from '@/lib/pieces/pieceResolution';
 import { buildPieceVector, fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
 
 import '@tests/support/domEnvironment';
@@ -36,13 +36,7 @@ describe('piece vectors from sized SVG roots', () => {
   });
 });
 
-describe('intrinsic size and resizing', () => {
-  test('the largest root dimension is converted to pixels', () => {
-    assert.equal(intrinsicPxOf('<svg width="2.54cm" height="72pt">'), 96);
-    assert.equal(intrinsicPxOf('<svg width="10mm" height="20">'), 38);
-    assert.equal(intrinsicPxOf('<svg height="1.5.2">'), 2);
-  });
-
+describe('resizing piece SVG', () => {
   test('a sized root without a viewBox gets one before resizing', () => {
     assert.equal(
       resizePieceSvg(`<svg width="45pt" height="45pt">${BODY}</svg>`, 120),

@@ -67,7 +67,7 @@ describe('Handbook search', () => {
     await settle();
     user.click(document.querySelector('[role="search"] li a')!);
     await settle();
-    assert.equal(location.pathname + location.search, '/docs?tab=editor');
+    assert.equal(location.pathname + location.search, '/docs/editor');
     assert.deepEqual(history.state, { docsTopic: 'position-actions' });
     assert.equal(search().value, '');
     assert.equal(screen.queryByRole('status'), null);

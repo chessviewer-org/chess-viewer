@@ -1,4 +1,3 @@
-// Constants
 const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
 const BEACON_ID = 'cv-cf-beacon';
 

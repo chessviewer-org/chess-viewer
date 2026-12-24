@@ -40,7 +40,7 @@ export function PageAction({
       type={type}
       className={styles.action}
       data-danger={danger || undefined}
-      aria-label={props['aria-label'] ?? label}
+      aria-label={label}
       {...props}
     >
       {icon}

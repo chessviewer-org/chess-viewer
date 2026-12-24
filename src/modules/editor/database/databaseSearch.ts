@@ -6,7 +6,6 @@ import {
   invokeProtected
 } from '@/lib/platform/protectedFunctions';
 
-// Types
 export type DatabaseProvider = 'lichess' | 'chessdb';
 
 export const PROVIDER_LABEL: Record<DatabaseProvider, string> = {
@@ -19,7 +18,7 @@ interface DatabaseHit {
   url: string;
 }
 
-export type DatabaseSearchResult = Record<DatabaseProvider, DatabaseHit>;
+type DatabaseSearchResult = Record<DatabaseProvider, DatabaseHit>;
 
 interface EdgeProviderHit {
   found: boolean;
@@ -30,7 +29,6 @@ type EdgeSearchResponse = Record<DatabaseProvider, EdgeProviderHit>;
 
 const PROVIDERS: readonly DatabaseProvider[] = ['lichess', 'chessdb'];
 
-// Helpers
 function isEdgeProviderHit(value: unknown): value is EdgeProviderHit {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
@@ -161,7 +159,6 @@ function callSearch(fen: string) {
   });
 }
 
-// Service
 export async function searchPositionDatabases(
   fen: string,
   signal?: AbortSignal

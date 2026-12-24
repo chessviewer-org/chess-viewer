@@ -2,81 +2,159 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { resetBrowser, settle, visit } from '@tests/support/appHarness';
+import { actSync } from '@tests/support/dom';
 import { cleanup, screen, user } from '@tests/support/domEnvironment';
-import { signedIn } from '@tests/support/fakeSupabase';
 
 beforeEach(resetBrowser);
 afterEach(cleanup);
 
-function accountButton() {
-  return screen.getByRole('button', { name: 'Account menu' });
+const toggle = () =>
+  screen.getByRole('button', {
+    name: 'Account menu'
+  }) as unknown as HTMLElement;
+const panel = () =>
+  document.getElementById(toggle().getAttribute('aria-controls')!)!;
+const expanded = () => toggle().getAttribute('aria-expanded') === 'true';
+const items = () => [
+  ...panel().querySelectorAll<HTMLElement>('[role="menuitem"]')
+];
+const focused = () => document.activeElement?.textContent;
+
+function key(target: Element, name: string) {
+  let reachedPage = false;
+  const listen = () => {
+    reachedPage = true;
+  };
+  window.addEventListener('keydown', listen);
+  const allowed = user.keyDown(target, name);
+  window.removeEventListener('keydown', listen);
+  return { allowed, reachedPage };
 }
 
-function items() {
-  return screen.getAllByRole('menuitem');
+async function open() {
+  await visit('/docs');
+  user.click(toggle());
+  await settle();
 }
 
-function labels() {
-  return items().map((item) => item.textContent);
-}
-
-describe('Account menu', () => {
-  test('ArrowDown opens on the first item and arrows wrap around', async () => {
-    await visit('/', signedIn());
-    user.keyDown(accountButton(), 'ArrowDown');
+describe('the account menu', () => {
+  test('is closed and unreachable until its button is pressed', async () => {
+    await visit('/docs');
+    const state = () => [
+      expanded(),
+      panel().getAttribute('data-open'),
+      panel().getAttribute('aria-hidden'),
+      panel().getAttribute('tabindex')
+    ];
+    assert.deepEqual(state(), [false, 'false', 'true', '-1']);
+    user.click(toggle());
     await settle();
-    assert.equal(accountButton().getAttribute('aria-expanded'), 'true');
-    assert.deepEqual(labels(), ['Settings', 'About', 'Sign Out']);
-    assert.equal(document.activeElement, items()[0]);
-    user.keyDown(document.activeElement, 'ArrowUp');
-    assert.equal(document.activeElement, items()[2]);
-    user.keyDown(document.activeElement, 'ArrowDown');
-    assert.equal(document.activeElement, items()[0]);
-    user.keyDown(document.activeElement, 'End');
-    assert.equal(document.activeElement, items()[2]);
-    user.keyDown(document.activeElement, 'Home');
-    assert.equal(document.activeElement, items()[0]);
+    assert.deepEqual(state(), [true, 'true', 'false', '-1']);
+    assert.deepEqual(
+      items().map((item) => item.textContent),
+      ['Settings', 'About', 'Sign In', 'Sign Up']
+    );
+    user.click(toggle());
+    await settle();
+    assert.equal(expanded(), false);
   });
 
-  test('ArrowUp opens on the last item and Escape returns to the button', async () => {
-    await visit('/', signedIn());
-    user.keyDown(accountButton(), 'ArrowUp');
-    await settle();
-    assert.equal(document.activeElement, items()[2]);
-    user.keyDown(document.activeElement, 'Escape');
-    await settle();
-    assert.equal(accountButton().getAttribute('aria-expanded'), 'false');
-    assert.equal(screen.queryByRole('menu'), null);
-    assert.equal(document.activeElement, accountButton());
+  test('the arrows open it at either end', async () => {
+    await visit('/docs');
+    for (const [name, item] of [
+      ['ArrowDown', 'Settings'],
+      ['ArrowUp', 'Sign Up']
+    ] as const) {
+      toggle().focus();
+      assert.equal(key(toggle(), name).allowed, false);
+      await settle();
+      assert.equal(expanded(), true);
+      assert.equal(focused(), item);
+      key(document.activeElement!, 'Escape');
+      await settle();
+      assert.equal(expanded(), false);
+      assert.equal(document.activeElement, toggle());
+    }
+    assert.equal(key(toggle(), 'a').allowed, true);
+    assert.equal(expanded(), false);
   });
 
-  test('Escape on the button closes an open menu', async () => {
-    await visit('/', signedIn());
-    user.click(accountButton());
-    await settle();
-    user.keyDown(accountButton(), 'ArrowDown');
-    assert.equal(document.activeElement, items()[0]);
-    user.keyDown(accountButton(), 'Escape');
-    await settle();
-    assert.equal(accountButton().getAttribute('aria-expanded'), 'false');
+  test('the arrows walk in a circle, Home and End jump', async () => {
+    await open();
+    assert.equal(key(toggle(), 'ArrowDown').allowed, false);
+    const walked = [focused()];
+    for (const name of [
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowDown',
+      'End',
+      'ArrowUp',
+      'Home'
+    ]) {
+      assert.equal(key(document.activeElement!, name).allowed, false);
+      walked.push(focused());
+    }
+    assert.deepEqual(walked, [
+      'Settings',
+      'Sign Up',
+      'Settings',
+      'About',
+      'Sign Up',
+      'Sign In',
+      'Settings'
+    ]);
+    assert.equal(key(document.activeElement!, 'x').allowed, true);
+    assert.equal(focused(), 'Settings');
   });
 
-  test('moving focus out of the menu closes it', async () => {
-    await visit('/', signedIn());
-    user.click(accountButton());
-    await settle();
-    screen.getByRole('button', { name: 'ChessViewer home' }).focus();
-    await settle();
-    assert.equal(screen.queryByRole('menu'), null);
+  test('Space follows the focused link', async () => {
+    await open();
+    key(toggle(), 'ArrowDown');
+    key(document.activeElement!, 'ArrowDown');
+    assert.equal(focused(), 'About');
+    assert.equal(key(document.activeElement!, ' ').allowed, false);
+    await settle(50);
+    assert.equal(location.pathname, '/about');
+    assert.equal(expanded(), false);
   });
 
-  test('Space opens a link item and closes the menu', async () => {
-    await visit('/', signedIn());
-    user.keyDown(accountButton(), 'ArrowDown');
-    await settle();
-    user.keyDown(document.activeElement!, ' ');
-    await settle();
-    assert.equal(location.pathname + location.search, '/settings?tab=profile');
-    assert.equal(screen.queryByRole('menu'), null);
+  test('Escape closes only the menu, wherever the focus is', async () => {
+    for (const from of [
+      () => toggle(),
+      () => items()[1]!,
+      () => document.body
+    ]) {
+      await open();
+      const target = from();
+      if (target !== document.body) target.focus();
+      assert.deepEqual(key(target, 'Escape'), {
+        allowed: false,
+        reachedPage: false
+      });
+      await settle();
+      assert.equal(expanded(), false);
+      assert.equal(document.activeElement, toggle());
+      assert.equal(location.pathname, '/docs');
+      cleanup();
+    }
+  });
+
+  test('closes when the focus or a press goes elsewhere', async () => {
+    await open();
+    const elsewhere = document.querySelector('main')!;
+    const send = (target: Element, type: string) =>
+      actSync(() => {
+        target.dispatchEvent(new Event(type, { bubbles: true }));
+      });
+    for (const type of ['focusin', 'mousedown']) {
+      send(items()[0]!, type);
+      await settle();
+      assert.equal(expanded(), true);
+      send(elsewhere, type);
+      await settle();
+      assert.equal(expanded(), false);
+      user.click(toggle());
+      await settle();
+    }
   });
 });

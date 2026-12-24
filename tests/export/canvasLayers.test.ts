@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import type { ChessBoard } from '@/lib/types';
+import { presentPieceKeys } from '@/modules/export/render/boardArtwork';
 import {
   createYielder,
   drawCaption,
-  drawPieces,
-  presentPieceKeys
+  drawPieces
 } from '@/modules/export/render/canvasBoardLayers';
 
 import '@tests/support/domEnvironment';
@@ -148,7 +148,7 @@ describe('canvas board layers', () => {
       });
       return state;
     };
-    const yieldToMain = createYielder(8);
+    const yieldToMain = createYielder();
     now = 1007;
     const early = settled(yieldToMain());
     await flush();

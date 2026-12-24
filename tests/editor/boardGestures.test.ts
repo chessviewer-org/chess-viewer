@@ -79,4 +79,65 @@ describe('useBoardDrawing gestures', () => {
     pointer('pointerup', 650, 50);
     assert.deepStrictEqual(click(1), []);
   });
+
+  test('a click with the arrow tool anchors the arrow for the next click', () => {
+    const { handle, down, pointer } = mount(false, true, true);
+    down({ button: 0 });
+    pointer('pointerup', 150, 250, 0);
+    assert.deepStrictEqual(handle.current.anchor?.from, [2, 1]);
+    assert.deepStrictEqual(handle.current.shapes, []);
+    down({ button: 0, clientX: 650, clientY: 50 });
+    pointer('pointerup', 650, 50, 0);
+    assert.equal(handle.current.anchor, null);
+    assert.deepStrictEqual(handle.current.shapes, [
+      { from: [2, 1], to: [0, 6], brush: 'green', pinned: true }
+    ]);
+  });
+
+  test('two arrows from one square both stay', () => {
+    const { handle, down, pointer } = mount();
+    for (const x of [650, 350]) {
+      down({});
+      pointer('pointerup', x, 50);
+    }
+    assert.deepStrictEqual(
+      handle.current.shapes.map(({ to }) => to),
+      [
+        [0, 6],
+        [0, 3]
+      ]
+    );
+  });
+
+  test('a right drag ends when only the left button is still held', () => {
+    const { handle, down, pointer } = mount();
+    down({});
+    pointer('pointermove', 650, 50, 3);
+    assert.deepStrictEqual(handle.current.pending?.to, [0, 6]);
+    pointer('pointermove', 350, 50, 1);
+    assert.equal(handle.current.pending, null);
+  });
+
+  test('the board is measured from its own corner', () => {
+    const { handle, down, grid } = mount();
+    grid.rect = { left: 100, top: 200, width: 800, height: 800 };
+    down({});
+    assert.deepStrictEqual(handle.current.pending?.from, [0, 0]);
+  });
+
+  test('a finished gesture leaves no listener behind', () => {
+    const { down, pointer } = mount();
+    const all = () =>
+      ['pointermove', 'pointerup', 'pointercancel', 'blur', 'keydown'].map(
+        (type) => fakeWindow.listenerCount(type)
+      );
+    const before = all();
+    down({});
+    assert.deepStrictEqual(
+      all(),
+      before.map((count) => count + 1)
+    );
+    pointer('pointerup', 650, 50);
+    assert.deepStrictEqual(all(), before);
+  });
 });

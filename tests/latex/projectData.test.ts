@@ -47,6 +47,10 @@ describe('LaTeX project', () => {
       assert.equal(project.selectedId, project.positions[0]?.id);
       assert.equal(project.positions[0]?.squareColor, '#ffeb3b');
       assert.equal(project.positions[1]?.author.length, 500);
+      const long = sanitizeProject({
+        positions: [{ id: 'i'.repeat(41), fen: START_FEN }]
+      });
+      assert.equal(long.positions[0]?.id, 'i'.repeat(40));
       assert.deepEqual(project.settings, DEFAULT_SETTINGS);
     });
   });

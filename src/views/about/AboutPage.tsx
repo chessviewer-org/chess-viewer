@@ -35,7 +35,6 @@ const ChangelogSection = pageModule(() =>
   )
 ).Component;
 
-// Constants
 const groups: readonly PageTabGroup[] = [
   {
     label: 'Project',

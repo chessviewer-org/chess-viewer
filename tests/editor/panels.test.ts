@@ -298,6 +298,8 @@ describe('usePanelCloseMotion', () => {
     h.rerender({ open: true, closing: true });
     heightOf(panel, 80);
     h.rerender({ open: false, closing: false });
+    h.rerender({ open: false, closing: true });
+    assert.equal(panel.animations.length, 1);
     h.rerender({ open: true, closing: false });
     h.rerender({ open: false, closing: false });
     assert.equal(panel.animations.length, 1);
@@ -325,6 +327,29 @@ describe('usePanelCloseMotion', () => {
     h.rerender({ open: false, closing: false });
     h.unmount();
     assert.equal(panel.animations[0]!.cancelled, true);
+  });
+
+  test('a change of exactly one pixel is animated', () => {
+    const { h, panel } = mount();
+    heightOf(panel, 100);
+    h.rerender({ open: true, closing: true });
+    heightOf(panel, 101);
+    h.rerender({ open: false, closing: false });
+    assert.equal(panel.animations.length, 1);
+  });
+
+  test('a panel that starts closed does not animate', () => {
+    const panel = new FakeElement();
+    heightOf(panel, 200);
+    const h = track(
+      renderHook(
+        (closing: boolean) => usePanelCloseMotion(false, closing),
+        false as boolean
+      )
+    );
+    (h.current as { current: unknown }).current = panel;
+    h.rerender(true);
+    assert.deepStrictEqual(panel.animations, []);
   });
 
   test('without an attached panel nothing happens', () => {

@@ -148,4 +148,29 @@ describe('piece preferences', () => {
     assert.equal(log().length, 1);
     h.unmount();
   });
+
+  test('a choice made in another tab is followed until the board closes', async () => {
+    setup();
+    const gate = deferred<{ value: string }>();
+    stubProperty(syncStorage, 'get', () => gate.promise);
+    const h = renderHook(() => useBoardPieceSet('account-1'));
+    const elsewhere = (key: string | null, newValue: string | null) =>
+      actSync(() => {
+        window.dispatchEvent(
+          Object.assign(new Event('storage'), { key, newValue })
+        );
+      });
+    elsewhere('chess-piece-style', '"merida"');
+    assert.equal(h.current[0], 'merida');
+    elsewhere('another-key', '"staunty"');
+    assert.equal(h.current[0], 'merida');
+    gate.resolve({ value: '"staunty"' });
+    await actAsync(nextTask);
+    assert.equal(h.current[0], 'merida');
+    elsewhere(null, null);
+    assert.equal(h.current[0], 'cburnett');
+    h.unmount();
+    elsewhere('chess-piece-style', '"merida"');
+    assert.equal(h.current[0], 'cburnett');
+  });
 });

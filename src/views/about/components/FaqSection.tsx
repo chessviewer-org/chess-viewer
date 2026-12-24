@@ -9,7 +9,6 @@ import {
 } from '@/ui/layout/Sidebar/SectionParts';
 import styles from '@/views/about/styles/about.module.scss';
 
-// Constants
 const FAQS: Array<{ q: string; a: ReactNode }> = [
   {
     q: 'What does ChessViewer actually do?',

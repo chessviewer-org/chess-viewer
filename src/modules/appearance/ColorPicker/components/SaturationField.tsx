@@ -15,7 +15,7 @@ export function SaturationField({
   s: number;
   v: number;
   onChange: (s: number, v: number) => void;
-  className?: string;
+  className: string | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
@@ -46,7 +46,7 @@ export function SaturationField({
       aria-valuenow={Math.round(s * 100)}
       aria-valuetext={`Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`}
       tabIndex={0}
-      className={`${styles['field']} ${className ?? styles['fieldDefault']}`}
+      className={`${styles.field} ${className}`}
       style={{
         backgroundColor: hueHex,
         backgroundImage:
@@ -75,7 +75,7 @@ export function SaturationField({
       }}
     >
       <span
-        className={styles['thumb']}
+        className={styles.thumb}
         style={{ left: `${s * 100}%`, top: `${(1 - v) * 100}%` }}
       />
     </div>

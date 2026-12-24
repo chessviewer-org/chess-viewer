@@ -1,6 +1,6 @@
-export type LatexTokenKind = 'command' | 'key' | 'bracket' | 'text';
+type LatexTokenKind = 'command' | 'key' | 'bracket' | 'text';
 
-export interface LatexToken {
+interface LatexToken {
   kind: LatexTokenKind;
   text: string;
   start: number;

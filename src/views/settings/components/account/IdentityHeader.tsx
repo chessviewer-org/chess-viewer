@@ -37,7 +37,7 @@ export function IdentityHeader({
   }, [editing, displayName]);
 
   const trimmed = plainText(draft, MAX_DISPLAY_NAME);
-  const canSave = trimmed.length > 0 && trimmed !== displayName;
+  const canSave = trimmed !== '' && trimmed !== displayName;
   const commit = async () => {
     if (!canSave) {
       setEditing(false);
@@ -56,10 +56,7 @@ export function IdentityHeader({
       setSaving(false);
     }
   };
-  const cancel = () => {
-    setEditing(false);
-    setSaveError(null);
-  };
+  const cancel = () => setEditing(false);
 
   return (
     <section className={`${styles.root} card-elevated`}>
@@ -87,7 +84,10 @@ export function IdentityHeader({
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') void commit();
-                  if (e.key === 'Escape') cancel();
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancel();
+                  }
                 }}
                 placeholder="Your name"
                 className={styles.nameInput}
@@ -114,7 +114,11 @@ export function IdentityHeader({
                 </button>
               </div>
             </div>
-            {saveError && <p className={styles.saveError}>{saveError}</p>}
+            {saveError && (
+              <p role="alert" className={styles.saveError}>
+                {saveError}
+              </p>
+            )}
           </div>
         ) : (
           <>

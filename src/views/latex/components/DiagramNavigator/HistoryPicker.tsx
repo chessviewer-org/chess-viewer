@@ -88,7 +88,6 @@ export function HistoryPicker({
                   <PaperBoard
                     {...board}
                     latexPackage={settings.latexPackage}
-                    showCoords={false}
                     alt=""
                     plain
                     className={styles.historyBoard}

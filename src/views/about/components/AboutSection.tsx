@@ -1,3 +1,5 @@
+import { Link } from 'wouter';
+
 import { Globe, Info, Scale, Server } from '@/assets/icons';
 import { REPO_URL } from '@/config/projectLinks';
 import {
@@ -79,13 +81,20 @@ export function AboutSection() {
             something is off, ChessViewer flags it before you export.
           </li>
           <li>
-            <strong className={styles.term}>Real quality.</strong> Export as
-            PNG, JPEG, or SVG. You can push the quality up to 1200 DPI —
+            <strong className={styles.term}>Real quality.</strong>{' '}
+            <Link href="/export" className={styles.inlineLink}>
+              Export a diagram
+            </Link>{' '}
+            as PNG, JPEG, or SVG. You can push the quality up to 1200 DPI —
             print-shop level.
           </li>
           <li>
             <strong className={styles.term}>Batch export.</strong> Need several
             positions for a worksheet or an article? Paste up to 10 FEN strings
+            into{' '}
+            <Link href="/advanced-fen" className={styles.inlineLink}>
+              batch export
+            </Link>{' '}
             and download every image in a single ZIP.
           </li>
           <li>

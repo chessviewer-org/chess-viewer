@@ -19,10 +19,7 @@ import {
 
 import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
-import {
-  fairyDiagramPieces,
-  generatePositionLatex
-} from '@/modules/latex/fairyLatex';
+import { generatePositionLatex } from '@/modules/latex/fairyLatex';
 import { generatePositionPreview } from '@/views/latex/utils/fairyPreview';
 import {
   createPosition,
@@ -30,6 +27,7 @@ import {
   sanitizeProject
 } from '@/views/latex/utils/latexProject';
 
+import { diagramPieces } from '@tests/support/diagramPieces';
 import { pieceSetGlyphs } from '@tests/support/previewGlyphs';
 
 describe('Popeye notation', () => {
@@ -272,7 +270,7 @@ EndProblem`;
     });
     test('LaTeX draws a walk without a glyph as a free turned piece named in the remark', () => {
       const source = SOURCE.replace('Ge4', 'Ge4 NAf4');
-      const pieces = fairyDiagramPieces(source);
+      const pieces = diagramPieces(source);
       assert.match(pieces, /wDUe4/);
       assert.match(pieces, /sSUe5/);
       assert.match(pieces, /w[KDTLSB][RUL]f4/);

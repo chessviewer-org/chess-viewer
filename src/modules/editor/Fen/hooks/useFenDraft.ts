@@ -33,14 +33,13 @@ export function useFenDraft(
 
   useEffect(() => {
     if (
-      fen !== localFen &&
+      fen !== localFenRef.current &&
       fen !== lastEmittedFenRef.current &&
       !sameFen(lastEmittedFenRef.current, fen)
     ) {
       setLocalFen(fen);
       lastEmittedFenRef.current = fen;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen]);
 
   const handleValidFenSync = useCallback(
@@ -96,7 +95,6 @@ export function useFenDraft(
 
   return {
     localFen,
-    localFenRef,
     fenError,
     setDraft,
     handleBlur,

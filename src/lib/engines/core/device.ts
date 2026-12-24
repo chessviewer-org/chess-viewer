@@ -1,4 +1,4 @@
-export interface Device {
+interface Device {
   cores: number;
   memoryGb: number;
 }

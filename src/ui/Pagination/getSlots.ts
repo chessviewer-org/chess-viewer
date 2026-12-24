@@ -1,4 +1,4 @@
-export type Slot =
+type Slot =
   | { kind: 'dot'; page: number; tone: 'active' | 'normal' }
   | { kind: 'ellipsis'; side: 'start' | 'end' };
 
@@ -16,7 +16,7 @@ export function getSlots(page: number, pageCount: number): Slot[] {
     dot(1),
     {
       kind: 'ellipsis',
-      side: middle || page >= pageCount - 2 ? 'start' : 'end'
+      side: page > 1 ? 'start' : 'end'
     },
     ...(middle ? [dot(page), { kind: 'ellipsis', side: 'end' } as Slot] : []),
     dot(pageCount - 2),

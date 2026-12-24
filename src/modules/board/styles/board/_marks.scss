@@ -1,3 +1,5 @@
+@use '@/styles/abstracts' as *;
+
 .mark {
   position: absolute;
   inset: 0;
@@ -17,7 +19,7 @@
 .destination {
   z-index: 5;
   background: radial-gradient(
-    color-mix(in srgb, var(--hint-color, #f5c400) 85%, transparent) 22%,
+    color-mix(in srgb, var(--hint-color, palette(hint)) 85%, transparent) 22%,
     transparent 23%
   );
 }
@@ -27,6 +29,6 @@
   background: radial-gradient(
     transparent 0%,
     transparent 78%,
-    color-mix(in srgb, var(--hint-color, #f5c400) 85%, transparent) 80%
+    color-mix(in srgb, var(--hint-color, palette(hint)) 85%, transparent) 80%
   );
 }

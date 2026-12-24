@@ -36,7 +36,7 @@ export function KeywordTextMode({
         value={value}
         rows={rows}
         maxLength={4000}
-        spellCheck={false}
+        spellCheck="false"
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         placeholder={`One ${noun} per line with its parameters`}

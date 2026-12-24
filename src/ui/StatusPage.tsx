@@ -25,16 +25,14 @@ export function StatusPage({
     <div
       role={role}
       className={
-        fullscreen
-          ? `${styles['page']} ${styles['fullscreen']}`
-          : styles['page']
+        fullscreen ? `${styles.page} ${styles.fullscreen}` : styles.page
       }
     >
-      <div className={styles['card']}>
-        <Logo className={styles['logo']} />
-        <p className={styles['code']}>{code}</p>
-        <h1 className={styles['title']}>{title}</h1>
-        <p className={styles['lead']}>{lead}</p>
+      <div className={styles.card}>
+        <Logo className={styles.logo} />
+        <p className={styles.code}>{code}</p>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.lead}>{lead}</p>
         {children}
       </div>
     </div>

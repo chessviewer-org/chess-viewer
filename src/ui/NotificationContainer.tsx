@@ -23,27 +23,17 @@ const NOTIFICATION_STYLES: Record<
   }
 > = {
   error: {
-    icon: (
-      <XCircle className={styles['icon']} strokeWidth={2} aria-hidden="true" />
-    ),
+    icon: <XCircle className={styles.icon} aria-hidden="true" />,
     label: 'Error notification',
     title: 'Error'
   },
   warning: {
-    icon: (
-      <AlertCircle
-        className={styles['icon']}
-        strokeWidth={2}
-        aria-hidden="true"
-      />
-    ),
+    icon: <AlertCircle className={styles.icon} aria-hidden="true" />,
     label: 'Warning notification',
     title: 'Warning'
   },
   info: {
-    icon: (
-      <Info className={styles['icon']} strokeWidth={2} aria-hidden="true" />
-    ),
+    icon: <Info className={styles.icon} aria-hidden="true" />,
     label: 'Information notification',
     title: 'Information'
   }
@@ -58,14 +48,11 @@ function NotificationContainer({
   notifications,
   onRemove
 }: NotificationContainerProps) {
-  const latestNotification =
-    Array.isArray(notifications) && notifications.length > 0
-      ? notifications.at(-1)
-      : null;
+  const latestNotification = notifications.at(-1);
 
   return (
     <div
-      className={styles['region']}
+      className={styles.region}
       role="region"
       aria-label="Notifications"
       aria-live="polite"
@@ -96,31 +83,31 @@ const Toast = memo(function Toast({
     <div
       role="alert"
       aria-label={style.label}
-      className={styles['toast']}
+      className={styles.toast}
       data-tone={type}
     >
-      <div className={styles['iconBadge']}>{style.icon}</div>
+      <div className={styles.iconBadge}>{style.icon}</div>
 
-      <div className={styles['content']}>
-        <p className={styles['title']}>{style.title}</p>
-        <p className={styles['message']}>{message}</p>
+      <div className={styles.content}>
+        <p className={styles.title}>{style.title}</p>
+        <p className={styles.message}>{message}</p>
       </div>
 
       <button
         type="button"
         onClick={onRemove}
-        className={styles['dismiss']}
+        className={styles.dismiss}
         aria-label="Dismiss notification"
       >
-        <X className={styles['dismissIcon']} aria-hidden="true" />
+        <X className={styles.dismissIcon} aria-hidden="true" />
       </button>
 
-      <div className={styles['frame']} aria-hidden="true">
-        <div className={styles['edge']} />
-        <div className={styles['edgeAccent']} />
+      <div className={styles.frame} aria-hidden="true">
+        <div className={styles.edge} />
+        <div className={styles.edgeAccent} />
         {durationMs > 0 && (
           <div
-            className={styles['progress']}
+            className={styles.progress}
             style={
               { '--toast-duration': `${durationMs}ms` } as React.CSSProperties
             }

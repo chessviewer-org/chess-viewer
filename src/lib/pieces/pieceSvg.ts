@@ -1,13 +1,16 @@
 import { logger } from '@/lib/platform/logger';
+import { createWeightedCache } from '@/lib/utils/weightedCache';
 
 const MAX_SVG_TEXT_CACHE = 216;
 const MAX_SVG_TEXT_CHARS = 1024 * 1024;
-const svgTextCache = new Map<string, string>();
+const svgTextCache = createWeightedCache<string>(
+  MAX_SVG_TEXT_CACHE,
+  MAX_SVG_TEXT_CHARS,
+  (text) => text.length
+);
 const pendingSvgText = new Map<string, Promise<string | null>>();
-let svgTextCacheChars = 0;
 
 export async function fetchPieceSvgText(src: string): Promise<string | null> {
-  if (!src) return null;
   if (/^data:image\/svg\+xml(?:;[^,]*)?,/i.test(src)) {
     const comma = src.indexOf(',');
     try {
@@ -41,23 +44,7 @@ export async function fetchPieceSvgText(src: string): Promise<string | null> {
   pendingSvgText.set(url, request);
   try {
     const text = await request;
-    if (
-      text !== null &&
-      text.length <= MAX_SVG_TEXT_CHARS &&
-      buildPieceVector(text)
-    ) {
-      svgTextCache.set(url, text);
-      svgTextCacheChars += text.length;
-      while (
-        svgTextCache.size > MAX_SVG_TEXT_CACHE ||
-        svgTextCacheChars > MAX_SVG_TEXT_CHARS
-      ) {
-        const oldest = svgTextCache.entries().next().value;
-        if (oldest === undefined) break;
-        svgTextCacheChars -= oldest[1].length;
-        svgTextCache.delete(oldest[0]);
-      }
-    }
+    if (text !== null && buildPieceVector(text)) svgTextCache.set(url, text);
     return text;
   } finally {
     pendingSvgText.delete(url);
@@ -111,18 +98,19 @@ export interface PieceVector {
   content: string;
 }
 
-function dimToPx(value: string | undefined): number {
-  if (!value) return 0;
-  const match = /^([0-9.]+)\s*(px|mm|cm|pt|in)?/i.exec(value.trim());
-  if (!match?.[1]) return 0;
-  const num = parseFloat(match[1]);
-  if (!Number.isFinite(num)) return 0;
-  const unit = (match[2] ?? 'px').toLowerCase();
-  if (unit === 'mm') return (num / 25.4) * 96;
-  if (unit === 'cm') return (num / 2.54) * 96;
-  if (unit === 'pt') return (num / 72) * 96;
-  if (unit === 'in') return num * 96;
-  return num;
+const PX_PER_UNIT: Record<string, number> = {
+  mm: 96 / 25.4,
+  cm: 96 / 2.54,
+  pt: 96 / 72,
+  in: 96
+};
+
+function dimToPx(value = ''): number {
+  const match = /^([0-9.]+)\s*(mm|cm|pt|in)?/i.exec(value.trim());
+  if (!match) return 0;
+  return (
+    parseFloat(match[1]!) * (PX_PER_UNIT[match[2]?.toLowerCase() ?? ''] ?? 1)
+  );
 }
 
 export function buildPieceVector(svgText: string): PieceVector | null {

@@ -1,3 +1,5 @@
+import { DOC_CHAPTERS } from '../src/config/docsChapters.ts';
+
 export const PRERENDERED_ROUTES = [
   '/',
   '/fairy-chess',
@@ -5,6 +7,7 @@ export const PRERENDERED_ROUTES = [
   '/latex',
   '/about',
   '/docs',
+  ...DOC_CHAPTERS.map((chapter) => `/docs/${chapter}`),
   '/fen-history',
   '/export',
   '/settings',

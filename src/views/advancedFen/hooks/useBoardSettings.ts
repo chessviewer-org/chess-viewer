@@ -67,6 +67,7 @@ export function useBoardSettings(
 
   const savedRef = useRef(positionSettings);
   const chainedRef = useRef(isChained);
+  const openedRef = useRef(false);
   useLayoutEffect(() => {
     savedRef.current = positionSettings;
     chainedRef.current = isChained;
@@ -79,9 +80,13 @@ export function useBoardSettings(
       setSettings((prev) =>
         settingsFrom(saved ?? {}, init, prev.selectedFormats)
       );
-      if (saved?.lightSquare) setLightSquare(saved.lightSquare);
-      if (saved?.darkSquare) setDarkSquare(saved.darkSquare);
+      if (saved || openedRef.current) {
+        const colours = withDefaults(saved ?? {}, init);
+        setLightSquare(colours.lightSquare);
+        setDarkSquare(colours.darkSquare);
+      }
     }
+    openedRef.current = true;
     setLoadedFen(currentFen);
   }, [currentFen, setLightSquare, setDarkSquare, init]);
 
@@ -136,12 +141,9 @@ export function useBoardSettings(
     isChained,
     state: {
       isFlipped: settings.isFlipped,
-      showCoordinates: settings.showCoordinates,
       pieceStyle: settings.pieceStyle,
-      boardSize: settings.boardSize,
       exportQuality: settings.exportQuality,
       showCoordsLocal: settings.showCoords,
-      showCoordinateBorder: settings.showCoordinateBorder,
       showThinFrame: settings.showThinFrame,
       theme: { lightSquare, darkSquare, setLightSquare, setDarkSquare },
       boardSizePreset: settings.boardSizePreset,
@@ -197,10 +199,6 @@ export function useBoardSettings(
         setIsChained(false);
         setLightSquare(light);
         setDarkSquare(dark);
-      },
-      handleApplyToAll: () => {
-        setIsChained(true);
-        setPositionSettings((p) => applyToAll(p, validFens, snapshot));
       }
     }
   };

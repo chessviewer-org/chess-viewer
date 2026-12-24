@@ -77,7 +77,7 @@ export const StipulationField = memo(function StipulationField({
           structured ? 'Popeye SStipulation expression' : 'For example #2'
         }
         autoComplete="off"
-        spellCheck={false}
+        spellCheck="false"
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         onBlur={() => setOpen(false)}
