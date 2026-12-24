@@ -7,6 +7,11 @@ import { saveBlob } from '@/lib/platform/saveBlob';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
 import { type ChessBoard, isChessBoard } from '@/lib/types';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
+import {
+  checkCancellation,
+  runExport,
+  waitWhilePaused
+} from '@/modules/export/delivery/exportState';
 import { loadPieceVectors } from '@/modules/export/render/svgPieceVectors';
 
 import { boardGeometry, escapeXmlAttr } from './svgBoardGeometry';
@@ -18,12 +23,6 @@ import {
   piecesSVG,
   squaresSVG
 } from './svgBoardParts';
-
-export {
-  escapeXmlAttr,
-  SVG_BOARD_PX,
-  SVG_COORD_BORDER_RATIO
-} from './svgBoardGeometry';
 
 interface SVGExportConfig {
   boardSize: number;
@@ -111,19 +110,16 @@ export async function getSVGBlob(
   return new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
 }
 
-export async function downloadSVG(
+export function downloadSVG(
   config: SVGExportConfig,
   fileName: string,
   onProgress?: (progress: number, label?: string | null) => void
 ): Promise<void> {
-  try {
+  return runExport('SVG export failed', async () => {
     const blob = await getSVGBlob(config, onProgress);
+    await waitWhilePaused();
+    checkCancellation();
     saveBlob(blob, fileName, 'svg');
     onProgress?.(100, 'Done');
-  } catch (err: unknown) {
-    throw new Error(
-      `SVG export failed: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err }
-    );
-  }
+  });
 }

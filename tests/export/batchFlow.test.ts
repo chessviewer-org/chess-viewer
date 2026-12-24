@@ -41,7 +41,12 @@ async function batchWithTwoPositions() {
 }
 
 async function openTab(name: string) {
-  user.click(screen.getByRole('tab', { name }));
+  const tab = screen.getByRole('tab', { name });
+  user.click(tab);
+  await waitFor(
+    () => tab.getAttribute('aria-selected') === 'true',
+    `the ${name} tab`
+  );
   await settle(50);
 }
 
@@ -152,8 +157,18 @@ describe('Batch Export board settings', () => {
 
   async function svgOnly() {
     await openTab('Export Settings');
-    for (const format of ['SVG', 'JPEG', 'PNG']) press(format);
-    await settle();
+    const wanted = { SVG: 'true', JPEG: 'false', PNG: 'false' };
+    for (const format of Object.keys(wanted)) press(format);
+    await waitFor(
+      () =>
+        Object.entries(wanted).every(
+          ([name, pressed]) =>
+            screen
+              .getByRole('button', { name })
+              .getAttribute('aria-pressed') === pressed
+        ),
+      'only SVG chosen'
+    );
   }
 
   async function zipped() {
@@ -223,6 +238,8 @@ describe('Batch Export board settings', () => {
     user.click(screen.getByLabelText('Apply to All Positions'));
     await settle();
     await openTab('Export Settings');
+    const check = document.querySelector('.chainCheck')!;
+    assert.equal(check.getAttribute('stroke-width'), '3');
     assert.deepEqual(lightSquares(await zipped()), {
       'Position-1/Position-1.svg': '#dee3e6',
       'Position-2/Position-2.svg': '#dee3e6'
@@ -245,6 +262,36 @@ describe('Batch Export board settings', () => {
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.match(await downloads[0]!.blob!.text(), /#dee3e6/);
   });
+
+  test('each board keeps its own colours while stepping between them', async () => {
+    await batchWithTwoPositions();
+    await svgOnly();
+    await openTab('Board Style & Preview');
+    press('Apply Blue theme');
+    await settle();
+    for (const step of ['Next', 'Previous', 'Next']) {
+      press(step);
+      await settle();
+    }
+    await openTab('Export Settings');
+    assert.deepEqual(lightSquares(await zipped()), {
+      'Position-1/Position-1.svg': '#dee3e6',
+      'Position-2/Position-2.svg': '#f0d9b5'
+    });
+  });
+
+  test('the first board opens in the last used colours', async () => {
+    localStorage.setItem(
+      'chess-theme',
+      JSON.stringify({ light: '#dee3e6', dark: '#8ca2ad' })
+    );
+    await batchWithTwoPositions();
+    await svgOnly();
+    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    await waitFor(() => downloads.length === 1, 'one download', 5000);
+    assert.match(await downloads[0]!.blob!.text(), /#dee3e6/);
+  });
+
   test('display options and piece set are remembered per board', async () => {
     await batchWithTwoPositions();
     await svgOnly();

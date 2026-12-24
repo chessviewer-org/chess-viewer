@@ -1,12 +1,7 @@
 import { isValidHexColor, MAX_FEN_LENGTH } from 'problemist';
 import { isFairyFEN, MAX_POSITION_LENGTH, validateFEN } from 'problemist/fairy';
 
-import {
-  estimateFileSizes,
-  getExportMode,
-  getMaxCanvasSize,
-  shouldForceCoordinateBorder
-} from '@/lib/platform/imageOptimizer';
+import { estimateFileSizes } from '@/lib/platform/imageOptimizer';
 import { calculatePositionSurfaceSize } from '@/lib/popeye/compositionCaption';
 import {
   type ExportConfig,
@@ -14,19 +9,16 @@ import {
   type ProgressCallback
 } from '@/modules/export/render/canvasExporter';
 
-// Types
-export interface ExportState {
+interface ExportState {
   cancelled: boolean;
   paused: boolean;
 }
 
-// State
 export let exportState: ExportState = {
   cancelled: false,
   paused: false
 };
 
-// Actions
 export function cancelExport() {
   exportState.cancelled = true;
   exportState.paused = false;
@@ -59,6 +51,24 @@ export function checkCancellation() {
   }
 }
 
+export async function runExport<T>(
+  failure: string,
+  work: () => Promise<T>
+): Promise<T> {
+  resetExportState();
+  try {
+    return await work();
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      message === 'Export cancelled' ? message : `${failure}: ${message}`,
+      { cause: error }
+    );
+  } finally {
+    resetExportState();
+  }
+}
+
 export function setProgress(
   onProgress: ProgressCallback | undefined,
   value: number,
@@ -67,56 +77,26 @@ export function setProgress(
   onProgress?.(value, label);
 }
 
-function estimateMemoryMB(width: number, height: number): number {
-  return Math.round((width * height * 4) / 1024 / 1024);
-}
+const LARGE_EXPORT_MB = 512;
 
 export function getExportInfo(config: ExportConfig): ExportInfo {
-  const {
-    boardSize,
-    showCoords,
-    exportQuality,
-    showThinFrame = false
-  } = config;
-
-  const exportSize = calculatePositionSurfaceSize(
-    boardSize,
-    showCoords,
-    exportQuality,
-    showThinFrame,
-    config.fen
+  const { canvasWidth, canvasHeight, effectiveDPI } =
+    calculatePositionSurfaceSize(
+      config.boardSize,
+      config.showCoords,
+      config.exportQuality,
+      config.showThinFrame ?? false,
+      config.fen
+    );
+  const memoryEstimateMB = Math.round(
+    (canvasWidth * canvasHeight * 4) / 1024 / 1024
   );
-
-  const maxSize = getMaxCanvasSize();
-  const mode = getExportMode(exportQuality);
-  const fileSizes = estimateFileSizes(
-    exportSize.canvasWidth,
-    exportSize.canvasHeight
-  );
-
   return {
-    canvasWidth: exportSize.canvasWidth,
-    canvasHeight: exportSize.canvasHeight,
-    displaySize: `${exportSize.canvasWidth} × ${exportSize.canvasHeight}`,
-    exportWidth: exportSize.canvasWidth,
-    exportHeight: exportSize.canvasHeight,
-    requestedQuality: exportQuality,
-    actualQuality: exportSize.scaleFactor,
-    maxCanvasSize: maxSize,
-    willBeReduced: exportSize.scaleFactor < 1,
-    memoryEstimateMB: estimateMemoryMB(
-      exportSize.canvasWidth,
-      exportSize.canvasHeight
-    ),
-    isLargeExport:
-      estimateMemoryMB(exportSize.canvasWidth, exportSize.canvasHeight) > 512,
-    fileSizeEstimates: fileSizes,
-    mode: mode,
-    physicalSizeCm: exportSize.physicalBoardSizeCm,
-    physicalWidthCm: Number(exportSize.physicalWidthCm.toFixed(2)),
-    physicalHeightCm: Number(exportSize.physicalHeightCm.toFixed(2)),
-    effectiveDPI: exportSize.effectiveDPI,
-    forceCoordinateBorder: shouldForceCoordinateBorder(exportQuality)
+    displaySize: `${canvasWidth} × ${canvasHeight}`,
+    memoryEstimateMB,
+    isLargeExport: memoryEstimateMB > LARGE_EXPORT_MB,
+    fileSizeEstimates: estimateFileSizes(canvasWidth, canvasHeight),
+    effectiveDPI
   };
 }
 

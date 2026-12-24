@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
@@ -47,6 +47,11 @@ interface FenExportInput {
   activeFileName: string;
 }
 
+interface ExportRun {
+  cancelled: boolean;
+  finished: Promise<void>;
+}
+
 const IDLE_STATE: ExportState = {
   isExporting: false,
   progress: 0,
@@ -74,21 +79,10 @@ export function useFenExport({
   const [exportState, setExportState] = useState<ExportState>(IDLE_STATE);
   const [isPaused, setIsPaused] = useState(false);
 
-  function begin() {
-    resetExportState();
-    setIsPaused(false);
-    setExportState({
-      isExporting: true,
-      progress: 0,
-      currentFormat: formats[0]!,
-      status: 'Preparing'
-    });
-  }
-
-  function finish() {
-    resetExportState();
-    setExportState((p) => ({ ...p, isExporting: false, progress: 100 }));
-  }
+  const latestRun = useRef<ExportRun>({
+    cancelled: false,
+    finished: Promise.resolve()
+  });
 
   function notifyError(error: unknown) {
     if (isExportCancelled(error)) {
@@ -99,10 +93,42 @@ export function useFenExport({
     notifier.error(`Export failed: ${exportFailureReason(error)}`);
   }
 
-  async function exportActive() {
-    if (formats.length === 0) return;
-    begin();
-    try {
+  function start(
+    work: (report: (state: ExportState) => void) => Promise<void>
+  ) {
+    if (formats.length === 0) return Promise.resolve();
+    const previous = latestRun.current.finished;
+    const run: ExportRun = { cancelled: false, finished: previous };
+    const isShown = () => latestRun.current === run && !run.cancelled;
+    latestRun.current = run;
+    setIsPaused(false);
+    setExportState({
+      isExporting: true,
+      progress: 0,
+      currentFormat: formats[0]!,
+      status: 'Preparing'
+    });
+    run.finished = (async () => {
+      await previous;
+      resetExportState();
+      if (run.cancelled) cancelExport();
+      try {
+        checkCancellation();
+        await work((state) => {
+          if (isShown()) setExportState(state);
+        });
+      } catch (error) {
+        notifyError(error);
+      } finally {
+        if (isShown())
+          setExportState((p) => ({ ...p, isExporting: false, progress: 100 }));
+      }
+    })();
+    return run.finished;
+  }
+
+  const exportActive = () =>
+    start(async (report) => {
       const pieceImages = await loadExportPieces(
         exportConfig.pieceStyle,
         requestedPieceMap({ positions: fens })
@@ -118,7 +144,7 @@ export function useFenExport({
               { ...exportConfig, pieceImages },
               activeFileName,
               (p) =>
-                setExportState({
+                report({
                   isExporting: true,
                   currentFormat: format,
                   progress: ((i + p / 100) / formats.length) * 100,
@@ -131,17 +157,10 @@ export function useFenExport({
       logFailures(outcome.failed);
       const summary = summariseExport(outcome);
       if (summary) notifier[summary.type](summary.message);
-    } catch (e) {
-      notifyError(e);
-    } finally {
-      finish();
-    }
-  }
+    });
 
-  async function exportBatch() {
-    if (formats.length === 0) return;
-    begin();
-    try {
+  const exportBatch = () =>
+    start(async (report) => {
       const { entries, saved, failed } = await collectBatchEntries({
         fens,
         validFens,
@@ -151,7 +170,7 @@ export function useFenExport({
         formats,
         exportConfig,
         parsedNames,
-        onProgress: setExportState
+        onProgress: report
       });
       logFailures(failed);
       if (saved.length === 0) {
@@ -159,13 +178,15 @@ export function useFenExport({
         if (summary) notifier.error(summary.message);
         return;
       }
-      setExportState({
+      report({
         isExporting: true,
         progress: 99,
         currentFormat: 'zip',
         status: 'Zipping...'
       });
-      saveBlob(await zipFiles(entries), 'chess_batch_export', 'zip');
+      const zip = await zipFiles(entries);
+      checkCancellation();
+      saveBlob(zip, 'chess_batch_export', 'zip');
       const count =
         failed.length > 0
           ? `${saved.length} of ${countNoun(saved.length + failed.length, 'file')}`
@@ -175,12 +196,7 @@ export function useFenExport({
         'saved to chess_batch_export.zip'
       );
       if (summary) notifier[summary.type](summary.message);
-    } catch (e) {
-      notifyError(e);
-    } finally {
-      finish();
-    }
-  }
+    });
 
   return {
     exportState,
@@ -196,6 +212,7 @@ export function useFenExport({
       setIsPaused(false);
     },
     cancel: () => {
+      latestRun.current.cancelled = true;
       cancelExport();
       setExportState((p) => ({ ...p, isExporting: false }));
     }

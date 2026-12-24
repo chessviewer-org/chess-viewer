@@ -8,8 +8,8 @@ import type {
 
 import { withDefaults } from './advancedExportHelpers';
 
-export const MIN_BOARD_SIZE = 4;
-export const MAX_BOARD_SIZE = 8;
+const MIN_BOARD_SIZE = 4;
+const MAX_BOARD_SIZE = 8;
 const PRESET_SIZES: ReadonlySet<number> = new Set([4, 6, 8]);
 
 export const toPreset = (size: number): BoardSizePreset =>

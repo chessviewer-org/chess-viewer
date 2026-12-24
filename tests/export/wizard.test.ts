@@ -9,7 +9,7 @@ import { useExportTab } from '@/views/export/hooks/useExportTab';
 import { useExportWizard } from '@/views/export/hooks/useExportWizard';
 
 import { actSync, renderHook } from '@tests/support/dom';
-import { restoreStubs, stubGlobal } from '@tests/support/globals';
+import { restoreStubs, stubGlobal, stubProperty } from '@tests/support/globals';
 import { browserWindow, historyCalls, location } from '@tests/support/pagesEnv';
 
 import '@tests/support/pageFixtures';
@@ -165,7 +165,14 @@ describe('export tab', () => {
     historyCalls.length = 0;
   });
 
+  let kinds: string[] = [];
   const mount = () => {
+    kinds = [];
+    for (const kind of ['pushState', 'replaceState'] as const)
+      stubProperty(browserWindow.history, kind, (...args: unknown[]) => {
+        kinds.push(kind);
+        historyCalls.push(args);
+      });
     stubGlobal('location', location);
     return renderHook(useExportTab);
   };
@@ -192,6 +199,7 @@ describe('export tab', () => {
     assert.deepEqual(historyCalls, [
       [null, '', '/export?x=1&tab=export-settings']
     ]);
+    assert.deepEqual(kinds, ['replaceState']);
     h.unmount();
   });
 

@@ -1,5 +1,5 @@
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 import { boardOutlineWidth } from 'problemist';
-import { BOARD_THEMES } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
 import {
   type CSSProperties,
@@ -15,9 +15,6 @@ import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { drawPreviewBoard } from '@/modules/export/drawPreviewBoard';
 import styles from '@/modules/export/styles/board-preview-canvas.module.scss';
-
-const DEFAULT_LIGHT = BOARD_THEMES['classic']?.light ?? '#f0d9b5';
-const DEFAULT_DARK = BOARD_THEMES['classic']?.dark ?? '#b58863';
 
 const GUTTER_RATIO = 0.05;
 
@@ -86,8 +83,8 @@ export const BoardPreviewCanvas = memo(
         return;
       }
 
-      const light = lightSquare ?? DEFAULT_LIGHT;
-      const dark = darkSquare ?? DEFAULT_DARK;
+      const light = lightSquare ?? DEFAULT_LIGHT_SQUARE;
+      const dark = darkSquare ?? DEFAULT_DARK_SQUARE;
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
       canvas.width = Math.round(boardPx * dpr);
@@ -136,7 +133,7 @@ export const BoardPreviewCanvas = memo(
     return (
       <div
         ref={wrapperRef}
-        className={styles['preview']}
+        className={styles.preview}
         style={
           {
             '--board-px': `${boardPx}px`,
@@ -144,24 +141,24 @@ export const BoardPreviewCanvas = memo(
           } as CSSProperties
         }
       >
-        <div className={styles['board']}>
+        <div className={styles.board}>
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className={styles['canvas']}
+            className={styles.canvas}
           />
-          {showThinFrame && <div className={styles['frame']} />}
+          {showThinFrame && <div className={styles.frame} />}
           {hasError && (
-            <div className={styles['error']}>
-              <p className={styles['errorText']}>Invalid FEN</p>
+            <div className={styles.error}>
+              <p className={styles.errorText}>Invalid FEN</p>
             </div>
           )}
         </div>
 
         {showCoords && (
-          <div className={styles['ranks']} aria-hidden="true">
+          <div className={styles.ranks} aria-hidden="true">
             {ranks.map((rank) => (
-              <div key={rank} className={styles['rank']}>
+              <div key={rank} className={styles.rank}>
                 {rank}
               </div>
             ))}
@@ -169,9 +166,9 @@ export const BoardPreviewCanvas = memo(
         )}
 
         {showCoords && (
-          <div className={styles['files']} aria-hidden="true">
+          <div className={styles.files} aria-hidden="true">
             {files.map((file) => (
-              <div key={file} className={styles['file']}>
+              <div key={file} className={styles.file}>
                 {file}
               </div>
             ))}

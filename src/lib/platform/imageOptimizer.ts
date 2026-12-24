@@ -3,39 +3,26 @@ import { QUALITY_PRESETS } from 'problemist';
 
 import { logger } from '@/lib/platform/logger';
 
-// Constants
 const CM_PER_INCH = 2.54;
 const PRINT_DPI = 300;
 
-// Helpers
 function calculateBoardPixels(
   boardSizeCm: number,
-  qualityMultiplier: number,
-  baseDpi = PRINT_DPI
+  qualityMultiplier: number
 ): number {
-  return Math.round((boardSizeCm / CM_PER_INCH) * baseDpi * qualityMultiplier);
+  return Math.round(
+    (boardSizeCm / CM_PER_INCH) * PRINT_DPI * qualityMultiplier
+  );
 }
 
-let _cachedMaxCanvasSize: number | null = null;
-
 export function getMaxCanvasSize(): number {
-  if (_cachedMaxCanvasSize !== null) return _cachedMaxCanvasSize;
-  try {
-    const ua = navigator.userAgent;
-    if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
-      _cachedMaxCanvasSize = 16384;
-    } else {
-      const viewportWidth =
-        typeof window !== 'undefined' ? window.innerWidth : Infinity;
-      const dpr =
-        typeof window !== 'undefined' ? (window.devicePixelRatio ?? 1) : 1;
-      const isMobileDevice = viewportWidth <= 768 && dpr >= 2;
-      _cachedMaxCanvasSize = isMobileDevice ? 8192 : 32767;
-    }
-  } catch {
-    _cachedMaxCanvasSize = 16384;
-  }
-  return _cachedMaxCanvasSize;
+  if (typeof window === 'undefined') return 32767;
+  const { userAgent } = navigator;
+  if (userAgent.includes('Safari') && !userAgent.includes('Chrome'))
+    return 16384;
+  return window.innerWidth <= 768 && window.devicePixelRatio >= 2
+    ? 8192
+    : 32767;
 }
 
 function findQualityPreset(quality: number) {
@@ -44,10 +31,6 @@ function findQualityPreset(quality: number) {
 
 export function normalizeExportQuality(quality: number): number {
   return findQualityPreset(quality)?.value ?? 2;
-}
-
-export function getExportMode(quality: number): string {
-  return findQualityPreset(quality)?.mode ?? 'print';
 }
 
 export function shouldForceCoordinateBorder(quality: number): boolean {
@@ -65,41 +48,20 @@ function calculateExportSize(
   showCoords: boolean,
   exportQuality: number
 ) {
-  const safeQuality = normalizeExportQuality(exportQuality);
-  const mode = getExportMode(safeQuality);
-  const maxCanvasSize = getMaxCanvasSize();
-  const rawBoardPixels = calculateBoardPixels(boardSizeCm, safeQuality);
-  const coordParams = getCoordinateParams(rawBoardPixels);
-  const rawBorder = showCoords ? coordParams.borderSize : 0;
-  const rawWidth = Math.round(rawBorder + rawBoardPixels);
-  const rawHeight = Math.round(rawBoardPixels + rawBorder);
-  let width = rawWidth;
-  let height = rawHeight;
-  let scaleFactor = 1.0;
-  if (rawWidth > maxCanvasSize || rawHeight > maxCanvasSize) {
-    const maxDim = Math.max(rawWidth, rawHeight);
-    scaleFactor = maxCanvasSize / maxDim;
-    width = Math.round(rawWidth * scaleFactor);
-    height = Math.round(rawHeight * scaleFactor);
+  const quality = normalizeExportQuality(exportQuality);
+  const fullBoard = calculateBoardPixels(boardSizeCm, quality);
+  const fullBorder = showCoords ? getCoordinateParams(fullBoard).borderSize : 0;
+  const fullSize = Math.round(fullBoard + fullBorder);
+  const scaleFactor = Math.min(1, getMaxCanvasSize() / fullSize);
+  if (scaleFactor < 1)
     logger.warn(
-      'Resolution reduced by ' +
-        (scaleFactor * 100).toFixed(1) +
-        '% for browser compatibility'
+      `Resolution reduced to ${(scaleFactor * 100).toFixed(1)}% for browser compatibility`
     );
-  }
   return {
-    width,
-    height,
     scaleFactor,
-    boardPixels: Math.round(rawBoardPixels * scaleFactor),
-    baseBoardPixels: rawBoardPixels,
-    baseWidth: rawWidth,
-    baseHeight: rawHeight,
-    borderSize: Math.round(rawBorder * scaleFactor),
-    physicalSizeCm: boardSizeCm,
-    effectiveDPI: Math.round(PRINT_DPI * safeQuality * scaleFactor),
-    mode,
-    exportQuality: safeQuality
+    boardPixels: Math.round(fullBoard * scaleFactor),
+    borderSize: Math.round(fullBorder * scaleFactor),
+    effectiveDPI: Math.round(PRINT_DPI * quality * scaleFactor)
   };
 }
 
@@ -130,33 +92,27 @@ export function calculateRenderSurfaceSize(
     showCoords,
     exportQuality
   );
-  const borderSize = showCoords ? exportSize.borderSize : 0;
-  const shouldShowFrame = !!showThinFrame;
-  const frameThickness = shouldShowFrame
+  const { borderSize } = exportSize;
+  const frameThickness = showThinFrame
     ? Math.max(2, Math.round(exportSize.boardPixels * 0.003))
     : 0;
-  const framePadding = shouldShowFrame ? frameThickness * 2 : 0;
+  const framePadding = showThinFrame ? frameThickness * 2 : 0;
   const outline = boardOutlineWidth(exportSize.boardPixels);
-  const canvasWidth = Math.round(
+  const canvasSize = Math.round(
     borderSize + exportSize.boardPixels + outline * 2 + framePadding
   );
-  const canvasHeight = Math.round(
-    exportSize.boardPixels + borderSize + outline * 2 + framePadding
-  );
-  const physicalWidthCm = (canvasWidth / exportSize.effectiveDPI) * CM_PER_INCH;
-  const physicalHeightCm =
-    (canvasHeight / exportSize.effectiveDPI) * CM_PER_INCH;
+  const physicalSizeCm = (canvasSize / exportSize.effectiveDPI) * CM_PER_INCH;
   return {
     boardPixels: exportSize.boardPixels,
     borderSize,
     outline,
-    shouldShowFrame,
+    shouldShowFrame: showThinFrame,
     frameThickness,
     framePadding,
-    canvasWidth,
-    canvasHeight,
-    physicalWidthCm,
-    physicalHeightCm,
+    canvasWidth: canvasSize,
+    canvasHeight: canvasSize,
+    physicalWidthCm: physicalSizeCm,
+    physicalHeightCm: physicalSizeCm,
     physicalBoardSizeCm: boardSizeCm,
     effectiveDPI: exportSize.effectiveDPI,
     scaleFactor: exportSize.scaleFactor
