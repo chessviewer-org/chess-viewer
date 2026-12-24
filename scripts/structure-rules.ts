@@ -140,6 +140,39 @@ function checkTest({ path, source }: SourceFile): Violation[] {
   return found;
 }
 
+function moduleOf(path: string): string | undefined {
+  return /^src\/modules\/([^/]+)\//.exec(path)?.[1];
+}
+
+function checkModuleCycles(files: readonly SourceFile[]): Violation[] {
+  const imports = new Map<string, Map<string, string>>();
+  for (const { path, source } of files) {
+    const from = moduleOf(path);
+    if (from === undefined || !CODE_FILE.test(path)) continue;
+    const targets = imports.get(from) ?? new Map<string, string>();
+    imports.set(from, targets);
+    for (const [, layer, target = ''] of source.matchAll(ALIAS_IMPORT))
+      if (layer === 'modules' && target !== from && !targets.has(target))
+        targets.set(target, path);
+  }
+  const reaches = (from: string, goal: string, seen = new Set<string>()) => {
+    if (seen.has(from)) return false;
+    seen.add(from);
+    for (const next of imports.get(from)?.keys() ?? [])
+      if (next === goal || reaches(next, goal, seen)) return true;
+    return false;
+  };
+  return [...imports].flatMap(([from, targets]) =>
+    [...targets]
+      .filter(([target]) => reaches(target, from))
+      .map(([target, path]) => ({
+        path,
+        rule: 'module-cycle',
+        message: `modules/${from} imports modules/${target}, which leads back to modules/${from}; move the shared code down or the caller up`
+      }))
+  );
+}
+
 export function findStructureViolations(files: readonly SourceFile[]) {
   const paths = new Set(files.map((file) => file.path));
   return files
@@ -149,5 +182,6 @@ export function findStructureViolations(files: readonly SourceFile[]) {
       if (file.path.endsWith('.d.ts') || !CODE_FILE.test(file.path)) return [];
       return checkCode(file);
     })
+    .concat(checkModuleCycles(files))
     .sort((a, b) => a.path.localeCompare(b.path));
 }

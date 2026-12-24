@@ -1,11 +1,15 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { transformSync } from 'esbuild';
 
 import { pathAliases } from './path-aliases.mjs';
+import { transpile, transpileCached } from './test-transform.mjs';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
+const TRANSFORM_CACHE = path.join(
+  projectRoot,
+  'node_modules/.cache/test-transform'
+);
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.json'];
 const RAW_QUERY = '?raw';
 const INLINE_QUERY = '?inline';
@@ -16,6 +20,10 @@ const PREACT_COMPAT = {
   'react/jsx-runtime': 'preact/jsx-runtime',
   'react/jsx-dev-runtime': 'preact/jsx-runtime'
 };
+
+const mutation = process.env.CV_MUTATION
+  ? JSON.parse(process.env.CV_MUTATION)
+  : null;
 
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
 
@@ -44,6 +52,11 @@ function resolvePath(specifier, parentURL) {
     return fileURLToPath(new URL(specifier, parentURL));
   }
   return mapAlias(specifier);
+}
+
+export function resolveModule(specifier, importer) {
+  const target = resolvePath(specifier, pathToFileURL(importer).href);
+  return target === null ? null : resolveFile(target);
 }
 
 export function resolve(specifier, context, nextResolve) {
@@ -98,15 +111,16 @@ export function load(url, context, nextLoad) {
   if (!isProjectTs) return nextLoad(url, context);
 
   const filePath = fileURLToPath(url);
-  const { code } = transformSync(readFileSync(filePath, 'utf8'), {
-    loader: url.endsWith('.tsx') ? 'tsx' : 'ts',
-    format: 'esm',
-    target: 'es2022',
-    jsx: 'automatic',
-    jsxImportSource: 'react',
-    sourcefile: filePath,
-    sourcemap: 'inline',
-    define: { 'import.meta.env': 'globalThis.__VITE_TEST_ENV__' }
-  });
-  return { format: 'module', source: code, shortCircuit: true };
+  return {
+    format: 'module',
+    source:
+      mutation?.file === filePath
+        ? transpile(filePath, mutation.source)
+        : transpileCached(
+            filePath,
+            readFileSync(filePath, 'utf8'),
+            TRANSFORM_CACHE
+          ),
+    shortCircuit: true
+  };
 }

@@ -32,18 +32,20 @@ pnpm validate      # typecheck + lint + format:check + test
 
 # Individual gates
 pnpm typecheck     # tsc --noEmit — 0 errors required
-pnpm lint          # oxlint, ESLint, Stylelint and the structure rules
+pnpm lint          # oxlint, ESLint, Stylelint, structure rules, unused exports
 pnpm lint:fix      # the same three linters with auto-fix
 pnpm structure     # file and folder rules only
+pnpm deadcode      # exports that nothing uses, or that only tests use
 pnpm format        # oxfmt write
 pnpm format:check  # oxfmt check without writing
-pnpm test          # node:test unit tests in tests/*.test.ts (strict, see below)
+pnpm test          # node:test unit tests in tests/<area>/*.test.ts (strict, see below)
 pnpm test:coverage # the same run with the coverage gates CI enforces
+pnpm mutate <file> # check that the tests notice changes in one source file
 ```
 
 ### Test policy
 
-`scripts/run-tests.mjs` runs every `tests/*.test.ts` file through `node:test`
+`scripts/run-tests.mjs` runs every `tests/<area>/*.test.ts` file through `node:test`
 and treats the suite as one contract. A run is green only when all of the
 following hold; otherwise it exits non-zero and prints a summary that names the
 file, line, test and the exact failure:
@@ -58,18 +60,48 @@ file, line, test and the exact failure:
 | Bounded time       | Each test has a 60 s timeout.                                                                                                                                                      |
 | Exact locations    | Test files and the source they load are transformed with inline source maps and run with `--enable-source-maps`, so stack traces and coverage point at real TypeScript lines.      |
 
-`pnpm test:coverage` adds the gates CI runs (`COVERAGE_THRESHOLDS` and
-`MAX_UNTESTED_MODULES` in `scripts/run-tests.mjs`): line 87 %, branch 88 % and
-function 83 % over the modules the tests load, and at most 395 modules under
-`src/` that no test loads at all. These numbers are a ratchet set at the
+`pnpm test:coverage` adds the gates CI runs (`COVERAGE_THRESHOLDS`,
+`MIN_FILE_LINE_COVERAGE` and `MAX_UNTESTED_MODULES` in `scripts/run-tests.mjs`):
+line 97 %, branch 93 % and function 93 % over the modules the tests load, at
+least 75 % of the lines in every single file, and at most 1 module under `src/`
+that no test loads at all. These numbers are a ratchet set at the
 measured level: coverage may rise, never fall, and a new module without a test
 fails the run. Raise them when coverage improves.
 
-Pass explicit files to run a subset: `node scripts/run-tests.mjs tests/auth/signInFlow.test.ts`.
-Only existing `tests/*.test.ts` paths are accepted.
+Two things keep the run fast without skipping a check:
 
-Tests are grouped by domain (`analysis`, `app`, `auth`, `board`, `export`,
-`history`, `latex`, `pieces`, `popeye`); shared helpers live in `tests/support/`.
+- **Transform cache** (`scripts/test-transform.mjs`): each source is transpiled
+  once and kept in `node_modules/.cache` under a hash of its content. A changed
+  or damaged entry is made again.
+- **Longest first** (`scripts/test-order.ts`): files run on every CPU thread,
+  new files first and then by the time they took last.
+
+Pass explicit files to run a subset: `node scripts/run-tests.mjs tests/auth/signInFlow.test.ts`.
+Only existing `tests/<area>/*.test.ts` paths are accepted.
+
+Tests are grouped by domain in `tests/<area>/`; shared helpers live in
+`tests/support/`.
+
+### Mutation testing
+
+Coverage shows which lines ran, not whether a test would notice a mistake in
+them. `pnpm mutate src/modules/export/render/canvasExporter.ts` makes one small
+change at a time (a flipped condition, a removed call, a number that is off by
+one) and runs the nearest suites that execute the changed line. The changed code exists only in
+memory; the file on disk is never touched. Every line printed as `survived` is a
+change no test noticed: add a test for it, or confirm that the change makes no
+difference. Run it for the file you changed when it handles user data, sync,
+sign-in or export. `--max` limits the number of changes, `--suites` the suites
+per change and `--jobs` the parallel runs. The first run measures every related
+suite; later runs reuse those measurements from `node_modules/.cache/mutate`
+until a file the suite depends on changes.
+
+### Unused exports
+
+`pnpm deadcode` (part of `pnpm lint`) fails for an export that nothing imports,
+that only its own file uses, or that only tests use. Delete it, or remove the
+`export` keyword. The rules are in `scripts/dead-exports.ts` and are tested in
+`tests/tooling/deadExports.test.ts`.
 
 ---
 
@@ -96,10 +128,11 @@ Configured in `eslint.config.js` (flat config). It covers what oxlint cannot, an
 Notable rules:
 
 - `@typescript-eslint/no-explicit-any` and `@typescript-eslint/no-unused-vars` (names starting with `_` are ignored)
+- `as unknown as T` is an error in `src/`: narrow the value with a type guard
 - `eqeqeq` (except `== null`), `no-var`, `prefer-const`, `no-debugger`
 - `no-console` is off; use `src/lib/platform/logger.ts` in application code
 
-Every rule is an error and `pnpm lint` passes `--max-warnings=0`.
+Every rule is an error and `pnpm lint` passes `--max-warnings=0`. ESLint ignores `eslint-disable` comments (`noInlineConfig`): fix the code instead.
 
 Ignored paths: `dist/`, `build/`, `.wrangler/`, `node_modules/`, `.tmp/`, `supabase/` (Deno code), `archive/` and the generated engine files in `public/wasm/`.
 
@@ -108,6 +141,8 @@ Ignored paths: `dist/`, `build/`, `.wrangler/`, `node_modules/`, `.tmp/`, `supab
 ## Stylelint
 
 Configured in `stylelint.config.mjs` on top of `stylelint-config-standard-scss`. Formatting rules are off because oxfmt owns layout.
+
+Hex colors are allowed only in `src/styles/themes/` and `src/styles/abstracts/_palette.scss` (`color-no-hex`). Everywhere else use a theme token, `color(…)`, or a fixed color, `palette(…)`.
 
 Rules whose auto-fix changes rendering are off on purpose:
 
@@ -262,4 +297,4 @@ echo "feat: your description" | pnpm exec commitlint
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

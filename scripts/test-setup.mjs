@@ -74,6 +74,7 @@ afterEach(async (t) => {
   await new Promise((settle) => realSetImmediate(settle));
   if (assertions > 0) t.diagnostic(`${ASSERTION_PREFIX}${assertions}`);
   if (t.passed === false) {
+    if (process.env.CV_MUTATION) process.exit(1);
     failedInFile = true;
     return;
   }

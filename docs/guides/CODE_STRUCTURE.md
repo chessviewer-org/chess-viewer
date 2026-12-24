@@ -37,6 +37,8 @@ Templates live in `scripts/templates/`.
 | `file-name`      | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase              |
 | `file-name`      | A PascalCase `.ts` file declares a class                                              |
 
+A context provider and its hook are separate files: `XProvider.tsx` exports only the component, `hooks/useX.ts` owns the context and the hook. This keeps hot reload working.
+
 `tests/app/styles.test.ts` also checks that each declaration lists exactly the classes its module defines.
 
 ---
@@ -74,7 +76,7 @@ Components take one `interface XProps` argument. Code has no comments. These two
 
 | Path                          | Purpose                                     |
 | ----------------------------- | ------------------------------------------- |
-| `tests/<suite>.test.ts`       | One suite per domain                        |
+| `tests/<area>/<name>.test.ts` | One suite per behavior                      |
 | `tests/support/dom.ts`        | `renderHook`, `renderHookWithin`, `actSync` |
 | `tests/support/globals.ts`    | `stubGlobal`, `memoryStorage`, `deferred`   |
 | `tests/support/<suite>Env.ts` | Browser fakes used by one suite             |

@@ -12,6 +12,7 @@ export default {
     'declaration-no-important': true,
     'selector-max-id': 0,
     'color-named': 'never',
+    'color-no-hex': true,
     'font-weight-notation': 'numeric',
     'number-max-precision': 4,
     'max-nesting-depth': [
@@ -60,6 +61,10 @@ export default {
     'scss/operator-no-newline-after': null
   },
   overrides: [
+    {
+      files: ['src/styles/themes/*.scss', 'src/styles/abstracts/_palette.scss'],
+      rules: { 'color-no-hex': null }
+    },
     {
       files: ['src/styles/**/*.scss'],
       rules: { 'selector-max-id': null, 'declaration-no-important': null }
