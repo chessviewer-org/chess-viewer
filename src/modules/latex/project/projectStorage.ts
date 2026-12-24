@@ -31,15 +31,16 @@ import {
   TITLE_LIMIT
 } from './projectModel';
 
-const UNSAFE_TEXT = new RegExp(
-  '[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]' +
-    '|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]',
-  'g'
-);
+const CONTROL_OR_LONE_SURROGATE = /[\p{Cc}\p{Cs}]/gu;
+const LAYOUT_CHARACTERS = '\t\n\r';
 
 function clampText(value: unknown, limit: number, fallback = ''): string {
   return typeof value === 'string'
-    ? value.slice(0, limit).replaceAll(UNSAFE_TEXT, '')
+    ? value
+        .slice(0, limit)
+        .replaceAll(CONTROL_OR_LONE_SURROGATE, (character) =>
+          LAYOUT_CHARACTERS.includes(character) ? character : ''
+        )
     : fallback;
 }
 

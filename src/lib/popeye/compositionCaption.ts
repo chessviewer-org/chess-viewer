@@ -5,6 +5,7 @@ import {
 
 import {
   calculateRenderSurfaceSize,
+  getMaxCanvasArea,
   getMaxCanvasSize,
   type RenderSurfaceSize
 } from '@/lib/platform/imageOptimizer';
@@ -43,7 +44,8 @@ export function calculatePositionSurfaceSize(
   const height = base.canvasHeight + caption.height;
   const ratio = Math.min(
     1,
-    getMaxCanvasSize() / Math.max(base.canvasWidth, height)
+    getMaxCanvasSize() / Math.max(base.canvasWidth, height),
+    Math.sqrt(getMaxCanvasArea() / (base.canvasWidth * height))
   );
   const canvasWidth = Math.round(base.canvasWidth * ratio);
   const canvasHeight = Math.round(height * ratio);
