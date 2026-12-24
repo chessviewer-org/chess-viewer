@@ -16,7 +16,7 @@ const PACKAGE_DEPENDENCIES: Record<LatexPackage, string[]> = {
 
 const STANDALONE_DEPENDENCIES = ['varwidth'];
 
-export interface LatexRequirements {
+interface LatexRequirements {
   packages: string[];
   install: string;
   compile: (fileName: string) => string;

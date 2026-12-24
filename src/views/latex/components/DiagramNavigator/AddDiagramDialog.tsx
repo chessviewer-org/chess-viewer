@@ -269,7 +269,7 @@ export function AddDiagramDialog({
           id={id}
           value={text}
           maxLength={BULK_INPUT_LIMIT}
-          spellCheck={false}
+          spellCheck="false"
           autoComplete="off"
           aria-invalid={problem ? true : undefined}
           aria-describedby={`${id}-hint ${id}-status`}

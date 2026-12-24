@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 
 import { Check, Copy, Download } from '@/assets/icons';
+import { Section } from '@/ui/form/Section';
 import type {
   BuildResult,
   StudioSettings
@@ -49,90 +50,91 @@ export const ExportCard = memo(function ExportCard({
   }, [build, total]);
 
   return (
-    <section aria-labelledby="latex-export-title" className={styles.exportCard}>
-      <h2 id="latex-export-title" className={styles.title}>
-        Export
-      </h2>
-
-      {stats && (
-        <dl className={styles.stats}>
-          {[
-            ['Diagrams', stats.diagrams],
-            ['Lines', stats.lines],
-            ['KB', stats.kb]
-          ].map(([label, value]) => (
-            <div key={label} className={styles.stat}>
-              <dt className={styles.label}>{label}</dt>
-              <dd className={styles.statValue}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {build.error && (
-        <p role="alert" className={styles.error}>
-          {build.error}
-        </p>
-      )}
-
-      {build.skipped.length > 0 && (
-        <div role="status" className={styles.skipped}>
-          <p className={styles.skippedTitle}>
-            {build.skipped.length} diagram
-            {build.skipped.length === 1 ? ' is' : 's are'} left out
-          </p>
-          <ul className={styles.skippedList}>
-            {build.skipped.map((item) => (
-              <li key={item.id} className={styles.skippedItem}>
-                No. {item.index + 1}: {item.reason}
-              </li>
+    <div className={styles.exportCard}>
+      <Section
+        title="Export"
+        description="Download the source or copy it into your editor."
+      >
+        {stats && (
+          <dl className={styles.stats}>
+            {[
+              ['Diagrams', stats.diagrams],
+              ['Lines', stats.lines],
+              ['KB', stats.kb]
+            ].map(([label, value]) => (
+              <div key={label} className={styles.stat}>
+                <dt className={styles.label}>{label}</dt>
+                <dd className={styles.statValue}>{value}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
+        )}
+
+        {build.error && (
+          <p role="alert" className={styles.error}>
+            {build.error}
+          </p>
+        )}
+
+        {build.skipped.length > 0 && (
+          <div role="status" className={styles.skipped}>
+            <p className={styles.skippedTitle}>
+              {build.skipped.length} diagram
+              {build.skipped.length === 1 ? ' is' : 's are'} left out
+            </p>
+            <ul className={styles.skippedList}>
+              {build.skipped.map((item) => (
+                <li key={item.id} className={styles.skippedItem}>
+                  No. {item.index + 1}: {item.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <label className={styles.fileName}>
+          <span className={styles.label}>File name</span>
+          <span className={styles.fileNameField}>
+            <input
+              type="text"
+              value={fileName}
+              maxLength={80}
+              autoComplete="off"
+              spellCheck="false"
+              onChange={(event) => onFileNameChange(event.target.value)}
+              className={styles.fileNameInput}
+            />
+            <span className={styles.fileExtension}>.tex</span>
+          </span>
+        </label>
+
+        <div className={styles.exportActions}>
+          <button
+            type="button"
+            onClick={onDownload}
+            disabled={!build.code}
+            className={styles.downloadButton}
+          >
+            <Download className={styles.icon} aria-hidden="true" />
+            Download
+          </button>
+          <button
+            type="button"
+            onClick={onCopy}
+            disabled={!build.code}
+            className={styles.copyButton}
+          >
+            {copied ? (
+              <Check className={styles.copiedIcon} aria-hidden="true" />
+            ) : (
+              <Copy className={styles.icon} aria-hidden="true" />
+            )}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
         </div>
-      )}
+      </Section>
 
-      <label className={styles.fileName}>
-        <span className={styles.label}>File name</span>
-        <span className={styles.fileNameField}>
-          <input
-            type="text"
-            value={fileName}
-            maxLength={80}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => onFileNameChange(event.target.value)}
-            className={styles.fileNameInput}
-          />
-          <span className={styles.fileExtension}>.tex</span>
-        </span>
-      </label>
-
-      <div className={styles.exportActions}>
-        <button
-          type="button"
-          onClick={onDownload}
-          disabled={!build.code}
-          className={styles.downloadButton}
-        >
-          <Download className={styles.icon} aria-hidden="true" />
-          Download
-        </button>
-        <button
-          type="button"
-          onClick={onCopy}
-          disabled={!build.code}
-          className={styles.copyButton}
-        >
-          {copied ? (
-            <Check className={styles.copiedIcon} aria-hidden="true" />
-          ) : (
-            <Copy className={styles.icon} aria-hidden="true" />
-          )}
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </div>
-
-      <div className={styles.instructions}>
+      <Section title="Compile" description="Turn the source into a PDF.">
         <p className={styles.instructionsText}>
           {settings.mode === 'snippet'
             ? 'Put package and setup lines before \\begin{document}, and the diagrams inside your document. Compile the enclosing document with pdfLaTeX. Needs '
@@ -149,7 +151,7 @@ export const ExportCard = memo(function ExportCard({
             command={requirements.compile(downloadName)}
           />
         )}
-      </div>
-    </section>
+      </Section>
+    </div>
   );
 });

@@ -29,12 +29,10 @@ import {
   validateFENDetailed
 } from 'problemist/fairy';
 
-import {
-  fairyDiagramPieces,
-  generatePositionLatex
-} from '@/modules/latex/fairyLatex';
+import { generatePositionLatex } from '@/modules/latex/fairyLatex';
 import { generatePositionPreview } from '@/views/latex/utils/fairyPreview';
 
+import { diagramPieces } from '@tests/support/diagramPieces';
 import { pieceSetGlyphs } from '@tests/support/previewGlyphs';
 
 describe('Fairy FEN', () => {
@@ -259,21 +257,21 @@ describe('Fairy FEN', () => {
       assert.notEqual(asterisk, dame);
       assert.equal((preview(markerFEN).match(/<svg x=/g) ?? []).length, 2);
 
-      const latex = fairyDiagramPieces(markerFEN);
+      const latex = diagramPieces(markerFEN);
       assert.doesNotMatch(latex, /\\pieces/);
       assert.match(latex, /^\\fieldtext\{/);
       assert.match(latex, /\\endgroup\}a8, .*\\endgroup\}b8\}/);
       assert.equal((latex.match(/\\begin\{picture\}/g) ?? []).length, 2);
-      const mixed = fairyDiagramPieces('ADKk4/8/8/8/8/8/8/8');
+      const mixed = diagramPieces('ADKk4/8/8/8/8/8/8/8');
       assert.match(mixed, /^\\pieces\[1\+1\+0\]\{wKc8, sKd8\}\n\\fieldtext\{/);
       assert.notEqual(
-        fairyDiagramPieces('A7/8/8/8/8/8/8/8'),
-        fairyDiagramPieces('D7/8/8/8/8/8/8/8')
+        diagramPieces('A7/8/8/8/8/8/8/8'),
+        diagramPieces('D7/8/8/8/8/8/8/8')
       );
     });
     test('uses documented German piece names, neutral counts and R/U/L turns', () => {
       assert.equal(
-        fairyDiagramPieces(FFEN),
+        diagramPieces(FFEN),
         '\\pieces[1+1+2]{nLa8, wLRb7, nTUc6, sDLd5}'
       );
     });

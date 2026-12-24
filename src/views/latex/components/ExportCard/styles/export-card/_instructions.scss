@@ -1,14 +1,6 @@
 @use '@/views/latex/styles/controls';
 @use '@/styles/abstracts/functions' as *;
 
-.instructions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
-  padding-top: 1rem;
-}
-
 .instructionsText {
   color: var(--color-text-secondary);
   font-size: 0.75rem;

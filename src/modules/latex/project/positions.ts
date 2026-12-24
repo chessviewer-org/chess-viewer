@@ -148,19 +148,12 @@ function bulkEntries(text: string): string[] {
   const entries: string[] = [];
   let close = 0;
   for (let index = 0; index < lines.length; index++) {
-    const line = lines[index]!;
-    if (!ENTRY_BEGIN.test(line)) {
-      entries.push(line);
-      continue;
-    }
     close = Math.max(close, index);
-    while (close < lines.length && !closes[close]) close++;
-    if (close === lines.length) {
-      entries.push(line);
-      continue;
-    }
-    entries.push(lines.slice(index, close + 1).join('\n'));
-    index = close;
+    if (ENTRY_BEGIN.test(lines[index]!))
+      while (close < lines.length && !closes[close]) close++;
+    const end = close < lines.length ? close : index;
+    entries.push(lines.slice(index, end + 1).join('\n'));
+    index = end;
   }
   return entries;
 }

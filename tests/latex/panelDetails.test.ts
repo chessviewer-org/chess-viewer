@@ -1,0 +1,278 @@
+import assert from 'node:assert/strict';
+import { afterEach, describe, test } from 'node:test';
+import { createElement as h } from 'react';
+
+import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
+import { BulkActions } from '@/views/latex/components/BulkActions';
+import { MarkField } from '@/views/latex/components/controls/MarkField';
+import { MetadataFields } from '@/views/latex/components/DiagramEditor/MetadataFields';
+import { ProblemSection } from '@/views/latex/components/DiagramEditor/ProblemSection';
+import { DocumentOptions } from '@/views/latex/components/SettingsPanel/DocumentOptions';
+import { PackagePicker } from '@/views/latex/components/SettingsPanel/PackagePicker';
+import { createPosition } from '@/views/latex/utils/latexProject';
+
+import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
+
+afterEach(cleanup);
+
+const FEN = '8/8/8/3k4/8/4K3/3Q4/8 w - - 0 1';
+const button = (name: string) => screen.getByRole('button', { name });
+
+describe('the actions on selected diagrams', () => {
+  const show = (props: object = {}) => {
+    const calls: unknown[] = [];
+    render(
+      h(BulkActions, {
+        ids: ['a', 'b'],
+        room: 2,
+        canFlip: true,
+        actions: {
+          editSelected: (...args: unknown[]) => void calls.push(args)
+        } as never,
+        onClear: () => void calls.push('clear'),
+        ...props
+      })
+    );
+    return calls;
+  };
+
+  test('are shown only for a selection', () => {
+    show({ ids: [] });
+    assert.equal(document.querySelectorAll('.root').length, 0);
+    cleanup();
+    show();
+    assert.equal(screen.getByRole('status').textContent, '2 selected');
+    assert.equal(screen.queryByRole('dialog'), null);
+  });
+
+  test('copy only what fits and flip only what can be flipped', () => {
+    const locked = (props: object) => {
+      show(props);
+      const found = ['Duplicate selected', 'Flip selected'].map(
+        (name) => button(name).disabled
+      );
+      cleanup();
+      return found;
+    };
+    assert.deepEqual(locked({}), [false, false]);
+    assert.deepEqual(locked({ room: 1, canFlip: false }), [true, true]);
+  });
+
+  test('do one thing each', () => {
+    const calls = show();
+    for (const name of [
+      'Duplicate selected',
+      'Flip selected',
+      'Move to start',
+      'Move to end',
+      'Delete selected',
+      'Clear selection'
+    ])
+      user.click(button(name));
+    const ids = ['a', 'b'];
+    assert.deepEqual(calls, [
+      [ids, { type: 'duplicate' }],
+      [ids, { type: 'flip' }],
+      [ids, { type: 'start' }],
+      [ids, { type: 'end' }],
+      [ids, { type: 'remove' }],
+      'clear',
+      'clear'
+    ]);
+  });
+
+  test('change one field of every selected diagram', () => {
+    const calls = show();
+    user.click(button('Edit credits'));
+    const dialog = screen.getByRole('dialog', {
+      name: 'Edit 2 selected diagrams'
+    });
+    assert.equal(dialog.classList.contains('dialogNarrow'), true);
+    user.click(screen.getByRole('option', { name: 'Award' }));
+    const value = dialog.querySelector('input')!;
+    assert.equal(value.getAttribute('maxlength'), '500');
+    user.type(value, '1st Prize');
+    const submit = new Event('submit', { bubbles: true, cancelable: true });
+    dialog.querySelector('form')!.dispatchEvent(submit);
+    assert.equal(submit.defaultPrevented, true);
+    assert.deepEqual(calls, [
+      [['a', 'b'], { type: 'patch', patch: { award: '1st Prize' } }]
+    ]);
+  });
+
+  test('close the dialog after saving or leaving it', () => {
+    show();
+    for (const close of ['Apply to selected', 'Close dialog']) {
+      user.click(button('Edit credits'));
+      assert.ok(screen.getByRole('dialog'));
+      user.click(button(close));
+      assert.equal(screen.queryByRole('dialog'), null);
+    }
+  });
+});
+
+test('a mark field shows its error and has a colour of its own', () => {
+  const show = (error: string | null) => {
+    render(
+      h(MarkField, {
+        label: 'Circles',
+        value: 'e4',
+        color: '#ff0000',
+        placeholder: 'e4 d5',
+        error,
+        onChange: () => {},
+        onColorChange: () => {}
+      })
+    );
+    const field = screen.getByLabelText('Circles');
+    const found = [
+      document.querySelector('.markField')!.getAttribute('data-invalid'),
+      ...['aria-invalid', 'maxlength', 'spellcheck'].map((name) =>
+        field.getAttribute(name)
+      ),
+      field.getAttribute('aria-describedby') !== null
+    ];
+    assert.equal(screen.getByLabelText('Circles colour').value, '#ff0000');
+    cleanup();
+    return found;
+  };
+  assert.deepEqual(show(null), [null, null, '500', 'false', false]);
+  assert.deepEqual(show('Not a square'), [
+    'true',
+    'true',
+    '500',
+    'false',
+    true
+  ]);
+});
+
+describe('the credits of a diagram', () => {
+  const show = (
+    settings: object,
+    position: object = {},
+    style: 'problem' | 'plain' | 'game' = 'problem'
+  ) => {
+    const patches: unknown[] = [];
+    render(
+      h(MetadataFields, {
+        position: createPosition(FEN, position),
+        settings: { ...DEFAULT_SETTINGS, ...settings },
+        style,
+        patch: (change) => void patches.push(change)
+      })
+    );
+    return patches;
+  };
+  const labels = () =>
+    [...document.querySelectorAll('.fields label')].map(
+      ({ textContent }) => textContent
+    );
+  const chosen = () =>
+    screen.getByRole('combobox', { name: 'Caption style' }).textContent;
+
+  test('are those the caption prints', () => {
+    show({});
+    assert.deepEqual(labels(), ['Stipulation', 'Award', 'Author', 'Source']);
+    cleanup();
+    show({}, {}, 'plain');
+    assert.deepEqual(labels(), ['Stipulation']);
+    cleanup();
+    show({}, {}, 'game');
+    assert.deepEqual(labels(), ['White', 'Black', 'Event', 'Date']);
+  });
+
+  test('explain how authors are written for problem diagrams', () => {
+    const hint = (latexPackage: string) => {
+      show({ latexPackage });
+      const text = document.querySelector('.hint')?.textContent ?? null;
+      cleanup();
+      return text;
+    };
+    assert.deepEqual(
+      [hint('diagram'), hint('skak')],
+      ['Surname, First name; ; between authors', null]
+    );
+  });
+
+  test('follow the document or take a style of their own', () => {
+    const patches = show({ latexPackage: 'skak', captionStyle: 'study' });
+    assert.equal(chosen(), 'Document default (Study)');
+    user.click(screen.getByRole('option', { name: 'Game' }));
+    user.click(screen.getByRole('option', { name: /^Document default/ }));
+    assert.deepEqual(patches, [
+      { captionStyle: 'game' },
+      { captionStyle: null }
+    ]);
+    cleanup();
+    show({ latexPackage: 'diagram', captionStyle: 'study' });
+    assert.equal(chosen(), 'Document default (Problem)');
+    cleanup();
+    show({ latexPackage: 'diagram' }, { captionStyle: 'study' });
+    assert.equal(chosen(), 'Problem');
+    assert.equal(document.querySelectorAll('[data-compact]').length, 1);
+  });
+});
+
+test('the problem details open by themselves when one is filled in', () => {
+  const open = (props: object, position: object = {}) => {
+    render(
+      h(ProblemSection, {
+        position: createPosition(FEN, position),
+        open: false,
+        patch: () => {},
+        ...props
+      })
+    );
+    const state = document.querySelector('details')!.hasAttribute('open');
+    cleanup();
+    return state;
+  };
+  assert.deepEqual(
+    [open({}), open({ open: true }), open({}, { version: 'x' })],
+    [false, true, true]
+  );
+});
+
+test('a fairy position locks every package but the problem one', () => {
+  const packages = (fairyPosition: boolean) => {
+    render(
+      h(PackagePicker, { value: 'skak', fairyPosition, onChange: () => {} })
+    );
+    const found = screen
+      .getAllByRole('radio')
+      .map((radio) => [
+        radio.querySelector('.packageName')!.textContent,
+        radio.getAttribute('aria-checked'),
+        radio.disabled,
+        radio.getAttribute('title')
+      ]);
+    cleanup();
+    return found;
+  };
+  const reason = 'Neutral and rotated pieces require diagram.';
+  assert.deepEqual(packages(false), [
+    ['skak', 'true', false, null],
+    ['chessboard', 'false', false, null],
+    ['diagram', 'false', false, null]
+  ]);
+  assert.deepEqual(packages(true), [
+    ['skak', 'true', true, reason],
+    ['chessboard', 'false', true, reason],
+    ['diagram', 'false', false, null]
+  ]);
+});
+
+test('document options stop at the length a title page takes', () => {
+  render(
+    h(DocumentOptions, {
+      settings: { ...DEFAULT_SETTINGS, mode: 'document' },
+      onChange: () => {}
+    })
+  );
+  assert.deepEqual(
+    ['Title', 'Document author'].map((label) =>
+      screen.getByLabelText(label).getAttribute('maxlength')
+    ),
+    ['200', '200']
+  );
+});

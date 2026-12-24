@@ -23,6 +23,7 @@ declare const styles: {
   readonly previewCard: string;
   readonly previewHint: string;
   readonly previewPanel: string;
+  readonly sheet: string;
   readonly toolbar: string;
   readonly viewButton: string;
   readonly viewSwitch: string;

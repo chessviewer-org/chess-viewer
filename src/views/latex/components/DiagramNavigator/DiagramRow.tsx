@@ -78,7 +78,6 @@ export const DiagramRow = memo(function DiagramRow({
         <PaperBoard
           {...boardPreviewPosition(position)}
           latexPackage={settings.latexPackage}
-          showCoords={settings.showCoords}
           alt=""
           plain
           className={styles.thumbnail}

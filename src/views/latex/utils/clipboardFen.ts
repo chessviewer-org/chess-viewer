@@ -1,6 +1,6 @@
 import { usableFen } from './latexProject';
 
-export type ClipboardFenResult =
+type ClipboardFenResult =
   | { ok: true; fen: string }
   | { ok: false; reason: string };
 

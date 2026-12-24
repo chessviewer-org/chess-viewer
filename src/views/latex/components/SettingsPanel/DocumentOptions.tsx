@@ -47,20 +47,22 @@ export function DocumentOptions({ settings, onChange }: Props) {
               onChange={(fontSize) => onChange({ fontSize })}
             />
           </div>
-          <Segmented
-            label="Document class"
-            value={settings.documentClass}
-            options={CLASS_OPTIONS}
-            onChange={(documentClass) => onChange({ documentClass })}
-          />
-          <RangeField
-            label="Margin"
-            value={settings.marginMm}
-            min={LATEX_MARGIN_RANGE_MM.min}
-            max={LATEX_MARGIN_RANGE_MM.max}
-            unit="mm"
-            onChange={(marginMm) => onChange({ marginMm })}
-          />
+          <div className={styles.optionColumns}>
+            <Segmented
+              label="Document class"
+              value={settings.documentClass}
+              options={CLASS_OPTIONS}
+              onChange={(documentClass) => onChange({ documentClass })}
+            />
+            <RangeField
+              label="Margin"
+              value={settings.marginMm}
+              min={LATEX_MARGIN_RANGE_MM.min}
+              max={LATEX_MARGIN_RANGE_MM.max}
+              unit="mm"
+              onChange={(marginMm) => onChange({ marginMm })}
+            />
+          </div>
         </div>
       ) : (
         <p className={styles.documentHint}>
