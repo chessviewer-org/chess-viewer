@@ -41,14 +41,11 @@ describe('main sections', () => {
 
   test('the sections and the account menu are never open together', async () => {
     await visit('/about');
-    assert.equal(nav().getAttribute('data-menu-open'), 'false');
     await click(toggle());
     assert.deepEqual(opened(), ['true', 'false']);
     assert.equal(panel().getAttribute('data-open'), 'true');
-    assert.equal(nav().getAttribute('data-menu-open'), 'true');
     await click(account());
     assert.deepEqual(opened(), ['false', 'true']);
-    assert.equal(nav().getAttribute('data-menu-open'), 'true');
     await click(toggle());
     assert.deepEqual(opened(), ['true', 'false']);
     await click(toggle());

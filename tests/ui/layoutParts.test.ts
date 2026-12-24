@@ -37,8 +37,7 @@ const counts = (node: ReturnType<typeof h>, ...selectors: string[]) => {
 };
 
 describe('the frame of a page', () => {
-  test('pins the navigation bar while a page with a sidebar is open', () => {
-    const { classList } = document.documentElement;
+  test('a page with a sidebar labels its content and can keep the sidebar', () => {
     const layout = (props: object) =>
       h(PageSidebarLayout, {
         sidebar: 'Side',
@@ -47,7 +46,6 @@ describe('the frame of a page', () => {
         ...props
       });
     render(layout({}));
-    assert.equal(classList.contains('navbar-pinned'), true);
     const frame = document.querySelector('.layout')!;
     assert.equal(frame.hasAttribute('data-stable-sidebar'), false);
     assert.equal(
@@ -55,7 +53,6 @@ describe('the frame of a page', () => {
       'Body'
     );
     cleanup();
-    assert.equal(classList.contains('navbar-pinned'), false);
     assert.deepEqual(
       counts(layout({ stableSidebar: true }), '[data-stable-sidebar="true"]'),
       [1]

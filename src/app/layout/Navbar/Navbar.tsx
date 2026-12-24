@@ -1,11 +1,10 @@
-import { memo, useRef } from 'react';
+import { memo } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 
 import { Heart } from '@/assets/icons';
 import { Logo } from '@/ui/Logo';
 
 import { useNavbarState } from './hooks/useNavbarState';
-import { useNavbarVisibility } from './hooks/useNavbarVisibility';
 import { useSectionsMenu } from './hooks/useSectionsMenu';
 import { NavbarAccountMenu } from './NavbarMenu';
 import styles from './styles/navbar.module.scss';
@@ -41,17 +40,10 @@ function Navbar() {
     panelRef: sectionsRef,
     donateRef
   } = useSectionsMenu();
-  const navRef = useRef<HTMLElement>(null);
-  useNavbarVisibility(isAccountOpen || sectionsOpen, navRef);
 
   return (
     <>
-      <nav
-        ref={navRef}
-        aria-label="Main navigation"
-        data-menu-open={isAccountOpen || sectionsOpen}
-        className={`vt-nav ${styles.nav}`}
-      >
+      <nav aria-label="Main navigation" className={`vt-nav ${styles.nav}`}>
         <div className={styles.navInner}>
           <div className={`page-container ${styles.navContent}`}>
             <div className={styles.navContainer}>

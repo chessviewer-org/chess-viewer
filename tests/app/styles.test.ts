@@ -87,3 +87,36 @@ describe('fairy palette tab labels', () => {
     );
   });
 });
+
+describe('the navigation bar while the page scrolls', () => {
+  const declarations = (file: string, selector: string) => {
+    const { css } = compile(path.join(SRC, file), {
+      importers: [aliasImporter]
+    });
+    const found: Record<string, string> = {};
+    postcss.parse(css).walkRules(selector, (rule) => {
+      rule.walkDecls((decl) => {
+        found[decl.prop] = decl.value;
+      });
+    });
+    return found;
+  };
+
+  test('stays at the top of the window and never moves', () => {
+    const bar = declarations(
+      'app/layout/Navbar/styles/navbar.module.scss',
+      '.nav'
+    );
+    assert.equal(bar['position'], 'fixed');
+    assert.equal(bar['top'], '0');
+    assert.equal(bar['transform'], undefined);
+  });
+
+  test('never covers the element that the page scrolls to', () => {
+    const page = declarations('styles/base/_document.scss', 'html');
+    assert.match(
+      page['scroll-padding-block-start'] ?? '',
+      /var\(--navbar-height\)/
+    );
+  });
+});
