@@ -6,7 +6,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 const RULES = [
   {
-    label: 'At least 8 characters',
+    label: `At least ${MIN_PASSWORD_LENGTH} characters`,
     test: (v: string) => v.length >= MIN_PASSWORD_LENGTH
   },
   { label: 'Uppercase letter (A–Z)', test: (v: string) => /[A-Z]/.test(v) },
@@ -41,7 +41,7 @@ export function PasswordStrengthMeter({ value }: { value: string }) {
         role="meter"
         aria-label="Password strength"
         aria-valuemin={0}
-        aria-valuemax={4}
+        aria-valuemax={RULES.length}
         aria-valuenow={score}
       >
         {LEVELS.map(({ label }, i) => (
@@ -58,7 +58,7 @@ export function PasswordStrengthMeter({ value }: { value: string }) {
         {level && (
           <span className={`${styles.level} ${level.text}`}>{level.label}</span>
         )}
-        {failedRules.length > 0 && score < 4 && (
+        {failedRules.length > 0 && (
           <span className={styles.missing}>
             Missing: {failedRules.map((r) => r.label).join(' · ')}
           </span>

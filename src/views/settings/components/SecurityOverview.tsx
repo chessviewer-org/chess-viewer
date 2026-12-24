@@ -17,7 +17,8 @@ function formatDateTime(iso: string | null | undefined): string | null {
 const STATUS_LABELS: Record<MfaStatus, string> = {
   loading: 'Checking…',
   enabled: 'Enabled',
-  disabled: 'Not enabled'
+  disabled: 'Not enabled',
+  unknown: 'Could not check'
 };
 
 export function SecurityOverview({

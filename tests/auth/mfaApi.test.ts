@@ -78,17 +78,17 @@ describe('security events', () => {
     assert.deepEqual(await securityEventsService.recent(), []);
   });
 
-  test('other errors and thrown failures are logged and yield no events', async (t) => {
+  test('other errors and thrown failures are logged and yield null', async (t) => {
     const log = captureConsole(t, 'error');
     stubQuery(async () => ({
       data: null,
       error: { code: '500', message: 'bad' }
     }));
-    assert.deepEqual(await securityEventsService.recent(), []);
+    assert.equal(await securityEventsService.recent(), null);
     stubQuery(async () => {
       throw new Error('network');
     });
-    assert.deepEqual(await securityEventsService.recent(), []);
+    assert.equal(await securityEventsService.recent(), null);
     assert.equal(log().length, 2);
   });
 });

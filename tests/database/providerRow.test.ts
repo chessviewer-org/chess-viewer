@@ -3,6 +3,7 @@ import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { Search } from '@/assets/icons';
+import { ManualProviderRow } from '@/modules/editor/database/ManualProviderRow';
 import { ProviderRow } from '@/modules/editor/database/ProviderRow';
 import type { ProviderState } from '@/modules/editor/hooks/useDatabaseSearch';
 
@@ -59,5 +60,50 @@ describe('database provider row', () => {
   test('a found state without a link falls back to searching again', () => {
     row('found');
     assert.ok(screen.getByRole('button', { name: 'Search Lichess' }));
+  });
+
+  test('the icons are drawn bolder for a result and turn while searching', () => {
+    const icons = (status: ProviderState['status']) => {
+      row(status, 'https://lichess.org/abc');
+      const drawn = [...document.querySelectorAll('svg')].map((icon) => [
+        icon
+          .getAttribute('class')
+          ?.replace(/^lucide \S+ /, '')
+          .trim(),
+        icon.getAttribute('stroke-width')
+      ]);
+      const label = document.querySelector('.providerLabel')!.className.trim();
+      cleanup();
+      return [label, ...drawn];
+    };
+    assert.deepEqual(icons('idle'), [
+      'providerLabel',
+      ['providerIcon', '2'],
+      ['actionIcon', '2.5']
+    ]);
+    assert.deepEqual(icons('searching'), [
+      'providerLabel',
+      ['providerIcon', '2'],
+      ['actionIcon loadingIcon', '2.5']
+    ]);
+    assert.deepEqual(icons('found'), [
+      'providerLabel found',
+      ['providerIcon found', '2.5'],
+      ['actionIcon', '2.5']
+    ]);
+  });
+
+  test('a database with a login has its own icons', () => {
+    render(h(ManualProviderRow, { provider: 'pdb', onOpen: () => {} }));
+    assert.deepEqual(
+      [...document.querySelectorAll('svg')].map((icon) => [
+        icon.getAttribute('class')?.replace(/^lucide \S+ /, ''),
+        icon.getAttribute('stroke-width')
+      ]),
+      [
+        ['providerIcon', '2'],
+        ['actionIcon', '2.5']
+      ]
+    );
   });
 });
