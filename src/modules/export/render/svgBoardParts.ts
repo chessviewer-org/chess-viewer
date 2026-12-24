@@ -1,15 +1,19 @@
 import {
   getCoordinateParams,
   getDisplayCoordinates,
-  hatchPatternSVG,
+  HATCH_DIVISIONS,
+  hatchLineWidth,
   isLightSquare,
-  pieceHaloFilterSVG,
   pieceHaloRadius
 } from 'problemist';
 import type { CaptionLayout } from 'problemist/popeye';
 
-import { namespacePieceIds, type PieceVector } from '@/lib/pieces/pieceSvg';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import {
+  fitPiece,
+  namespacePieceIds,
+  type PieceVector
+} from '@/lib/pieces/pieceVector';
 import type { ChessBoard } from '@/lib/types';
 import { SQUARES } from '@/modules/export/drawSquares';
 
@@ -25,6 +29,38 @@ const FONT_FAMILY =
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
+const placed = (id: string, transform: string) =>
+  `<use href="#${id}" xlink:href="#${id}" transform="${transform}"/>`;
+
+function hatchPath(size: number): string {
+  const half = hatchLineWidth(size) / Math.SQRT2;
+  const point = (x: number, y: number) =>
+    `${Number(x.toFixed(3))},${Number(y.toFixed(3))}`;
+  const top = (sum: number) =>
+    point(Math.min(sum, size), Math.max(0, sum - size));
+  const left = (sum: number) =>
+    point(Math.max(0, sum - size), Math.min(sum, size));
+  return Array.from({ length: HATCH_DIVISIONS * 2 + 1 }, (_, line) => {
+    const middle = (line * size) / HATCH_DIVISIONS;
+    const from = Math.max(0, middle - half);
+    const to = Math.min(size * 2, middle + half);
+    const sums = line === HATCH_DIVISIONS ? [from, middle, to] : [from, to];
+    return `M${[...sums.map(top), ...sums.reverse().map(left)].join('L')}Z`;
+  }).join('');
+}
+
+function hoistDefs(content: string) {
+  const defs: string[] = [];
+  const body = content.replaceAll(
+    /<defs\b[^>]*?(?:\/>|>([\s\S]*?)<\/defs>)/g,
+    (_match, inner = '') => {
+      defs.push(inner);
+      return '';
+    }
+  );
+  return { defs: defs.join(''), body };
+}
+
 export function defsSVG(
   g: BoardGeometry,
   vectors: Map<string, PieceVector>,
@@ -36,26 +72,17 @@ export function defsSVG(
   const parts = ['<defs>'];
   if (hatched) {
     parts.push(
-      hatchPatternSVG(
-        HATCH_ID,
-        g.squarePx,
-        g.boardX,
-        g.boardY,
-        escapeXmlAttr(darkSquare)
-      ),
-      pieceHaloFilterSVG(
-        HALO_ID,
-        pieceHaloRadius(g.squarePx),
-        escapeXmlAttr(lightSquare)
-      )
+      `<path id="${HATCH_ID}" d="${hatchPath(g.squarePx)}" fill="${escapeXmlAttr(darkSquare)}"/>`,
+      `<filter id="${HALO_ID}" x="-20%" y="-20%" width="140%" height="140%">` +
+        `<feMorphology in="SourceAlpha" operator="dilate" radius="${pieceHaloRadius(g.squarePx)}" result="spread"/>` +
+        `<feFlood flood-color="${escapeXmlAttr(lightSquare)}"/>` +
+        `<feComposite in2="spread" operator="in"/></filter>`
     );
   }
   for (const [key, vector] of vectors) {
-    const symbolId = `cv-p-${key}`;
-    const content = namespacePieceIds(vector, `${symbolId}-`);
-    parts.push(
-      `<symbol id="${symbolId}" viewBox="${escapeXmlAttr(vector.viewBox)}">${content}</symbol>`
-    );
+    const id = `cv-p-${key}`;
+    const { defs, body } = hoistDefs(namespacePieceIds(vector, `${id}-`));
+    parts.push(`${defs}<g id="${id}">${body}</g>`);
   }
   parts.push('</defs>');
   return parts;
@@ -109,7 +136,8 @@ export function squaresSVG(
     const y = g.boardY + visRow * g.squarePx;
     const rect = `<rect x="${x}" y="${y}" width="${g.squarePx}" height="${g.squarePx}" `;
     parts.push(`${rect}fill="${escapeXmlAttr(color)}"/>`);
-    if (hatched && !isLight) parts.push(`${rect}fill="url(#${HATCH_ID})"/>`);
+    if (hatched && !isLight)
+      parts.push(placed(HATCH_ID, `translate(${x} ${y})`));
   }
   return parts;
 }
@@ -117,26 +145,33 @@ export function squaresSVG(
 export function piecesSVG(
   g: BoardGeometry,
   board: ChessBoard,
+  vectors: Map<string, PieceVector>,
   flipped: boolean,
   hatched: boolean
 ): string[] {
   const parts: string[] = [];
   for (const [row, col] of SQUARES) {
     const key = getPieceKey(board[row]?.[col] ?? '');
-    if (!key) continue;
+    const vector = key && vectors.get(key);
+    if (!key || !vector) continue;
     const [visRow, visCol] = getDisplayCoordinates(row, col, flipped);
     const x = g.boardX + visCol * g.squarePx;
     const y = g.boardY + visRow * g.squarePx;
-    const size = `width="${g.squarePx}" height="${g.squarePx}"`;
-    const piece = `<use href="#cv-p-${key}" xlink:href="#cv-p-${key}" x="0" y="0" ${size}/>`;
+    const piece = placed(`cv-p-${key}`, fitPiece(vector, x, y, g.squarePx));
     const onHatch = hatched && !isLightSquare(row, col);
-    parts.push(
-      `<svg x="${x}" y="${y}" ${size}>` +
-        (onHatch ? `<g filter="url(#${HALO_ID})">${piece}</g>` : piece) +
-        `</svg>`
-    );
+    if (onHatch) parts.push(`<g filter="url(#${HALO_ID})">${piece}</g>`);
+    parts.push(piece);
   }
   return parts;
+}
+
+export function outlineSVG(g: BoardGeometry): string {
+  const { outline } = g;
+  const size = g.boardPx + outline;
+  return (
+    `<rect x="${g.boardX - outline / 2}" y="${g.boardY - outline / 2}" ` +
+    `width="${size}" height="${size}" fill="none" stroke="#000000" stroke-width="${outline}"/>`
+  );
 }
 
 export function coordinatesSVG(g: BoardGeometry, flipped: boolean): string[] {
@@ -164,12 +199,18 @@ export function coordinatesSVG(g: BoardGeometry, flipped: boolean): string[] {
 
 export function captionSVG(g: BoardGeometry, caption: CaptionLayout): string[] {
   if (caption.lines.length === 0) return [];
+  const { fontSize, lineHeight, padding } = caption;
+  const lines = caption.lines.map(
+    (line, index) =>
+      `<text x="${g.boardX}" y="${g.boardCanvasHeight + padding + fontSize + index * lineHeight}">${escapeXmlAttr(line)}</text>`
+  );
+  const font = `font-family="Arial,sans-serif" font-size="${fontSize}"`;
   return [
-    `<g font-family="Arial,sans-serif" font-size="${caption.fontSize}" fill="black" stroke="white" stroke-width="${caption.fontSize / 7}" stroke-linejoin="round" paint-order="stroke fill">`,
-    ...caption.lines.map(
-      (line, index) =>
-        `<text x="${g.boardX}" y="${g.boardCanvasHeight + caption.padding + caption.fontSize + index * caption.lineHeight}">${escapeXmlAttr(line)}</text>`
-    ),
+    `<g ${font} fill="white" stroke="white" stroke-width="${fontSize / 7}" stroke-linejoin="round" aria-hidden="true">`,
+    ...lines,
+    '</g>',
+    `<g ${font} fill="black">`,
+    ...lines,
     '</g>'
   ];
 }

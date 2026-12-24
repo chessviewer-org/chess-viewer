@@ -20,6 +20,7 @@ import {
   captionSVG,
   coordinatesSVG,
   defsSVG,
+  outlineSVG,
   piecesSVG,
   squaresSVG
 } from './svgBoardParts';
@@ -88,7 +89,8 @@ export async function generateBoardSVG(
     ...defsSVG(g, vectors, hatched, lightSquare, darkSquare),
     ...backdropSVG(g, !!withBorder, withFrame),
     ...squaresSVG(g, flipped, hatched, lightSquare, darkSquare),
-    ...piecesSVG(g, typedBoard, flipped, hatched),
+    ...piecesSVG(g, typedBoard, vectors, flipped, hatched),
+    ...(hatched ? [outlineSVG(g)] : []),
     ...(withCoords ? coordinatesSVG(g, flipped) : []),
     ...captionSVG(g, caption),
     '</svg>'

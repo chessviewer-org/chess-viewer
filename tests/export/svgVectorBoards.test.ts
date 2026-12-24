@@ -35,11 +35,7 @@ describe('SVG vector pieces', () => {
     test('ids remain unique despite 8 pawns sharing gradient defs', () => {
       const ids = collectIds(svg);
       assert.equal(ids.length, 42);
-      assert.equal(
-        new Set(ids).size,
-        ids.length,
-        'duplicate id across symbols'
-      );
+      assert.equal(new Set(ids).size, ids.length, 'duplicate id across shapes');
     });
 
     test('all url(#...) gradient/filter references resolve', () => {
@@ -66,8 +62,8 @@ describe('SVG vector pieces', () => {
 
     test('viewBox-less pieces are still inlined as vectors (synthesized viewBox)', () => {
       assert.equal(countMatches(svg, /<image\b/g), 0);
-      assert.equal(countMatches(svg, /<symbol /g), 12);
-      assert.ok(svg.includes('viewBox="0 0 368 368"'));
+      assert.equal(countMatches(svg, /<g id="cv-p-/g), 12);
+      assert.ok(svg.includes(`scale(${Number((100 / 368).toFixed(6))})`));
     });
 
     test('all references resolve and ids stay unique', () => {
@@ -104,13 +100,13 @@ describe('SVG vector pieces', () => {
       }
     });
 
-    test('few-piece position: symbol/use counts match FEN', async () => {
+    test('few-piece position: shape/use counts match FEN', async () => {
       const fen = '8/8/8/8/8/5K2/8/4k2R w - - 0 1';
       const out = await generateBoardSVG(
         baseConfig(pieceImagesFor('cburnett'), fen)
       );
       assert.equal(countMatches(out, /<use /g), pieceCountInFen(fen));
-      assert.equal(countMatches(out, /<symbol /g), 3);
+      assert.equal(countMatches(out, /<g id="cv-p-/g), 3);
     });
 
     test('a flipped board keeps every piece but changes their placement', async () => {
@@ -144,9 +140,15 @@ describe('SVG vector pieces', () => {
         baseConfig(images, '-*2Q7/1*3n6/8/8/8/8/8/7K w - - 0 1')
       );
       assert.equal(countMatches(out, /<use /g), 3);
-      assert.equal(countMatches(out, /<symbol /g), 3);
+      assert.equal(countMatches(out, /<g id="cv-p-/g), 3);
       assert.match(out, /rotate\(180 50 50\)/);
       assert.match(out, /rotate\(270 50 50\)/);
+      assert.doesNotMatch(out, /<image|<clipPath|data:/);
+      assert.equal(
+        countMatches(out, /<g mask="url\(#cv-p-nQ180-(?:left|right)\)">/g),
+        2
+      );
+      assert.equal(countMatches(out, /<defs\b/g), 1);
       const ids = collectIds(out);
       assert.equal(new Set(ids).size, ids.length);
       for (const ref of collectUrlRefs(out))
