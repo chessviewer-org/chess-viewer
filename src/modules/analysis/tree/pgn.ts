@@ -14,7 +14,7 @@ const NAGS: Record<MoveAnnotation, string> = {
 };
 const LINE_WIDTH = 80;
 
-export interface PgnEngineResult {
+interface PgnEngineResult {
   name: string;
   score: string;
   lines: readonly SolutionLine[];

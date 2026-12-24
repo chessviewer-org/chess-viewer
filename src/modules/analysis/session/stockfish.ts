@@ -1,8 +1,8 @@
 import { flipTurn, mustAnswerCheck } from 'problemist/rules';
 
 import {
-  isPreviewMove,
-  isRecord,
+  isFiniteNumber,
+  isSolutionLine,
   isText,
   restoredBase
 } from '@/lib/engines/core/restore';
@@ -15,7 +15,7 @@ import type { AnalysisSettings } from '@/lib/engines/stockfish/settings';
 import type { EngineAdapter } from './controller';
 import { EvaluationStore } from './evaluationStore';
 
-export interface StockfishRequest {
+interface StockfishRequest {
   fen: string;
   settings: AnalysisSettings;
   threat: boolean;
@@ -45,35 +45,19 @@ export function retainStockfish(
 
 export function restoreStockfish(value: unknown): AnalysisState | null {
   const state = restoredBase(value);
+  if (!state) return null;
+  const { score, depth, nodes, download, lines } = state;
   if (
-    !state ||
-    !isText(state.score, 64) ||
-    !Number.isFinite(state.depth) ||
-    !Number.isFinite(state.nodes) ||
-    !Number.isFinite(state.download) ||
-    !Array.isArray(state.lines) ||
-    state.lines.length > 64 ||
-    !state.lines.every(
-      (line) =>
-        isRecord(line) &&
-        Number.isInteger(line.id) &&
-        isText(line.key, 512) &&
-        (line.score === undefined || isText(line.score, 64)) &&
-        Array.isArray(line.moves) &&
-        line.moves.every(isPreviewMove) &&
-        Array.isArray(line.variations) &&
-        line.variations.every(
-          (variation) =>
-            isRecord(variation) &&
-            Number.isInteger(variation.id) &&
-            isText(variation.text, 4096) &&
-            Array.isArray(variation.moves) &&
-            variation.moves.every(isPreviewMove)
-        )
-    )
+    !isText(score, 64) ||
+    !isFiniteNumber(depth) ||
+    !isFiniteNumber(nodes) ||
+    !isFiniteNumber(download) ||
+    !Array.isArray(lines) ||
+    lines.length > 64 ||
+    !lines.every(isSolutionLine)
   )
     return null;
-  return state as unknown as AnalysisState;
+  return { ...state, score, depth, nodes, download, lines };
 }
 
 export const stockfishEvaluations = new EvaluationStore<AnalysisState>(
