@@ -8,6 +8,65 @@ linking back to the commit that introduced the change. There are no version tags
 
 ---
 
+## October 2026
+
+### Features
+
+- **fairy-chess:** add Fairy Chess Studio with rotated and neutral pieces ([#026aeec](https://github.com/chessviewer-org/chess-viewer/commit/026aeec8))
+- **pieces:** add rotated and neutral fairy variants to every piece set ([#33e1731](https://github.com/chessviewer-org/chess-viewer/commit/33e17314))
+- **fairy-chess:** reorganise the Popeye problem card around presets, conditions and details ([#90a9cf4](https://github.com/chessviewer-org/chess-viewer/commit/90a9cf4c))
+- **analysis:** add on-device Stockfish and Popeye analysis with board arrows and square marks ([#3e8233d](https://github.com/chessviewer-org/chess-viewer/commit/3e8233d0))
+- **latex:** add LaTeX Studio for problem collections, with a live preview and `.tex` download ([#e499dd7](https://github.com/chessviewer-org/chess-viewer/commit/e499dd78))
+- **latex:** rebuild LaTeX Studio with tabs and caption styles ([#6ecfd02](https://github.com/chessviewer-org/chess-viewer/commit/6ecfd028))
+- **latex:** preview fairy positions in LaTeX Studio ([#55b0012](https://github.com/chessviewer-org/chess-viewer/commit/55b00129))
+- **board:** add hatched dark squares and book-style framing to the board and every export ([#9d0af75](https://github.com/chessviewer-org/chess-viewer/commit/9d0af75b))
+- **export:** save downloads to a chosen folder and offer a ZIP option ([#e968981](https://github.com/chessviewer-org/chess-viewer/commit/e9689818))
+- **editor:** move board pieces by clicking a piece and then its target square ([#b6d7ff9](https://github.com/chessviewer-org/chess-viewer/commit/b6d7ff9f))
+- **settings:** add a drag sensitivity option ([#c07988d](https://github.com/chessviewer-org/chess-viewer/commit/c07988df))
+- **docs:** add a documentation page covering every workspace, fairy chess and LaTeX Studio ([#ee55525](https://github.com/chessviewer-org/chess-viewer/commit/ee555253))
+- **layout:** make every page responsive from 320px to 4K ([#ae66d2a](https://github.com/chessviewer-org/chess-viewer/commit/ae66d2a4))
+- **navbar:** redesign the navigation bar and its menus ([#d847ef3](https://github.com/chessviewer-org/chess-viewer/commit/d847ef38))
+- **navigation:** animate route changes with the View Transitions API ([#c3e9f7c](https://github.com/chessviewer-org/chess-viewer/commit/c3e9f7c8))
+- **donate:** add Bitcoin and Tron wallet addresses ([#38790bd](https://github.com/chessviewer-org/chess-viewer/commit/38790bd8))
+- **fairy-chess:** polish the studio and show every catalogue piece ([#e337d00](https://github.com/chessviewer-org/chess-viewer/commit/e337d006))
+- **ui:** animate tab switches and the account menu ([#464bd64](https://github.com/chessviewer-org/chess-viewer/commit/464bd64f))
+- **fen:** let the FEN input hide its add-to-batch button ([#0849d07](https://github.com/chessviewer-org/chess-viewer/commit/0849d07d))
+
+### Bug Fixes
+
+- **export:** preserve vector artwork and print resolution ([#da8541e](https://github.com/chessviewer-org/chess-viewer/commit/da8541e4))
+- **export:** keep exporting the other formats after one fails and explain what went wrong ([#173a23b](https://github.com/chessviewer-org/chess-viewer/commit/173a23ba))
+- **export:** stop batch ZIP files from containing duplicate names ([#8ef61e4](https://github.com/chessviewer-org/chess-viewer/commit/8ef61e41))
+- **export:** restore skak notation after a diagram with hidden coordinates ([#cfad9f6](https://github.com/chessviewer-org/chess-viewer/commit/cfad9f6e))
+- **share:** keep shared positions in the URL fragment so they never reach the server ([#bf8ebe0](https://github.com/chessviewer-org/chess-viewer/commit/bf8ebe02))
+- **board:** keep undo working across drops and make dragging smoother ([#8b5e8a6](https://github.com/chessviewer-org/chess-viewer/commit/8b5e8a67))
+- **board:** show pieces on the first render so reloads do not flicker ([#3265134](https://github.com/chessviewer-org/chess-viewer/commit/32651340))
+- **analysis:** keep move previews and highlights stable ([#6b3965b](https://github.com/chessviewer-org/chess-viewer/commit/6b3965b2))
+- **search:** report failed database lookups instead of showing no match ([#e3ddb5f](https://github.com/chessviewer-org/chess-viewer/commit/e3ddb5f5))
+- **search:** share one Turnstile check across concurrent searches ([#eb9a10b](https://github.com/chessviewer-org/chess-viewer/commit/eb9a10bd))
+- **privacy:** disclose cookieless visit counting instead of claiming no analytics ([#a85bf6e](https://github.com/chessviewer-org/chess-viewer/commit/a85bf6e2))
+- **pwa:** serve fresh HTML on the first visit after a deploy ([#44310cb](https://github.com/chessviewer-org/chess-viewer/commit/44310cb1))
+- **navbar:** keep the navbar pinned on every page with a sidebar ([#321d7db](https://github.com/chessviewer-org/chess-viewer/commit/321d7dbd))
+- **notifications:** place notifications below the navbar and drop them for flip and copy ([#12c9c47](https://github.com/chessviewer-org/chess-viewer/commit/12c9c470))
+- **seo:** manage meta tags in the document head and keep auth pages out of search results ([#a183d55](https://github.com/chessviewer-org/chess-viewer/commit/a183d551))
+- **donate:** retire membership tiers and sponsor badges ([#76a4041](https://github.com/chessviewer-org/chess-viewer/commit/76a40416))
+- **export:** give the Download and ZIP buttons equal width ([#42b79da](https://github.com/chessviewer-org/chess-viewer/commit/42b79da8))
+- **ui:** polish scrollbars, transitions and the mobile layout ([#ae46e25](https://github.com/chessviewer-org/chess-viewer/commit/ae46e259))
+- **prerender:** skip hydrating prerendered markup when the visitor has stored state ([#304ffd5](https://github.com/chessviewer-org/chess-viewer/commit/304ffd52))
+- **seo:** correct the SEO settings and robots tag of the 404 page ([#8390a10](https://github.com/chessviewer-org/chess-viewer/commit/8390a103))
+- **ci:** pin wrangler so the Pages deploy works on pnpm 12 ([#0e1fe9a](https://github.com/chessviewer-org/chess-viewer/commit/0e1fe9a3))
+
+### Performance Improvements
+
+- **export:** render raster exports in a single opaque pass ([#15596e9](https://github.com/chessviewer-org/chess-viewer/commit/15596e90))
+- **ui:** cut re-renders in drag and drop, notifications and pagination ([#4b40345](https://github.com/chessviewer-org/chess-viewer/commit/4b403450))
+- **routing:** keep the current page visible while the next one loads ([#f07c1a2](https://github.com/chessviewer-org/chess-viewer/commit/f07c1a22))
+- **reload:** restore the last rendered page before scripts load ([#0d8a5ac](https://github.com/chessviewer-org/chess-viewer/commit/0d8a5acf))
+- **boot:** inline the boot scripts and cache assets for longer ([#f103f78](https://github.com/chessviewer-org/chess-viewer/commit/f103f78e))
+- **prerender:** inline page styles and fix PageSpeed accessibility findings ([#60bb5df](https://github.com/chessviewer-org/chess-viewer/commit/60bb5dfd))
+- **auth:** share profile and sync storage requests ([#79a8949](https://github.com/chessviewer-org/chess-viewer/commit/79a89496))
+- **fonts:** preload the Inter font ([#a100cd1](https://github.com/chessviewer-org/chess-viewer/commit/a100cd12))
+
 ## September 2026
 
 ### Features
