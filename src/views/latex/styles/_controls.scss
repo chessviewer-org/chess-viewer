@@ -71,6 +71,8 @@
   flex: 1;
   min-width: 0;
   min-height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
   padding: 0.5rem 0.75rem;
   color: var(--color-text-secondary);
   background: var(--color-surface);
@@ -83,7 +85,8 @@
   }
 
   &[aria-pressed='true'] {
-    color: var(--color-text-primary);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
     background: color-mix(
       in srgb,
       var(--color-accent) 10%,
