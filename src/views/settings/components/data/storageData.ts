@@ -1,5 +1,6 @@
 import { mirrorWorkspaceValue } from '@/lib/platform/workspaceStore';
 import { safeJSONParse } from '@/lib/utils/json';
+import { storageKeys } from '@/lib/utils/storageKeys';
 import {
   clearEvaluations,
   evaluationBytes
@@ -89,17 +90,34 @@ export const STORAGE_CATEGORIES = [
   {
     id: 'history',
     label: 'History & favorites',
-    keys: [
-      'favoriteFens',
-      'fenBatchList',
-      'advancedFENFavorites',
-      'advanced-fen-position-settings'
-    ]
+    keys: ['fenBatchList', 'advanced-fen-position-settings']
   },
   {
     id: 'themes',
     label: 'Custom themes',
     keys: ['custom-theme-presets']
+  },
+  {
+    id: 'preferences',
+    label: 'Preferences',
+    keys: [
+      'cv_theme_mode',
+      'chess-theme',
+      'cv_contrast',
+      'cv_color_vision',
+      'cv_reduced_motion',
+      'cv_drag_sensitivity',
+      'cv_square_pattern',
+      'cv_piece_sort',
+      'enforce-rules-standard',
+      'enforce-rules-fairy',
+      'fairy-palette-tab',
+      'fairy-palette-rotation',
+      'fairy-marker-color',
+      'fairy-named-color',
+      'fairy-named-attributes',
+      'fen-history-skip-delete-confirm'
+    ]
   }
 ] as const;
 
@@ -117,9 +135,8 @@ export function bytesForKeys(keys: readonly string[]): number {
 export function otherStoredBytes(): number {
   const known = new Set<string>(STORAGE_KEYS);
   let total = 0;
-  for (let index = 0; index < localStorage.length; index++) {
-    const key = localStorage.key(index);
-    if (key === null || known.has(key)) continue;
+  for (const key of storageKeys(localStorage)) {
+    if (known.has(key)) continue;
     total += key.length + (localStorage.getItem(key)?.length ?? 0);
   }
   return total;

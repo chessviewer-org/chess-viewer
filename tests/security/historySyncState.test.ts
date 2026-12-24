@@ -11,7 +11,7 @@ async function account() {
   begin();
   const modules = await api();
   const name = newOwner('sync');
-  modules.owner.setHistoryOwner(name);
+  modules.owner.setAccountOwner(name);
   return { ...modules, name };
 }
 

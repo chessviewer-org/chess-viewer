@@ -73,6 +73,18 @@ describe('history database upgrade', () => {
     await closeDatabase(name);
   });
 
+  test('reopens after the browser closes the connection by itself', async () => {
+    const first = await openNamed(name);
+    database.dropConnections(name);
+    const second = await openNamed(name);
+    assert.notEqual(second, first);
+    assert.deepEqual(
+      await settle(second!.transaction(CARDS).objectStore(CARDS).getAll()),
+      []
+    );
+    await closeDatabase(name);
+  });
+
   test('reopens after another tab replaces the database', async () => {
     const first = await openNamed(name);
     assert.equal(await openNamed(name), first);

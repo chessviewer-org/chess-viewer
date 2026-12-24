@@ -132,7 +132,7 @@ export const KeywordEditor = memo(function KeywordEditor({
               }
               value={query}
               autoComplete="off"
-              spellCheck={false}
+              spellCheck="false"
               onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
               onBlur={() => setOpen(false)}

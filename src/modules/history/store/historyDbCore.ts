@@ -1,7 +1,6 @@
 import { logger } from '@/lib/platform/logger';
 import type { ActiveHistoryEntry } from '@/lib/types';
-
-import { historyOwner } from './historyOwner';
+import { accountOwner } from '@/modules/auth/core/accountOwner';
 
 export type Card = ActiveHistoryEntry;
 
@@ -77,25 +76,25 @@ export function openNamed(name: string): Promise<IDBDatabase | null> {
   const cached = databases.get(name);
   if (cached) return cached;
   const opening = new Promise<IDBDatabase | null>((resolve) => {
-    if (typeof indexedDB === 'undefined') {
-      resolve(null);
-      return;
-    }
     const request = indexedDB.open(name, VERSION);
     request.onupgradeneeded = () => upgrade(request);
     request.onerror = () => resolve(null);
     request.onblocked = () => resolve(null);
     request.onsuccess = () => {
+      const forget = () => databases.delete(name);
+      request.result.onclose = forget;
       request.result.onversionchange = () => {
         request.result.close();
-        databases.delete(name);
+        forget();
       };
       resolve(request.result);
     };
-  }).then((db) => {
-    if (!db) databases.delete(name);
-    return db;
-  });
+  })
+    .catch(() => null)
+    .then((db) => {
+      if (!db) databases.delete(name);
+      return db;
+    });
   databases.set(name, opening);
   return opening;
 }
@@ -111,7 +110,7 @@ async function partitionLegacy(): Promise<void> {
 }
 
 export async function open(
-  owner: string | null = historyOwner()
+  owner: string | null = accountOwner()
 ): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return null;
   partitioned ??= partitionLegacy();

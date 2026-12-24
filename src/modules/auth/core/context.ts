@@ -4,7 +4,6 @@ import type { Profile } from '@/modules/auth/profile/profile';
 
 import type { Session, User } from './Supabase';
 
-// Types
 export interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -16,5 +15,4 @@ export interface AuthContextValue {
   refreshProfile: () => void;
 }
 
-// Context
 export const AuthContext = createContext<AuthContextValue | null>(null);

@@ -2,12 +2,30 @@ import { type Listener } from './constants';
 import { type TestDocument } from './document';
 import { type TestElement } from './element';
 
-export function hideFields(target: object, keys: readonly string[]) {
-  for (const key of keys)
-    Object.defineProperty(target, key, { enumerable: false });
-}
+type ListenerOptions = boolean | AddEventListenerOptions;
+
+const isCapture = (options: ListenerOptions = false) =>
+  typeof options === 'boolean' ? options : options.capture === true;
+
+const sameListener = (
+  known: Listener,
+  handle: Listener['handle'],
+  capture: boolean
+) => known.handle === handle && known.capture === capture;
+
+export const hidden = (keys: readonly string[]): PropertyDescriptorMap =>
+  Object.fromEntries(keys.map((key) => [key, { enumerable: false }]));
+
+const NODE_FIELDS = hidden([
+  'childNodes',
+  'parentNode',
+  'listeners',
+  'ownerDocument'
+]);
 
 export class TestNode {
+  static readonly TEXT_NODE = 3;
+
   readonly childNodes: TestNode[] = [];
   parentNode: TestElement | null = null;
   private readonly listeners = new Map<string, Listener[]>();
@@ -16,12 +34,7 @@ export class TestNode {
     readonly nodeType: number,
     readonly ownerDocument: TestDocument | null
   ) {
-    hideFields(this, [
-      'childNodes',
-      'parentNode',
-      'listeners',
-      'ownerDocument'
-    ]);
+    Object.defineProperties(this, NODE_FIELDS);
   }
 
   get isConnected(): boolean {
@@ -81,8 +94,17 @@ export class TestNode {
   }
 
   removeChild<T extends TestNode>(child: T): T {
+    if (!this.childNodes.includes(child))
+      throw new Error('The node is not a child.');
+    const focused = this.ownerDocument?.activeElement;
+    if (
+      focused &&
+      focused !== this.ownerDocument?.body &&
+      child.contains(focused)
+    )
+      focused.blur();
     const index = this.childNodes.indexOf(child);
-    if (index < 0) throw new Error('The node is not a child.');
+    if (index < 0) return child;
     this.childNodes.splice(index, 1);
     child.parentNode = null;
     return child;
@@ -92,28 +114,52 @@ export class TestNode {
     this.parentNode?.removeChild(this);
   }
 
+  after(node: TestNode) {
+    this.parentNode?.insertBefore(node, this.nextSibling);
+  }
+
+  replaceChildren(...nodes: TestNode[]) {
+    for (const child of [...this.childNodes]) this.removeChild(child);
+    for (const node of nodes) this.appendChild(node);
+  }
+
   contains(node: TestNode | null): boolean {
     for (let current = node; current; current = current.parentNode)
       if (current === this) return true;
     return false;
   }
 
-  addEventListener(type: string, handle: EventListenerOrEventListenerObject) {
+  addEventListener(
+    type: string,
+    handle: EventListenerOrEventListenerObject,
+    options?: ListenerOptions
+  ) {
     const list = this.listeners.get(type) ?? [];
-    if (!list.some((listener) => listener.handle === handle))
-      list.push({ handle });
+    const capture = isCapture(options);
+    if (!list.some((known) => sameListener(known, handle, capture)))
+      list.push({ handle, capture });
     this.listeners.set(type, list);
   }
 
   removeEventListener(
     type: string,
-    handle: EventListenerOrEventListenerObject
+    handle: EventListenerOrEventListenerObject,
+    options?: ListenerOptions
   ) {
     const list = this.listeners.get(type) ?? [];
+    const capture = isCapture(options);
     this.listeners.set(
       type,
-      list.filter((listener) => listener.handle !== handle)
+      list.filter((known) => !sameListener(known, handle, capture))
     );
+  }
+
+  notify(event: Event, capture: boolean) {
+    for (const known of [...(this.listeners.get(event.type) ?? [])]) {
+      if (known.capture !== capture) continue;
+      if (typeof known.handle === 'function') known.handle.call(this, event);
+      else known.handle.handleEvent(event);
+    }
   }
 
   dispatchEvent(event: Event): boolean {
@@ -121,23 +167,31 @@ export class TestNode {
       value: this,
       configurable: true
     });
-    const path: TestNode[] = [this];
-    for (
-      let parent = this.parentNode;
-      event.bubbles && parent;
-      parent = parent.parentNode
-    )
-      path.push(parent);
-    for (const current of path) {
+    const parents: TestNode[] = [];
+    for (let parent = this.parentNode; parent; parent = parent.parentNode)
+      parents.push(parent);
+    const steps: Array<[TestNode, boolean]> = [
+      ...[...parents]
+        .reverse()
+        .map((node): [TestNode, boolean] => [node, true]),
+      [this, true],
+      [this, false],
+      ...(event.bubbles ? parents : []).map((node): [TestNode, boolean] => [
+        node,
+        false
+      ])
+    ];
+    for (const [current, capture] of steps) {
+      if (event.cancelBubble) break;
       Object.defineProperty(event, 'currentTarget', {
         value: current,
         configurable: true
       });
-      for (const { handle } of [...(current.listeners.get(event.type) ?? [])])
-        if (typeof handle === 'function') handle.call(current, event);
-        else handle.handleEvent(event);
-      if (event.cancelBubble) break;
+      current.notify(event, capture);
     }
+    const root = parents.at(-1) ?? this;
+    if (event.bubbles && !event.cancelBubble && root.nodeType === 9)
+      window.dispatchEvent(event);
     return !event.defaultPrevented;
   }
 }
@@ -163,11 +217,24 @@ export class TestText extends TestNode {
   }
 }
 
+export class TestComment extends TestNode {
+  constructor(
+    readonly data: string,
+    ownerDocument: TestDocument
+  ) {
+    super(8, ownerDocument);
+  }
+
+  override get textContent() {
+    return this.data;
+  }
+}
+
 export class TestStyle {
   [property: string]: unknown;
 
   setProperty(name: string, value: string) {
-    this[name] = value;
+    this[name] = String(value);
   }
 
   removeProperty(name: string) {

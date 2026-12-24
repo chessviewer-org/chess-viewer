@@ -3,13 +3,14 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { sortByMostRecent } from '@/lib/history/entries';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { logger } from '@/lib/platform/logger';
+import { reportStorageFailure } from '@/lib/platform/storageHealth';
 import type { ActiveHistoryEntry } from '@/lib/types';
+import {
+  accountOwner,
+  subscribeAccountOwner
+} from '@/modules/auth/core/accountOwner';
 import { loadCards, writeCards } from '@/modules/history/store/historyDb';
 import { autoArchive } from '@/modules/history/store/historyLifecycle';
-import {
-  historyOwner,
-  subscribeHistoryOwner
-} from '@/modules/history/store/historyOwner';
 import { mergeNewest } from '@/modules/history/store/historyRevision';
 import {
   latestCards,
@@ -23,6 +24,8 @@ import {
 import type * as CloudSync from '@/modules/history/sync/cloudSync';
 
 const PERSIST_DELAY_MS = 500;
+const LOAD_RETRY_MS = 1000;
+const MAX_LOAD_RETRY_MS = 30_000;
 const AUTO_ARCHIVE_INTERVAL_MS = 3_600_000;
 
 type Card = ActiveHistoryEntry;
@@ -39,14 +42,14 @@ export function useHistoryStore() {
 
   const cardsRef = useLatestRef(cards);
   const hydratedRef = useLatestRef(isHydrated);
-  const [owner, setOwner] = useState(historyOwner);
+  const [owner, setOwner] = useState(accountOwner);
 
   useLayoutEffect(
     () =>
-      subscribeHistoryOwner((next, previous) => {
+      subscribeAccountOwner((next, previous) => {
         if (hydratedRef.current)
           void writeCards(cardsRef.current, previous).catch((err: unknown) =>
-            logger.error('History save failed:', err)
+            reportStorageFailure('History save failed', err)
           );
         cardsRef.current = [];
         hydratedRef.current = false;
@@ -59,42 +62,46 @@ export function useHistoryStore() {
 
   useLayoutEffect(() => {
     let isMounted = true;
-    loadCards()
-      .then((stored) => {
-        if (!isMounted) return;
-        rememberPersisted(stored);
-        setCards((prev) => {
-          const next = sortByMostRecent(
-            prev.length > 0 ? mergeNewest(prev, stored) : stored
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = (retryDelay: number) => {
+      loadCards()
+        .then((stored) => {
+          if (!isMounted) return;
+          rememberPersisted(stored);
+          setCards((prev) => {
+            const next = sortByMostRecent(mergeNewest(prev, stored));
+            return sameCards(next, prev) ? prev : next;
+          });
+          setIsHydrated(true);
+          withCloudSync((sync) => sync.startCloudSync());
+        })
+        .catch((err: unknown) => {
+          logger.error('History load failed:', err);
+          if (!isMounted) return;
+          retry = setTimeout(
+            () => load(Math.min(retryDelay * 2, MAX_LOAD_RETRY_MS)),
+            retryDelay
           );
-          return sameCards(next, prev) ? prev : next;
         });
-        setIsHydrated(true);
-        withCloudSync((sync) => sync.startCloudSync());
-      })
-      .catch((err: unknown) => logger.error('History load failed:', err));
+    };
+    load(LOAD_RETRY_MS);
     return () => {
       isMounted = false;
+      clearTimeout(retry);
     };
   }, [owner]);
 
   const save = useCallback((next: Card[]) => {
-    const saveOwner = historyOwner();
-    void persistHistory(next).then((adopted) => {
-      withCloudSync((sync) => sync.scheduleCloudSync());
-      if (adopted.length === 0 || historyOwner() !== saveOwner) return;
-      setCards((prev) => {
-        const merged = sortByMostRecent(mergeNewest(adopted, prev));
-        return sameCards(merged, prev) ? prev : merged;
-      });
-    });
+    void persistHistory(next).then(() =>
+      withCloudSync((sync) => sync.scheduleCloudSync())
+    );
   }, []);
 
   useEffect(() => {
-    if (!isHydrated || historyOwner() !== owner) return;
+    if (!isHydrated || accountOwner() !== owner) return;
     rememberLatestCards(cards);
     const timer = setTimeout(() => {
-      if (historyOwner() === owner) save(cards);
+      if (accountOwner() === owner) save(cards);
     }, PERSIST_DELAY_MS);
     return () => clearTimeout(timer);
   }, [cards, isHydrated, owner, save]);
@@ -113,10 +120,10 @@ export function useHistoryStore() {
   useEffect(() => {
     if (!isHydrated) return;
     return subscribeHistoryChanges(() => {
-      const reloadOwner = historyOwner();
+      const reloadOwner = accountOwner();
       void loadCards()
         .then((stored) => {
-          if (historyOwner() !== reloadOwner) return;
+          if (accountOwner() !== reloadOwner) return;
           const next = reconcileWithStore(cardsRef.current, stored);
           rememberPersisted(stored);
           if (!sameCards(next, cardsRef.current)) setCards(next);

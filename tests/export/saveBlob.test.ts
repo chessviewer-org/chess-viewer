@@ -11,8 +11,8 @@ describe('saveBlob', () => {
   afterEach(restoreStubs);
 
   function capture() {
-    const downloads: Array<{ download: string; href: string; rel: string }> =
-      [];
+    const downloads: Array<Record<'download' | 'href' | 'rel', string>> = [];
+    const connected: boolean[] = [];
     const revoked: string[] = [];
     stubProperty(URL, 'createObjectURL', () => 'blob:test-1');
     stubProperty(URL, 'revokeObjectURL', (url: string) => revoked.push(url));
@@ -21,6 +21,7 @@ describe('saveBlob', () => {
       HTMLElement.prototype,
       'click',
       function (this: HTMLAnchorElement) {
+        connected.push(this.isConnected);
         downloads.push({
           download: this.download,
           href: this.href,
@@ -29,16 +30,17 @@ describe('saveBlob', () => {
         click.call(this);
       }
     );
-    return { downloads, revoked };
+    return { downloads, revoked, connected };
   }
 
   test('downloads under a safe name and extension, then cleans up', (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { downloads, revoked } = capture();
+    const { downloads, revoked, connected } = capture();
     saveBlob(new Blob(['x']), 'Mate in 2?', '.P/NG');
     assert.deepEqual(downloads, [
       { download: 'Mate_in_2-.png', href: 'blob:test-1', rel: 'noopener' }
     ]);
+    assert.deepEqual(connected, [true]);
     assert.equal(document.body.querySelector('a'), null);
     t.mock.timers.tick(99);
     assert.deepEqual(revoked, []);

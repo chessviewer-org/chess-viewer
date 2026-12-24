@@ -32,11 +32,11 @@ export const StatusBadge = memo(function StatusBadge({
   const IconComponent = config.icon;
   return (
     <span
-      className={`${styles['badge']} ${className}`}
+      className={`${styles.badge} ${className}`}
       data-status={status}
       title={config.label}
     >
-      <IconComponent className={styles['icon']} />
+      <IconComponent className={styles.icon} />
       <span>{config.label}</span>
     </span>
   );

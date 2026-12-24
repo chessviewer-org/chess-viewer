@@ -2,11 +2,12 @@ import { isFairyFEN, parseFEN } from 'problemist/fairy';
 import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
 
 import type { ChessBoard, HistoryEntryMeta, HistoryKind } from '@/lib/types';
+import { memoizeString } from '@/lib/utils/memoize';
 import { plainText } from '@/lib/utils/plainText';
 
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_NOTE_LENGTH = 4000;
-export const MAX_TAGS = 16;
+const MAX_TAGS = 16;
 export const MAX_TAG_LENGTH = 32;
 
 const INFO_CACHE_LIMIT = 5000;
@@ -20,8 +21,6 @@ export interface PositionInfo {
   stipulation?: string;
   conditions?: string;
 }
-
-const infoCache = new Map<string, PositionInfo>();
 
 function countPieces(board: ChessBoard): number {
   return board.flat().filter(Boolean).length;
@@ -66,14 +65,10 @@ function readInfo(fen: string): PositionInfo {
   return info;
 }
 
-export function describePosition(fen: string): PositionInfo {
-  const cached = infoCache.get(fen);
-  if (cached) return cached;
-  if (infoCache.size >= INFO_CACHE_LIMIT) infoCache.clear();
-  const info = readInfo(fen);
-  infoCache.set(fen, info);
-  return info;
-}
+export const describePosition = memoizeString(readInfo, {
+  limit: INFO_CACHE_LIMIT,
+  maxKeyLength: Infinity
+});
 
 export function displayTitle(
   entry: HistoryEntryMeta & { fen: string }

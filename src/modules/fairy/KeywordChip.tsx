@@ -4,7 +4,7 @@ import { X } from '@/assets/icons';
 
 import styles from './styles/keyword-editor.module.scss';
 
-export interface ChipItem {
+interface ChipItem {
   keyword: string | null | undefined;
   text: string;
 }
@@ -21,6 +21,52 @@ interface Props {
   onRemove: () => void;
 }
 
+interface ChipInputProps {
+  label: string;
+  value: string;
+  onChange: (text: string) => void;
+  onLeave: () => void;
+  onAccept: () => void;
+  onCancel: () => void;
+}
+
+function ChipInput({
+  label,
+  value,
+  onChange,
+  onLeave,
+  onAccept,
+  onCancel
+}: ChipInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isClosing = useRef(false);
+  useEffect(() => inputRef.current?.focus(), []);
+
+  return (
+    <input
+      ref={inputRef}
+      className={styles.chipInput}
+      value={value}
+      size={Math.max(6, value.length + 1)}
+      spellCheck="false"
+      aria-label={label}
+      onChange={(event) => onChange(event.currentTarget.value)}
+      onBlur={() => {
+        if (!isClosing.current) onLeave();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== 'Escape') return;
+        isClosing.current = true;
+        if (event.key === 'Escape') onCancel();
+        else {
+          event.preventDefault();
+          onAccept();
+        }
+      }}
+    />
+  );
+}
+
 export function KeywordChip({
   item,
   syntax,
@@ -32,30 +78,16 @@ export function KeywordChip({
   onCancelEdit,
   onRemove
 }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const isEditing = editing !== null;
-  useEffect(() => {
-    if (isEditing) inputRef.current?.focus();
-  }, [isEditing]);
-
-  if (isEditing)
+  if (editing !== null)
     return (
       <li className={styles.chip} data-editing="">
-        <input
-          ref={inputRef}
-          className={styles.chipInput}
+        <ChipInput
+          label={`Parameters for ${item.keyword ?? item.text}`}
           value={editing}
-          size={Math.max(6, editing.length + 1)}
-          spellCheck={false}
-          aria-label={`Parameters for ${item.keyword ?? item.text}`}
-          onChange={(event) => onEditChange(event.currentTarget.value)}
-          onBlur={onCommit}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              onCommitAndFocusCombo();
-            } else if (event.key === 'Escape') onCancelEdit();
-          }}
+          onChange={onEditChange}
+          onLeave={onCommit}
+          onAccept={onCommitAndFocusCombo}
+          onCancel={onCancelEdit}
         />
       </li>
     );

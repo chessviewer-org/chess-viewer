@@ -21,7 +21,7 @@ export class RpcClient {
 
   async call<T = unknown>(
     fn: string,
-    args?: JsonValue
+    args?: object
   ): Promise<{ data: T | null; error: PostgrestError | null }> {
     const { data, error } = await this.fetchClient.post<T>(
       `/rest/v1/rpc/${fn}`,

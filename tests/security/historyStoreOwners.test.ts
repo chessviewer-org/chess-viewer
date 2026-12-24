@@ -38,7 +38,7 @@ describe('history store across owners', () => {
   async function mountFor(ownerId: string | null) {
     begin();
     const modules = await api();
-    modules.owner.setHistoryOwner(ownerId);
+    modules.owner.setAccountOwner(ownerId);
     return modules;
   }
 
@@ -62,7 +62,7 @@ describe('history store across owners', () => {
     await until(hydrated(hook));
     actSync(() => hook.current.setCards([card(21)]));
     assert.deepEqual(ids(hook.current.cards), [21]);
-    actSync(() => owner.setHistoryOwner(newOwner('b')));
+    actSync(() => owner.setAccountOwner(newOwner('b')));
     assert.deepEqual(hook.current.cards, []);
     assert.equal(hook.current.isHydrated, false);
   });
@@ -73,7 +73,7 @@ describe('history store across owners', () => {
     const hook = mount();
     await until(hydrated(hook));
     actSync(() => hook.current.setCards([card(21)]));
-    actSync(() => owner.setHistoryOwner(newOwner('b')));
+    actSync(() => owner.setAccountOwner(newOwner('b')));
     await until(hydrated(hook));
     await quiet();
     assert.deepEqual(fake.rows(core.databaseName(a), 'history'), [card(21)]);
@@ -86,10 +86,27 @@ describe('history store across owners', () => {
     const hook = mount();
     await until(hydrated(hook));
     actSync(() => hook.current.setCards([card(21)]));
-    actSync(() => owner.setHistoryOwner(b));
+    actSync(() => owner.setAccountOwner(b));
     await until(hydrated(hook));
     await quiet();
     assert.deepEqual(fake.rows(core.databaseName(b), 'history'), []);
+    assert.deepEqual(hook.current.cards, []);
+  });
+
+  test('an owner passed through in one step keeps every card', async () => {
+    const [a, b, c] = [newOwner('a'), newOwner('b'), newOwner('c')];
+    const { owner, db, core } = await mountFor(a);
+    await db.writeCards([card(31)], b);
+    const hook = mount();
+    await until(hydrated(hook));
+    actSync(() => {
+      owner.setAccountOwner(b);
+      assert.equal(hook.current.hydratedRef.current, false);
+      owner.setAccountOwner(c);
+    });
+    await until(hydrated(hook));
+    await quiet();
+    assert.deepEqual(fake.rows(core.databaseName(b), 'history'), [card(31)]);
     assert.deepEqual(hook.current.cards, []);
   });
 
@@ -100,7 +117,7 @@ describe('history store across owners', () => {
     await db.writeCards([card(31)], b);
     const hook = mount();
     await until(hydrated(hook));
-    actSync(() => owner.setHistoryOwner(b));
+    actSync(() => owner.setAccountOwner(b));
     await until(hydrated(hook));
     assert.deepEqual(hook.current.cards, [card(31)]);
   });
@@ -111,10 +128,10 @@ describe('history store across owners', () => {
     const hook = mount();
     await until(hydrated(hook));
     actSync(() => hook.current.setCards([card(21)]));
-    actSync(() => owner.setHistoryOwner(newOwner('b')));
+    actSync(() => owner.setAccountOwner(newOwner('b')));
     await until(hydrated(hook));
     await quiet();
-    actSync(() => owner.setHistoryOwner(a));
+    actSync(() => owner.setAccountOwner(a));
     await until(hydrated(hook));
     assert.deepEqual(hook.current.cards, [card(21)]);
   });
@@ -126,7 +143,7 @@ describe('history store across owners', () => {
     await db.writeCards([card(41)], a);
     await db.writeCards([card(42)], b);
     const hook = mount();
-    actSync(() => owner.setHistoryOwner(b));
+    actSync(() => owner.setAccountOwner(b));
     await until(hydrated(hook));
     await quiet();
     assert.deepEqual(hook.current.cards, [card(42)]);
@@ -145,7 +162,7 @@ describe('history store across owners', () => {
     actSync(() =>
       hook.current.save([card(51, { createdAt: 5, lastActiveAt: NOW + 5 })])
     );
-    actSync(() => owner.setHistoryOwner(b));
+    actSync(() => owner.setAccountOwner(b));
     await until(hydrated(hook));
     await quiet();
     assert.deepEqual(hook.current.cards, []);
@@ -172,7 +189,7 @@ describe('history store across owners', () => {
     pending.length = 0;
     actSync(() => hook.current.setCards([card(81)]));
     assert.equal(pending.length, 1);
-    owner.setHistoryOwner(b);
+    owner.setAccountOwner(b);
     pending[0]?.();
     await until(hydrated(hook));
     await quiet();
@@ -183,7 +200,7 @@ describe('history store across owners', () => {
     const { owner } = await mountFor(newOwner('a'));
     rememberLatestCards([card(61)]);
     assert.deepEqual(latestCards(), [card(61)]);
-    owner.setHistoryOwner(newOwner('b'));
+    owner.setAccountOwner(newOwner('b'));
     assert.equal(latestCards(), null);
   });
 });
@@ -192,7 +209,7 @@ describe('same-account sync', () => {
   async function mountedStore(ownerId: string) {
     begin();
     const modules = await api();
-    modules.owner.setHistoryOwner(ownerId);
+    modules.owner.setAccountOwner(ownerId);
     const hook = renderHook(() => useHistoryStore());
     mounted.push(hook);
     for (let attempt = 0; attempt < 100 && !hook.current.isHydrated; attempt++)
@@ -233,10 +250,10 @@ describe('same-account sync', () => {
     await actAsync(() => nextTask());
     const before = hook.current.cards;
     const calls: Array<[string | null, string | null]> = [];
-    owner.subscribeHistoryOwner((next, previous) =>
+    owner.subscribeAccountOwner((next, previous) =>
       calls.push([next, previous])
     );
-    actSync(() => owner.setHistoryOwner(a));
+    actSync(() => owner.setAccountOwner(a));
     assert.deepEqual(calls, []);
     assert.equal(hook.current.cards, before);
     assert.equal(hook.current.isHydrated, true);
@@ -249,10 +266,8 @@ describe('cloud sync without IndexedDB', () => {
     mock.method(console, 'error', () => {});
     mock.method(console, 'warn', () => {});
     const { owner, db } = await api();
-    const sync = (await import('@/modules/history/sync/cloudSync')) as {
-      runCloudSync: () => Promise<void>;
-    };
-    owner.setHistoryOwner(null);
+    const sync = await import('@/modules/history/sync/cloudSync');
+    owner.setAccountOwner(null);
     await db.writeCards([card(91)]);
     mock.method(globalThis, 'fetch', async (url: string) =>
       String(url).includes('grant_type=password')

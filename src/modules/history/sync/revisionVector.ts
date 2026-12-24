@@ -9,7 +9,7 @@ const DEVICE_KEY = 'chessviewer-device-id';
 
 export const GROUPS: Record<
   Exclude<RevisionGroup, 'conflicts'>,
-  readonly string[]
+  readonly (keyof ActiveHistoryEntry)[]
 > = {
   composition: ['fen'],
   title: ['title'],
@@ -31,7 +31,7 @@ export const CONFLICT_FIELDS: readonly ConflictField[] = [
   'tags'
 ];
 
-export type Card = ActiveHistoryEntry;
+type Card = ActiveHistoryEntry;
 
 let counter = 0;
 let deviceId: string | null = null;
@@ -92,19 +92,17 @@ export function nextRevision(
   base: Revision | undefined,
   actor: string
 ): Revision {
-  counter += 1;
-  const v = { ...base?.v };
-  v[actor] = Math.max(v[actor] ?? 0, counter);
-  return { c: counter, a: actor, v };
+  counter =
+    Math.max(counter, base?.c ?? 0, ...Object.values(base?.v ?? {})) + 1;
+  return { c: counter, a: actor, v: { ...base?.v, [actor]: counter } };
 }
 
 export function groupValue(card: Card, group: RevisionGroup): unknown {
   if (group === 'conflicts') return card.conflicts ?? [];
-  const record = card as unknown as Record<string, unknown>;
   const keys = GROUPS[group];
   return keys.length === 1
-    ? record[keys[0]!]
-    : keys.map((key) => record[key] ?? null);
+    ? card[keys[0]!]
+    : keys.map((key) => card[key] ?? null);
 }
 
 export function fingerprint(entry: object): string {
@@ -151,8 +149,5 @@ export function pickWinner(
 }
 
 export function newestRevision(card: Card): Revision | undefined {
-  return Object.values(revisionsOf(card)).reduce<Revision | undefined>(
-    (best, rev) => (compareRevisions(rev, best) > 0 ? rev : best),
-    undefined
-  );
+  return Object.values(revisionsOf(card)).sort(compareRevisions).at(-1);
 }

@@ -41,34 +41,34 @@ export const EditorForm = memo(function EditorForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={styles['form']}>
-      <p className={styles['hint']}>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <p className={styles.hint}>
         {KIND_LABELS[info.kind]} · {info.pieces} pieces
         {info.stipulation ? ` · ${info.stipulation}` : ''}
         {info.author ? ` · ${info.author}` : ''}
       </p>
 
-      <label className={styles['field']}>
-        <span className={styles['label']}>Title</span>
+      <label className={styles.field}>
+        <span className={styles.label}>Title</span>
         <input
           type="text"
           value={title}
           maxLength={MAX_TITLE_LENGTH}
           placeholder={info.title ?? 'Untitled position'}
           onChange={(event) => setTitle(event.target.value)}
-          className={uiStyles['inputBase']}
+          className={uiStyles.inputBase}
         />
       </label>
 
-      <label className={styles['field']}>
-        <span className={styles['label']}>Notes</span>
+      <label className={styles.field}>
+        <span className={styles.label}>Notes</span>
         <textarea
           value={note}
           maxLength={MAX_NOTE_LENGTH}
           rows={5}
           placeholder="Ideas, solution lines, tourney, version remarks…"
           onChange={(event) => setNote(event.target.value)}
-          className={`${uiStyles['inputBase']} ${styles['notes']}`}
+          className={`${uiStyles.inputBase} ${styles.notes}`}
         />
       </label>
 
@@ -80,15 +80,15 @@ export const EditorForm = memo(function EditorForm({
         onTagsChange={setTags}
       />
 
-      <div className={styles['actions']}>
+      <div className={styles.actions}>
         <button
           type="button"
           onClick={onClose}
-          className={uiStyles['btnSecondary']}
+          className={uiStyles.btnSecondary}
         >
           Cancel
         </button>
-        <button type="submit" className={uiStyles['btnPrimary']}>
+        <button type="submit" className={uiStyles.btnPrimary}>
           Save
         </button>
       </div>

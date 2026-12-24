@@ -8,7 +8,7 @@ export type JsonValue =
 
 export type JsonObject = { [key: string]: JsonValue };
 
-export interface Identity {
+interface Identity {
   id: string;
   user_id?: string;
   identity_data?: JsonObject;
@@ -111,7 +111,7 @@ export interface AuthMFAUnenrollResponse {
   error: AuthError | null;
 }
 
-export interface AuthenticatorAssuranceLevel {
+interface AuthenticatorAssuranceLevel {
   currentLevel: 'aal1' | 'aal2' | string;
   nextLevel: 'aal1' | 'aal2' | string;
   currentAuthenticationMethods: Array<{ method: string; timestamp: number }>;

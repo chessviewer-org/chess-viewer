@@ -14,14 +14,20 @@ import { verifiedSession } from './authUtils';
 import { AuthContext, type AuthContextValue } from './context';
 import { type Session, supabase, type User } from './Supabase';
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+interface AuthProviderProps {
+  children: React.ReactNode;
+  onSignedIn?: () => void;
+}
+
+export function AuthProvider({ children, onSignedIn }: AuthProviderProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [profile, setProfile] = useState<Profile>(readGuestProfile);
 
-  const profileRequest = useRef(0);
+  const profileRequest = useRef<object>({});
   const loadProfile = useCallback(async (user: User | null) => {
-    const request = ++profileRequest.current;
+    const request = {};
+    profileRequest.current = request;
     const next = user
       ? ((await profileService.get(user.id)) ?? DEFAULT_PROFILE)
       : readGuestProfile();
@@ -46,6 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             userId &&
             supabase.auth.getVerifiedSession()?.user.id === userId
           ) {
+            onSignedIn?.();
             void import('@/modules/auth/storage/dataMigration')
               .then(async ({ dataMigration }) => {
                 if (
@@ -66,29 +73,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
     return () => {
       mounted = false;
-      requestState.current++;
+      requestState.current = {};
       listener.subscription.unsubscribe();
     };
-  }, [loadProfile]);
+  }, [loadProfile, onSignedIn]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
-    setSession(null);
   }, []);
 
   const setDisplayName = useCallback(
     async (name: string) => {
       const trimmedName = name.trim() || DEFAULT_PROFILE.displayName;
-
-      setProfile((prev) => ({ ...prev, displayName: trimmedName }));
-
-      if (session?.user) {
+      const next: Profile = { displayName: trimmedName };
+      if (session?.user)
         await profileService.updateDisplayName(session.user.id, trimmedName);
-      } else {
-        writeGuestProfile({ ...profile, displayName: trimmedName });
-      }
+      else writeGuestProfile(next);
+      profileRequest.current = {};
+      setProfile(next);
     },
-    [session, profile]
+    [session]
   );
 
   const refreshProfile = useCallback(() => {

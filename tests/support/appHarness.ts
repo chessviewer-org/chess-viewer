@@ -2,30 +2,30 @@ import { createElement as h } from 'react';
 
 import { AppShell } from '@/app/AppShell';
 import { preloadPage } from '@/app/routes/pages';
+import {
+  accountOwner,
+  setAccountOwner
+} from '@/modules/auth/core/accountOwner';
 import { AuthProvider } from '@/modules/auth/core/AuthProvider';
 import {
   AuthContext,
   type AuthContextValue
 } from '@/modules/auth/core/context';
 import { DEFAULT_PROFILE } from '@/modules/auth/profile/profile';
-import {
-  historyOwner,
-  setHistoryOwner
-} from '@/modules/history/store/historyOwner';
 
 import { render, visitPath } from './domEnvironment';
 import { installFakeIndexedDb } from './fakeIndexedDb';
 
-const database = installFakeIndexedDb();
+export const database = installFakeIndexedDb();
 
 export async function resetBrowser() {
   await settle(30);
   localStorage.clear();
   sessionStorage.clear();
   database.clear();
-  const owner = historyOwner();
-  setHistoryOwner(owner === null ? '' : null);
-  setHistoryOwner(owner);
+  const owner = accountOwner();
+  setAccountOwner(owner === null ? '' : null);
+  setAccountOwner(owner);
 }
 
 export const signedOut: AuthContextValue = {
@@ -39,8 +39,12 @@ export const signedOut: AuthContextValue = {
   refreshProfile: () => {}
 };
 
-export function settle(ms = 20) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export async function settle(ms = 20) {
+  await pause(ms);
+  for (let turn = 0; turn < 4; turn++) await pause(0);
 }
 
 export async function waitFor<T>(

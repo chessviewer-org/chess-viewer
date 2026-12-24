@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
+import { readWorkspaceValue } from '@/lib/platform/workspaceStore';
 import {
   bytesForKeys,
   collectStoredValues,
@@ -13,6 +14,8 @@ import {
   STORAGE_KEYS
 } from '@/views/settings/components/data/storageData';
 
+import { installFakeIndexedDb } from '@tests/support/fakeIndexedDb';
+import { restoreStubs } from '@tests/support/globals';
 import { storage } from '@tests/support/pagesEnv';
 
 import '@tests/support/pageFixtures';
@@ -24,7 +27,7 @@ describe('storage data', () => {
     assert.equal(STORAGE_KEYS.length, new Set(STORAGE_KEYS).size);
     assert.deepEqual(
       STORAGE_CATEGORIES.map((c) => c.id),
-      ['board', 'history', 'themes']
+      ['board', 'history', 'themes', 'preferences']
     );
   });
 
@@ -40,8 +43,28 @@ describe('storage data', () => {
 
   test('formatBytes switches units at the 1024 boundaries', () => {
     assert.deepEqual(
-      [0, 1023, 1024, 1536, 1048575, 1048576, 5 * 1048576].map(formatBytes),
-      ['0 B', '1023 B', '1.0 KB', '1.5 KB', '1024.0 KB', '1.0 MB', '5.0 MB']
+      [
+        0,
+        1023,
+        1024,
+        1536,
+        1048575,
+        1024000,
+        1048576,
+        5 * 1048576,
+        500 * 1048576
+      ].map(formatBytes),
+      [
+        '0 B',
+        '1023 B',
+        '1.0 KB',
+        '1.5 KB',
+        '1024.0 KB',
+        '1000.0 KB',
+        '1.0 MB',
+        '5.0 MB',
+        '500.0 MB'
+      ]
     );
   });
 
@@ -106,5 +129,12 @@ describe('storage data', () => {
     const file = (size: number) => ({ size }) as File;
     assert.equal(isBackupTooLarge(file(64 * 1024 * 1024)), false);
     assert.equal(isBackupTooLarge(file(64 * 1024 * 1024 + 1)), true);
+  });
+
+  test('restored values also reach the copy kept on the device', async (t) => {
+    installFakeIndexedDb();
+    t.after(restoreStubs);
+    restoreStoredValues({ 'chess-fen': 'restored' });
+    assert.equal(await readWorkspaceValue('chess-fen'), 'restored');
   });
 });

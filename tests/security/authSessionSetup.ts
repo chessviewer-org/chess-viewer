@@ -1,10 +1,8 @@
 import { afterEach, mock } from 'node:test';
 
-import {
-  AuthClient,
-  FetchClient,
-  type Session
-} from '@/modules/auth/core/Supabase';
+import { AuthClient } from '@/modules/auth/core/AuthClient';
+import { FetchClient } from '@/modules/auth/core/FetchClient';
+import { type Session } from '@/modules/auth/core/Supabase';
 
 import {
   memoryStorage,
@@ -60,7 +58,7 @@ export const ROUTES_MODULE = '@scripts/prerendered-routes.mjs';
 
 export const IP_GATE_MODULE = '@functions/_shared/ipGate.ts';
 
-export const STORAGE_KEY = 'sb-chess-vision-auth-token';
+export const STORAGE_KEY = 'sb-chess-viewer-auth-token';
 
 export const jwt = (payload: object) =>
   `header.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.signature`;

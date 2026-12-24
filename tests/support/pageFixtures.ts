@@ -80,14 +80,13 @@ export function captureDownloads() {
     click() {
       if (pending === null) throw new Error('no blob was created');
       files.push({ name: link.download, blob: pending });
-    }
+    },
+    remove: () => {}
   };
   stubGlobal('document', {
     createElement: () => link,
     body: {
-      appendChild: () => {},
-      removeChild: () => {},
-      contains: () => false
+      appendChild: () => {}
     }
   });
   return files;

@@ -2,7 +2,10 @@ const pendingFlushes = new Set<() => void>();
 
 export function trackPendingWrite(flush: () => void): () => void {
   pendingFlushes.add(flush);
-  return () => pendingFlushes.delete(flush);
+  return () => {
+    pendingFlushes.delete(flush);
+    flush();
+  };
 }
 
 export function flushPendingWrites() {

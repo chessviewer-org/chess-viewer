@@ -60,6 +60,30 @@ describe('history composer', () => {
     assert.equal(h.history.length, 0);
   });
 
+  test('every edit starts the waiting time again and leaving ends it', (t) => {
+    t.after(() => mock.timers.reset());
+    const h = harness();
+    h.edit(A);
+    mock.timers.tick(2999);
+    h.edit(B);
+    mock.timers.tick(2999);
+    assert.equal(h.history.length, 0);
+    mock.timers.tick(1);
+    assert.deepEqual(
+      h.history.map(({ fen }) => fen),
+      [B]
+    );
+    h.edit(A);
+    h.session.save(A);
+    const saved = h.history;
+    mock.timers.tick(10_000);
+    assert.equal(h.history, saved);
+    h.edit(B);
+    assert.notEqual(h.session.take(), null);
+    mock.timers.tick(10_000);
+    assert.equal(h.history, saved);
+  });
+
   test('a later edit wins even when the other copy was opened more recently', () => {
     const local = entry(1, A, {
       title: 'Edited offline',
@@ -281,6 +305,60 @@ describe('history composer', () => {
     assert.equal(merged[0]?.title, 'Mine');
     assert.deepEqual(merged[0]?.tags, ['tourney']);
     assert.ok((merged[0]?.updatedAt ?? 0) > 5);
+  });
+
+  test('importing changes a card only when the copy adds something', () => {
+    const favorite = entry(1, A, { isFavorite: true });
+    const named = entry(2, B, { title: 'Mine', isFavorite: true });
+    const [kept] = mergeImported([named], [entry(9, B, { title: 'Other' })]);
+    assert.equal(kept, named);
+    const plain = entry(3, A);
+    assert.equal(mergeImported([plain], [entry(9, A)])[0], plain);
+    const [titled] = mergeImported([favorite], [entry(9, A, { title: 'New' })]);
+    assert.deepEqual([titled?.title, titled?.isFavorite], ['New', true]);
+    const [starred] = mergeImported(
+      [entry(1, A)],
+      [entry(9, A, { isFavorite: true })]
+    );
+    assert.equal(starred?.isFavorite, true);
+  });
+
+  test('imported cards that share an id all get their own', () => {
+    const merged = mergeImported(
+      [],
+      [entry(1, A), entry(1, B), entry(1, '8/8/8/8/8/8/8/K6k w - - 0 1')]
+    );
+    assert.deepEqual(merged.map(({ id }) => id).sort(), [1, 2, 3]);
+  });
+
+  test('settling one conflict leaves the other one open', () => {
+    const [first, second] = ['One', 'Two'].map((value, index) => ({
+      field: 'title' as const,
+      value,
+      rev: rev(index + 1, `dev-${index}`, { [`dev-${index}`]: index + 1 })
+    }));
+    const card = entry(1, A, { conflicts: [first!, second!] });
+    const [left] = resolveConflict([card], 1, first!, 'dismiss');
+    assert.deepEqual(left?.conflicts, [second]);
+  });
+
+  test('importing a position twice keeps what the second copy adds', () => {
+    const merged = mergeImported(
+      [],
+      [
+        entry(1, A, { tags: ['first'] }),
+        entry(2, A, { title: 'Second', tags: ['second'], isFavorite: true })
+      ]
+    );
+    assert.deepEqual(
+      merged.map(({ id, title, tags, isFavorite }) => [
+        id,
+        title,
+        tags,
+        isFavorite
+      ]),
+      [[1, 'Second', ['first'], true]]
+    );
   });
 
   test('cards saved with the earlier numeric revision format still merge', () => {

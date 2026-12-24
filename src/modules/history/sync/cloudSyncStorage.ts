@@ -1,4 +1,5 @@
 import { safeJSONParse } from '@/lib/utils/json';
+import { storageKeys } from '@/lib/utils/storageKeys';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 import { loadCards, writeCards } from '@/modules/history/store/historyDb';
 import { CURSOR_PREFIX } from '@/modules/history/store/historyDbCore';
@@ -23,14 +24,14 @@ export function storedCursor(userId: string): SyncCursor {
 }
 
 export function resetSyncCursors(): void {
-  for (const key of Object.keys(localStorage))
+  for (const key of storageKeys(localStorage))
     if (key.startsWith(CURSOR_PREFIX)) localStorage.removeItem(key);
 }
 
 async function readLegacyDataset(base: string): Promise<unknown[]> {
   let entries: unknown[] = [];
   for (let index = 0; ; index++) {
-    const stored = await syncStorage.get(
+    const stored = await syncStorage.read(
       index === 0 ? base : `${base}:${index}`
     );
     if (!stored) return entries;

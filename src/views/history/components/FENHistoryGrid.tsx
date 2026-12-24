@@ -6,7 +6,6 @@ import styles from '@/views/history/styles/history-grid.module.scss';
 
 import { type FENHistoryEntry, FENHistoryGridItem } from './FENHistoryGridItem';
 
-// Types
 interface FENHistoryGridProps {
   data: FENHistoryEntry[];
   resetKey: string;
@@ -25,7 +24,6 @@ interface FENHistoryGridProps {
   handleEdit: (id: number) => void;
 }
 
-// Constants
 const PAGE_SIZE = 24;
 
 export const FENHistoryGrid = memo(function FENHistoryGrid({
@@ -45,13 +43,13 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
   handleSelect,
   handleEdit
 }: FENHistoryGridProps) {
-  // Load artwork only for the history cards currently rendered.
   const [paging, setPaging] = useState({ key: resetKey, count: PAGE_SIZE });
   const visibleCount = paging.key === resetKey ? paging.count : PAGE_SIZE;
-  const visibleFens = useMemo(
-    () => data.slice(0, visibleCount).map((entry) => entry.fen),
+  const visible = useMemo(
+    () => data.slice(0, visibleCount),
     [data, visibleCount]
   );
+  const visibleFens = useMemo(() => visible.map(({ fen }) => fen), [visible]);
   const { pieceImages, isLoading } = usePieceImages(pieceStyle, {
     positions: visibleFens
   });
@@ -60,32 +58,24 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
   const hasMore = visibleCount < data.length;
 
   useEffect(() => {
-    if (!hasMore) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setPaging((current) => ({
-            key: resetKey,
-            count: Math.min(
-              (current.key === resetKey ? current.count : PAGE_SIZE) +
-                PAGE_SIZE,
-              data.length
-            )
-          }));
+          setPaging({ key: resetKey, count: visibleCount + PAGE_SIZE });
         }
       },
       { rootMargin: '600px' }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, data.length, resetKey]);
+  }, [hasMore, visibleCount, resetKey]);
 
   return (
     <>
-      <div className={styles['grid']}>
-        {data.slice(0, visibleCount).map((entry) => (
+      <div className={styles.grid}>
+        {visible.map((entry) => (
           <FENHistoryGridItem
             key={entry.id}
             entry={entry}
@@ -107,11 +97,7 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
         ))}
       </div>
       {hasMore && (
-        <div
-          ref={sentinelRef}
-          aria-hidden="true"
-          className={styles['sentinel']}
-        />
+        <div ref={sentinelRef} aria-hidden="true" className={styles.sentinel} />
       )}
     </>
   );

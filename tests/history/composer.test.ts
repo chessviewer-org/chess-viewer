@@ -58,6 +58,19 @@ describe('history composer', () => {
     assert.equal(history[0]?.fen, last);
   });
 
+  test('positions recorded in the same millisecond keep ids of their own', () => {
+    mock.timers.enable({ apis: ['Date'], now: 5000 });
+    const third = A.replace(' w ', ' b ');
+    let history = recordPosition([], A, 'manual');
+    history = recordPosition(history, B, 'manual');
+    history = recordPosition(history, third, 'drag', 's1');
+    assert.deepEqual(history.map(({ id, fen }) => [id, fen]).sort(), [
+      [5000, A],
+      [5001, B],
+      [5002, third]
+    ]);
+  });
+
   test('returning to an earlier position does not duplicate it', () => {
     let history = recordPosition([], A, 'manual');
     history = recordPosition(history, B, 'drag', 's1');
@@ -337,7 +350,7 @@ describe('history composer', () => {
     assert.equal(h.history.length, 1);
     assert.equal(h.history[0]?.source, 'manual');
     assert.equal(h.history[0]?.dragSessionId, undefined);
-    assert.equal(h.session.isPending(), false);
+    assert.equal(h.session.take(), null);
   });
 
   test('saving while the latest edit is still pending promotes the same card', () => {

@@ -24,9 +24,11 @@ export async function withObjectStore<T>(
   const db = await open(database, store);
   try {
     const transaction = db.transaction(store, mode);
-    const result = settle(run(transaction.objectStore(store)));
-    await done(transaction);
-    return await result;
+    const [result] = await Promise.all([
+      settle(run(transaction.objectStore(store))),
+      done(transaction)
+    ]);
+    return result;
   } finally {
     db.close();
   }

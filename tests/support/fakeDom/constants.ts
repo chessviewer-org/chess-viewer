@@ -27,4 +27,7 @@ export const EVENT_PROPERTIES = [
   'onwheel'
 ];
 
-export type Listener = { handle: EventListenerOrEventListenerObject };
+export type Listener = {
+  handle: EventListenerOrEventListenerObject;
+  capture: boolean;
+};

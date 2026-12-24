@@ -22,9 +22,9 @@ export type Card = ActiveHistoryEntry;
 type OwnerListener = (next: string | null, previous: string | null) => void;
 
 interface OwnerModule {
-  historyOwner: () => string | null;
-  setHistoryOwner: (next: string | null) => void;
-  subscribeHistoryOwner: (listener: OwnerListener) => () => void;
+  accountOwner: () => string | null;
+  setAccountOwner: (next: string | null) => void;
+  subscribeAccountOwner: (listener: OwnerListener) => () => void;
 }
 
 interface CoreModule {
@@ -65,7 +65,7 @@ export interface StorageModule {
   ) => Promise<void>;
 }
 
-const OWNER_MODULE = '@/modules/history/store/historyOwner';
+const OWNER_MODULE = '@/modules/auth/core/accountOwner';
 
 const CORE_MODULE = '@/modules/history/store/historyDbCore';
 
@@ -136,7 +136,7 @@ export function card(id: number, extra: Partial<Card> = {}): Card {
 
 afterEach(() => {
   while (mounted.length > 0) mounted.pop()?.unmount();
-  ownerApi?.setHistoryOwner(null);
+  ownerApi?.setAccountOwner(null);
   ownerApi = null;
   if (installed) fake.shutdown();
   installed = false;
@@ -148,7 +148,7 @@ export async function asOwner<T>(
   owner: string | null,
   read: () => Promise<T>
 ): Promise<T> {
-  ownerApi?.setHistoryOwner(owner);
+  ownerApi?.setAccountOwner(owner);
   return read();
 }
 

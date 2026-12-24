@@ -1,4 +1,6 @@
+import { done, settle } from '@/lib/platform/objectStore';
 import { ANALYSIS_RESUME_PREFIX } from '@/lib/utils/stateFingerprint';
+import { storageKeys } from '@/lib/utils/storageKeys';
 
 import type { SessionState } from './controller';
 
@@ -28,9 +30,13 @@ function open(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Analysis storage is blocked.'));
     request.onsuccess = () => {
+      const forget = () => {
+        database = null;
+      };
+      request.result.onclose = forget;
       request.result.onversionchange = () => {
         request.result.close();
-        database = null;
+        forget();
       };
       resolve(request.result);
     };
@@ -41,25 +47,11 @@ function open(): Promise<IDBDatabase> {
   return database;
 }
 
-function done(transaction: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
-
 async function readAll(engine: string): Promise<Entry[]> {
   const db = await open();
-  const request = db
-    .transaction(STORE)
-    .objectStore(STORE)
-    .index('engine')
-    .getAll(engine);
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result as Entry[]);
-    request.onerror = () => reject(request.error);
-  });
+  return settle<Entry[]>(
+    db.transaction(STORE).objectStore(STORE).index('engine').getAll(engine)
+  );
 }
 
 async function write(engine: string, key: string, state: unknown) {
@@ -79,11 +71,9 @@ async function write(engine: string, key: string, state: unknown) {
 
 export async function evaluationBytes(): Promise<number> {
   const db = await open();
-  const entries = await new Promise<unknown[]>((resolve, reject) => {
-    const request = db.transaction(STORE).objectStore(STORE).getAll();
-    request.onsuccess = () => resolve(request.result as unknown[]);
-    request.onerror = () => reject(request.error);
-  });
+  const entries = await settle<unknown[]>(
+    db.transaction(STORE).objectStore(STORE).getAll()
+  );
   return entries.reduce<number>(
     (sum, entry) => sum + JSON.stringify(entry).length,
     0
@@ -100,11 +90,9 @@ export async function clearEvaluations(): Promise<void> {
 
 function clearResumeEntries(): void {
   try {
-    for (let index = sessionStorage.length - 1; index >= 0; index--) {
-      const key = sessionStorage.key(index);
-      if (key?.startsWith(ANALYSIS_RESUME_PREFIX))
+    for (const key of storageKeys(sessionStorage))
+      if (key.startsWith(ANALYSIS_RESUME_PREFIX))
         sessionStorage.removeItem(key);
-    }
   } catch {
     return;
   }

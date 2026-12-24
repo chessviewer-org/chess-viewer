@@ -6,7 +6,7 @@ import type {
   RemoteCard
 } from '@/modules/history/store/historyDb';
 
-export type Card = ActiveHistoryEntry;
+type Card = ActiveHistoryEntry;
 
 export interface PushItem {
   id: number;

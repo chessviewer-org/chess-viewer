@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
-import { setHistoryOwner } from '@/modules/history/store/historyOwner';
+import { setAccountOwner } from '@/modules/auth/core/accountOwner';
 import {
   latestCards,
   persistHistory,
@@ -20,14 +20,14 @@ import { A, B, entry } from './historyFixtures';
 
 describe('preloadCards', () => {
   afterEach(() => {
-    setHistoryOwner(null);
+    setAccountOwner(null);
     restoreStubs();
   });
 
   async function stored() {
     stubGlobal('localStorage', memoryStorage());
-    setHistoryOwner('preload-a');
-    setHistoryOwner(null);
+    setAccountOwner('preload-a');
+    setAccountOwner(null);
     rememberPersisted([]);
     await persistHistory([
       entry(1, A, { lastActiveAt: 10 }),
@@ -58,7 +58,7 @@ describe('preloadCards', () => {
   test('a load finishing after an owner change is discarded', async () => {
     await stored();
     const loading = preloadCards();
-    setHistoryOwner('preload-b');
+    setAccountOwner('preload-b');
     await loading;
     assert.equal(latestCards(), null);
   });

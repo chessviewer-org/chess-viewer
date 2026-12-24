@@ -1,4 +1,5 @@
 import { logger } from '@/lib/platform/logger';
+import { accountOwner } from '@/modules/auth/core/accountOwner';
 import { supabase } from '@/modules/auth/core/Supabase';
 import {
   acknowledgePushed,
@@ -7,7 +8,6 @@ import {
   hasIndexedDb,
   readOutbox
 } from '@/modules/history/store/historyDb';
-import { historyOwner } from '@/modules/history/store/historyOwner';
 import { announceHistoryChange } from '@/modules/history/store/historyUtils';
 
 import {
@@ -18,16 +18,6 @@ import {
 } from './cloudSyncEngine';
 import { supabaseServer } from './cloudSyncServer';
 import { migrateLegacyCloud, storedCursor } from './cloudSyncStorage';
-
-export type {
-  PulledCard,
-  PushItem,
-  PushResult,
-  SyncCursor,
-  SyncServer,
-  SyncStore
-} from './cloudSyncEngine';
-export { syncCards } from './cloudSyncEngine';
 
 const SYNC_DELAY_MS = 1500;
 const SYNC_INTERVAL_MS = 5 * 60 * 1000;
@@ -70,7 +60,7 @@ export function runCloudSync(): Promise<void> {
     if (!userId) return;
     const isCurrent = () =>
       supabase.auth.getVerifiedSession()?.user.id === userId &&
-      historyOwner() === userId;
+      accountOwner() === userId;
     const { adopted, changed } = await withLock(async () => {
       if (!isCurrent()) throw new AccountChangedError();
       const adopted = await adoptGuestCards(userId);

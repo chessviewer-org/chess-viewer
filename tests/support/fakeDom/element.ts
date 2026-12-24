@@ -4,9 +4,17 @@ import { inspect } from 'node:util';
 import { EVENT_PROPERTIES, HTML_NAMESPACE } from './constants';
 import { type TestDocument } from './document';
 import { emptyRect, layoutRects } from './layout';
-import { hideFields, TestNode, TestStyle } from './node';
+import { cloneTree, innerMarkup } from './markup';
+import { hidden, TestNode, TestStyle } from './node';
 import { matchesChain, selectorGroups } from './selectors';
 import { downloads } from './state';
+
+const ELEMENT_FIELDS: PropertyDescriptorMap = {
+  ...hidden(['attributes', 'style', 'dataset', 'classList', 'parsedMarkup']),
+  ...Object.fromEntries(
+    EVENT_PROPERTIES.map((name) => [name, { value: null, writable: true }])
+  )
+};
 
 export class TestElement extends TestNode {
   readonly attributes = new Map<string, string>();
@@ -34,9 +42,7 @@ export class TestElement extends TestNode {
     ownerDocument: TestDocument
   ) {
     super(1, ownerDocument);
-    hideFields(this, ['attributes', 'style', 'dataset', 'classList']);
-    for (const name of EVENT_PROPERTIES)
-      Object.defineProperty(this, name, { value: null, writable: true });
+    Object.defineProperties(this, ELEMENT_FIELDS);
   }
 
   [inspect.custom]() {
@@ -124,6 +130,14 @@ export class TestElement extends TestNode {
     this.setAttribute('download', value);
   }
 
+  get draggable() {
+    return this.getAttribute('draggable') === 'true';
+  }
+
+  set draggable(value: boolean) {
+    this.setAttribute('draggable', value);
+  }
+
   get htmlFor() {
     return this.getAttribute('for') ?? '';
   }
@@ -168,6 +182,37 @@ export class TestElement extends TestNode {
 
   removeAttribute(name: string) {
     this.attributes.delete(this.attributeName(name));
+  }
+
+  toggleAttribute(name: string, force = !this.hasAttribute(name)) {
+    if (force) this.setAttribute(name, '');
+    else this.removeAttribute(name);
+    return force;
+  }
+
+  get type() {
+    return (
+      this.getAttribute('type') ?? (this.localName === 'input' ? 'text' : '')
+    );
+  }
+
+  set type(value: string) {
+    this.setAttribute('type', value);
+  }
+
+  private parsedMarkup = '';
+
+  get innerHTML() {
+    return this.parsedMarkup || innerMarkup(this);
+  }
+
+  set innerHTML(markup: string) {
+    this.replaceChildren();
+    this.parsedMarkup = markup;
+  }
+
+  cloneNode(_deep: true) {
+    return cloneTree(this, this.ownerDocument!) as TestElement;
   }
 
   get form(): TestElement | null {

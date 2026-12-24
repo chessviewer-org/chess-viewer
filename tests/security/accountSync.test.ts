@@ -189,10 +189,10 @@ describe('legacy cloud migration guard', () => {
     const { migrateLegacyCloud } = (await import(
       STORAGE_MODULE
     )) as StorageModule;
-    mock.method(syncStorage, 'get', async (key: string) =>
+    mock.method(syncStorage, 'read', async (key: string) =>
       key === 'fen-history' ? { value: JSON.stringify([cloudCard]) } : null
     );
-    owner.setHistoryOwner(userId);
+    owner.setAccountOwner(userId);
     return { db, run: () => migrateLegacyCloud(userId, isCurrent) };
   }
 

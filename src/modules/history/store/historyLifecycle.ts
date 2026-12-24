@@ -8,7 +8,7 @@ import type {
 import { revise } from './historyRevision';
 import { detachDraft, isActive } from './historySnapshot';
 
-export function setLifecycle(
+function setLifecycle(
   card: ActiveHistoryEntry,
   state: HistoryState,
   archiveSource: ArchiveSource = 'manual'

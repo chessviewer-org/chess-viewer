@@ -5,6 +5,7 @@ import { actSync } from '@tests/support/dom';
 
 import { testDocument } from './document';
 import { type TestElement } from './element';
+import { TestKeyboardEvent } from './keyboardEvent';
 import { mediaFeatures, resizeObservers } from './layout';
 
 function fire(
@@ -12,7 +13,10 @@ function fire(
   type: string,
   init: Record<string, unknown> = {}
 ) {
-  const event = new Event(type, { bubbles: true, cancelable: true });
+  const event = new (type.startsWith('key') ? TestKeyboardEvent : Event)(type, {
+    bubbles: true,
+    cancelable: true
+  });
   for (const [key, value] of Object.entries(init))
     Object.defineProperty(event, key, { value, configurable: true });
   let result = true;
@@ -90,7 +94,7 @@ export const user = {
   },
   keyDown(input: Target, key: string, init: Record<string, unknown> = {}) {
     const target = element(input);
-    return fire(target, 'keydown', { key, ...init });
+    return fire(target, 'keydown', { key, code: '', ...init });
   }
 };
 

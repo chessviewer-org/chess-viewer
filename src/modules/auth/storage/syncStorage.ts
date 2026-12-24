@@ -1,15 +1,12 @@
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 
-// Types
-export type SyncSetResult = 'ok' | 'too-large' | 'skipped' | 'error';
+type SyncSetResult = 'ok' | 'too-large' | 'skipped' | 'error';
 
-// Constants
 // Keep this in sync with public.user_data's value-length constraint.
-export const MAX_SYNC_VALUE_LENGTH = 1_000_000;
+const MAX_SYNC_VALUE_LENGTH = 1_000_000;
 const TABLE_MISSING_ERROR = '42P01';
 
-// Helpers
 async function getUserId(): Promise<string | null> {
   return supabase.auth.getVerifiedSession()?.user.id ?? null;
 }
@@ -18,11 +15,10 @@ function isTableMissing(code: string | undefined): boolean {
   return code === TABLE_MISSING_ERROR;
 }
 
-// Service
 const pendingReads = new Map<string, Promise<{ value: string } | null>>();
 
 export const syncStorage = {
-  async get(key: string): Promise<{ value: string } | null> {
+  async read(key: string): Promise<{ value: string } | null> {
     const userId = await getUserId();
     if (!userId) return null;
 
@@ -31,25 +27,17 @@ export const syncStorage = {
     if (pending) return pending;
 
     const request = (async () => {
-      try {
-        const { data, error } = await supabase
-          .from('user_data')
-          .select('value')
-          .eq('user_id', userId)
-          .eq('key', key)
-          .returns<{ value: string }>()
-          .maybeSingle();
+      const { data, error } = await supabase
+        .from('user_data')
+        .select('value')
+        .eq('user_id', userId)
+        .eq('key', key)
+        .returns<{ value: string }>()
+        .maybeSingle();
 
-        if (error && !isTableMissing(error.code)) {
-          logger.error(`syncStorage.get failed for key "${key}":`, error);
-          return null;
-        }
-
-        return data?.value ? { value: data.value } : null;
-      } catch (err) {
-        logger.error(`syncStorage.get caught error for key "${key}":`, err);
-        return null;
-      }
+      if (error && !isTableMissing(error.code))
+        throw new Error(`Could not read "${key}"`, { cause: error });
+      return data?.value ? { value: data.value } : null;
     })().finally(() => {
       // Entries live only for the request, so later visits still read fresh data.
       if (pendingReads.get(requestKey) === request)
@@ -57,6 +45,15 @@ export const syncStorage = {
     });
     pendingReads.set(requestKey, request);
     return request;
+  },
+
+  async get(key: string): Promise<{ value: string } | null> {
+    try {
+      return await syncStorage.read(key);
+    } catch (error) {
+      logger.error(`syncStorage.get failed for key "${key}":`, error);
+      return null;
+    }
   },
 
   async set(key: string, value: string): Promise<SyncSetResult> {

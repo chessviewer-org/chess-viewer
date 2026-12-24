@@ -2,16 +2,13 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 
 import { invokeProtected } from '@/lib/platform/protectedFunctions';
+import { AuthClient } from '@/modules/auth/core/AuthClient';
 import {
   decodeUnverifiedJwtPayload,
   toAuthError
 } from '@/modules/auth/core/authUtils';
-import {
-  AuthClient,
-  FetchClient,
-  type Session,
-  supabase
-} from '@/modules/auth/core/Supabase';
+import { FetchClient } from '@/modules/auth/core/FetchClient';
+import { type Session, supabase } from '@/modules/auth/core/Supabase';
 import {
   DEFAULT_PROFILE,
   GUEST_PROFILE_KEY,

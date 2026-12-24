@@ -11,6 +11,10 @@ function readField(body: unknown, key: string): string | undefined {
   return undefined;
 }
 
+function parseBody(text: string): unknown {
+  return safeJSONParse<unknown>(text, text.trim() === 'null' ? null : text);
+}
+
 export class FetchClient {
   constructor(
     public url: string,
@@ -46,7 +50,7 @@ export class FetchClient {
   async request<T>(
     path: string,
     method: string,
-    body?: JsonValue,
+    body?: JsonValue | object,
     customHeaders?: Record<string, string>
   ): Promise<{
     data: T | null;
@@ -68,9 +72,7 @@ export class FetchClient {
       let data: unknown = null;
       if (!isNoContent) {
         const text = await response.text();
-        if (text) {
-          data = safeJSONParse<unknown>(text, text);
-        }
+        if (text) data = parseBody(text);
       }
 
       if (!response.ok) {
@@ -108,15 +110,27 @@ export class FetchClient {
     return this.request<T>(path, 'GET', undefined, headers);
   }
 
-  post<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {
+  post<T>(
+    path: string,
+    body?: JsonValue | object,
+    headers?: Record<string, string>
+  ) {
     return this.request<T>(path, 'POST', body, headers);
   }
 
-  put<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {
+  put<T>(
+    path: string,
+    body?: JsonValue | object,
+    headers?: Record<string, string>
+  ) {
     return this.request<T>(path, 'PUT', body, headers);
   }
 
-  delete<T>(path: string, body?: JsonValue, headers?: Record<string, string>) {
+  delete<T>(
+    path: string,
+    body?: JsonValue | object,
+    headers?: Record<string, string>
+  ) {
     return this.request<T>(path, 'DELETE', body, headers);
   }
 }

@@ -1,4 +1,6 @@
 import { done, settle } from '@/lib/platform/objectStore';
+import { reportStorageFailure } from '@/lib/platform/storageHealth';
+import { accountOwner } from '@/modules/auth/core/accountOwner';
 
 import {
   type Card,
@@ -14,8 +16,7 @@ import {
   readLegacy,
   writeFallback
 } from './historyLegacy';
-import { historyOwner } from './historyOwner';
-import { fingerprint, mergeEntries } from './historyRevision';
+import { fingerprint, mergeEntries, mergeNewest } from './historyRevision';
 
 export { hasIndexedDb } from './historyDbCore';
 
@@ -38,7 +39,7 @@ export interface Ack {
 
 export async function writeCards(
   puts: Card[],
-  owner: string | null = historyOwner()
+  owner: string | null = accountOwner()
 ): Promise<Card[]> {
   const db = await open(owner);
   if (!db) return writeFallback(puts, owner);
@@ -64,21 +65,31 @@ export async function writeCards(
 }
 
 export async function loadCards(): Promise<Card[]> {
-  const owner = historyOwner();
+  const owner = accountOwner();
   const db = await open(owner);
   if (!db) return readLegacy(owner) ?? [];
-  const legacy = owner === null ? readLegacy(null) : null;
-  if (legacy) {
-    await writeCards(legacy, owner);
-    clearLegacy(owner);
-  }
-  return (await settle(
+  const waiting = await moveFallback(owner);
+  const stored = (await settle(
     db.transaction(CARDS).objectStore(CARDS).getAll()
   )) as Card[];
+  return waiting.length > 0 ? mergeNewest(waiting, stored) : stored;
+}
+
+async function moveFallback(owner: string | null): Promise<Card[]> {
+  const cards = readLegacy(owner);
+  if (!cards) return [];
+  try {
+    await writeCards(cards, owner);
+    clearLegacy(owner);
+    return [];
+  } catch (error) {
+    reportStorageFailure('Could not move the kept history', error);
+    return cards;
+  }
 }
 
 export async function applyRemoteCards(remote: RemoteCard[]): Promise<Card[]> {
-  const db = await open(historyOwner());
+  const db = await open(accountOwner());
   if (!db || remote.length === 0) return [];
   const transaction = db.transaction([CARDS, SYNC], 'readwrite');
   const cards = transaction.objectStore(CARDS);
@@ -109,7 +120,7 @@ export async function applyRemoteCards(remote: RemoteCard[]): Promise<Card[]> {
 }
 
 export async function readOutbox(): Promise<OutboxItem[]> {
-  const db = await open(historyOwner());
+  const db = await open(accountOwner());
   if (!db) return [];
   const transaction = db.transaction([CARDS, SYNC]);
   const [records, cards] = (await Promise.all([
@@ -124,7 +135,7 @@ export async function readOutbox(): Promise<OutboxItem[]> {
 }
 
 export async function acknowledgePushed(acks: Ack[]): Promise<void> {
-  const db = await open(historyOwner());
+  const db = await open(accountOwner());
   if (!db || acks.length === 0) return;
   const transaction = db.transaction(SYNC, 'readwrite');
   const sync = transaction.objectStore(SYNC);
@@ -144,14 +155,15 @@ export async function acknowledgePushed(acks: Ack[]): Promise<void> {
 }
 
 export async function wipeCards(): Promise<void> {
-  const owner = historyOwner();
-  clearLegacy(owner);
+  const owner = accountOwner();
   const db = await open(owner);
-  if (!db) return;
-  const transaction = db.transaction([CARDS, SYNC], 'readwrite');
-  transaction.objectStore(CARDS).clear();
-  transaction.objectStore(SYNC).clear();
-  await done(transaction);
+  if (db) {
+    const transaction = db.transaction([CARDS, SYNC], 'readwrite');
+    transaction.objectStore(CARDS).clear();
+    transaction.objectStore(SYNC).clear();
+    await done(transaction);
+  }
+  clearLegacy(owner);
 }
 
 export async function adoptGuestCards(owner: string): Promise<number> {
