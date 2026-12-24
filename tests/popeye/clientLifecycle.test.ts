@@ -131,4 +131,40 @@ describe('Popeye client lifecycle', () => {
       ['error', 'Your browser could not start the analysis worker.']
     );
   });
+
+  test('time runs from the moment the engine is ready', (t) => {
+    let now = 1000;
+    t.mock.method(performance, 'now', () => now);
+    const { client, workers, states } = session();
+    const elapsed = () => states.at(-1)?.elapsedMs;
+    client.warm();
+    client.start('problem', DEFAULT_ANALYSIS_SETTINGS);
+    assert.deepEqual([states.at(-1)?.status, elapsed()], ['loading', 0]);
+    assert.equal(workers[0]!.messages.length, 0);
+    workers[0]!.emit({ type: 'ready' });
+    assert.deepEqual([states.at(-1)?.status, elapsed()], ['running', 0]);
+    now = 1250;
+    workers[0]!.emit({ type: 'output', text: 'a' });
+    assert.equal(elapsed(), 250);
+    client.start('next', DEFAULT_ANALYSIS_SETTINGS);
+    client.stop();
+    assert.equal(elapsed(), 0);
+  });
+
+  test('a search without a time limit is never timed out', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const run = (seconds: number) => {
+      const { client, workers, states } = session();
+      client.start('problem', { ...DEFAULT_ANALYSIS_SETTINGS, seconds });
+      workers[0]!.emit({ type: 'ready' });
+      t.mock.timers.tick(999);
+      const before = states.at(-1)?.status;
+      t.mock.timers.tick(1);
+      const after = states.at(-1)?.status;
+      client.destroy();
+      return [before, after];
+    };
+    assert.deepEqual(run(1), ['running', 'timeout']);
+    assert.deepEqual(run(0), ['running', 'running']);
+  });
 });

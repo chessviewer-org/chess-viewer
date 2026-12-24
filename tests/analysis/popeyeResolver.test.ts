@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
+import type { PopeyeMove } from 'problemist/popeye';
 
-import { PopeyeMoveResolver } from '@/lib/engines/popeye/moves';
+import {
+  buildMoveInput,
+  matchingMoves,
+  PopeyeMoveResolver
+} from '@/lib/engines/popeye/moves';
 
 import { restoreStubs, stubGlobal } from '@tests/support/globals';
 
@@ -47,10 +52,9 @@ describe('PopeyeMoveResolver', () => {
     worker.finish('1.e2-e4');
     assert.deepEqual(await first, []);
     assert.equal(worker.terminated, true);
-    assert.match(
-      String((worker.inputs[0] as { input: string }).input),
-      /stipulation ~1/i
-    );
+    const [sent] = worker.inputs as Array<{ input: string; memoryMb: number }>;
+    assert.match(sent!.input, /stipulation ~1/i);
+    assert.equal(sent!.memoryMb, 16);
     assert.deepEqual(await resolver.resolve(STARTING_FEN, 'w', 51, 35), []);
     assert.equal(FakeWorker.created.length, 1);
     const black = resolver.resolve(STARTING_FEN, 'b', 12, 28);
@@ -97,5 +101,60 @@ describe('PopeyeMoveResolver', () => {
       /^Error: Enter a valid position first\.$/
     );
     assert.equal(FakeWorker.created.length, 0);
+  });
+
+  test('a move is given up after five seconds', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    install();
+    const pending = new PopeyeMoveResolver().resolve(STARTING_FEN, 'w', 52, 36);
+    let failure: unknown = null;
+    pending.catch((error: unknown) => {
+      failure = error;
+    });
+    const [worker] = FakeWorker.created;
+    worker!.emit({ type: 'ready' });
+    t.mock.timers.tick(4999);
+    await Promise.resolve();
+    assert.equal(worker!.terminated, false);
+    t.mock.timers.tick(1);
+    await assert.rejects(pending, /Time limit reached/);
+    assert.ok(failure instanceof Error);
+    assert.equal(worker!.terminated, true);
+  });
+
+  test('a move is found by its square, its passage or an exchange', () => {
+    const move = (text: string, intent: object) =>
+      ({ text, intent }) as unknown as PopeyeMove;
+    const moves = [
+      move('direct', { from: 1, to: 2 }),
+      move('elsewhere', { from: 1, to: 3 }),
+      move('passage', { from: 1, to: 5, via: 2 }),
+      move('swap', { from: 2, to: 1, exchange: true }),
+      move('back', { from: 2, to: 1 }),
+      move('other swap', { from: 3, to: 1, exchange: true })
+    ];
+    assert.deepEqual(
+      matchingMoves(moves, 1, 2).map(({ text }) => text),
+      ['direct', 'passage', 'swap']
+    );
+  });
+
+  test('only options that change legality are passed on', () => {
+    const problem = (option: string) =>
+      [
+        'BeginProblem',
+        `Option ${option}`,
+        'Pieces White Ka1',
+        'Pieces Black Kh8',
+        'EndProblem'
+      ].join('\n');
+    const options = (option: string, side: 'w' | 'b' = 'w') =>
+      buildMoveInput(problem(option), side).match(/^option.*$/gim);
+    assert.deepEqual(options('Variation'), ['option NoBoard']);
+    assert.deepEqual(options('Variation', 'b'), ['option NoBoard HalfDuplex']);
+    assert.deepEqual(options('NoWk Variation'), [
+      'option NoWk',
+      'option NoBoard'
+    ]);
   });
 });

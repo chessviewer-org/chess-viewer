@@ -187,6 +187,113 @@ describe('useRevealActiveMove', () => {
     hook.unmount();
   });
 
+  test('a move that touches an edge of the region counts as visible', () => {
+    const top = setup({
+      ...base,
+      scrollTop: 30,
+      nodes: { 1: { top: 99, bottom: 100 }, 3: { top: 100, bottom: 140 } }
+    });
+    const atTop = mount(top.container, true, 3);
+    assert.equal(top.container.scrollTop, 29);
+    atTop.unmount();
+    const bottom = setup({
+      ...base,
+      scrollTop: 30,
+      nodes: {
+        1: { top: 99, bottom: 119 },
+        2: { top: 120, bottom: 140 },
+        3: { top: 260, bottom: 300 }
+      }
+    });
+    const atBottom = mount(bottom.container, true, 3);
+    assert.equal(bottom.container.scrollTop, 50);
+    atBottom.unmount();
+    const end = setup({
+      ...base,
+      scrollTop: 30,
+      scrollHeight: 230,
+      nodes: { 3: { top: 260, bottom: 300 } }
+    });
+    const atEnd = mount(end.container, true, 3);
+    assert.equal(end.container.scrollTop, 30);
+    atEnd.unmount();
+  });
+
+  test('rows are taken in the order they are shown', () => {
+    const s = setup({
+      ...base,
+      scrollTop: 0,
+      nodes: {
+        1: { top: 200, bottom: 240 },
+        2: { top: 160, bottom: 200 },
+        3: { top: 280, bottom: 340 },
+        4: { top: 120, bottom: 160 }
+      }
+    });
+    const hook = mount(s.container, true, 3);
+    assert.equal(s.container.scrollTop, 60);
+    hook.unmount();
+  });
+
+  test('a row that ends exactly at the edge is enough', () => {
+    const s = setup({
+      ...base,
+      scrollTop: 0,
+      nodes: {
+        1: { top: 140, bottom: 160 },
+        2: { top: 160, bottom: 200 },
+        3: { top: 280, bottom: 340 }
+      }
+    });
+    const hook = mount(s.container, true, 3);
+    assert.equal(s.container.scrollTop, 40);
+    hook.unmount();
+  });
+
+  test('a row two pixels above the offset is left behind', () => {
+    const s = setup({
+      ...base,
+      scrollTop: 30,
+      nodes: { 1: { top: 98, bottom: 118 }, 3: { top: 150, bottom: 190 } }
+    });
+    const hook = mount(s.container, true, 3);
+    assert.equal(s.container.scrollTop, 80);
+    hook.unmount();
+  });
+
+  test('the last scroll position is still a row start', () => {
+    const s = setup({
+      ...base,
+      scrollHeight: 280,
+      scrollTop: 30,
+      nodes: { 1: { top: 80, bottom: 98 }, 3: { top: 150, bottom: 190 } }
+    });
+    const hook = mount(s.container, true, 3);
+    assert.equal(s.container.scrollTop, 80);
+    hook.unmount();
+  });
+
+  test('at the end of the list the highest row that keeps the move visible wins', () => {
+    const nodes = {
+      1: { top: 60, bottom: 80 },
+      2: { top: 80, bottom: 95 },
+      3: { top: 280, bottom: 298 }
+    };
+    const s = setup({ ...base, scrollHeight: 250, scrollTop: 50, nodes });
+    const hook = mount(s.container, true, 3);
+    assert.equal(s.container.scrollTop, 50);
+    hook.unmount();
+    const nearer = setup({
+      ...base,
+      scrollHeight: 250,
+      scrollTop: 50,
+      nodes: { ...nodes, 2: { top: 98, bottom: 118 } }
+    });
+    const nearerHook = mount(nearer.container, true, 3);
+    assert.equal(nearer.container.scrollTop, 48);
+    nearerHook.unmount();
+  });
+
   test('re-reveals when the container resizes and disconnects on unmount', () => {
     const s = setup({
       ...base,

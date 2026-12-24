@@ -79,8 +79,6 @@ export class StockfishClient {
     this.reset();
     this.worker?.terminate();
     this.worker = null;
-    this.model = '';
-    this.awaiting = 0;
   }
 
   private armLoadTimer() {
@@ -119,7 +117,6 @@ export class StockfishClient {
   }
 
   private watchDownload(worker: Worker) {
-    this.progressPort?.close();
     this.progressPort = watchDownload(worker, (download) => {
       if (this.worker !== worker) return;
       if (this.pending) this.armLoadTimer();

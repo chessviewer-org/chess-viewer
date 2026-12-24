@@ -15,7 +15,7 @@ import { SettingsCard, SettingsHeading } from './SettingsParts';
 function SignedInSecurity() {
   const { user } = useAuth();
   const mfa = useMfa();
-  const [activityRefresh, setActivityRefresh] = useState(0);
+  const [activityRefresh, setActivityRefresh] = useState({});
 
   return (
     <>
@@ -32,7 +32,7 @@ function SignedInSecurity() {
       </SettingsCard>
       <ChangePassword
         email={user?.email}
-        onChanged={() => setActivityRefresh((n) => n + 1)}
+        onChanged={() => setActivityRefresh({})}
       />
       <ActiveSessions />
       <SecurityActivity refreshSignal={activityRefresh} />

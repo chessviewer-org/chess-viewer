@@ -20,19 +20,16 @@ function MfaChallengePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleVerifyTotp = async () => {
-    const { data: factorsRes, error: factorsError } =
+    const { data: factors, error: factorsError } =
       await supabase.auth.mfa.listFactors();
-    if (factorsError) throw factorsError;
+    if (!factors) throw new Error(factorsError?.message);
 
-    const totpFactor = (factorsRes?.totp ?? []).find(
-      (f) => f.status === 'verified'
-    );
+    const [totpFactor] = factors.totp;
     if (!totpFactor) throw new Error('No verified TOTP factor found.');
 
     const { data: challenge, error: challengeError } =
       await supabase.auth.mfa.challenge({ factorId: totpFactor.id });
-    if (challengeError) throw challengeError;
-    if (!challenge) throw new Error('Challenge failed.');
+    if (!challenge) throw new Error(challengeError?.message);
 
     const { error: verifyError } = await supabase.auth.mfa.verify({
       factorId: totpFactor.id,

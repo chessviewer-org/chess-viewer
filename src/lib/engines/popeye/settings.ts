@@ -3,7 +3,11 @@ import {
   DEFAULT_ANALYSIS_SETTINGS
 } from 'problemist/popeye';
 
-import { MEMORY_SIZES, SEARCH_TIMES } from '@/lib/engines/core/limits';
+import {
+  MAX_POPEYE_SOLUTIONS,
+  MEMORY_SIZES,
+  SEARCH_TIMES
+} from '@/lib/engines/core/limits';
 
 export function analysisSettings(value: unknown): AnalysisSettings {
   const saved = value && typeof value === 'object' ? value : {};
@@ -23,7 +27,7 @@ export function analysisSettings(value: unknown): AnalysisSettings {
       typeof solutions === 'number' &&
       Number.isInteger(solutions) &&
       solutions >= 1 &&
-      solutions <= 10
+      solutions <= MAX_POPEYE_SOLUTIONS
         ? solutions
         : DEFAULT_ANALYSIS_SETTINGS.solutions,
     variations:

@@ -18,7 +18,7 @@ export interface PreviewMove {
   animation?: BoardAnimation;
 }
 
-export interface SolutionVariation {
+interface SolutionVariation {
   id: number;
   text: string;
   moves: PreviewMove[];

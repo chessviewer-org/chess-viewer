@@ -64,7 +64,7 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
     if (event.key !== 'ArrowRight') return;
     event.preventDefault();
     event.stopPropagation();
-    if (open && submenuRef.current) focusFirst(submenuRef.current);
+    if (submenuRef.current) focusFirst(submenuRef.current);
     else setOpen(true);
   };
 

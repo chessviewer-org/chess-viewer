@@ -41,6 +41,31 @@ export function EnabledCard({
   );
 }
 
+export function UnknownCard({
+  isChecking,
+  onRetry
+}: {
+  isChecking: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div className={styles.row}>
+      <p className={styles.status} role="alert">
+        <span className={styles.dot} aria-hidden="true" />
+        We could not check whether two-factor sign-in is on.
+      </p>
+      <button
+        type="button"
+        onClick={onRetry}
+        disabled={isChecking}
+        className={styles.startButton}
+      >
+        {isChecking ? 'Checking…' : 'Try again'}
+      </button>
+    </div>
+  );
+}
+
 export function SetupStartCard({
   isSubmitting,
   isMfaUnavailable,
