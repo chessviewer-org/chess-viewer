@@ -101,7 +101,7 @@ describe('SVG piece fetching', () => {
     );
     assert.equal(requests.get('/flaky/cburnett/wK.svg'), 3);
     assert.equal(requests.get('/flaky/cburnett/bK.svg'), 3);
-    assert.equal(svg.match(/<symbol /g)?.length, 2);
+    assert.equal(svg.match(/<g id="cv-p-/g)?.length, 2);
     assert.doesNotMatch(svg, /<image/);
   });
 
@@ -141,7 +141,7 @@ describe('SVG piece fetching', () => {
     const svg = await blob.text();
     assert.equal(blob.type, 'image/svg+xml;charset=utf-8');
     assert.equal(requests.get('/recover/cburnett/wK.svg'), 4);
-    assert.equal(svg.match(/<symbol /g)?.length, 2);
+    assert.equal(svg.match(/<g id="cv-p-/g)?.length, 2);
     assert.doesNotMatch(svg, /<image|data:image\//);
   });
 

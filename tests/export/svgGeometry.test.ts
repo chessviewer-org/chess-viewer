@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import {
-  hatchPatternSVG,
-  pieceHaloFilterSVG,
-  pieceHaloRadius
-} from 'problemist';
+import { HATCH_DIVISIONS, hatchLineWidth, pieceHaloRadius } from 'problemist';
 
 import {
   downloadSVG,
@@ -60,12 +56,10 @@ const squares = (x: number, y: number) =>
       (row + col) % 2 ? 'dark' : 'light'
     );
   });
-const use = (key: string) =>
-  `<use href="#cv-p-${key}" xlink:href="#cv-p-${key}" x="0" y="0" width="100" height="100"/>`;
-const at = (x: number, y: number, content: string) =>
-  `<svg x="${x}" y="${y}" width="100" height="100">${content}</svg>`;
+const use = (key: string, x: number, y: number) =>
+  `<use href="#cv-p-${key}" xlink:href="#cv-p-${key}" transform="translate(${x} ${y}) scale(2.222222)"/>`;
 const symbol = (key: string, id: string) =>
-  `<symbol id="cv-p-${key}" viewBox="0 0 45 45"><path id="cv-p-${key}-${id}" d="M0 0h45"/></symbol>`;
+  `<g id="cv-p-${key}"><path id="cv-p-${key}-${id}" d="M0 0h45"/></g>`;
 
 describe('the exported SVG board', () => {
   test('a plain board is written exactly', async () => {
@@ -77,8 +71,8 @@ describe('the exported SVG board', () => {
       '</defs>',
       rect(0, 0, 808, 808, '#000000'),
       ...squares(4, 4),
-      at(4, 4, use('wK')),
-      at(4, 704, use('bK')),
+      use('wK', 4, 4),
+      use('bK', 4, 704),
       '</svg>'
     ]);
   });
@@ -124,48 +118,129 @@ describe('the exported SVG board', () => {
 
   test('a turned hatched board marks dark squares and the pieces on them', async () => {
     const lines = await draw({ flipped: true, squarePattern: 'hatched' });
-    assert.deepEqual(lines.slice(2, 4), [
-      hatchPatternSVG('cv-hatch', 100, 4, 4, 'dark'),
-      pieceHaloFilterSVG('cv-halo', pieceHaloRadius(100), 'light')
-    ]);
+    assert.match(lines[2]!, /^<path id="cv-hatch" d="[^"]+" fill="dark"\/>$/);
+    assert.equal(
+      lines[3],
+      `<filter id="cv-halo" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="${pieceHaloRadius(100)}" result="spread"/><feFlood flood-color="light"/><feComposite in2="spread" operator="in"/></filter>`
+    );
     assert.deepEqual(
-      lines.filter((line) => line.startsWith('<svg x=')),
+      lines.filter((line) => line.includes('#cv-p-')),
       [
-        at(704, 704, use('wK')),
-        at(704, 4, `<g filter="url(#cv-halo)">${use('bK')}</g>`)
+        use('wK', 704, 704),
+        `<g filter="url(#cv-halo)">${use('bK', 704, 4)}</g>`,
+        use('bK', 704, 4)
       ]
     );
     const drawn = rects(lines);
-    assert.equal(drawn.length, 1 + 64 + 32);
-    assert.deepEqual(drawn.slice(1, 4), [
-      rect(704, 704, 100, 100, 'light'),
+    assert.equal(drawn.length, 1 + 64 + 1);
+    assert.equal(
+      lines.filter((line) => line.startsWith('<use href="#cv-hatch"')).length,
+      32
+    );
+    assert.equal(
+      lines.at(-2),
+      '<rect x="2" y="2" width="804" height="804" fill="none" stroke="#000000" stroke-width="4"/>'
+    );
+    const first = lines.indexOf(rect(704, 704, 100, 100, 'light'));
+    assert.deepEqual(lines.slice(first + 1, first + 3), [
       rect(604, 704, 100, 100, 'light'),
-      rect(604, 704, 100, 100, 'url(#cv-hatch)')
+      '<use href="#cv-hatch" xlink:href="#cv-hatch" transform="translate(604 704)"/>'
     ]);
+  });
+
+  test('a tall piece with a shifted origin is centred on its square', async () => {
+    for (const viewBox of ['-50 -60 200 400', '-50,-60, 200,400']) {
+      const lines = await draw({
+        pieceImages: {
+          wK: readyImage(
+            `data:image/svg+xml,${encodeURIComponent(`<svg viewBox="${viewBox}"><path d="M0 0h45"/></svg>`)}`
+          ).element,
+          bK: readyImage(ART('b')).element
+        }
+      });
+      assert.equal(lines[2], '<g id="cv-p-wK"><path d="M0 0h45"/></g>');
+      assert.equal(
+        lines.find((line) => line.startsWith('<use ')),
+        '<use href="#cv-p-wK" xlink:href="#cv-p-wK" transform="translate(41.5 19) scale(0.25)"/>'
+      );
+    }
+  });
+
+  test('hatching is one shape that stays inside its square', async () => {
+    const [, d] = /id="cv-hatch" d="([^"]+)"/.exec(
+      (await draw({ squarePattern: 'hatched' })).join('')
+    )!;
+    const lines = d!
+      .split('Z')
+      .filter(Boolean)
+      .map((line) =>
+        line
+          .slice(1)
+          .split('L')
+          .map((point) => point.split(',').map(Number) as [number, number])
+      );
+    assert.equal(lines.length, HATCH_DIVISIONS * 2 + 1);
+    const half = hatchLineWidth(100) / Math.SQRT2;
+    for (const [index, line] of lines.entries()) {
+      const middle = (index * 100) / HATCH_DIVISIONS;
+      for (const [x, y] of line) {
+        assert.ok(Math.min(x, y) >= 0 && Math.max(x, y) <= 100);
+        assert.ok(Math.abs(x + y - middle) <= half + 0.001);
+      }
+    }
+    assert.deepEqual(
+      lines[HATCH_DIVISIONS]!.filter(([x, y]) => x + y === 100),
+      [
+        [100, 0],
+        [0, 100]
+      ]
+    );
+  });
+
+  test('definitions inside a piece move out of the shape that is reused', async () => {
+    const art = (body: string) =>
+      readyImage(
+        `data:image/svg+xml,${encodeURIComponent(`<svg viewBox="0 0 45 45" fill-rule="evenodd">${body}</svg>`)}`
+      ).element;
+    const lines = await draw({
+      pieceImages: {
+        wK: art(
+          '<defs/><defs><mask id="m"><rect/></mask></defs><path mask="url(#m)"/>'
+        ),
+        bK: readyImage(ART('b')).element
+      }
+    });
+    assert.equal(
+      lines[2],
+      '<mask id="cv-p-wK-m"><rect/></mask><g id="cv-p-wK"><g fill-rule="evenodd"><path mask="url(#cv-p-wK-m)"/></g></g>'
+    );
   });
 
   test('a composition keeps its text and gets a caption under the board', async () => {
     const lines = await draw({ fen: POPEYE });
     assert.equal(
       lines.slice(1, 6).join('\n'),
-      `<metadata id="cv-composition">${POPEYE.replaceAll('&', '&amp;')}</metadata>`
+      `<metadata id="cv-composition">${POPEYE.replace('&', '&amp;')}</metadata>`
     );
     const start = lines.findIndex((line) => line.startsWith('<g font-family'));
     const size = Number(/font-size="([\d.]+)"/.exec(lines[start]!)![1]);
-    const [, height] = /viewBox="0 0 808 ([\d.]+)"/.exec(lines[0]!)!;
-    const texts = lines
-      .slice(start + 1, -2)
-      .map((line) => /^<text x="4" y="([\d.]+)">(.*)<\/text>$/.exec(line)!);
-    assert.deepEqual(
-      texts.map(([, , text]) => text),
-      ['A &amp; B', '#2 (1+1)']
-    );
-    const [first, second] = texts.map(([, y]) => Number(y));
     assert.equal(size, 26);
-    assert.equal(first, 808 + 20 + 26);
-    assert.ok(Math.abs(second! - first - 26 * 1.35) < 1e-6);
-    assert.ok(Number(height) > second!);
-    assert.match(lines[start]!, new RegExp(`stroke-width="${size / 7}"`));
+    const caption = lines.slice(start, -1);
+    const font = 'font-family="Arial,sans-serif" font-size="26"';
+    const texts = [
+      `<text x="4" y="${808 + 20 + 26}">A &amp; B</text>`,
+      `<text x="4" y="${808 + 20 + 26 + 26 * 1.35}">#2 (1+1)</text>`
+    ];
+    assert.deepEqual(caption, [
+      `<g ${font} fill="white" stroke="white" stroke-width="${26 / 7}" stroke-linejoin="round" aria-hidden="true">`,
+      ...texts,
+      '</g>',
+      `<g ${font} fill="black">`,
+      ...texts,
+      '</g>'
+    ]);
+    const [, height] = /viewBox="0 0 808 ([\d.]+)"/.exec(lines[0]!)!;
+    assert.ok(Number(height) > 808 + 20 + 26 + 26 * 1.35);
   });
 
   test('a download reports its steps and names its failure', async (t) => {

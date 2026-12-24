@@ -1,6 +1,8 @@
 import { logger } from '@/lib/platform/logger';
 import { createWeightedCache } from '@/lib/utils/weightedCache';
 
+import { buildPieceVector } from './pieceVector';
+
 const MAX_SVG_TEXT_CACHE = 216;
 const MAX_SVG_TEXT_CHARS = 1024 * 1024;
 const svgTextCache = createWeightedCache<string>(
@@ -91,71 +93,4 @@ async function fetchSvgText(src: string): Promise<string | null> {
   }
   logger.warn('SVG export: piece artwork could not be fetched:', src);
   return null;
-}
-
-export interface PieceVector {
-  viewBox: string;
-  content: string;
-}
-
-const PX_PER_UNIT: Record<string, number> = {
-  mm: 96 / 25.4,
-  cm: 96 / 2.54,
-  pt: 96 / 72,
-  in: 96
-};
-
-function dimToPx(value = ''): number {
-  const match = /^([0-9.]+)\s*(mm|cm|pt|in)?/i.exec(value.trim());
-  if (!match) return 0;
-  return (
-    parseFloat(match[1]!) * (PX_PER_UNIT[match[2]?.toLowerCase() ?? ''] ?? 1)
-  );
-}
-
-export function buildPieceVector(svgText: string): PieceVector | null {
-  const cleaned = svgText
-    .replaceAll(/<\?xml[^>]*\?>/gi, '')
-    .replaceAll(/<!DOCTYPE[^>]*>/gi, '');
-  const openMatch = /<svg\b[^>]*>/i.exec(cleaned);
-  if (!openMatch) return null;
-  const openTag = openMatch[0];
-
-  let viewBox: string | null = null;
-  const vbMatch = /viewBox\s*=\s*"([^"]+)"/i.exec(openTag);
-  if (vbMatch?.[1]) {
-    viewBox = vbMatch[1].trim();
-  } else {
-    const widthPx = dimToPx(/\bwidth\s*=\s*"([^"]*)"/i.exec(openTag)?.[1]);
-    const heightPx = dimToPx(/\bheight\s*=\s*"([^"]*)"/i.exec(openTag)?.[1]);
-    if (widthPx > 0 && heightPx > 0) {
-      viewBox = `0 0 ${Math.round(widthPx * 100) / 100} ${Math.round(heightPx * 100) / 100}`;
-    }
-  }
-  if (!viewBox) return null;
-
-  const closeIdx = cleaned.toLowerCase().lastIndexOf('</svg>');
-  if (closeIdx < openMatch.index + openTag.length) return null;
-  const content = cleaned
-    .slice(openMatch.index + openTag.length, closeIdx)
-    .trim();
-  if (!content) return null;
-  return { viewBox, content };
-}
-
-export function namespacePieceIds(vector: PieceVector, prefix: string): string {
-  let content = vector.content;
-  content = content.replaceAll(
-    /(?<![A-Za-z0-9_:-])id\s*=\s*"([^"]+)"/g,
-    (_m, id: string) => `id="${prefix}${id}"`
-  );
-  content = content.replaceAll(
-    /url\(\s*['"]?#([^)\s'"]+)['"]?\s*\)/g,
-    (_m, id: string) => `url(#${prefix}${id})`
-  );
-  content = content.replaceAll(
-    /href\s*=\s*"#([^"]+)"/g,
-    (_m, id: string) => `href="#${prefix}${id}"`
-  );
-  return content;
 }
