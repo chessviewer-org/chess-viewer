@@ -66,18 +66,20 @@ describe('mfa state machine', () => {
     h.unmount();
   });
 
-  test('a 422 from the project marks MFA unavailable, other errors do not', async () => {
+  test('a 422 from the project marks MFA unavailable, other errors leave it unknown', async (t) => {
+    const log = captureConsole(t, 'error');
     const unavailable = await mounted({ listError: { status: 422 } });
     assert.equal(unavailable.h.current.status, 'disabled');
     assert.equal(unavailable.h.current.isMfaUnavailable, true);
     unavailable.h.unmount();
     const failing = await mounted({ listError: { status: 500 } });
-    assert.equal(failing.h.current.status, 'disabled');
+    assert.equal(failing.h.current.status, 'unknown');
     assert.equal(failing.h.current.isMfaUnavailable, false);
+    assert.equal(log().length, 1);
     failing.h.unmount();
   });
 
-  test('a thrown lookup is logged and leaves MFA disabled', async (t) => {
+  test('a thrown lookup is logged and leaves MFA unknown', async (t) => {
     const log = captureConsole(t, 'error');
     mfaBackend();
     stubProperty(supabase.auth, 'getSession', () =>
@@ -85,8 +87,28 @@ describe('mfa state machine', () => {
     );
     const h = renderHook(() => useMfa());
     await settle();
-    assert.equal(h.current.status, 'disabled');
+    assert.equal(h.current.status, 'unknown');
     assert.equal(log().length, 1);
+    h.unmount();
+  });
+
+  test('a later failed lookup forgets the factors and a good one restores them', async (t) => {
+    const log = captureConsole(t, 'error');
+    const { h } = await mounted({ factors: [verified] });
+    const known = [...h.current.verifiedFactors];
+    assert.equal(known.length, 1);
+    const listed = supabase.auth.mfa.listFactors;
+    stubProperty(supabase.auth.mfa, 'listFactors', () =>
+      Promise.resolve({ data: null, error: null })
+    );
+    await actAsync(async () => void (await h.current.refreshStatus()));
+    assert.equal(h.current.status, 'unknown');
+    assert.deepEqual(h.current.verifiedFactors, []);
+    assert.equal(log().length, 1);
+    stubProperty(supabase.auth.mfa, 'listFactors', listed);
+    await actAsync(async () => void (await h.current.refreshStatus()));
+    assert.equal(h.current.status, 'enabled');
+    assert.deepEqual(h.current.verifiedFactors, known);
     h.unmount();
   });
 
