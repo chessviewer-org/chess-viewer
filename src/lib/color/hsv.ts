@@ -1,10 +1,10 @@
-export interface Hsv {
+interface Hsv {
   h: number;
   s: number;
   v: number;
 }
 
-export interface RgbChannels {
+interface RgbChannels {
   r: number;
   g: number;
   b: number;
@@ -39,7 +39,7 @@ export function hsvToRgb(h: number, s: number, v: number): RgbChannels {
     [t, p, v],
     [v, p, q]
   ];
-  const [r, g, b] = sectors[((i % 6) + 6) % 6]!;
+  const [r, g, b] = sectors.at(i % 6)!;
   return {
     r: Math.round(r * 255),
     g: Math.round(g * 255),

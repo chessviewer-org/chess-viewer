@@ -4,18 +4,17 @@ import { parseFEN } from 'problemist/fairy';
 import { drawCoordinates } from '@/lib/chess/coordinateCalculations';
 import { calculatePositionSurfaceSize } from '@/lib/popeye/compositionCaption';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
+import { drawSquares } from '@/modules/export/drawSquares';
 
+import { prepareArtwork, presentPieceKeys } from './boardArtwork';
 import {
   createYielder,
   drawCaption,
   drawPieces,
-  drawSquares,
-  prepareArtwork,
-  presentPieceKeys,
   resolvePieces
 } from './canvasBoardLayers';
 
-export interface RenderConfig {
+interface RenderConfig {
   boardSize: number;
   showCoords: boolean;
   lightSquare: string;
@@ -24,7 +23,7 @@ export interface RenderConfig {
   fen: string;
   pieceImages: Record<string, HTMLImageElement>;
   format?: 'png' | 'jpeg' | 'jpg';
-  exportQuality?: number;
+  exportQuality: number;
   showThinFrame?: boolean;
   squarePattern?: SquarePattern;
 }
@@ -41,22 +40,10 @@ export async function createUltraQualityCanvas(
     fen,
     pieceImages,
     format = 'png',
-    exportQuality = 1,
+    exportQuality,
     showThinFrame = false,
     squarePattern = readSquarePattern()
   } = config;
-
-  if (
-    !bSize ||
-    bSize < 1 ||
-    !lightSquare ||
-    !darkSquare ||
-    !fen ||
-    !pieceImages ||
-    Object.keys(pieceImages).length === 0
-  ) {
-    throw new Error('Invalid render config');
-  }
 
   const board = parseFEN(fen);
   const keys = presentPieceKeys(board);
@@ -84,8 +71,8 @@ export async function createUltraQualityCanvas(
   const resolved = await resolvePieces(keys, pieceImages, Math.ceil(squarePx));
 
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, cW);
-  canvas.height = Math.max(1, cH);
+  canvas.width = cW;
+  canvas.height = cH;
   const opaque = format !== 'png';
 
   try {

@@ -56,9 +56,9 @@ const DatePicker = memo(function DatePicker({
   const { year, month } = calendar;
 
   return (
-    <div className={styles['dpRoot']} ref={containerRef}>
+    <div className={styles.dpRoot} ref={containerRef}>
       {label && (
-        <label id={`${baseId}-label`} className={styles['dpLabel']}>
+        <label id={`${baseId}-label`} className={styles.dpLabel}>
           {label}
         </label>
       )}
@@ -70,12 +70,12 @@ const DatePicker = memo(function DatePicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         {...(label ? { 'aria-labelledby': `${baseId}-label` } : {})}
-        className={styles['dpTrigger']}
+        className={styles.dpTrigger}
       >
-        <span className={value ? styles['dpValue'] : styles['dpPlaceholder']}>
+        <span className={value ? styles.dpValue : styles.dpPlaceholder}>
           {value ? formatDate(value) : placeholder}
         </span>
-        <Calendar aria-hidden="true" className={styles['dpTriggerIcon']} />
+        <Calendar aria-hidden="true" className={styles.dpTriggerIcon} />
       </button>
 
       {createPortal(
@@ -86,7 +86,7 @@ const DatePicker = memo(function DatePicker({
           aria-hidden={!isOpen}
           aria-labelledby={dialogLabelId}
           data-state={isOpen ? 'open' : 'closed'}
-          className={styles['dpDropdown']}
+          className={styles.dpDropdown}
           style={{
             position: 'fixed',
             top: coords?.top ?? -9999,
@@ -95,23 +95,23 @@ const DatePicker = memo(function DatePicker({
             zIndex: 60
           }}
         >
-          <div className={styles['dpHeader']}>
-            <div className={styles['dpHeaderRow']}>
+          <div className={styles.dpHeader}>
+            <div className={styles.dpHeaderRow}>
               <button
                 type="button"
                 onClick={calendar.previousMonth}
                 aria-label="Previous month"
-                className={styles['dpHeaderBtn']}
+                className={styles.dpHeaderBtn}
               >
                 <ChevronLeft
                   aria-hidden="true"
-                  className={styles['dpHeaderIcon']}
+                  className={styles.dpHeaderIcon}
                 />
               </button>
               <div
                 id={dialogLabelId}
                 aria-live="polite"
-                className={styles['dpMonthTitle']}
+                className={styles.dpMonthTitle}
               >
                 {MONTH_NAMES[month]} {year}
               </div>
@@ -119,11 +119,11 @@ const DatePicker = memo(function DatePicker({
                 type="button"
                 onClick={calendar.nextMonth}
                 aria-label="Next month"
-                className={styles['dpHeaderBtn']}
+                className={styles.dpHeaderBtn}
               >
                 <ChevronRight
                   aria-hidden="true"
-                  className={styles['dpHeaderIcon']}
+                  className={styles.dpHeaderIcon}
                 />
               </button>
             </div>
@@ -142,18 +142,18 @@ const DatePicker = memo(function DatePicker({
             onKeyDown={calendar.onGridKeyDown}
           />
 
-          <div className={styles['dpFooter']}>
+          <div className={styles.dpFooter}>
             <button
               type="button"
               onClick={() => choose(undefined)}
-              className={styles['dpFooterClear']}
+              className={styles.dpFooterClear}
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => choose(Date.now())}
-              className={styles['dpFooterToday']}
+              className={styles.dpFooterToday}
             >
               Today
             </button>

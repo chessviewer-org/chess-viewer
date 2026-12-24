@@ -40,35 +40,35 @@ export function ErrorFallback({ error }: { error: unknown }) {
       lead="We're sorry for the trouble. This page ran into an unexpected problem, but your saved positions and settings are safe on this device. Reloading the page usually fixes it."
     >
       <Seo name="Something went wrong" noindex />
-      <div className={styles['actions']}>
+      <div className={styles.actions}>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className={`${styles['button']} ${styles['primary']}`}
+          className={`${styles.button} ${styles.primary}`}
         >
           <RefreshCw aria-hidden="true" />
           Reload page
         </button>
-        <a href="/" className={`${styles['button']} ${styles['secondary']}`}>
+        <a href="/" className={`${styles.button} ${styles.secondary}`}>
           <Home aria-hidden="true" />
           Back to the editor
         </a>
       </div>
 
-      <div className={styles['links']}>
-        <span className={styles['linksLabel']}>
+      <div className={styles.links}>
+        <span className={styles.linksLabel}>
           Still having trouble? Please let us know
         </span>
         <a
           href={issueUrl(error)}
           target="_blank"
           rel="noopener noreferrer"
-          className={styles['support']}
+          className={styles.support}
         >
           <Bug aria-hidden="true" />
           Report on GitHub
         </a>
-        <a href={`mailto:${CONTACT_EMAIL}`} className={styles['support']}>
+        <a href={`mailto:${CONTACT_EMAIL}`} className={styles.support}>
           <Mail aria-hidden="true" />
           Email support
         </a>

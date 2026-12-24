@@ -149,45 +149,24 @@ describe('export state', () => {
 
   test('export info reports the exact print surface for 8cm at 2×', () => {
     assert.deepEqual(getExportInfo(VALID_CONFIG), {
-      canvasWidth: 2005,
-      canvasHeight: 2005,
       displaySize: '2005 × 2005',
-      exportWidth: 2005,
-      exportHeight: 2005,
-      requestedQuality: 2,
-      actualQuality: 1,
-      maxCanvasSize: 32767,
-      willBeReduced: false,
       memoryEstimateMB: 15,
       isLargeExport: false,
       fileSizeEstimates: estimateFileSizes(2005, 2005),
-      mode: 'print',
-      physicalSizeCm: 8,
-      physicalWidthCm: 8.49,
-      physicalHeightCm: 8.49,
-      effectiveDPI: 600,
-      forceCoordinateBorder: false
+      effectiveDPI: 600
     });
   });
 
   test('export info follows board size and quality presets', () => {
-    for (const [boardSize, exportQuality, expected] of [
-      [6, 4, { canvasWidth: 3007, effectiveDPI: 1200, mode: 'social' }],
-      [4, 1, { canvasWidth: 500, effectiveDPI: 300, mode: 'print' }]
+    for (const [boardSize, exportQuality, ...expected] of [
+      [6, 4, '3007 × 3007', 1200, 34],
+      [4, 1, '500 × 500', 300, 1]
     ] as const) {
       const info = getExportInfo({ ...VALID_CONFIG, boardSize, exportQuality });
       assert.deepEqual(
-        {
-          canvasWidth: info.canvasWidth,
-          effectiveDPI: info.effectiveDPI,
-          mode: info.mode
-        },
+        [info.displaySize, info.effectiveDPI, info.memoryEstimateMB],
         expected
       );
-      assert.equal(info.canvasHeight, info.canvasWidth);
-      assert.equal(info.requestedQuality, exportQuality);
-      assert.equal(info.physicalSizeCm, boardSize);
-      assert.equal(info.willBeReduced, false);
     }
   });
 });

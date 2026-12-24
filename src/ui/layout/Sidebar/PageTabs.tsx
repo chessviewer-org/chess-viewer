@@ -54,17 +54,17 @@ const PageTabs = memo(function PageTabs({
   const { register, onKeyDown } = useTabKeyboard(visibleTabs, onSelect);
 
   return (
-    <nav aria-label={ariaLabel} className={styles['tabsNav']}>
+    <nav aria-label={ariaLabel} className={styles.tabsNav}>
       <div
         role="tablist"
         aria-label={ariaLabel}
         aria-orientation="vertical"
-        className={styles['tabsList']}
+        className={styles.tabsList}
       >
         {groups.map((group, groupIndex) => {
           const groupId = group.id || `group-${groupIndex}`;
           const isCollapsible = !!group.isCollapsible;
-          const isExpanded = isCollapsible ? !!expandedGroups[groupId] : true;
+          const isExpanded = !!expandedGroups[groupId];
           const GroupIcon = group.icon;
           const hasActiveItem = group.items.some((t) => t.id === activeId);
 
@@ -73,8 +73,8 @@ const PageTabs = memo(function PageTabs({
               key={groupId}
               className={
                 groupIndex > 0
-                  ? styles['groupContainer']
-                  : styles['groupContainerFirst']
+                  ? styles.groupContainer
+                  : styles.groupContainerFirst
               }
             >
               {group.label && (
@@ -93,15 +93,15 @@ const PageTabs = memo(function PageTabs({
               <div
                 className={
                   isCollapsible
-                    ? `${styles['groupItemsCollapsible']} ${isExpanded ? '' : styles['groupItemsCollapsed']}`
-                    : styles['groupItems']
+                    ? `${styles.groupItemsCollapsible} ${isExpanded ? '' : styles.groupItemsCollapsed}`
+                    : styles.groupItems
                 }
               >
                 {group.items.map(({ id, label, icon: Icon }) => {
                   const isActive = id === activeId;
                   const indentCls = isCollapsible
-                    ? styles['tabBtnCollapsible']
-                    : styles['tabBtnNormal'];
+                    ? styles.tabBtnCollapsible
+                    : styles.tabBtnNormal;
                   return (
                     <button
                       key={id}
@@ -112,17 +112,15 @@ const PageTabs = memo(function PageTabs({
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => onSelect(id)}
                       onKeyDown={(e) => onKeyDown(e, id)}
-                      className={`${styles['tabBtn']} ${indentCls} ${
-                        isActive
-                          ? styles['tabBtnActive']
-                          : styles['tabBtnInactive']
+                      className={`${styles.tabBtn} ${indentCls} ${
+                        isActive ? styles.tabBtnActive : styles.tabBtnInactive
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`${styles['tabIndicator']} ${isActive ? styles['tabIndicatorActive'] : styles['tabIndicatorInactive']}`}
+                        className={`${styles.tabIndicator} ${isActive ? styles.tabIndicatorActive : styles.tabIndicatorInactive}`}
                       />
-                      <Icon className={styles['tabIcon']} aria-hidden="true" />
+                      <Icon className={styles.tabIcon} aria-hidden="true" />
                       {label}
                     </button>
                   );

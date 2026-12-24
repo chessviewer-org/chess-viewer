@@ -12,10 +12,7 @@ import type {
 
 import { positionAnnotations } from './boardPreview';
 
-export function toLatexPosition(
-  position: StudioPosition,
-  fen: string
-): LatexPosition {
+function toLatexPosition(position: StudioPosition, fen: string): LatexPosition {
   const { highlights, arrows } = positionAnnotations(position);
   return {
     fen,

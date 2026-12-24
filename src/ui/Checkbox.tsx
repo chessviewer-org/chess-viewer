@@ -27,7 +27,7 @@ const Checkbox = memo(function Checkbox({
   return (
     <label
       htmlFor={checkboxId}
-      className={`${styles['checkboxLabel']} ${disabled ? styles['checkboxLabelDisabled'] : ''} ${className}`}
+      className={`${styles.checkboxLabel} ${disabled ? styles.checkboxLabelDisabled : ''} ${className}`}
     >
       <input
         id={checkboxId}
@@ -36,9 +36,9 @@ const Checkbox = memo(function Checkbox({
         onChange={onChange}
         disabled={disabled}
         aria-describedby={describedBy}
-        className={styles['checkboxInput']}
+        className={styles.checkboxInput}
       />
-      <span className={styles['checkboxText']}>{label}</span>
+      <span className={styles.checkboxText}>{label}</span>
     </label>
   );
 });

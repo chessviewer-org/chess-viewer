@@ -70,7 +70,6 @@ export function useDraftAutosave({
   useLayoutEffect(
     () => () => {
       const pending = session.take();
-      session.dispose();
       if (pending && hydratedRef.current) save(pending);
     },
     [session, save, hydratedRef]

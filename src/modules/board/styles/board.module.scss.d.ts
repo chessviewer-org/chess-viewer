@@ -13,7 +13,6 @@ declare const styles: {
   readonly capture: string;
   readonly pieceSlot: string;
   readonly piece: string;
-  readonly pieceDisabled: string;
   readonly pieceImage: string;
   readonly shapes: string;
   readonly arrow: string;

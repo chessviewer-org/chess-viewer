@@ -43,7 +43,7 @@ export function resolveFileName(
 ): string {
   const raw =
     !isChained && savedName
-      ? (parseSmartNaming(savedName, 1)[0] ?? '')
+      ? (parseSmartNaming(savedName, 1).at(-1) ?? '')
       : (parsedNames[index] ?? '');
   return toSafeName(raw, `Position-${index + 1}`);
 }

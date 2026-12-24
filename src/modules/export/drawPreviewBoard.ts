@@ -1,17 +1,12 @@
-import {
-  getDisplayCoordinates,
-  getSquareBounds,
-  isLightSquare,
-  type SquarePattern
-} from 'problemist';
+import { isLightSquare, type SquarePattern } from 'problemist';
 
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
 import {
   drawBoardPiece,
-  fillBoardSquare,
   isHatchedSquare
 } from '@/modules/appearance/boardPattern';
+import { displayedSquare, drawSquares } from '@/modules/export/drawSquares';
 
 interface PreviewDrawOptions {
   board: ChessBoard;
@@ -40,45 +35,26 @@ export function drawPreviewBoard(
   const sq = boardPx / 8;
   const snap = (v: number) => Math.round(v * dpr) / dpr;
   const fill = { light, dark, pattern };
-  const boundsOf = (row: number, col: number) => {
-    const [dRow, dCol] = getDisplayCoordinates(row, col, flipped);
-    return getSquareBounds(dRow, dCol, sq, 0, 0);
-  };
+  const origin = { x: 0, y: 0, squarePx: sq };
 
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const b = boundsOf(row, col);
-      fillBoardSquare(
-        ctx,
-        b.x,
-        b.y,
-        b.width,
-        b.height,
-        isLightSquare(row, col),
-        fill
-      );
-    }
-  }
-
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const pieceKey = getPieceKey(board[row]?.[col] ?? '');
-      if (!pieceKey) continue;
-      const img = pieceImages[pieceKey];
-      if (!img?.complete || !img.naturalWidth) continue;
-      const b = boundsOf(row, col);
-      const pad = snap(sq * 0.04);
-      const size = snap(sq - pad * 2);
+  drawSquares(ctx, origin, fill, flipped);
+  board.forEach((rank, row) =>
+    rank.forEach((cell, col) => {
+      const key = getPieceKey(cell);
+      const image = key ? pieceImages[key] : null;
+      if (!image?.complete || !image.naturalWidth) return;
+      const square = displayedSquare(row, col, origin, flipped);
+      const size = snap(sq - snap(sq * 0.04) * 2);
       drawBoardPiece(
         ctx,
-        img,
-        snap(b.centerX - size / 2),
-        snap(b.centerY - size / 2),
+        image,
+        snap(square.centerX - size / 2),
+        snap(square.centerY - size / 2),
         size,
         isHatchedSquare(isLightSquare(row, col), fill)
-          ? { color: light, square: b }
+          ? { color: light, square }
           : null
       );
-    }
-  }
+    })
+  );
 }

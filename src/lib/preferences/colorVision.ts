@@ -83,7 +83,6 @@ function ensureCvdFilter(
   filter.id = filterId;
 
   const matrix = document.createElementNS(SVG_NS, 'feColorMatrix');
-  matrix.setAttribute('type', 'matrix');
   matrix.setAttribute('values', CVD_MATRICES[type]);
   filter.appendChild(matrix);
   defs.appendChild(filter);

@@ -81,6 +81,8 @@ export function requestedPieceMap(
   if (selectedPiece)
     addCell(selectedPiece, selectedShapes(selectedPiece, cells, glyphs));
   return Object.fromEntries(
-    Object.entries(map).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    Object.keys(map)
+      .sort()
+      .map((key) => [key, map[key]!])
   );
 }

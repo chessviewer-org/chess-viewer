@@ -10,7 +10,7 @@ export interface UseListboxKeyboardParams {
   getOptionLabel?: (index: number) => string;
 }
 
-export interface UseListboxKeyboard {
+interface UseListboxKeyboard {
   activeIndex: number;
   setActiveIndex: (index: number) => void;
   onKeyDown: (event: React.KeyboardEvent) => void;

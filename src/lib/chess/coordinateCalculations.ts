@@ -1,13 +1,10 @@
 import { getCoordinateParams } from 'problemist';
 
-// Types
 interface TextMetricsExt {
   ascent: number;
   descent: number;
-  height: number;
 }
 
-// Helpers
 function getTextMetrics(
   ctx: CanvasRenderingContext2D,
   sample: string,
@@ -22,7 +19,7 @@ function getTextMetrics(
   if (Number.isFinite(metrics.actualBoundingBoxDescent)) {
     descent = metrics.actualBoundingBoxDescent;
   }
-  return { ascent, descent, height: ascent + descent };
+  return { ascent, descent };
 }
 
 function getBaselineFromCenter(
@@ -32,8 +29,7 @@ function getBaselineFromCenter(
   return Math.round(centerY + (metrics.ascent - metrics.descent) / 2);
 }
 
-// Types
-export interface CoordinateLayout {
+interface CoordinateLayout {
   squareSize: number;
   boardX: number;
   boardY: number;
@@ -44,7 +40,6 @@ export interface CoordinateLayout {
   flipped: boolean;
 }
 
-// Service
 export function drawCoordinates(
   ctx: CanvasRenderingContext2D,
   layout: CoordinateLayout

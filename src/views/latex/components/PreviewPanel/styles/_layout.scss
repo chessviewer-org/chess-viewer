@@ -3,6 +3,11 @@
 
 .previewPanel {
   @include controls.panel;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: calc(var(--navbar-height) + 1rem);
+  }
 }
 
 .toolbar {
@@ -22,12 +27,6 @@
   @include controls.segment;
 
   min-width: 5rem;
-  border: 1px solid var(--color-border);
-  border-radius: radius(sm);
-
-  &:focus-visible {
-    border-color: var(--color-focus-ring);
-  }
 }
 
 .empty {
@@ -49,4 +48,5 @@
   color: var(--color-text-muted);
   font-size: fine-text(0.6875rem);
   line-height: 1.625;
+  text-align: center;
 }

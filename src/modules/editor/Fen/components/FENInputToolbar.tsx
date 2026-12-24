@@ -23,7 +23,7 @@ interface FENInputToolbarProps {
 }
 
 const GroupDivider = () => (
-  <span className={styles['groupDivider']} aria-hidden="true" />
+  <span className={styles.groupDivider} aria-hidden="true" />
 );
 
 export const FENInputToolbar = memo(function FENInputToolbar({
@@ -37,45 +37,37 @@ export const FENInputToolbar = memo(function FENInputToolbar({
 }: FENInputToolbarProps) {
   const AddIcon = inBatch ? Check : Plus;
   return (
-    <div className={styles['inputToolbarContainer']}>
-      <div className={styles['btnGroup']}>
+    <div className={styles.inputToolbarContainer}>
+      <div className={styles.btnGroup}>
         <button
           onClick={onPaste}
           disabled={!onPaste}
-          className={`${styles['toolbarBtnBase']} ${styles['toolbarBtnNeutral']}`}
+          className={`${styles.toolbarBtnBase} ${styles.toolbarBtnNeutral}`}
           title="Paste FEN from clipboard"
           aria-label="Paste FEN from clipboard"
           type="button"
         >
-          <Clipboard
-            className={styles['toolbarBtnIcon']}
-            strokeWidth={2.5}
-            aria-hidden="true"
-          />
-          <span className={styles['srOnly']}>Paste</span>
+          <Clipboard className={styles.toolbarBtnIcon} aria-hidden="true" />
+          <span className={styles.srOnly}>Paste</span>
         </button>
       </div>
 
       <GroupDivider />
 
-      <div className={styles['btnGroup']}>
+      <div className={styles.btnGroup}>
         {onAddToBatch && (
           <button
             onClick={onAddToBatch}
-            className={`${styles['toolbarBtnBase']} ${
-              inBatch ? styles['toolbarBtnAdded'] : styles['toolbarBtnNeutral']
+            className={`${styles.toolbarBtnBase} ${
+              inBatch ? styles.toolbarBtnAdded : styles.toolbarBtnNeutral
             }`}
             title={inBatch ? 'Remove from batch' : 'Add to batch (no redirect)'}
             aria-label="Add to batch"
             aria-pressed={inBatch}
             type="button"
           >
-            <AddIcon
-              className={styles['toolbarBtnIcon']}
-              strokeWidth={2.5}
-              aria-hidden="true"
-            />
-            <span className={styles['toggleLabel']} data-longest="Added">
+            <AddIcon className={styles.toolbarBtnIcon} aria-hidden="true" />
+            <span className={styles.toggleLabel} data-longest="Added">
               {inBatch ? 'Added' : 'Add'}
             </span>
           </button>
@@ -83,10 +75,10 @@ export const FENInputToolbar = memo(function FENInputToolbar({
 
         <button
           onClick={onToggleFavorite}
-          className={`${styles['toolbarBtnBase']} ${
+          className={`${styles.toolbarBtnBase} ${
             isFavorite
-              ? styles['toolbarBtnFavoriteActive']
-              : styles['toolbarBtnNeutral']
+              ? styles.toolbarBtnFavoriteActive
+              : styles.toolbarBtnNeutral
           }`}
           title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           aria-label={
@@ -95,13 +87,12 @@ export const FENInputToolbar = memo(function FENInputToolbar({
           type="button"
         >
           <Star
-            className={styles['toolbarBtnIcon']}
-            strokeWidth={2.5}
+            className={styles.toolbarBtnIcon}
             fill={isFavorite ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
-          <span className={styles['buttonLabel']}>
-            <span className={styles['toggleLabel']} data-longest="Saved">
+          <span className={styles.buttonLabel}>
+            <span className={styles.toggleLabel} data-longest="Saved">
               {isFavorite ? 'Saved' : 'Save'}
             </span>
           </span>
@@ -110,34 +101,26 @@ export const FENInputToolbar = memo(function FENInputToolbar({
 
       <GroupDivider />
 
-      <div className={styles['btnGroup']}>
+      <div className={styles.btnGroup}>
         <button
           onClick={onStartPosition}
-          className={`${styles['toolbarBtnBase']} ${styles['toolbarBtnNeutral']}`}
+          className={`${styles.toolbarBtnBase} ${styles.toolbarBtnNeutral}`}
           title="Load the starting position"
           aria-label="Reset to starting position"
           type="button"
         >
-          <RotateCcw
-            className={styles['toolbarBtnIcon']}
-            strokeWidth={2.5}
-            aria-hidden="true"
-          />
+          <RotateCcw className={styles.toolbarBtnIcon} aria-hidden="true" />
           <span>Reset</span>
         </button>
 
         <button
           onClick={onClearBoard}
-          className={`${styles['toolbarBtnBase']} ${styles['toolbarBtnClear']}`}
+          className={`${styles.toolbarBtnBase} ${styles.toolbarBtnClear}`}
           title="Clear the board (empty position)"
           aria-label="Clear board"
           type="button"
         >
-          <Eraser
-            className={styles['toolbarBtnIcon']}
-            strokeWidth={2.5}
-            aria-hidden="true"
-          />
+          <Eraser className={styles.toolbarBtnIcon} aria-hidden="true" />
           <span>Clear</span>
         </button>
       </div>

@@ -21,7 +21,7 @@ export function TabGroupHeader({
 }: Props) {
   if (!collapsible)
     return (
-      <span aria-hidden="true" className={styles['groupHeading']}>
+      <span aria-hidden="true" className={styles.groupHeading}>
         {label}
       </span>
     );
@@ -32,19 +32,19 @@ export function TabGroupHeader({
       type="button"
       aria-expanded={expanded}
       onClick={onToggle}
-      className={`${styles['groupToggleBtn']} ${
+      className={`${styles.groupToggleBtn} ${
         hasActiveItem && !expanded
-          ? styles['groupToggleActive']
-          : styles['groupToggleInactive']
+          ? styles.groupToggleActive
+          : styles.groupToggleInactive
       }`}
     >
-      <div className={styles['groupToggleLabel']}>
+      <div className={styles.groupToggleLabel}>
         {GroupIcon && (
-          <GroupIcon className={styles['groupIcon']} aria-hidden="true" />
+          <GroupIcon className={styles.groupIcon} aria-hidden="true" />
         )}
         {label}
       </div>
-      <Chevron className={styles['groupChevron']} aria-hidden="true" />
+      <Chevron className={styles.groupChevron} aria-hidden="true" />
     </button>
   );
 }

@@ -46,7 +46,7 @@
 
 .btnDanger {
   background-color: color(error);
-  color: #fff;
+  color: palette('white');
   box-shadow: shadow(md);
 
   &:focus-visible {

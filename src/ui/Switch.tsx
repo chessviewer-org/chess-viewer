@@ -31,17 +31,17 @@ const Switch = memo(function Switch({
 
   return (
     <div
-      className={`${styles['switchContainer']} ${disabled ? styles['switchContainerDisabled'] : ''} ${className}`}
+      className={`${styles.switchContainer} ${disabled ? styles.switchContainerDisabled : ''} ${className}`}
     >
       {(label ?? description) && (
-        <div className={styles['switchText']}>
+        <div className={styles.switchText}>
           {label && (
-            <p id={labelId} className={styles['switchLabel']}>
+            <p id={labelId} className={styles.switchLabel}>
               {label}
             </p>
           )}
           {description && (
-            <p id={descId} className={styles['switchDesc']}>
+            <p id={descId} className={styles.switchDesc}>
               {description}
             </p>
           )}
@@ -58,18 +58,14 @@ const Switch = memo(function Switch({
         aria-describedby={descId}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`${styles['switchButton']} ${
-          checked
-            ? styles['switchButtonChecked']
-            : styles['switchButtonUnchecked']
+        className={`${styles.switchButton} ${
+          checked ? styles.switchButtonChecked : styles.switchButtonUnchecked
         }`}
       >
         <span
           aria-hidden="true"
-          className={`${styles['switchThumb']} ${
-            checked
-              ? styles['switchThumbChecked']
-              : styles['switchThumbUnchecked']
+          className={`${styles.switchThumb} ${
+            checked ? styles.switchThumbChecked : styles.switchThumbUnchecked
           }`}
         />
       </button>

@@ -13,10 +13,10 @@ export function ProfileHeader({
   isAuthenticated: boolean;
 }) {
   return (
-    <div className={styles['profileHeader']}>
+    <div className={styles.profileHeader}>
       <AvatarInitial displayName={displayName} size="sm" />
-      <div className={styles['profileInfo']}>
-        <p className={styles['profileName']}>
+      <div className={styles.profileInfo}>
+        <p className={styles.profileName}>
           {displayName || (isAuthenticated ? 'ChessViewer user' : 'Local user')}
         </p>
       </div>
@@ -37,9 +37,9 @@ function NavItem({ to, icon: Icon, label, onNavigate }: NavItemProps) {
       href={to}
       role="menuitem"
       onClick={onNavigate}
-      className={styles['menuItem'] ?? ''}
+      className={styles.menuItem ?? ''}
     >
-      <Icon className={styles['menuIcon']} aria-hidden="true" />
+      <Icon className={styles.menuIcon} aria-hidden="true" />
       <span>{label}</span>
     </Link>
   );
@@ -77,10 +77,10 @@ export function AuthActions({
           onNavigate();
           handleSignOut();
         }}
-        className={styles['menuItemDanger']}
+        className={styles.menuItemDanger}
       >
-        <LogOut className={styles['menuIconDanger']} aria-hidden="true" />
-        <span className={styles['menuItemLabelDanger']}>Sign Out</span>
+        <LogOut className={styles.menuIconDanger} aria-hidden="true" />
+        <span className={styles.menuItemLabelDanger}>Sign Out</span>
       </button>
     );
 

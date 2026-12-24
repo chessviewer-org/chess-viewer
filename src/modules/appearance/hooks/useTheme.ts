@@ -1,11 +1,11 @@
 import { sanitizeHexColor } from 'problemist';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
-export interface UseThemeResult {
+interface UseThemeResult {
   lightSquare: string;
   darkSquare: string;
   setLightSquare: (color: string) => void;
@@ -19,47 +19,50 @@ export function useTheme({
   const [lightSquare, setLightSquare] = useState(initialLight);
   const [darkSquare, setDarkSquare] = useState(initialDark);
   const [isHydrated, setIsHydrated] = useState(false);
+  const syncedRef = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     type SavedTheme = { light: string; dark: string };
-    let cancelled = false;
+    let shown = { light: initialLight, dark: initialDark };
+    const show = (saved: SavedTheme) => {
+      shown = {
+        light: sanitizeHexColor(saved.light, initialLight),
+        dark: sanitizeHexColor(saved.dark, initialDark)
+      };
+      setLightSquare(shown.light);
+      setDarkSquare(shown.dark);
+    };
 
     try {
       const local = window.localStorage.getItem('chess-theme');
       const saved = local
         ? safeJSONParse<SavedTheme | null>(local, null)
         : null;
-      if (saved) {
-        setLightSquare(sanitizeHexColor(saved.light, initialLight));
-        setDarkSquare(sanitizeHexColor(saved.dark, initialDark));
-      }
+      if (saved) show(saved);
     } catch (err) {
       logger.error('Failed to load theme:', err);
     }
 
     const loadCloudTheme = async () => {
       try {
-        const cloud = await syncStorage.get('chess-theme');
-        if (cancelled) return;
+        const cloud = await syncStorage.read('chess-theme');
         const saved =
           cloud && typeof cloud.value === 'string'
             ? safeJSONParse<SavedTheme | null>(cloud.value, null)
             : null;
         if (saved) {
-          setLightSquare(sanitizeHexColor(saved.light, initialLight));
-          setDarkSquare(sanitizeHexColor(saved.dark, initialDark));
+          show(saved);
+          syncedRef.current = JSON.stringify(shown);
         }
       } catch (err) {
+        syncedRef.current = JSON.stringify(shown);
         logger.error('Failed to load theme:', err);
       } finally {
-        if (!cancelled) setIsHydrated(true);
+        setIsHydrated(true);
       }
     };
 
     void loadCloudTheme();
-    return () => {
-      cancelled = true;
-    };
   }, [initialLight, initialDark]);
 
   useEffect(() => {
@@ -69,6 +72,8 @@ export function useTheme({
       const data = JSON.stringify({ light: lightSquare, dark: darkSquare });
       try {
         window.localStorage.setItem('chess-theme', data);
+        if (data === syncedRef.current) return;
+        syncedRef.current = data;
         void syncStorage.set('chess-theme', data);
       } catch (err) {
         logger.error('Failed to save theme:', err);

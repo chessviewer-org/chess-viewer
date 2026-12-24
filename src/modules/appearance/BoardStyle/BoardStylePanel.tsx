@@ -10,16 +10,12 @@ import { CustomSelect } from '@/ui/CustomSelect';
 
 import styles from './styles/board-style-panel.module.scss';
 
-export interface BoardStylePanelProps {
+interface BoardStylePanelProps {
   lightSquare: string;
   darkSquare: string;
   pieceStyle: string;
   onApplyTheme: (light: string, dark: string) => void;
   onSelectPiece: (id: string) => void;
-
-  themeRows?: number;
-
-  pieceRows?: number;
 }
 
 export const BoardStylePanel = memo(function BoardStylePanel({
@@ -27,27 +23,25 @@ export const BoardStylePanel = memo(function BoardStylePanel({
   darkSquare,
   pieceStyle,
   onApplyTheme,
-  onSelectPiece,
-  themeRows = 3,
-  pieceRows = 2
+  onSelectPiece
 }: BoardStylePanelProps) {
   const { pieceSort, setPieceSort, sortedPieceSets } = usePieceSort();
 
   return (
-    <div className={styles['panel']}>
+    <div className={styles.panel}>
       <BoardThemePicker
         lightSquare={lightSquare}
         darkSquare={darkSquare}
         onApply={onApplyTheme}
-        maxRows={themeRows}
+        maxRows={3}
       />
 
-      <div className={styles['divider']} />
+      <div className={styles.divider} />
 
       <div>
-        <div className={styles['pieceHeader']}>
-          <span className={styles['eyebrow']}>Piece set</span>
-          <div className={styles['sort']}>
+        <div className={styles.pieceHeader}>
+          <span className={styles.eyebrow}>Piece set</span>
+          <div className={styles.sort}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}
@@ -61,7 +55,6 @@ export const BoardStylePanel = memo(function BoardStylePanel({
           resetKey={pieceSort}
           pieceStyle={pieceStyle}
           onSelect={onSelectPiece}
-          rows={pieceRows}
         />
       </div>
     </div>

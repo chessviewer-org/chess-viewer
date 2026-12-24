@@ -1,4 +1,3 @@
-// Types
 interface InvokeError {
   status?: number;
   message: string;
@@ -9,7 +8,6 @@ interface InvokeResult<T> {
   error: InvokeError | null;
 }
 
-// Constants
 const BASE_URL =
   import.meta.env.VITE_DB_SEARCH_PROXY_URL ||
   import.meta.env.VITE_SUPABASE_URL ||
@@ -17,10 +15,8 @@ const BASE_URL =
 const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 const SESSION_ID_KEY = 'cv_session_id';
 
-// State
 let sessionId: string | null = null;
 
-// Helpers
 export function getSessionId(): string {
   if (sessionId) return sessionId;
   try {
@@ -52,7 +48,6 @@ function parseJsonObject(text: string): Record<string, unknown> | null {
   }
 }
 
-// Service
 export async function invokeProtected<T>(
   name: string,
   body: unknown

@@ -30,6 +30,19 @@ describe('useEscapeKey', () => {
     assert.deepStrictEqual(calls, ['second']);
   });
 
+  test('leaves an Escape that a dialog, field or input method used', () => {
+    let calls = 0;
+    const h = renderHook(() => useEscapeKey(() => calls++));
+    const handled = keyEvent('Escape');
+    handled.preventDefault();
+    fakeWindow.dispatchEvent(handled);
+    fakeWindow.dispatchEvent(keyEvent('Escape', { isComposing: true }));
+    assert.equal(calls, 0);
+    fakeWindow.dispatchEvent(keyEvent('Escape'));
+    assert.equal(calls, 1);
+    h.unmount();
+  });
+
   test('removes its listener on unmount', () => {
     const h = renderHook(() => useEscapeKey(() => {}));
     assert.deepStrictEqual(fakeWindow.activeListeners(), ['keydown']);

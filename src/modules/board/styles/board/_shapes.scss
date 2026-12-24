@@ -1,3 +1,5 @@
+@use '@/styles/abstracts' as *;
+
 .shapes {
   position: absolute;
   inset: 0;
@@ -26,11 +28,11 @@
 }
 
 .hint {
-  color: var(--hint-color, #f5c400);
+  color: var(--hint-color, palette(hint));
 }
 
 .threat {
-  color: var(--threat-color, #e53935);
+  color: var(--threat-color, palette(threat));
 }
 
 .best {
@@ -42,19 +44,19 @@
 }
 
 .green {
-  color: #15781b;
+  color: palette(brush-green);
 }
 
 .red {
-  color: #882020;
+  color: palette(brush-red);
 }
 
 .blue {
-  color: #003088;
+  color: palette(brush-blue);
 }
 
 .yellow {
-  color: #e68f00;
+  color: palette(brush-yellow);
 }
 
 .drawn {

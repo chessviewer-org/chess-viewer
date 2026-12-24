@@ -30,25 +30,25 @@ export const NavbarAccountMenu = memo(function NavbarAccountMenu({
   const close = () => onOpenChange(false);
 
   return (
-    <div className={styles['accountWrapper']} ref={accountRef}>
+    <div className={styles.accountWrapper} ref={accountRef}>
       <button
         ref={buttonRef}
         id={`${id}-button`}
         type="button"
         onClick={() => onOpenChange(!isOpen)}
         onKeyDown={onButtonKeyDown}
-        className={styles['accountToggle']}
+        className={styles.accountToggle}
         aria-label="Account menu"
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={`${id}-panel`}
       >
-        <UserCircle className={styles['accountIcon']} aria-hidden="true" />
+        <UserCircle className={styles.accountIcon} aria-hidden="true" />
       </button>
       <div
         id={`${id}-panel`}
         ref={panelRef}
-        className={styles['accountPanel']}
+        className={styles.accountPanel}
         role="menu"
         tabIndex={-1}
         aria-labelledby={`${id}-button`}
@@ -57,16 +57,16 @@ export const NavbarAccountMenu = memo(function NavbarAccountMenu({
         aria-hidden={!isOpen}
         onKeyDown={onPanelKeyDown}
       >
-        <div className={styles['accountHeader']} role="presentation">
+        <div className={styles.accountHeader} role="presentation">
           <ProfileHeader
             displayName={profile.displayName}
             isAuthenticated={isAuthenticated}
           />
         </div>
-        <div className={styles['accountLinks']} role="presentation">
+        <div className={styles.accountLinks} role="presentation">
           <NavLinks onNavigate={close} />
         </div>
-        <div className={styles['accountLinks']} role="presentation">
+        <div className={styles.accountLinks} role="presentation">
           <AuthActions
             isAuthenticated={isAuthenticated}
             onNavigate={close}

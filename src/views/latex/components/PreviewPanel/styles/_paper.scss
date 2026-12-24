@@ -1,59 +1,51 @@
 @use '@/styles/abstracts' as *;
 
 // The document preview is a white printed page in every application theme.
+.sheet {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
 .paper {
-  --paper-ink: #171717;
-  --paper-muted: #525252;
-  --paper-secondary: #404040;
+  --paper-ink: #{palette(paper-ink)};
+  --paper-muted: #{palette(paper-muted)};
+  --paper-secondary: #{palette(paper-secondary)};
+  --mm: calc(100cqw / var(--sheet-width));
 
-  min-width: 0;
-  flex: 1;
+  box-sizing: border-box;
+  aspect-ratio: var(--sheet-ratio);
   border-radius: radius(sm);
-  padding: 1.25rem;
+  padding: calc(var(--sheet-margin) * var(--mm));
   color: var(--paper-ink);
-  background: #fff;
-  box-shadow:
-    0 10px 15px -3px rgb(0 0 0 / 0.1),
-    0 4px 6px -4px rgb(0 0 0 / 0.1),
-    0 0 0 1px rgb(0 0 0 / 0.05);
-
-  @media (min-width: 640px) {
-    padding: 2rem;
-  }
+  background: palette('white');
+  font:
+    400 calc(var(--sheet-font) * var(--mm)) / 1.375 Georgia,
+    serif;
 }
 
 .documentHeading {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.5em;
   text-align: center;
 }
 
 .documentTitle {
-  color: var(--paper-ink);
-  font-family: Georgia, serif;
-  font-size: 1.125rem;
+  font-size: 1.5em;
   font-weight: 700;
   overflow-wrap: break-word;
 }
 
 .documentAuthor {
-  margin-top: 0.25rem;
+  margin-top: 0.25em;
   color: var(--paper-muted);
-  font-family: Georgia, serif;
-  font-size: 0.875rem;
   overflow-wrap: break-word;
 }
 
 .diagrams {
   display: grid;
   grid-template-columns: repeat(var(--preview-columns), minmax(0, 1fr));
-  gap: 0.375rem 1rem;
-
-  @media (max-width: 639px) {
-    grid-template-columns: repeat(
-      min(var(--preview-columns), 2),
-      minmax(0, 1fr)
-    );
-  }
+  column-gap: 2%;
 }
 
 .previewCard {
@@ -62,8 +54,8 @@
   grid-template-rows: subgrid;
   min-width: 0;
   justify-items: center;
-  row-gap: 0.375rem;
-  margin-bottom: 1.5rem;
+  row-gap: 0.375em;
+  margin-bottom: 1.5em;
   color: var(--paper-ink);
   text-align: center;
 }
@@ -71,8 +63,6 @@
 .caption {
   width: 100%;
   align-self: end;
-  font-size: 0.75rem;
-  line-height: 1.375;
   overflow-wrap: break-word;
 }
 
@@ -92,24 +82,19 @@
 .board,
 .captionBelow {
   width: 100%;
-  max-width: 15rem;
+  max-width: calc(var(--sheet-board) * var(--mm));
 }
 
 .composition {
   width: 100%;
   color: var(--paper-secondary);
-  font-size: 0.75rem;
   overflow-wrap: break-word;
-}
-
-.captionBelow {
-  font-size: 0.75rem;
 }
 
 .captionSides {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.5em;
   text-align: start;
 
   > :last-child {

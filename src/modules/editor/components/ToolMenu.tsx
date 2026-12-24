@@ -14,7 +14,7 @@ import { moveFocus } from '@/modules/analysis/tree/view/menuNavigation';
 import styles from '@/modules/editor/styles/board-tools.module.scss';
 import selectStyles from '@/ui/styles/custom-select.module.scss';
 
-export interface ToolMenuItem {
+interface ToolMenuItem {
   id: string;
   label: string;
   hint: string;

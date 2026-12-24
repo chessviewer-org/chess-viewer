@@ -169,6 +169,49 @@ describe('analysis download', () => {
     assert.ok(movetext.every((row) => row.length <= 80));
   });
 
+  test('a line is filled to exactly 80 columns before it breaks', () => {
+    const tree = createAnalysisTree(snapshot(START_FEN));
+    const rows = (length: number) =>
+      analysisPgn(tree, {
+        name: 'E',
+        score: '',
+        lines: [line('x'.repeat(length), '')]
+      })
+        .split('\n\n')[1]!
+        .trimEnd()
+        .split('\n')
+        .map((row) => row.length);
+    assert.deepEqual(rows(73), [80]);
+    assert.deepEqual(rows(74), [79, 1]);
+    assert.deepEqual(rows(90), [3, 91, 1]);
+  });
+
+  test('Black is numbered again after a comment and after a side line', () => {
+    let tree = createAnalysisTree(snapshot(E5));
+    tree = appendAnalysisPosition(tree, snapshot(E4), {
+      kind: 'edit',
+      text: 'edit',
+      description: 'back'
+    });
+    const edit = tree.current;
+    tree = play(tree, 'e5', E5);
+    assert.match(
+      analysisPgn(tree),
+      /\n\n\{Position edit: back\} 1\.\.\. e5 \*\n$/
+    );
+    tree = createAnalysisTree(snapshot(START_FEN));
+    tree = play(tree, 'e4', E4);
+    const e4 = tree.current;
+    tree = play(selectAnalysisNode(tree, 0), 'e4', E4);
+    tree = play(selectAnalysisNode(tree, 0), 'Nf3', NF3);
+    tree = play(selectAnalysisNode(tree, e4), 'e5', E5);
+    assert.match(
+      analysisPgn(tree),
+      /\n\n1\. e4 \( 1\. Nf3 \) 1\.\.\. e5 \*\n$/
+    );
+    assert.equal(edit, 1);
+  });
+
   test('the Popeye report keeps the position, goal and engine output', () => {
     assert.equal(
       popeyeReport({

@@ -42,8 +42,6 @@ import { freshIncoming } from '@/views/latex/utils/projectMerge';
 
 import { useProjectPersistence } from './useProjectPersistence';
 
-export type { SharedFields };
-
 export interface LatexProjectActions {
   select: (id: string) => void;
   editSelected: (ids: string[], operation: BulkEdit) => void;
@@ -65,7 +63,7 @@ export interface LatexProjectActions {
   endEdit: () => void;
 }
 
-export interface LatexProjectState {
+interface LatexProjectState {
   project: LatexProject;
   build: BuildResult | null;
   invalidCount: number;
@@ -204,12 +202,12 @@ export function useLatexProject(buildEnabled: boolean): LatexProjectState {
       addFen: (fen) => edit((p) => addPositions(p, [createPosition(fen)])),
       addFromText: (text) => {
         const parsed = parseBulkInput(text);
-        if (parsed.length > 0) edit((p) => addPositions(p, parsed));
+        edit((p) => addPositions(p, parsed));
         return parsed.length;
       },
       addFens: (fens) => {
         const parsed = fens.map((fen) => createPosition(fen));
-        if (parsed.length > 0) edit((p) => importIncoming(p, parsed));
+        edit((p) => importIncoming(p, parsed));
         return parsed.length;
       },
       addPositions: (positions) => edit((p) => addPositions(p, positions)),

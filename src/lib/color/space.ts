@@ -1,5 +1,5 @@
 export type Rgb = readonly [number, number, number];
-export type Lab = readonly [number, number, number];
+type Lab = readonly [number, number, number];
 
 const CVD_MATRICES: Record<'protan' | 'deutan' | 'tritan', readonly number[]> =
   {
@@ -30,14 +30,14 @@ const encode = (v: number) => {
 
 export function parseColor(value: string): Rgb | null {
   const text = value.trim();
-  const hex = /^#([\da-f]{3}|[\da-f]{6})(?:[\da-f]{2})?$/i.exec(text);
+  const hex = /^#(?:([\da-f]{3})[\da-f]?|([\da-f]{6})(?:[\da-f]{2})?)$/i.exec(
+    text
+  );
   if (hex) {
-    const digits = hex[1]!;
-    const full =
-      digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits;
-    return [0, 2, 4].map((i) =>
-      parseInt(full.slice(i, i + 2), 16)
-    ) as unknown as Rgb;
+    const full = hex[2] ?? [...hex[1]!].map((d) => d + d).join('');
+    const channel = (start: number) =>
+      parseInt(full.slice(start, start + 2), 16);
+    return [channel(0), channel(2), channel(4)];
   }
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(text);
   return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
@@ -46,7 +46,7 @@ export function parseColor(value: string): Rgb | null {
 export const toHex = ([r, g, b]: Rgb) =>
   `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
-export function luminance([r, g, b]: Rgb): number {
+function luminance([r, g, b]: Rgb): number {
   return 0.2126 * decode(r) + 0.7152 * decode(g) + 0.0722 * decode(b);
 }
 
@@ -79,14 +79,14 @@ export function fromOklch(L: number, C: number, hue: number): Rgb | null {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const linear = [
+  const linear: Rgb = [
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
   ];
   return linear.some((v) => v < -0.002 || v > 1.002)
     ? null
-    : (linear.map(encode) as unknown as Rgb);
+    : [encode(linear[0]), encode(linear[1]), encode(linear[2])];
 }
 
 export function hueChroma([, a, b]: Lab) {

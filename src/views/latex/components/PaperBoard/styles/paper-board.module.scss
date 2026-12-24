@@ -29,7 +29,7 @@
 .files {
   display: grid;
   box-sizing: border-box;
-  color: var(--paper-board-label-color, #404040);
+  color: var(--paper-board-label-color, palette(paper-secondary));
   font:
     400 var(--paper-board-label) / 1 Georgia,
     'Times New Roman',

@@ -9,7 +9,6 @@ import {
   searchPositionDatabases
 } from '@/modules/editor/database/databaseSearch';
 
-// Types
 type ProviderSearchStatus =
   | 'idle'
   | 'searching'
@@ -24,13 +23,12 @@ export interface ProviderState {
   search: () => void;
 }
 
-export interface UseDatabaseSearchResult {
+interface UseDatabaseSearchResult {
   lichess: ProviderState;
   chessdb: ProviderState;
   searchAll: () => void;
 }
 
-// Constants
 const PROVIDERS: DatabaseProvider[] = ['lichess', 'chessdb'];
 
 interface ProviderData {

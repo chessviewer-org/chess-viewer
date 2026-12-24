@@ -9,7 +9,7 @@ import {
 
 import { readPreference } from '@/lib/preferences/a11yUtils';
 
-export interface SquareFill {
+interface SquareFill {
   light: string;
   dark: string;
   pattern: SquarePattern;

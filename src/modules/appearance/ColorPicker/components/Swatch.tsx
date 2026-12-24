@@ -21,13 +21,13 @@ export function Swatch({
       aria-pressed={isSelected}
       title={name}
       aria-label={`Apply ${name} theme`}
-      className={styles['swatch']}
+      className={styles.swatch}
     >
-      <span className={styles['half']} style={{ backgroundColor: light }} />
-      <span className={styles['half']} style={{ backgroundColor: dark }} />
+      <span className={styles.half} style={{ backgroundColor: light }} />
+      <span className={styles.half} style={{ backgroundColor: dark }} />
       {isSelected && (
-        <span className={styles['selected']}>
-          <Check className={styles['check']} aria-hidden />
+        <span className={styles.selected}>
+          <Check className={styles.check} aria-hidden />
         </span>
       )}
     </button>
