@@ -81,7 +81,7 @@ export const enginesSection: DocSection = {
                 id: 'time',
                 cells: [
                   'Search time',
-                  '5, 10, 30, 60 or 120 seconds; default 10.',
+                  'From 5 seconds to 10 minutes; default 10 seconds.',
                   'Same choices; default 30 seconds.'
                 ]
               },
@@ -98,7 +98,7 @@ export const enginesSection: DocSection = {
                 cells: [
                   'Results',
                   '1–3 candidate lines; default 3.',
-                  '1–10 solutions; default 3. Threats and defensive variations are on by default.'
+                  '1–50 solutions for each twin; default 3. With the Try option, tries never hide a solution. Threats and defensive variations are on by default.'
                 ]
               },
               {

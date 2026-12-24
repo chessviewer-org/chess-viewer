@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { Link, useSearch } from 'wouter';
+import { Link, Redirect, useLocation, useSearch } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
 
 import {
@@ -19,6 +19,7 @@ import {
   Zap
 } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
+import { docsBreadcrumbSchema } from '@/config/seo/seoSchemas';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { Lead } from '@/ui/layout/Sidebar/SectionParts';
 import sectionStyles from '@/ui/layout/Sidebar/styles/section-parts.module.scss';
@@ -197,12 +198,15 @@ function ChapterTopic({
 }
 
 export default function DocsPage() {
-  const requested = new URLSearchParams(useSearch()).get('tab');
+  const [location] = useLocation();
+  const legacyTab = new URLSearchParams(useSearch()).get('tab');
+  const requested = location.split('/')[2];
   const index = Math.max(
     0,
     CHAPTERS.findIndex(({ id }) => id === requested)
   );
   const chapter = CHAPTERS[index]!;
+  const path = docHref(chapter.id);
   const ChapterIcon = chapter.icon;
   const selection = useHistoryState<{ docsTopic?: string } | null>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -226,7 +230,15 @@ export default function DocsPage() {
 
   return (
     <div className={styles.page}>
-      <Seo {...getRouteSeo('/docs')} />
+      {index === 0 && CHAPTERS.some(({ id }) => id === legacyTab) && (
+        <Redirect to={docHref(legacyTab!)} replace />
+      )}
+      <Seo
+        {...getRouteSeo(path)}
+        schema={
+          index === 0 ? undefined : docsBreadcrumbSchema(path, chapter.title)
+        }
+      />
       <PageSidebarLayout
         stableSidebar
         contentLabel="Documentation"
@@ -243,7 +255,7 @@ export default function DocsPage() {
           <Lead>{chapter.intro}</Lead>
           {index === 0 && (
             <div className={styles.entryLinks}>
-              <Link href="/docs?tab=editor">
+              <Link href="/docs/editor">
                 Read the editor guide <ChevronRight aria-hidden="true" />
               </Link>
               <Link href="/">

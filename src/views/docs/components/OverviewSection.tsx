@@ -117,8 +117,8 @@ export const overviewSection: DocSection = {
         <Bullets>
           <li>
             <Term>Study a move:</Term> open{' '}
-            <PageLink href="/docs?tab=engines">Computer analysis</PageLink> and
-            save the Stockfish move tree as PGN.
+            <PageLink href="/docs/engines">Computer analysis</PageLink> and save
+            the Stockfish move tree as PGN.
           </li>
           <li>
             <Term>Send a composition to a solver:</Term> use Save .inp to
@@ -166,7 +166,7 @@ export const overviewSection: DocSection = {
           ChessViewer is designed for recent desktop and mobile browsers.
           Features depend on the browser: folder selection, clipboard
           permissions and multi-threaded Stockfish may differ. See{' '}
-          <PageLink href="/docs?tab=shortcuts">Keyboard and touch</PageLink> for
+          <PageLink href="/docs/shortcuts">Keyboard and touch</PageLink> for
           alternatives to dragging.
         </p>
       )

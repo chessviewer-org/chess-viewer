@@ -68,9 +68,7 @@ export const troubleshootingSection: DocSection = {
           <li>
             If the device struggles, start with a shorter time, fewer candidate
             lines or less memory. See{' '}
-            <PageLink href="/docs?tab=engines">
-              engine settings and output
-            </PageLink>
+            <PageLink href="/docs/engines">engine settings and output</PageLink>
             .
           </li>
         </Bullets>

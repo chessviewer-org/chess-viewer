@@ -15,7 +15,7 @@ To open a position directly, put a URL-encoded FEN in the `position` fragment, f
 
 ## Documentation
 
-- [Documentation](https://chessvision.org/docs): How to use every part of ChessViewer, with detailed sections on [fairy chess](https://chessvision.org/docs?tab=fairy-chess) and [LaTeX Studio](https://chessvision.org/docs?tab=latex).
+- [Documentation](https://chessvision.org/docs): How to use every part of ChessViewer, with detailed sections on [fairy chess](https://chessvision.org/docs/fairy-chess) and [LaTeX Studio](https://chessvision.org/docs/latex).
 
 ## About
 

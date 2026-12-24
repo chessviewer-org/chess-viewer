@@ -3,6 +3,7 @@ import {
   Code,
   type DocSection,
   DocTable,
+  PageLink,
   Steps,
   Term
 } from './DocsParts';
@@ -10,8 +11,9 @@ import {
 export const exportSection: DocSection = {
   intro: (
     <>
-      Press the download button above the board to open the export page. It has
-      two tabs: Board Style and Export Settings.
+      Press the download button above the board to open the{' '}
+      <PageLink href="/export">export page</PageLink>. It has two tabs: Board
+      Style and Export Settings.
     </>
   ),
   topics: [

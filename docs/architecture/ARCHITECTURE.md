@@ -89,6 +89,8 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 Code shared by two views moves down into a module. Code shared by two modules that has no feature knowledge moves down into `lib/`.
 
+Modules may import each other, but never in a circle: `pnpm lint` reports a `module-cycle` for every import that leads back to its own module, lazy imports included. When two modules need each other, move the shared code down, or connect them from `app/`, as `app/accountSync.ts` does for sign-in and history sync.
+
 ```
 src/
 ├── index.tsx                      # Entry: hydrate or render, snapshot restore, prefetch
@@ -112,7 +114,7 @@ src/
 │   ├── board/                     # Interactive board, piece palette, drag and drop, mini preview
 │   ├── editor/                    # Diagram workspace, FEN tools, database search, drafts
 │   ├── export/                    # Raster and SVG rendering, delivery, export state
-│   ├── fairy/                     # Fairy setup: catalogue, problem tab, keyword editor
+│   ├── fairy/                     # Fairy setup: symbol palette, catalogue, problem tab, keyword editor
 │   ├── history/                   # History store (IndexedDB) and cloud sync
 │   └── latex/                     # LaTeX projects and the hand-off from other pages
 │
@@ -167,8 +169,9 @@ The route registry in `src/app/routes/pages.ts` resolves each page through one c
 | `/latex`                | `LatexPage`            | yes         | yes     |
 | `/advanced-fen`         | `AdvancedFENInputPage` | yes         | yes     |
 | `/export`               | `ExportPage`           | yes         | yes     |
-| `/fen-history`          | `FENHistoryPage`       | yes         | yes     |
+| `/fen-history`          | `FENHistoryPage`       | yes         | no      |
 | `/docs`                 | `DocsPage`             | yes         | yes     |
+| `/docs/<chapter>`       | `DocsPage`             | yes         | yes     |
 | `/about`                | `AboutPage`            | yes         | yes     |
 | `/settings`             | `SettingsPage`         | yes         | no      |
 | `/auth/sign-in`         | `SignInPage`           | yes         | no      |

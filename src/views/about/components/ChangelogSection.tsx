@@ -29,12 +29,7 @@ export function ChangelogSection() {
   const [pageIndex, setPageIndex] = useState(0);
 
   const totalEntries = years.reduce((n, y) => n + totalEntriesInYear(y), 0);
-
-  const totalPages = years.length;
   const page = years[pageIndex];
-
-  const goTo = (next: number) =>
-    setPageIndex(Math.min(Math.max(next, 0), totalPages - 1));
 
   return (
     <div className={styles.section}>
@@ -68,9 +63,7 @@ export function ChangelogSection() {
       {page && (
         <>
           <MonthList year={page} />
-          {totalPages > 1 && (
-            <YearPager years={years} index={pageIndex} onChange={goTo} />
-          )}
+          <YearPager years={years} index={pageIndex} onChange={setPageIndex} />
         </>
       )}
     </div>

@@ -1,10 +1,16 @@
+import { DOC_CHAPTERS } from '@/config/docsChapters';
 import { pageModule } from '@/lib/platform/pageModule';
 
+const docsPage = pageModule(() => import('@/views/docs/DocsPage'));
+
 export const pages = {
+  ...Object.fromEntries(
+    DOC_CHAPTERS.map((chapter) => [`/docs/${chapter}`, docsPage])
+  ),
   '/': pageModule(() => import('@/views/home/HomePage')),
   '/fairy-chess': pageModule(() => import('@/views/fairy/FairyChessPage')),
   '/about': pageModule(() => import('@/views/about/AboutPage')),
-  '/docs': pageModule(() => import('@/views/docs/DocsPage')),
+  '/docs': docsPage,
   '/export': pageModule(() => import('@/views/export/ExportPage')),
   '/settings': pageModule(() => import('@/views/settings/SettingsPage')),
   '/fen-history': pageModule(() => import('@/views/history/FENHistoryPage')),
@@ -25,7 +31,8 @@ export const pages = {
 export const notFound = pageModule(() => import('@/views/notFound'));
 
 export function pageFor(path: string) {
-  return pages[path as keyof typeof pages] ?? notFound;
+  const address = path.replace(/(.)\/+$/, '$1');
+  return pages[address as keyof typeof pages] ?? notFound;
 }
 
 export function preloadPage(path: string): Promise<void> {

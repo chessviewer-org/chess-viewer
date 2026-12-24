@@ -1,30 +1,28 @@
 import { Suspense } from 'react';
-import { Route, Switch } from 'wouter';
+import { useLocation } from 'wouter';
 
-import { notFound, pages } from './pages';
+import { pageFor } from './pages';
 import styles from './styles/router.module.scss';
 
 export function AppRoutes() {
+  const [location] = useLocation();
+  const { Component } = pageFor(location);
+
   return (
     <Suspense
       fallback={
-        <div className={styles['fallback']} role="status">
-          <span className={styles['board']} aria-hidden="true">
+        <div className={styles.fallback} role="status">
+          <span className={styles.board} aria-hidden="true">
             <span />
             <span />
             <span />
             <span />
           </span>
-          <span className={styles['label']}>Loading</span>
+          <span className={styles.label}>Loading</span>
         </div>
       }
     >
-      <Switch>
-        {Object.entries(pages).map(([path, page]) => (
-          <Route key={path} path={path} component={page.Component} />
-        ))}
-        <Route component={notFound.Component} />
-      </Switch>
+      <Component />
     </Suspense>
   );
 }
