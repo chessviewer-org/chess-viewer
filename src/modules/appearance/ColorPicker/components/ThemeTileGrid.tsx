@@ -33,13 +33,13 @@ export function ThemeTileGrid({
 }: Props) {
   return (
     <ul
-      className={styles['gridContainer']}
+      className={styles.gridContainer}
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       aria-label="Board themes"
       {...swipeHandlers}
     >
       {tiles.map((tile) => (
-        <li key={tile.key} className={styles['gridItem']}>
+        <li key={tile.key} className={styles.gridItem}>
           <Swatch
             light={tile.light}
             dark={tile.dark}
@@ -49,41 +49,41 @@ export function ThemeTileGrid({
           />
 
           {tile.custom !== undefined && (
-            <div className={styles['customActions']}>
+            <div className={styles.customActions}>
               <button
                 type="button"
                 onClick={() => onEdit(tile)}
-                className={`${styles['actionBtn']} ${styles['actionBtnEdit']}`}
+                className={`${styles.actionBtn} ${styles.actionBtnEdit}`}
                 aria-label={`Edit ${tile.name}`}
               >
-                <Pencil className={styles['actionIcon']} />
+                <Pencil className={styles.actionIcon} />
               </button>
               <button
                 type="button"
                 onClick={() => onDelete(tile.custom!)}
-                className={`${styles['actionBtn']} ${styles['actionBtnDelete']}`}
+                className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
                 aria-label={`Delete ${tile.name}`}
               >
-                <Trash2 className={styles['actionIcon']} />
+                <Trash2 className={styles.actionIcon} />
               </button>
             </div>
           )}
 
-          <span className={styles['itemLabel']}>{tile.name}</span>
+          <span className={styles.itemLabel}>{tile.name}</span>
         </li>
       ))}
 
       {showAdd && (
-        <li className={styles['addBtnWrapper']}>
+        <li className={styles.addBtnWrapper}>
           <button
             type="button"
             onClick={onAdd}
             aria-label="Create a custom theme"
-            className={styles['addBtn']}
+            className={styles.addBtn}
           >
-            <Plus className={styles['addBtnIcon']} />
+            <Plus className={styles.addBtnIcon} />
           </button>
-          <span className={styles['addBtnLabel']}>Add</span>
+          <span className={styles.addBtnLabel}>Add</span>
         </li>
       )}
     </ul>

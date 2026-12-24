@@ -16,8 +16,6 @@ import { ThemeTileGrid } from './ThemeTileGrid';
 import {
   BUILT_IN_TILES,
   customTile,
-  DEFAULT_DARK,
-  DEFAULT_LIGHT,
   findDuplicatePair,
   nextCustomName,
   type SaveTarget
@@ -47,7 +45,6 @@ export const BoardThemePicker = memo(function BoardThemePicker({
   const [tab, setTab] = useState<'main' | 'custom'>('main');
   const [saveTarget, setSaveTarget] = useState<SaveTarget | null>(null);
   const [saveError, setSaveError] = useState('');
-  const returnToPageRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const { cols, rows } = useResponsiveGrid(containerRef, maxRows);
   const perPage = rows * cols;
@@ -63,8 +60,8 @@ export const BoardThemePicker = memo(function BoardThemePicker({
 
   const currentPair = {
     name: '',
-    light: lightSquare || DEFAULT_LIGHT,
-    dark: darkSquare || DEFAULT_DARK
+    light: lightSquare,
+    dark: darkSquare
   };
 
   const handleSaveCustom = useCallback(
@@ -84,37 +81,32 @@ export const BoardThemePicker = memo(function BoardThemePicker({
         updatePreset(editingId, { name: finalName, light, dark });
       } else {
         savePreset(finalName, light, dark);
-        onApply(light, dark);
       }
       setSaveTarget(null);
-      setSaveError('');
       setTab('main');
     },
-    [saveTarget, customPresets, savePreset, updatePreset, onApply]
+    [saveTarget, customPresets, savePreset, updatePreset]
   );
 
-  const startAdd = () => {
-    returnToPageRef.current = page;
+  const openEditor = (target: SaveTarget) => {
     setTab('custom');
-    setSaveTarget(currentPair);
+    setSaveTarget(target);
   };
 
   const closeEditor = () => {
     setSaveTarget(null);
     setSaveError('');
-    goToPage(returnToPageRef.current);
     setTab('main');
   };
 
   return (
-    <div ref={containerRef} className={styles['pickerContainer']}>
+    <div ref={containerRef} className={styles.pickerContainer}>
       <ThemeTabs
         active={tab}
         hidden={saveTarget !== null}
         onSelect={(id) => {
           setTab(id);
-          setSaveTarget(null);
-          if (id === 'main') goToPage(0);
+          goToPage(0);
         }}
       />
 
@@ -127,37 +119,35 @@ export const BoardThemePicker = memo(function BoardThemePicker({
           showAdd={page === pageCount - 1}
           swipeHandlers={swipeHandlers}
           onApply={onApply}
-          onEdit={(tile) => {
-            setTab('custom');
-            setSaveTarget({
+          onEdit={(tile) =>
+            openEditor({
               id: tile.custom!,
               name: tile.name,
               light: tile.light,
               dark: tile.dark
-            });
-          }}
+            })
+          }
           onDelete={deletePreset}
-          onAdd={startAdd}
+          onAdd={() => openEditor(currentPair)}
         />
       ) : (
-        <div className={styles['saveTarget']}>
+        <div className={styles.saveTarget}>
           {saveTarget !== null && (
-            <div className={styles['saveTargetHeader']}>
-              <span className={styles['saveTargetTitle']}>
+            <div className={styles.saveTargetHeader}>
+              <span className={styles.saveTargetTitle}>
                 {saveTarget.id !== undefined ? 'Edit theme' : 'New theme'}
               </span>
               <button
                 type="button"
                 onClick={closeEditor}
-                className={styles['closeBtn']}
+                className={styles.closeBtn}
                 aria-label="Close and return to presets"
               >
-                <X className={styles['closeIcon']} />
+                <X className={styles.closeIcon} />
               </button>
             </div>
           )}
           <ColorPickerPanel
-            key={saveTarget?.id ?? (saveTarget ? 'new' : 'live')}
             mode={saveTarget !== null ? 'save' : 'live'}
             initial={saveTarget ?? currentPair}
             onLiveChange={(light, dark) => {
@@ -171,7 +161,7 @@ export const BoardThemePicker = memo(function BoardThemePicker({
       )}
 
       {tab === 'main' && pageCount > 1 && (
-        <div className={styles['paginationWrapper']}>
+        <div className={styles.paginationWrapper}>
           <Pagination
             page={page}
             pageCount={pageCount}
@@ -182,7 +172,7 @@ export const BoardThemePicker = memo(function BoardThemePicker({
       )}
 
       <Switch
-        className={styles['pager']}
+        className={styles.pager}
         label="Hatched dark squares"
         description="Draw dark squares as diagonal lines in the dark colour, the classic style of printed problem books."
         checked={squarePattern === 'hatched'}

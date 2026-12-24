@@ -62,7 +62,7 @@ export function waitForPieceImage(
       resolve();
     };
     const timeout = setTimeout(done, timeoutMs);
-    img.addEventListener('load', done, { once: true });
-    img.addEventListener('error', done, { once: true });
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
   });
 }

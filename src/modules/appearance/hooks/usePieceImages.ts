@@ -40,7 +40,7 @@ export function usePieceImages(
     const cached = getCachedPieceStyle(pieceStyle, pieceMap);
     const ready = Object.keys(cached).length === Object.keys(pieceMap).length;
     return {
-      images: ready ? cached : getDisplayablePieceStyle(pieceStyle, pieceMap),
+      images: getDisplayablePieceStyle(pieceStyle, pieceMap),
       ready
     };
   }, [pieceStyle, pieceMap]);
@@ -53,8 +53,8 @@ export function usePieceImages(
   useEffect(() => {
     if (request.ready) return;
     const controller = new AbortController();
-    void preloadPieceStyle(pieceStyle, pieceMap, controller.signal)
-      .then((images) => {
+    void preloadPieceStyle(pieceStyle, pieceMap, controller.signal).then(
+      (images) => {
         if (controller.signal.aborted) return;
         const missing =
           Object.keys(pieceMap).length - Object.keys(images).length;
@@ -65,16 +65,8 @@ export function usePieceImages(
           images,
           error: missing ? 'Some piece images failed to load' : null
         });
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        logger.error('Piece loading failed:', error);
-        setLoaded({
-          key: cacheKey,
-          images: {},
-          error: 'Failed to load pieces'
-        });
-      });
+      }
+    );
     return () => controller.abort();
   }, [pieceStyle, pieceMap, cacheKey, request]);
 

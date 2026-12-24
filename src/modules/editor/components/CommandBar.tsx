@@ -123,10 +123,7 @@ export const CommandBar = memo(function CommandBar({
           }
         >
           {copied ? (
-            <Check
-              className={`${styles.icon} ${styles.checkIcon}`}
-              strokeWidth={2.5}
-            />
+            <Check className={`${styles.icon} ${styles.checkIcon}`} />
           ) : (
             <Copy className={styles.icon} />
           )}

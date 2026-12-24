@@ -6,6 +6,7 @@ const MIN_COLS = 5;
 const MAX_COLS = 10;
 const TILE_MIN_PX = 50;
 const COLUMN_GAP_PX = 12;
+const UNMEASURED_WIDTH_PX = 545;
 
 function colsFromWidth(px: number): number {
   const fit = Math.floor((px + COLUMN_GAP_PX) / (TILE_MIN_PX + COLUMN_GAP_PX));
@@ -21,11 +22,10 @@ function gridForWidth(width: number, maxRows: number | undefined) {
 }
 
 function initialGrid(maxRows: number | undefined) {
-  const width =
-    document
-      .querySelector(`.${styles['pickerContainer']}`)
-      ?.getBoundingClientRect().width ?? 0;
-  return width > 0 ? gridForWidth(width, maxRows) : { cols: 8, rows: 4 };
+  const width = document
+    .querySelector(`.${styles.pickerContainer}`)
+    ?.getBoundingClientRect().width;
+  return gridForWidth(width || UNMEASURED_WIDTH_PX, maxRows);
 }
 
 export function useResponsiveGrid(

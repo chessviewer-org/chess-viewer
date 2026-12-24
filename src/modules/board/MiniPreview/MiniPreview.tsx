@@ -62,7 +62,7 @@ export const MiniPreview = memo(function MiniPreview({
             pieces?.map(({ row, col, image }) =>
               image?.src ? (
                 <div
-                  key={row * 8 + col}
+                  key={`${row}-${col}`}
                   className={
                     hatched && (row + col) % 2 === 1
                       ? `${styles.piece} ${boardStyles.halo}`

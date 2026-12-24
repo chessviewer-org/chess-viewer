@@ -25,8 +25,8 @@ interface ListboxProps {
 }
 
 function Highlighted({ text, term }: { text: string; term: string }) {
-  const start = term ? text.toLowerCase().indexOf(term) : -1;
-  if (start < 0) return <>{text}</>;
+  const start = text.toLowerCase().indexOf(term);
+  if (!term || start < 0) return <>{text}</>;
   return (
     <>
       {text.slice(0, start)}

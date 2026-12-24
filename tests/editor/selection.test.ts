@@ -50,6 +50,18 @@ describe('useEditorSelection', () => {
     assert.equal(h.current.selection, null);
   });
 
+  test('choosing a tool drops what is held and gives the arrow tool the keyboard', () => {
+    const { h, api, calls } = mount();
+    actSync(() => h.current.registerKeyboardApi(api));
+    actSync(() => h.current.toggleTool('erase'));
+    assert.deepEqual(calls.splice(0), ['clearHeld']);
+    actSync(() => h.current.toggleTool('arrow'));
+    assert.deepEqual(calls.splice(0), ['clearHeld', 'focus']);
+    actSync(() => h.current.toggleTool('arrow'));
+    assert.deepEqual(calls.splice(0), ['clearHeld']);
+    assert.equal(h.current.marks, 0);
+  });
+
   test('a tool is exclusive with a palette piece and toggles off', () => {
     const { h, api, calls } = mount();
     actSync(() => h.current.registerKeyboardApi(api));

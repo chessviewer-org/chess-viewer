@@ -28,6 +28,7 @@ export function useSectionsMenu() {
     panelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setOpen(false);
         toggleRef.current?.focus();
       }
@@ -48,8 +49,8 @@ export function useSectionsMenu() {
         ]?.focus();
       }
     };
-    window.addEventListener('keydown', keyboard);
-    return () => window.removeEventListener('keydown', keyboard);
+    document.addEventListener('keydown', keyboard);
+    return () => document.removeEventListener('keydown', keyboard);
   }, [open]);
 
   return { open, setOpen, toggleRef, panelRef, donateRef };
