@@ -2,11 +2,11 @@ import { memo } from 'react';
 
 import { Navbar } from '@/app/layout/Navbar/Navbar';
 import { AppRoutes as Routes } from '@/app/routes/Router';
-import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
+import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
+import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
 import styles from '@/styles/layout/styles/app-shell.module.scss';
-import { ModalProvider } from '@/ui/Modal/ModalContext';
+import { ModalProvider } from '@/ui/Modal/ModalProvider';
 import { StorageWarning } from '@/ui/StorageWarning';
 
 export const AppShell = memo(function AppShell() {

@@ -1,53 +1,47 @@
 import { validateFEN } from 'problemist/fairy';
-import { useCallback, useLayoutEffect, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useMemo
+} from 'react';
 
-import { isRecord, safeJSONParse } from '@/lib/utils/json';
+import type { ActiveHistoryEntry } from '@/lib/types';
 import type { NotificationType } from '@/modules/editor/Fen/components/FENInputField';
+import {
+  favoriteKeys,
+  getPositionKey,
+  setPositionFavorite
+} from '@/modules/history/store/historySnapshot';
 
-interface UseFavoriteFenOptions {
+export interface FavoriteStore {
+  cards: ActiveHistoryEntry[];
+  setCards: Dispatch<SetStateAction<ActiveHistoryEntry[]>>;
+}
+
+interface UseFavoriteFenOptions extends FavoriteStore {
   fen: string;
   onNotification?:
     | ((message: string, type: NotificationType) => void)
     | undefined;
 }
 
-export function useFavoriteFen({ fen, onNotification }: UseFavoriteFenOptions) {
-  const [isFavorite, setIsFavorite] = useState<boolean>(false);
+export function useFavoriteFen({
+  fen,
+  cards,
+  setCards,
+  onNotification
+}: UseFavoriteFenOptions) {
+  const favorites = useMemo(() => favoriteKeys(cards), [cards]);
+  const isFavorite = favorites.has(getPositionKey(fen));
 
-  useLayoutEffect(() => {
-    const favorites = safeJSONParse(localStorage.getItem('favoriteFens'), {});
-    setIsFavorite(isRecord(favorites) ? !!favorites[fen] : false);
-  }, [fen]);
-
-  const toggleFavorite = useCallback(
-    (currentFen: string) => {
-      const trimmed = currentFen.trim();
-      if (!trimmed) {
-        onNotification?.('FEN is empty', 'error');
-        return;
-      }
-      if (!validateFEN(trimmed)) {
-        onNotification?.('Invalid FEN - cannot favorite', 'error');
-        return;
-      }
-
-      try {
-        const raw = safeJSONParse(localStorage.getItem('favoriteFens'), {});
-        const favorites: Record<string, boolean> = isRecord(raw)
-          ? (raw as Record<string, boolean>)
-          : {};
-        const next = !favorites[trimmed];
-        if (next) favorites[trimmed] = true;
-        else delete favorites[trimmed];
-
-        localStorage.setItem('favoriteFens', JSON.stringify(favorites));
-        setIsFavorite(next);
-      } catch {
-        onNotification?.('Failed to update favorites', 'error');
-      }
-    },
-    [onNotification]
-  );
+  const toggleFavorite = useCallback(() => {
+    const trimmed = fen.trim();
+    if (!trimmed) onNotification?.('FEN is empty', 'error');
+    else if (!validateFEN(trimmed))
+      onNotification?.('Invalid FEN - cannot favorite', 'error');
+    else setCards((prev) => setPositionFavorite(prev, trimmed, !isFavorite));
+  }, [fen, isFavorite, onNotification, setCards]);
 
   return { isFavorite, toggleFavorite };
 }

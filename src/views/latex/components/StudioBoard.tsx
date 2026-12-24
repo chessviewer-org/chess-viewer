@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { Eraser } from '@/assets/icons';
-import { useBoardAppearance } from '@/modules/appearance/BoardAppearanceContext';
+import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { InteractiveBoard } from '@/modules/board';
 import { PiecePalette } from '@/modules/board/PiecePalette/PiecePalette';
@@ -20,7 +20,7 @@ import { useStudioBoard } from '@/views/latex/hooks/useStudioBoard';
 import styles from './styles/studio-board.module.scss';
 
 const FairyPalette = lazy(() =>
-  import('@/modules/board/PiecePalette/FairySymbolPalette').then(
+  import('@/modules/fairy/SymbolPalette/FairySymbolPalette').then(
     ({ FairySymbolPalette }) => ({ default: FairySymbolPalette })
   )
 );

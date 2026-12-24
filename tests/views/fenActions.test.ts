@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 import { EMPTY_FEN, STARTING_FEN } from 'problemist';
 import { validateFENDetailed } from 'problemist/fairy';
+import { useState } from 'react';
 
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
+import { createHistoryEntry } from '@/lib/history/entries';
+import type { ActiveHistoryEntry } from '@/lib/types';
+import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
 import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
 import { useFavoriteFen } from '@/modules/editor/Fen/hooks/useFavoriteFen';
 import { useFenDraft } from '@/modules/editor/Fen/hooks/useFenDraft';
 
 import { actSync, renderHook, renderHookWithin } from '@tests/support/dom';
-import { restoreStubs, stubProperty } from '@tests/support/globals';
 import { OTHER, START, THIRD } from '@tests/support/pageFixtures';
 import { storage } from '@tests/support/pagesEnv';
 
@@ -104,90 +106,109 @@ describe('add to batch', () => {
 });
 
 describe('favorite fen', () => {
-  afterEach(() => {
-    restoreStubs();
-    storage.clear();
-  });
-
   const messages: Array<[string, string]> = [];
-  const mount = (fen: string) => {
+  const card = (id: number, fen: string, extra: object = {}) => ({
+    ...createHistoryEntry(fen, 'manual'),
+    id,
+    ...extra
+  });
+  const mount = (initial: ActiveHistoryEntry[], fen = START) => {
     messages.length = 0;
     return renderHook(
-      (p: { fen: string }) =>
-        useFavoriteFen({
+      (p: { fen: string }) => {
+        const [cards, setCards] = useState(initial);
+        const favorite = useFavoriteFen({
           fen: p.fen,
+          cards,
+          setCards,
           onNotification: (m, t) => messages.push([m, t])
-        }),
+        });
+        return { ...favorite, cards };
+      },
       { fen }
     );
   };
+  const flags = (cards: ActiveHistoryEntry[]) =>
+    cards.map((entry) => [entry.id, entry.isFavorite]);
 
-  test('reads the favorite flag for the current fen and follows fen changes', () => {
-    storage.setItem('favoriteFens', JSON.stringify({ [START]: true }));
-    const h = mount(START);
+  test('shows the star of the same position whatever its move counters', () => {
+    const h = mount([card(1, START, { isFavorite: true }), card(2, OTHER)]);
+    assert.equal(h.current.isFavorite, true);
+    h.rerender({ fen: START.replace('0 1', '3 9') });
     assert.equal(h.current.isFavorite, true);
     h.rerender({ fen: OTHER });
     assert.equal(h.current.isFavorite, false);
-    h.rerender({ fen: START });
-    assert.equal(h.current.isFavorite, true);
     h.unmount();
   });
 
-  test('treats corrupt or non-object stored favorites as empty', () => {
-    for (const raw of ['{', '"text"', '5', 'null']) {
-      storage.setItem('favoriteFens', raw);
-      const h = mount(START);
-      assert.equal(h.current.isFavorite, false);
-      h.unmount();
-    }
+  test('a starred position in the archive or the bin does not count', () => {
+    const h = mount([
+      card(1, START, { isFavorite: true, state: 'archived' }),
+      card(2, START, { isFavorite: true, state: 'deleted' })
+    ]);
+    assert.equal(h.current.isFavorite, false);
+    actSync(() => h.current.toggleFavorite());
+    assert.equal(h.current.isFavorite, true);
+    assert.equal(h.current.cards.length, 3);
+    actSync(() => h.current.toggleFavorite());
+    assert.deepEqual(
+      h.current.cards.map((entry) => [
+        entry.state ?? 'active',
+        entry.isFavorite
+      ]),
+      [
+        ['active', false],
+        ['archived', true],
+        ['deleted', true]
+      ]
+    );
+    h.unmount();
   });
 
   test('rejects empty and invalid fens', () => {
-    const h = mount(START);
-    actSync(() => h.current.toggleFavorite('  '));
-    actSync(() => h.current.toggleFavorite('bad'));
+    const h = mount([], '  ');
+    actSync(() => h.current.toggleFavorite());
+    h.rerender({ fen: 'bad' });
+    actSync(() => h.current.toggleFavorite());
     assert.deepEqual(messages, [
       ['FEN is empty', 'error'],
       ['Invalid FEN - cannot favorite', 'error']
     ]);
-    assert.equal(storage.getItem('favoriteFens'), null);
+    assert.deepEqual(h.current.cards, []);
     h.unmount();
   });
 
-  test('adds then removes a favorite and persists the trimmed fen', () => {
-    const h = mount(START);
-    actSync(() => h.current.toggleFavorite(`  ${START} `));
-    assert.equal(h.current.isFavorite, true);
-    assert.equal(
-      storage.getItem('favoriteFens'),
-      JSON.stringify({ [START]: true })
+  test('a new position enters the history starred, trimmed and revised', () => {
+    const h = mount([card(1, OTHER)], `  ${START} `);
+    actSync(() => h.current.toggleFavorite());
+    const added = h.current.cards.find((entry) => entry.id !== 1)!;
+    assert.deepEqual(
+      [added.fen, added.source, added.isFavorite, h.current.cards.length],
+      [START, 'manual', true, 2]
     );
-    actSync(() => h.current.toggleFavorite(START));
-    assert.equal(h.current.isFavorite, false);
-    assert.equal(storage.getItem('favoriteFens'), '{}');
+    assert.equal(typeof added.revs?.favorite?.c, 'number');
+    assert.equal(h.current.isFavorite, true);
     assert.deepEqual(messages, []);
     h.unmount();
   });
 
-  test('keeps other favorites when toggling one', () => {
-    storage.setItem('favoriteFens', JSON.stringify({ [OTHER]: true }));
-    const h = mount(START);
-    actSync(() => h.current.toggleFavorite(START));
-    assert.equal(
-      storage.getItem('favoriteFens'),
-      JSON.stringify({ [OTHER]: true, [START]: true })
-    );
-    h.unmount();
-  });
-
-  test('reports a storage failure and keeps the previous state', () => {
-    const h = mount(START);
-    stubProperty(storage, 'setItem', () => {
-      throw new Error('quota');
-    });
-    actSync(() => h.current.toggleFavorite(START));
+  test('a known position is starred in place and a draft is kept for good', () => {
+    const h = mount([
+      card(1, START, { source: 'drag', dragSessionId: 'drag-1' }),
+      card(2, OTHER, { isFavorite: true, lastActiveAt: 5 })
+    ]);
+    actSync(() => h.current.toggleFavorite());
+    assert.deepEqual(flags(h.current.cards), [
+      [1, true],
+      [2, true]
+    ]);
+    assert.equal('dragSessionId' in h.current.cards[0]!, false);
+    actSync(() => h.current.toggleFavorite());
+    assert.deepEqual(flags(h.current.cards), [
+      [1, false],
+      [2, true]
+    ]);
     assert.equal(h.current.isFavorite, false);
-    assert.deepEqual(messages, [['Failed to update favorites', 'error']]);
     h.unmount();
   });
 });
@@ -272,13 +293,6 @@ describe('fen draft', () => {
     actSync(() => h.current.handleBlur());
     assert.deepEqual(changes, ['typing']);
     assert.equal(blurs, 2);
-    h.unmount();
-  });
-
-  test('exposes the latest draft through localFenRef', () => {
-    const { h } = mount(START);
-    actSync(() => h.current.setDraft('abc'));
-    assert.equal(h.current.localFenRef.current, 'abc');
     h.unmount();
   });
 });

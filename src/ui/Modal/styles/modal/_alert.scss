@@ -69,6 +69,11 @@
   border-radius: radius(lg);
   color: color(text-muted);
 
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px color(accent);
@@ -101,6 +106,11 @@
   font-weight: 600;
   color: color(text-secondary);
 
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px color(accent);
@@ -119,8 +129,13 @@
   border-radius: radius(lg);
   @include text(sm);
   font-weight: 700;
-  color: #fff;
+  color: palette('white');
   box-shadow: shadow(lg);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
   &:focus-visible {
     outline: none;

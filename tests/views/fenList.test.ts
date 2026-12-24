@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 import { getFENValidationError, MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchContext';
+import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
 import {
   MIN_FEN_SLOTS,
   useFenList
@@ -120,36 +120,30 @@ describe('fen list', () => {
     h.unmount();
   });
 
-  test('removeFen ignores out-of-range slots and forgets the favorite of the removed fen', (t: TestContext) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
+  test('removeFen takes out one slot', () => {
     seed([START, OTHER]);
     const h = mount();
-    actSync(() => h.current.toggleFavorite(START));
-    actSync(() => h.current.toggleFavorite(OTHER));
-    assert.deepEqual(h.current.favorites, { [START]: true, [OTHER]: true });
     actSync(() => h.current.removeFen(2));
-    actSync(() => h.current.removeFen(9));
     assert.deepEqual(h.current.batchList, [START, OTHER]);
     actSync(() => h.current.removeFen(0));
     assert.deepEqual(h.current.batchList, [OTHER]);
-    assert.deepEqual(h.current.favorites, { [OTHER]: true });
-    actSync(() => t.mock.timers.tick(300));
-    assert.equal(
-      storage.getItem('advancedFENFavorites'),
-      JSON.stringify({ [OTHER]: true })
-    );
     h.unmount();
   });
 
-  test('toggleFavorite flips valid fens and ignores invalid ones', () => {
+  test('an unmounted list leaves no timer behind', (t: TestContext) => {
+    seed([START, OTHER]);
     const h = mount();
-    actSync(() => h.current.toggleFavorite('not a fen'));
-    assert.deepEqual(h.current.favorites, {});
-    actSync(() => h.current.toggleFavorite(START));
-    assert.deepEqual(h.current.favorites, { [START]: true });
-    actSync(() => h.current.toggleFavorite(START));
-    assert.deepEqual(h.current.favorites, { [START]: false });
+    const set = t.mock.method(globalThis, 'setTimeout');
+    actSync(() => h.current.updateFen(1, START));
+    const timer = set.mock.calls.find(
+      ({ arguments: [, delay] }) => delay === 3000
+    )!.result;
+    const clear = t.mock.method(globalThis, 'clearTimeout');
     h.unmount();
+    assert.equal(
+      clear.mock.calls.some(({ arguments: [id] }) => id === timer),
+      true
+    );
   });
 
   test('pasteFen trims the clipboard text into the slot and flags it for two seconds', async (t: TestContext) => {
@@ -165,6 +159,33 @@ describe('fen list', () => {
     assert.equal(h.current.pastedIndex, 0);
     actSync(() => t.mock.timers.tick(1));
     assert.equal(h.current.pastedIndex, null);
+    h.unmount();
+  });
+
+  test('pasteFen says so when it replaces a position too', async () => {
+    seed([START]);
+    stubGlobal('navigator', { clipboard: { readText: async () => OTHER } });
+    const h = mount();
+    await actAsync(() => h.current.pasteFen(0));
+    assert.deepEqual(h.current.batchList, [OTHER]);
+    assert.equal(h.current.pastedIndex, 0);
+    h.unmount();
+  });
+
+  test('pasteFen does not claim a position that was refused', async (t: TestContext) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    seed([START, OTHER]);
+    stubGlobal('navigator', { clipboard: { readText: async () => START } });
+    const h = mount();
+    await actAsync(() => h.current.pasteFen(2));
+    assert.equal(h.current.duplicateWarning, 2);
+    assert.equal(h.current.pastedIndex, null);
+    actSync(() => t.mock.timers.tick(2500));
+    await actAsync(() => h.current.pasteFen(1));
+    actSync(() => t.mock.timers.tick(2999));
+    assert.equal(h.current.duplicateWarning, 1);
+    actSync(() => t.mock.timers.tick(1));
+    assert.equal(h.current.duplicateWarning, null);
     h.unmount();
   });
 

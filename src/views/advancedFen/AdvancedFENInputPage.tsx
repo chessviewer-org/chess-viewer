@@ -42,8 +42,8 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
       icon: Eye,
       isCollapsible: true,
       items: [
-        { id: 'preview-style', icon: Sliders, label: 'Board Style & Preview' },
-        { id: 'export-settings', icon: Globe, label: 'Export Settings' }
+        { id: TABS.PREVIEW, icon: Sliders, label: 'Board Style & Preview' },
+        { id: TABS.EXPORT, icon: Globe, label: 'Export Settings' }
       ]
     }
   ];
@@ -53,13 +53,13 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
   );
 
   return (
-    <div className={pageStyles['page']}>
+    <div className={pageStyles.page}>
       <Seo
         {...getRouteSeo('/advanced-fen')}
         schema={[SOFTWARE_APP_SCHEMA, ADVANCED_FEN_BREADCRUMB_SCHEMA]}
       />
       {state.activeTab !== TABS.POSITIONS && (
-        <h1 className={pageStyles['title']}>
+        <h1 className={pageStyles.title}>
           Batch FEN Export — Chess Diagram Studio
         </h1>
       )}
@@ -75,7 +75,7 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
           />
         }
       >
-        <div className={styles['workspace']}>
+        <div className={styles.workspace}>
           {state.activeTab === TABS.POSITIONS && (
             <PositionsTab
               fens={state.fens}
@@ -92,8 +92,8 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
             />
           )}
 
-          {state.activeTab === 'preview-style' && (
-            <div className={styles['tabPanel']}>
+          {state.activeTab === TABS.PREVIEW && (
+            <div className={styles.tabPanel}>
               {!state.hasValidFens ? (
                 <NoValidPositions
                   onGoToPositions={handlers.handleShowPositionsTab}
@@ -109,8 +109,8 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
             </div>
           )}
 
-          {state.activeTab === 'export-settings' && (
-            <div className={styles['tabPanel']}>
+          {state.activeTab === TABS.EXPORT && (
+            <div className={styles.tabPanel}>
               {!state.hasValidFens ? (
                 <NoValidPositions
                   onGoToPositions={handlers.handleShowPositionsTab}

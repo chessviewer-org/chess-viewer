@@ -61,27 +61,25 @@ const CustomSelectComponent = <T extends string | number>({
   });
 
   useEffect(() => {
-    if (!isOpen || activeIndex < 0 || !listRef.current) return;
-    const node = listRef.current.querySelector<HTMLElement>(
-      `[data-option-index="${activeIndex}"]`
-    );
-    node?.scrollIntoView({ block: 'nearest' });
+    if (isOpen)
+      listRef.current
+        ?.querySelector(`[data-option-index="${activeIndex}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, isOpen]);
 
-  const selectedOption =
-    selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const selectedOption = options[selectedIndex];
   const displayIcon = selectedOption?.icon ?? icon;
   const activeOptionId =
     isOpen && activeIndex >= 0 ? `${baseId}-option-${activeIndex}` : undefined;
 
   return (
     <div
-      className={styles['selectRoot']}
+      className={styles.selectRoot}
       ref={containerRef}
       data-compact={compact || undefined}
     >
       {label && (
-        <label id={`${baseId}-label`} className={styles['selectLabel']}>
+        <label id={`${baseId}-label`} className={styles.selectLabel}>
           {label}
         </label>
       )}
@@ -100,17 +98,17 @@ const CustomSelectComponent = <T extends string | number>({
         {...(activeOptionId ? { 'aria-activedescendant': activeOptionId } : {})}
         {...(label ? { 'aria-labelledby': `${baseId}-label` } : {})}
         {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
-        className={`${styles['selectTrigger']} ${
-          isOpen ? styles['selectTriggerOpen'] : styles['selectTriggerClosed']
+        className={`${styles.selectTrigger} ${
+          isOpen ? styles.selectTriggerOpen : styles.selectTriggerClosed
         }`}
       >
-        <div className={styles['selectValue']}>
+        <div className={styles.selectValue}>
           {displayIcon && (
-            <span className={styles['selectValueIcon']}>{displayIcon}</span>
+            <span className={styles.selectValueIcon}>{displayIcon}</span>
           )}
           <span
             className={
-              value ? styles['selectValueText'] : styles['selectPlaceholder']
+              selectedOption ? styles.selectValueText : styles.selectPlaceholder
             }
           >
             {selectedOption?.label ?? placeholder}
@@ -118,13 +116,13 @@ const CustomSelectComponent = <T extends string | number>({
         </div>
         <ChevronDown
           aria-hidden="true"
-          className={`${styles['selectIcon']} ${isOpen ? styles['selectIconOpen'] : ''}`}
+          className={`${styles.selectIcon} ${isOpen ? styles.selectIconOpen : ''}`}
         />
       </button>
 
       <div
         ref={dropdownRef}
-        className={styles['selectDropdown']}
+        className={styles.selectDropdown}
         data-state={isOpen ? 'open' : 'closed'}
       >
         <div
@@ -133,7 +131,7 @@ const CustomSelectComponent = <T extends string | number>({
           role="listbox"
           {...(label ? { 'aria-labelledby': `${baseId}-label` } : {})}
           {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
-          className={styles['selectList']}
+          className={styles.selectList}
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex;
@@ -149,18 +147,18 @@ const CustomSelectComponent = <T extends string | number>({
                 tabIndex={-1}
                 onClick={() => handleSelectByIndex(index)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`${styles['selectOption']} ${isSelected ? styles['selectOptionSelected'] : styles['selectOptionUnselected']} ${isActive ? styles['selectOptionActive'] : ''}`}
+                className={`${styles.selectOption} ${isSelected ? styles.selectOptionSelected : styles.selectOptionUnselected} ${isActive ? styles.selectOptionActive : ''}`}
               >
-                <div className={styles['selectValue']}>
+                <div className={styles.selectValue}>
                   {option.icon && (
-                    <span className={styles['selectValueIcon']}>
+                    <span className={styles.selectValueIcon}>
                       {option.icon}
                     </span>
                   )}
                   <span>{option.label}</span>
                 </div>
                 {isSelected && (
-                  <Check aria-hidden="true" className={styles['selectCheck']} />
+                  <Check aria-hidden="true" className={styles.selectCheck} />
                 )}
               </button>
             );

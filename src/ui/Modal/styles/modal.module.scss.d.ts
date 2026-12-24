@@ -26,6 +26,7 @@ declare const styles: {
   readonly heading: string;
   readonly headingIcon: string;
   readonly headingIconMuted: string;
+  readonly headingIconDanger: string;
   readonly title: string;
   readonly closeButton: string;
   readonly closeIconMuted: string;

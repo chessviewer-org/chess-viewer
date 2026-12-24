@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 
 import { LogIn, User as UserIcon, UserPlus } from '@/assets/icons';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
-import { useModal } from '@/ui/Modal/ModalContext';
+import { useModal } from '@/ui/Modal/hooks/useModal';
 import styles from '@/views/settings/styles/account-section.module.scss';
 
 import { AccountActions, AccountDetails } from './account/AccountInfo';
@@ -25,7 +25,7 @@ function formatDateTime(iso: string | undefined): string | null {
 }
 
 function formatProvider(provider: unknown): string | null {
-  if (typeof provider !== 'string' || provider.length === 0) return null;
+  if (typeof provider !== 'string' || provider === '') return null;
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
@@ -63,14 +63,15 @@ export const AccountSection = memo(function AccountSection() {
       {isAuthenticated ? (
         <>
           <AccountActions onDeleteClick={() => setShowDeleteModal(true)} />
-          <DeleteAccountModal
-            isOpen={showDeleteModal}
-            onClose={() => setShowDeleteModal(false)}
-            onDeleted={() => {
-              setShowDeleteModal(false);
-              void signOut();
-            }}
-          />
+          {showDeleteModal && (
+            <DeleteAccountModal
+              onClose={() => setShowDeleteModal(false)}
+              onDeleted={() => {
+                setShowDeleteModal(false);
+                void signOut();
+              }}
+            />
+          )}
         </>
       ) : (
         <section className={styles.cloudPanel}>

@@ -1,7 +1,7 @@
 import { validateFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
-import { useFENBatch } from '@/modules/editor/Fen/FENBatchContext';
+import { useFENBatch } from '@/modules/editor/Fen/hooks/useFENBatch';
 
 type Notify = (message: string, type: 'error' | 'warning' | 'info') => void;
 

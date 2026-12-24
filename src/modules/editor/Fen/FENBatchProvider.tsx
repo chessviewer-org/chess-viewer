@@ -1,31 +1,15 @@
-/* eslint-disable react-refresh/only-export-components */
 import type React from 'react';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { safeJSONParse } from '@/lib/utils/json';
 
-// Types
-export interface FENBatchContextValue {
-  batchList: string[];
-  addToBatch: (fen: string) => 'added' | 'duplicate' | 'limit' | 'invalid';
-  removeFromBatch: (index: number) => void;
-  clearBatch: () => void;
-  updateBatchItem: (index: number, newFen: string) => boolean;
-}
+import {
+  FENBatchContext,
+  type FENBatchContextValue
+} from './hooks/useFENBatch';
 
 const BATCH_STORAGE_KEY = 'fenBatchList';
-
-// Context
-const FENBatchContext = createContext<FENBatchContextValue | null>(null);
 
 function readBatchList(): string[] {
   try {
@@ -42,7 +26,6 @@ function readBatchList(): string[] {
 }
 
 export function FENBatchProvider({ children }: { children: React.ReactNode }) {
-  // State
   const [batchList, setBatchList] = useState<string[]>(readBatchList);
   const storedList = useRef(batchList);
 
@@ -58,7 +41,6 @@ export function FENBatchProvider({ children }: { children: React.ReactNode }) {
     }
   }, [batchList]);
 
-  // Actions
   const addToBatch = useCallback(
     (fen: string): 'added' | 'duplicate' | 'limit' | 'invalid' => {
       if (typeof fen !== 'string') return 'invalid';
@@ -117,12 +99,4 @@ export function FENBatchProvider({ children }: { children: React.ReactNode }) {
       {children}
     </FENBatchContext.Provider>
   );
-}
-
-export function useFENBatch(): FENBatchContextValue {
-  const context = useContext(FENBatchContext);
-  if (!context) {
-    throw new Error('useFENBatch must be used within FENBatchProvider');
-  }
-  return context;
 }

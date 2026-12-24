@@ -1,10 +1,7 @@
 import { positionContext, serializePosition } from 'problemist/fairy';
 
+import { boardsEqual, positionContextsEqual } from '@/lib/chess/boardUpdates';
 import type { PreviewMove } from '@/lib/engines/core/types';
-import {
-  boardsEqual,
-  positionContextsEqual
-} from '@/modules/board/boardUpdates';
 
 import type {
   AnalysisNode,
@@ -35,7 +32,7 @@ export function createAnalysisTree(position: BoardSnapshot): AnalysisTree {
   };
 }
 
-export function samePosition(a: BoardSnapshot, b: BoardSnapshot): boolean {
+function samePosition(a: BoardSnapshot, b: BoardSnapshot): boolean {
   return (
     boardsEqual(a.board, b.board) &&
     positionContextsEqual(a.metadata, b.metadata)
@@ -101,15 +98,6 @@ export function syncAnalysisPosition(
 export function nextAnalysisNode(tree: AnalysisTree): number | undefined {
   const node = tree.nodes[tree.current]!;
   return tree.preferred[node.id] ?? node.children[0];
-}
-
-export function lastAnalysisNode(tree: AnalysisTree): number {
-  let id = tree.current;
-  for (;;) {
-    const next = tree.preferred[id] ?? tree.nodes[id]!.children[0];
-    if (next === undefined) return id;
-    id = next;
-  }
 }
 
 /** Play only the PV prefix through the clicked ply, as Lila playUciList does. */

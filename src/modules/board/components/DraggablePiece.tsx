@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 import { type ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { useDraggable } from '@/modules/board/hooks/useDragDrop';
@@ -11,9 +10,7 @@ interface DraggablePieceProps {
   pieceImage: HTMLImageElement | null;
   row?: number;
   col?: number;
-  isFromPalette?: boolean;
-  size?: string;
-  disabled?: boolean;
+  isFromPalette: boolean;
 }
 
 export const DraggablePiece = memo(function DraggablePiece({
@@ -21,27 +18,21 @@ export const DraggablePiece = memo(function DraggablePiece({
   pieceImage,
   row,
   col,
-  isFromPalette = false,
-  size = '85%',
-  disabled = false
+  isFromPalette
 }: DraggablePieceProps) {
-  const pieceKey = piece ? getPieceKey(piece) : null;
-
   const dragData = useMemo<ChessDragData>(
     () => ({
       piece,
-      pieceKey,
       fromRow: row,
       fromCol: col,
       isFromPalette
     }),
-    [piece, pieceKey, row, col, isFromPalette]
+    [piece, row, col, isFromPalette]
   );
 
   const { isDragging, onPointerDown, touchRef } = useDraggable({
     data: dragData,
-    imageSrc: pieceImage?.src ?? null,
-    disabled: disabled || !piece
+    imageSrc: pieceImage?.src ?? null
   });
 
   if (!piece || !pieceImage) return null;
@@ -51,11 +42,9 @@ export const DraggablePiece = memo(function DraggablePiece({
       ref={touchRef}
       onPointerDown={onPointerDown}
       onContextMenu={(e) => e.preventDefault()}
-      className={`${styles.piece} ${disabled ? styles.pieceDisabled : ''}`}
+      className={styles.piece}
       style={{
-        width: size,
-        height: size,
-        opacity: isDragging ? 0 : disabled ? 0.5 : 1,
+        opacity: isDragging ? 0 : 1,
         visibility: isDragging ? 'hidden' : 'inherit',
         transition: isDragging
           ? 'none'

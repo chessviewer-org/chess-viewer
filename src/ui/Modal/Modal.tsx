@@ -1,8 +1,12 @@
 import type React from 'react';
-import { memo, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 import { AlertTriangle, Info, X, XCircle } from '@/assets/icons';
-import { useFocusTrap, useScrollLock } from '@/lib/hooks/useDOM';
+import {
+  useDialogEscape,
+  useFocusTrap,
+  useScrollLock
+} from '@/lib/hooks/useDOM';
 
 import styles from './styles/modal.module.scss';
 
@@ -14,6 +18,7 @@ interface ModalProps {
   message?: string;
   children?: React.ReactNode;
   type?: ModalType;
+  busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -25,40 +30,40 @@ const Modal = memo(
     message,
     children,
     type = 'info',
+    busy = false,
     onConfirm,
     onCancel
   }: ModalProps) => {
     const dialogRef = useRef<HTMLDivElement>(null);
     useFocusTrap(dialogRef, isOpen);
     useScrollLock(isOpen);
+    useDialogEscape(dialogRef, isOpen, busy ? undefined : onCancel);
+    useEffect(() => {
+      if (busy) dialogRef.current?.focus();
+    }, [busy]);
 
     const icons = {
-      info: <Info className={styles['alertIconInfo']} aria-hidden="true" />,
+      info: <Info className={styles.alertIconInfo} aria-hidden="true" />,
       warning: (
-        <AlertTriangle
-          className={styles['alertIconWarning']}
-          aria-hidden="true"
-        />
+        <AlertTriangle className={styles.alertIconWarning} aria-hidden="true" />
       ),
-      danger: (
-        <XCircle className={styles['alertIconDanger']} aria-hidden="true" />
-      )
+      danger: <XCircle className={styles.alertIconDanger} aria-hidden="true" />
     };
 
     const buttonStyles = {
-      info: styles['confirmInfo'],
-      warning: styles['confirmWarning'],
-      danger: styles['confirmDanger']
+      info: styles.confirmInfo,
+      warning: styles.confirmWarning,
+      danger: styles.confirmDanger
     };
 
     if (!isOpen) return null;
 
     return (
-      <div className={`${styles['overlay']} ${styles['alertOverlay']}`}>
+      <div className={`${styles.overlay} ${styles.alertOverlay}`}>
         <div
           role="presentation"
-          className={styles['backdrop']}
-          onClick={onCancel}
+          className={styles.backdrop}
+          onClick={busy ? undefined : onCancel}
         />
         <div
           ref={dialogRef}
@@ -66,41 +71,45 @@ const Modal = memo(
           aria-modal="true"
           aria-labelledby="modal-title"
           aria-describedby="modal-description"
-          className={styles['alertDialog']}
+          tabIndex={-1}
+          className={styles.alertDialog}
         >
-          <div className={styles['alertBody']}>
-            <div className={styles['alertHeader']}>
-              <div className={styles['alertIconWrap']}>{icons[type]}</div>
-              <div className={styles['alertContent']}>
-                <h3 id="modal-title" className={styles['alertTitle']}>
+          <div className={styles.alertBody}>
+            <div className={styles.alertHeader}>
+              <div className={styles.alertIconWrap}>{icons[type]}</div>
+              <div className={styles.alertContent}>
+                <h3 id="modal-title" className={styles.alertTitle}>
                   {title}
                 </h3>
-                <div id="modal-description" className={styles['alertMessage']}>
+                <div id="modal-description" className={styles.alertMessage}>
                   {children ?? message}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onCancel}
+                disabled={busy}
                 aria-label="Close dialog"
-                className={styles['dismissButton']}
+                className={styles.dismissButton}
               >
-                <X className={styles['closeIcon']} aria-hidden="true" />
+                <X className={styles.closeIcon} aria-hidden="true" />
               </button>
             </div>
 
-            <div className={styles['alertActions']}>
+            <div className={styles.alertActions}>
               <button
                 type="button"
                 onClick={onCancel}
-                className={styles['cancelButton']}
+                disabled={busy}
+                className={styles.cancelButton}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={onConfirm}
-                className={`${styles['confirmButton']} ${buttonStyles[type]}`}
+                disabled={busy}
+                className={`${styles.confirmButton} ${buttonStyles[type]}`}
               >
                 Confirm
               </button>

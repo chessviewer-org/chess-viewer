@@ -1,14 +1,23 @@
 import { parseFEN } from 'problemist/fairy';
 
+import { boardsEqual } from '@/lib/chess/boardUpdates';
 import { type BoardArrow, lineArrows } from '@/lib/engines/core/arrows';
+import type { PreviewMove } from '@/lib/engines/core/types';
 
 export function safeLineArrows(
   fen: string,
-  firstMoves: Parameters<typeof lineArrows>[1],
+  firstMoves: ReadonlyArray<PreviewMove | undefined>,
   kind?: Parameters<typeof lineArrows>[2]
 ): BoardArrow[] {
   try {
-    return lineArrows(parseFEN(fen), firstMoves, kind);
+    const board = parseFEN(fen);
+    const startsHere = (move: PreviewMove | undefined) =>
+      !move?.animation || boardsEqual(move.animation.before, board);
+    return lineArrows(
+      board,
+      firstMoves.map((move) => (startsHere(move) ? move?.board : undefined)),
+      kind
+    );
   } catch {
     return [];
   }

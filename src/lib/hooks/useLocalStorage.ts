@@ -17,6 +17,8 @@ import {
 } from '@/lib/platform/workspaceStore';
 import { safeJSONParse } from '@/lib/utils/json';
 
+import { useLatestRef } from './useLatestRef';
+
 const subscribeNever = () => () => {};
 const clientSnapshot = () => false;
 
@@ -43,8 +45,10 @@ export function useLocalStorage<T>(
   key: string,
   initialValue: T
 ): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingValueRef = useRef<{ value: T } | null>(null);
+  const pendingRef = useRef<{
+    value: T;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
 
   const hydrating = useSyncExternalStore(
     subscribeNever,
@@ -65,19 +69,18 @@ export function useLocalStorage<T>(
   if (!hydrating && loaded.key !== key) {
     const item = readStoredItem(key);
     setLoaded({ key, missing: item === null, item });
-    if (item !== null) {
-      value = safeJSONParse<T>(item, initialValue);
-      setStoredValue(value);
-    }
+    value = item === null ? initialValue : safeJSONParse<T>(item, initialValue);
+    setStoredValue(value);
   }
 
+  const latest = useLatestRef({ missing: loaded.missing, initialValue });
   useEffect(() => {
-    if (!loaded.missing) return;
+    if (!latest.current.missing) return;
     let active = true;
     readWorkspaceValue(key).then(
       (item) => {
         if (!active || item === null || changedRef.current) return;
-        setStoredValue(safeJSONParse<T>(item, initialValue));
+        setStoredValue(safeJSONParse<T>(item, latest.current.initialValue));
         try {
           window.localStorage.setItem(key, item);
         } catch (error: unknown) {
@@ -89,24 +92,18 @@ export function useLocalStorage<T>(
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, latest]);
 
   // Flush before the next page reads settings (Preact 11 defers passive cleanup).
   useLayoutEffect(() => {
     const flush = () => {
-      if (debounceTimeoutRef.current && pendingValueRef.current !== null) {
-        clearTimeout(debounceTimeoutRef.current);
-        writeToStorage(key, pendingValueRef.current.value);
-        debounceTimeoutRef.current = null;
-        pendingValueRef.current = null;
-      }
+      const pending = pendingRef.current;
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pendingRef.current = null;
+      writeToStorage(key, pending.value);
     };
-    const untrack = trackPendingWrite(flush);
-    return () => {
-      untrack();
-      flush();
-    };
+    return trackPendingWrite(flush);
   }, [key]);
 
   const setValue = useCallback(
@@ -117,14 +114,12 @@ export function useLocalStorage<T>(
         if (Object.is(prev, valueToStore)) return prev;
         changedRef.current = true;
 
-        if (debounceTimeoutRef.current)
-          clearTimeout(debounceTimeoutRef.current);
-        pendingValueRef.current = { value: valueToStore };
-        debounceTimeoutRef.current = setTimeout(() => {
+        clearTimeout(pendingRef.current?.timer);
+        const timer = setTimeout(() => {
+          pendingRef.current = null;
           writeToStorage(key, valueToStore);
-          pendingValueRef.current = null;
-          debounceTimeoutRef.current = null;
         }, 300);
+        pendingRef.current = { value: valueToStore, timer };
 
         return valueToStore;
       });
@@ -133,39 +128,4 @@ export function useLocalStorage<T>(
   );
 
   return [value, setValue];
-}
-
-export function useDebouncedCommit(
-  delayMs: number
-): (commit: () => void) => void {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    const flush = () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = null;
-      const commit = pendingRef.current;
-      pendingRef.current = null;
-      commit?.();
-    };
-    const untrack = trackPendingWrite(flush);
-    return () => {
-      untrack();
-      flush();
-    };
-  }, []);
-
-  return useCallback(
-    (commit: () => void) => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      pendingRef.current = commit;
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        pendingRef.current = null;
-        commit();
-      }, delayMs);
-    },
-    [delayMs]
-  );
 }

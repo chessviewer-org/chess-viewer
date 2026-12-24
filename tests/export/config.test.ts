@@ -12,14 +12,10 @@ const VALID: ExportPageConfig = {
   fen: '8/8/8/8/8/8/8/8 w - - 0 1',
   pieceStyle: 'cburnett',
   showCoords: true,
-  showCoordinateBorder: true,
   showThinFrame: false,
   lightSquare: '#f0d9b5',
   darkSquare: '#b58863',
-  exportQuality: 2,
-  boardSize: 400,
-  flipped: false,
-  fileName: 'board'
+  flipped: false
 };
 
 const without = (key: keyof ExportPageConfig) => {
@@ -50,10 +46,7 @@ describe('parseExportPageConfig', () => {
     const partial = JSON.stringify({
       fen: VALID.fen,
       showCoords: true,
-      showCoordinateBorder: true,
-      showThinFrame: true,
-      boardSize: 400,
-      fileName: 'board'
+      showThinFrame: true
     });
     assert.equal(parseExportPageConfig(partial), null);
   });
@@ -73,20 +66,6 @@ describe('parseExportPageConfig', () => {
   test('returns null when a boolean field has the wrong type', () => {
     assert.equal(
       parseExportPageConfig(JSON.stringify({ ...VALID, flipped: 'false' })),
-      null
-    );
-  });
-
-  test('returns null when a number field has the wrong type', () => {
-    assert.equal(
-      parseExportPageConfig(JSON.stringify({ ...VALID, boardSize: '400' })),
-      null
-    );
-  });
-
-  test('returns null when a number field is not finite', () => {
-    assert.equal(
-      parseExportPageConfig(JSON.stringify({ ...VALID, exportQuality: null })),
       null
     );
   });

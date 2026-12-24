@@ -10,7 +10,7 @@ import {
   moveBoardCell,
   positionContextsEqual,
   setBoardCell
-} from '@/modules/board/boardUpdates';
+} from '@/lib/chess/boardUpdates';
 import { paletteShortcut } from '@/modules/board/PiecePalette/paletteShortcuts';
 
 describe('board updates', () => {
@@ -186,5 +186,17 @@ describe('palette shortcuts', () => {
     );
     assert.equal(paletteShortcut('r', namedCell('w', 'N'), true), null);
     assert.equal(paletteShortcut('r', 'Q', false), null);
+  });
+
+  test('a position with commands differs from one without', () => {
+    const plain = { fenMetadata: 'w - - 0 1' };
+    const listed = { ...plain, commands: [] };
+    assert.equal(positionContextsEqual(plain, listed), false);
+    assert.equal(positionContextsEqual(listed, plain), false);
+    assert.equal(positionContextsEqual(listed, { ...listed }), true);
+    assert.equal(
+      positionContextsEqual(listed, { ...plain, commands: [] }),
+      true
+    );
   });
 });

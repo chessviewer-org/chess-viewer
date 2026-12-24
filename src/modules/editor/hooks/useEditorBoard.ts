@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useMemo } from 'react';
 import type { Notify } from '@/lib/engines/core/types';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
-import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
+import { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 import { useDisplayedDrop } from './useDisplayedDrop';
 import type { useEditorSelection } from './useEditorSelection';

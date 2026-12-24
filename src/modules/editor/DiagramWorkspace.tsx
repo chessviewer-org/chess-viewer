@@ -4,16 +4,12 @@ import { useCallback } from 'react';
 import { useLocation } from 'wouter';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
-import {
-  HOME_FAQ_SCHEMA,
-  SOFTWARE_APP_SCHEMA,
-  WEBSITE_SCHEMA
-} from '@/config/seo/seoSchemas';
-import type { FairySymbolPaletteProps } from '@/modules/board/PiecePalette/FairySymbolPalette';
+import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
 import { ChessEditor } from '@/modules/editor/components/ChessEditor';
 import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
 import type { useHome } from '@/modules/editor/hooks/useHome';
 import { saveExportPageConfig } from '@/modules/export/exportConfig';
+import type { FairySymbolPaletteProps } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 import { NotificationContainer } from '@/ui/NotificationContainer';
 import { Seo } from '@/ui/Seo';
 
@@ -46,24 +42,17 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
       fen: home.fen,
       pieceStyle: home.pieceStyle,
       showCoords: true,
-      showCoordinateBorder: true,
       showThinFrame: true,
       lightSquare: home.lightSquare,
       darkSquare: home.darkSquare,
-      exportQuality: home.exportQuality,
-      boardSize: home.boardSize,
-      flipped: home.flipped,
-      fileName: home.fileName
+      flipped: home.flipped
     });
   }, [
     home.fen,
     home.pieceStyle,
     home.lightSquare,
     home.darkSquare,
-    home.exportQuality,
-    home.boardSize,
-    home.flipped,
-    home.fileName
+    home.flipped
   ]);
 
   const { setFen } = home;
@@ -87,7 +76,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
         schema={
           isFairyPage
             ? SOFTWARE_APP_SCHEMA
-            : [WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA, HOME_FAQ_SCHEMA]
+            : [WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA]
         }
       />
       {!header && (
@@ -107,6 +96,8 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
               fen={home.fen}
               setFen={handleFenInput}
               saveManualFen={home.saveManualFen}
+              cards={home.cards}
+              setCards={home.setCards}
               onNotification={home.handleNotification}
             />
           </div>

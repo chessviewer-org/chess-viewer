@@ -114,9 +114,7 @@ export const StockfishAnalysisPanel = memo(function StockfishAnalysisPanel({
     () =>
       safeLineArrows(
         fen,
-        state.lines
-          .slice(0, settings.lines)
-          .map((line) => line.moves[0]?.board),
+        state.lines.slice(0, settings.lines).map((line) => line.moves[0]),
         threat ? 'threat' : 'hint'
       ),
     [fen, state.lines, settings.lines, threat]

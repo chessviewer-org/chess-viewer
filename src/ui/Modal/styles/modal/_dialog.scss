@@ -50,6 +50,10 @@
   color: color(text-secondary);
 }
 
+.headingIconDanger {
+  color: color(error);
+}
+
 .title {
   @include truncate;
   @include text(base);

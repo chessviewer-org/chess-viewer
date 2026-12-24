@@ -3,15 +3,7 @@ import type { PositionContext } from 'problemist/fairy';
 import type { BoardCell, ChessBoard } from '@/lib/types';
 
 function hasSquare(board: ChessBoard, row: number, col: number): boolean {
-  return (
-    Number.isInteger(row) &&
-    Number.isInteger(col) &&
-    row >= 0 &&
-    row < 8 &&
-    col >= 0 &&
-    col < 8 &&
-    board[row]?.[col] !== undefined
-  );
+  return board[row]?.[col] !== undefined;
 }
 
 /** Preserve every unaffected rank so board rendering can skip it. */
@@ -54,18 +46,16 @@ export function moveBoardCell(
   return next;
 }
 
+function ranksEqual(a: readonly BoardCell[], b: readonly BoardCell[]): boolean {
+  return a.length === b.length && a.every((cell, col) => cell === b[col]);
+}
+
 export function boardsEqual(a: ChessBoard, b: ChessBoard): boolean {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let row = 0; row < a.length; row++) {
-    const aRank = a[row]!;
-    const bRank = b[row]!;
-    if (aRank === bRank) continue;
-    if (aRank.length !== bRank.length) return false;
-    for (let col = 0; col < aRank.length; col++)
-      if (aRank[col] !== bRank[col]) return false;
-  }
-  return true;
+  return (
+    a === b ||
+    (a.length === b.length &&
+      a.every((rank, row) => rank === b[row] || ranksEqual(rank, b[row]!)))
+  );
 }
 
 export function positionContextsEqual(

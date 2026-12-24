@@ -1,28 +1,12 @@
-/* eslint-disable react-refresh/only-export-components */
 import { sanitizeHexColor } from 'problemist';
 import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useMemo
-} from 'react';
+import { type ReactNode, useCallback, useMemo } from 'react';
 
 import { BOARD_COLOR_KEYS } from '@/lib/chess/chessConstants';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import { BoardAppearanceContext } from '@/modules/appearance/hooks/useBoardAppearance';
 import { useBoardPieceSet } from '@/modules/appearance/hooks/usePiece';
 import { useSyncedBoardColors } from '@/modules/appearance/hooks/useTheme';
-
-interface BoardAppearance {
-  lightSquare: string;
-  darkSquare: string;
-  pieceStyle: string;
-  applyTheme: (light: string, dark: string) => void;
-  setPieceStyle: (id: string) => void;
-}
-
-const BoardAppearanceContext = createContext<BoardAppearance | null>(null);
 
 interface BoardAppearanceProviderProps {
   children: ReactNode;
@@ -60,10 +44,4 @@ export function BoardAppearanceProvider({
       {children}
     </BoardAppearanceContext.Provider>
   );
-}
-
-export function useBoardAppearance(): BoardAppearance {
-  const appearance = useContext(BoardAppearanceContext);
-  if (!appearance) throw new Error('BoardAppearanceProvider is required');
-  return appearance;
 }

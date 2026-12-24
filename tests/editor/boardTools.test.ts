@@ -4,9 +4,9 @@ import { STARTING_FEN } from 'problemist';
 import { parseFEN, positionContext } from 'problemist/fairy';
 import { translatePopeye } from 'problemist/popeye';
 
-import { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
 import { readSnapshotArrows } from '@/modules/editor/hooks/snapshotArrows';
 import { useBoardTransforms } from '@/modules/editor/hooks/useBoardTransforms';
+import { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 import { actSync, renderHook } from '@tests/support/dom';
 import { fakeDocument, FakeElement } from '@tests/support/editorEnv';

@@ -14,6 +14,8 @@ import { useVisited } from '@/lib/hooks/useVisited';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
+import { usePaletteKeyboard } from '@/modules/board/PiecePalette/hooks/usePaletteKeyboard';
+import type { PaletteGroup } from '@/modules/board/PiecePalette/PiecePalette';
 import { FairyCatalogue } from '@/modules/fairy/FairyCatalogue';
 import { RadioSegments } from '@/modules/fairy/RadioSegments';
 import styles from '@/modules/fairy/styles/fairy-catalogue.module.scss';
@@ -26,9 +28,7 @@ import {
   type PaletteTab,
   pieceGroups
 } from './fairyPaletteModel';
-import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';
 import { PaletteTabs } from './PaletteTabs';
-import type { PaletteGroup } from './PiecePalette';
 import palette from './styles/fairy-palette.module.scss';
 import { SymbolPages } from './SymbolPages';
 

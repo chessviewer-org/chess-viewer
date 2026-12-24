@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, mock, test, type TestContext } from 'node:test';
 
 import type { ActiveHistoryEntry } from '@/lib/types';
-import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceContext';
+import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { useFENHistoryPage } from '@/views/history/hooks/useFENHistoryPage';
 
 import {

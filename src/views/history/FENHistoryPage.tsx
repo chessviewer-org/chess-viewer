@@ -79,7 +79,7 @@ const FENHistoryPage: React.FC = memo(() => {
     );
 
   return (
-    <div className={pageStyles['page']}>
+    <div className={pageStyles.page}>
       <Seo {...getRouteSeo('/fen-history')} schema={SOFTWARE_APP_SCHEMA} />
       <h1 className="sr-only">FEN History</h1>
 
@@ -118,7 +118,7 @@ const FENHistoryPage: React.FC = memo(() => {
         />
 
         {statusMessage && (
-          <p aria-live="polite" className={styles['status']}>
+          <p aria-live="polite" className={styles.status}>
             {statusMessage}
           </p>
         )}
@@ -160,7 +160,7 @@ const FENHistoryPage: React.FC = memo(() => {
         ref={importInputRef}
         type="file"
         accept="application/json,.json"
-        className={styles['fileInput']}
+        className={styles.fileInput}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
@@ -179,8 +179,6 @@ const FENHistoryPage: React.FC = memo(() => {
             : 'Are you sure you want to permanently delete this position? This action cannot be undone.'
         }
         confirmText="Delete"
-        cancelText="Cancel"
-        showDoNotAskAgain={true}
         doNotAskAgain={doNotAskAgain}
         onDoNotAskAgainChange={handleDoNotAskAgainChange}
       />

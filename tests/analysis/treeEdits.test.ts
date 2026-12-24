@@ -10,7 +10,7 @@ import {
   appendAnalysisPosition,
   createAnalysisTree,
   editAnalysisTree,
-  lastAnalysisNode,
+  nextAnalysisNode,
   selectAnalysisNode,
   syncAnalysisPosition
 } from '@/modules/analysis/tree/operations';
@@ -35,7 +35,8 @@ describe('analysis tree', () => {
     assert.equal(changed.nodes[e5], undefined);
     assert.equal(changed.nodes[nf3], undefined);
     assert.deepEqual(changed.nodes[e4]!.children, [c5]);
-    assert.equal(lastAnalysisNode(changed), nc3);
+    assert.equal(nextAnalysisNode(changed), c5);
+    assert.equal(nextAnalysisNode(selectAnalysisNode(changed, c5)), nc3);
     assert.equal(
       analysisNodeFen(changed.nodes[nc3]!),
       'rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2'

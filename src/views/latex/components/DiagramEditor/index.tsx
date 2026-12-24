@@ -4,6 +4,7 @@ import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
+import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import { Switch } from '@/ui/Switch';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import { StudioBoard } from '@/views/latex/components/StudioBoard';
@@ -78,6 +79,7 @@ export const DiagramEditor = memo(function DiagramEditor({
     [squares, rings, arrows]
   );
 
+  const { cards, setCards } = useHistoryStore();
   const { id } = position;
   const patch = useCallback(
     (change: Partial<StudioPosition>) => actions.updatePosition(id, change),
@@ -180,6 +182,9 @@ export const DiagramEditor = memo(function DiagramEditor({
         <FENInputField
           key={id}
           fen={position.fen}
+          cards={cards}
+          setCards={setCards}
+          onNotification={onNotify}
           onChange={handleFen}
           onPaste={() => void handlePaste()}
           allowBatch={false}

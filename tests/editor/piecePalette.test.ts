@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { usePaletteKeyboard } from '@/modules/board/PiecePalette/hooks/usePaletteKeyboard';
 import {
   asColor,
   COLOR_OPTIONS,
   entry,
   pieceGroups,
   TABS
-} from '@/modules/board/PiecePalette/fairyPaletteModel';
-import { usePaletteKeyboard } from '@/modules/board/PiecePalette/hooks/usePaletteKeyboard';
+} from '@/modules/fairy/SymbolPalette/fairyPaletteModel';
 
 import { actSync, renderHook } from '@tests/support/dom';
 import { FakeElement, fakeWindow, fire } from '@tests/support/editorEnv';

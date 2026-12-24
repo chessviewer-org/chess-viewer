@@ -12,7 +12,6 @@ export const PIECE_SORT_OPTIONS = [
 
 export const ADVANCED_FEN_CONFIG: AdvancedFenConfig = {
   MAX_FENS: 10,
-  DEFAULT_FENS: ['', '', ''],
   DEFAULT_INTERVAL: 3,
   INTERVAL_OPTIONS: [
     { value: 1, label: '1s' },
@@ -23,11 +22,7 @@ export const ADVANCED_FEN_CONFIG: AdvancedFenConfig = {
   ],
   TABS: {
     POSITIONS: 'positions',
-    PREVIEW: 'preview',
-    EXPORT: 'export'
-  },
-  STORAGE_KEYS: {
-    HISTORY: 'advancedFENHistory',
-    FAVORITES: 'advancedFENFavorites'
+    PREVIEW: 'preview-style',
+    EXPORT: 'export-settings'
   }
 };

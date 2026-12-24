@@ -1,6 +1,6 @@
 export type HistorySource = 'manual' | 'export' | 'drag';
 export type ArchiveSource = 'auto' | 'manual';
-export type FreshnessStatus = 'green' | 'yellow' | 'red';
+type FreshnessStatus = 'green' | 'yellow' | 'red';
 
 export interface BaseHistoryEntry {
   id: number;

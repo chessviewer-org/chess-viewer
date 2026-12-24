@@ -1,20 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createEmptyBoard, STARTING_FEN } from 'problemist';
+import { STARTING_FEN } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
 
 import { hintColor, threatColor } from '@/lib/color/accent';
-import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { useBoardRootStyle } from '@/modules/board/hooks/useBoardRootStyle';
-import { useChessBoard } from '@/modules/board/hooks/useChessBoard';
+import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
 import {
   EMPTY_METADATA,
   positionOf,
   removeAt,
   resolveDrop
-} from '@/modules/board/interactiveBoardModel';
-import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
+} from '@/modules/editor/interactiveBoardModel';
 
 import { actSync, renderHook } from '@tests/support/dom';
 import { fakeWindow } from '@tests/support/editorEnv';
@@ -63,6 +61,12 @@ describe('interactive board model', () => {
       description: 'Placed white queen on a8.'
     });
     assert.equal(outcome!.preview, undefined);
+  });
+
+  test('a palette drop places a piece whatever square it reports', () => {
+    const outcome = resolveDrop(snapshot(), 'Q', [7, 0], [7, 0], true);
+    assert.equal(outcome?.position.board[7]![0], 'Q');
+    assert.equal(outcome?.preview, undefined);
   });
 
   test('palette drop of the piece already on the target is a no-op', () => {
@@ -124,46 +128,6 @@ describe('interactive board model', () => {
 
   test('EMPTY_METADATA is white to move without rights', () => {
     assert.deepStrictEqual(EMPTY_METADATA, { fenMetadata: 'w - - 0 1' });
-  });
-});
-
-describe('useChessBoard', () => {
-  test('parses a valid FEN', () => {
-    const h = track(renderHook(() => useChessBoard(KINGS)));
-    assert.deepStrictEqual(h.current, { board: parseFEN(KINGS), error: null });
-  });
-
-  test('empty and whitespace FENs report an empty-FEN error', () => {
-    for (const fen of ['', '   ', '\n\t']) {
-      const h = track(renderHook(() => useChessBoard(fen)));
-      assert.deepStrictEqual(h.current, {
-        board: createEmptyBoard(),
-        error: 'FEN string is empty'
-      });
-    }
-  });
-
-  test('a hostile FEN logs, returns an empty board and the parser message', (t) => {
-    const error = t.mock.method(logger, 'error', () => {});
-    const h = track(renderHook(() => useChessBoard('<script>1</script>')));
-    assert.deepStrictEqual(h.current, {
-      board: createEmptyBoard(),
-      error: 'The board must have 8 ranks.'
-    });
-    assert.equal(error.mock.callCount(), 1);
-    assert.equal(error.mock.calls[0]!.arguments[0], 'Failed to parse FEN:');
-  });
-
-  test('keeps the same result object until the FEN changes', () => {
-    const h = track(
-      renderHook((p: { fen: string }) => useChessBoard(p.fen), { fen: KINGS })
-    );
-    const first = h.current;
-    h.rerender({ fen: KINGS });
-    assert.equal(h.current, first);
-    h.rerender({ fen: STARTING_FEN });
-    assert.notEqual(h.current, first);
-    assert.deepStrictEqual(h.current.board, parseFEN(STARTING_FEN));
   });
 });
 
@@ -232,6 +196,11 @@ describe('useFenValidation', () => {
     actSync(() => t.mock.timers.tick(300));
     assert.equal(handle.current.error !== null, true);
     handle.rerender({ fen: '   ' });
+    assert.deepStrictEqual(handle.current, { error: null, isValid: false });
+    handle.rerender({ fen: KINGS });
+    actSync(() => t.mock.timers.tick(300));
+    assert.equal(handle.current.isValid, true);
+    handle.rerender({ fen: '' });
     assert.deepStrictEqual(handle.current, { error: null, isValid: false });
   });
 

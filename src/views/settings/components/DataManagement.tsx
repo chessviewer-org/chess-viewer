@@ -4,7 +4,7 @@ import { CheckCircle2 } from '@/assets/icons';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { forgetWorkspaceValues } from '@/lib/platform/workspaceStore';
-import { useModal } from '@/ui/Modal/ModalContext';
+import { useModal } from '@/ui/Modal/hooks/useModal';
 import styles from '@/views/settings/styles/data-management.module.scss';
 
 import { DataActions } from './data/DataActions';
@@ -79,7 +79,7 @@ export const DataManagement = memo(function DataManagement() {
     })),
     {
       id: 'other',
-      label: 'Preferences and other',
+      label: 'LaTeX projects and other',
       keys: [],
       bytes: otherBytes
     }
@@ -88,6 +88,23 @@ export const DataManagement = memo(function DataManagement() {
   const wipeHistory = async () => {
     await clearHistoryData();
     setHistoryBytes(0);
+  };
+
+  const reportFailure = (title: string, text: string) =>
+    void showAlert(title, text, 'danger');
+
+  const clearing = async (clear: () => Promise<void>) => {
+    try {
+      await clear();
+      return true;
+    } catch (error: unknown) {
+      logger.error('Could not clear saved history:', error);
+      reportFailure(
+        'Clear Failed',
+        'Saved history could not be deleted. Nothing else was removed.'
+      );
+      return false;
+    }
   };
 
   const confirmDanger = (title: string, text: string) =>
@@ -99,8 +116,8 @@ export const DataManagement = memo(function DataManagement() {
       `Remove all "${category.label}" data from this browser? This cannot be undone.`
     );
     if (!confirmed) return;
+    if (category.id === 'history' && !(await clearing(wipeHistory))) return;
     if (category.id === 'board') await clearBoardEvaluations();
-    if (category.id === 'history') await wipeHistory();
     removeKeys(category.keys);
     refreshUsage();
     setMessage(`${category.label} cleared. Refresh the page to see changes.`);
@@ -111,10 +128,9 @@ export const DataManagement = memo(function DataManagement() {
     try {
       Object.assign(data, await loadHistoryBackup());
     } catch {
-      void showAlert(
+      reportFailure(
         'Export Failed',
-        'Saved history could not be read. No backup was downloaded.',
-        'danger'
+        'Saved history could not be read. No backup was downloaded.'
       );
       return;
     }
@@ -128,34 +144,38 @@ export const DataManagement = memo(function DataManagement() {
   async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    event.target.value = '';
     if (isBackupTooLarge(file)) {
-      void showAlert(
-        'Import Failed',
-        'Backup files can be up to 64 MB.',
-        'danger'
-      );
+      reportFailure('Import Failed', 'Backup files can be up to 64 MB.');
       return;
     }
     const data = parseBackup(await file.text());
     if (!data) {
-      void showAlert('Import Failed', 'Invalid backup file format.', 'danger');
+      reportFailure('Import Failed', 'Invalid backup file format.');
       return;
     }
     try {
       await importHistoryBackup(data);
       refreshHistoryUsage();
     } catch {
-      void showAlert(
+      reportFailure(
         'Import Failed',
-        'The history in this backup could not be saved.',
-        'danger'
+        'The history in this backup could not be saved.'
       );
       return;
     }
-    restoreStoredValues(data);
-    refreshUsage();
+    try {
+      restoreStoredValues(data);
+    } catch {
+      reportFailure(
+        'Import Failed',
+        'The history was imported, but this browser has no room for the settings in this backup.'
+      );
+      return;
+    } finally {
+      refreshUsage();
+    }
     setMessage('Data imported. Refresh the page to see all changes.');
-    event.target.value = '';
   }
 
   async function handleClearHistory() {
@@ -163,9 +183,8 @@ export const DataManagement = memo(function DataManagement() {
       'Clear FEN History',
       'Delete all FEN history and archived positions from this browser? This cannot be undone.'
     );
-    if (!confirmed) return;
-    await wipeHistory();
-    removeKeys(['favoriteFens', 'fen-history-skip-delete-confirm']);
+    if (!confirmed || !(await clearing(wipeHistory))) return;
+    removeKeys(['fen-history-skip-delete-confirm']);
     refreshUsage();
     setMessage('FEN history cleared.');
   }
@@ -175,9 +194,8 @@ export const DataManagement = memo(function DataManagement() {
       'Reset Data',
       'Reset saved app data on this browser? This will delete all settings and history.'
     );
-    if (!confirmed) return;
+    if (!confirmed || !(await clearing(wipeHistory))) return;
     await clearBoardEvaluations();
-    await wipeHistory();
     removeKeys(STORAGE_KEYS);
     refreshUsage();
     setMessage('Data reset. Refresh the page to start clean.');

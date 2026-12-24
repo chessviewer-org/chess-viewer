@@ -169,32 +169,54 @@ describe('engine status labels', () => {
     );
   });
 
+  const found = (solutions: number, tries = 0, setPlay = 0) => ({
+    solutions,
+    tries,
+    setPlay
+  });
+
+  test('popeye names tries and set play apart from solutions', () => {
+    const label = (counts: ReturnType<typeof found>) =>
+      popeyeStatus({ status: 'complete', elapsedMs: 100 }, counts, 0, true);
+    assert.equal(label(found(0, 3)), '0 solutions · 3 tries · 0.1 s');
+    assert.equal(
+      label(found(1, 1, 2)),
+      '1 solution · 1 try · 2 set play · 0.1 s'
+    );
+  });
+
   test('popeye labels pluralise the solution count', () => {
     const popeye = (status: string) => ({ status, elapsedMs: 1250 });
-    assert.equal(popeyeStatus(popeye('loading'), 0, 0, true), 'Loading…');
     assert.equal(
-      popeyeStatus(popeye('running'), 0, 3400, true),
+      popeyeStatus(popeye('loading'), found(0), 0, true),
+      'Loading…'
+    );
+    assert.equal(
+      popeyeStatus(popeye('running'), found(0), 3400, true),
       'Searching · 3.4 s'
     );
     assert.equal(
-      popeyeStatus(popeye('complete'), 0, 0, true),
+      popeyeStatus(popeye('complete'), found(0), 0, true),
       '0 solutions · 1.3 s'
     );
     assert.equal(
-      popeyeStatus(popeye('complete'), 1, 0, true),
+      popeyeStatus(popeye('complete'), found(1), 0, true),
       '1 solution · 1.3 s'
     );
     assert.equal(
-      popeyeStatus(popeye('complete'), 2, 0, true),
+      popeyeStatus(popeye('complete'), found(2), 0, true),
       '2 solutions · 1.3 s'
     );
-    assert.equal(popeyeStatus(popeye('error'), 0, 0, true), 'Check problem');
     assert.equal(
-      popeyeStatus(popeye('timeout'), 0, 0, true),
+      popeyeStatus(popeye('error'), found(0), 0, true),
+      'Check problem'
+    );
+    assert.equal(
+      popeyeStatus(popeye('timeout'), found(0), 0, true),
       'Time limit reached'
     );
-    assert.equal(popeyeStatus(popeye('idle'), 0, 0, true), 'Ready');
-    assert.equal(popeyeStatus(popeye('idle'), 0, 0, false), 'Paused');
+    assert.equal(popeyeStatus(popeye('idle'), found(0), 0, true), 'Ready');
+    assert.equal(popeyeStatus(popeye('idle'), found(0), 0, false), 'Paused');
   });
 });
 
@@ -203,13 +225,19 @@ describe('safeLineArrows', () => {
     const afterE4 = parseFEN(
       'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'
     );
-    assert.deepEqual(safeLineArrows(STARTING_FEN, [afterE4], 'threat'), [
-      { from: [6, 4], to: [4, 4], rank: 0, tone: 'threat' }
-    ]);
+    assert.deepEqual(
+      safeLineArrows(STARTING_FEN, [{ text: 'e4', board: afterE4 }], 'threat'),
+      [{ from: [6, 4], to: [4, 4], rank: 0, tone: 'threat' }]
+    );
   });
 
   test('returns no arrows for an unparseable position instead of throwing', () => {
-    assert.deepEqual(safeLineArrows('not a fen', [parseFEN(STARTING_FEN)]), []);
+    assert.deepEqual(
+      safeLineArrows('not a fen', [
+        { text: '', board: parseFEN(STARTING_FEN) }
+      ]),
+      []
+    );
   });
 });
 

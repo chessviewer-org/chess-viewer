@@ -3,16 +3,33 @@ import {
   MAX_POSITION_LENGTH,
   validateFEN
 } from 'problemist/fairy';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
-import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { logger } from '@/lib/platform/logger';
-import { useFENBatch } from '@/modules/editor/Fen/FENBatchContext';
+import { useFENBatch } from '@/modules/editor/Fen/hooks/useFENBatch';
 import { splitImportedPositions } from '@/views/advancedFen/utils/positionModel';
 
-const { MAX_FENS, STORAGE_KEYS } = ADVANCED_FEN_CONFIG;
+const { MAX_FENS } = ADVANCED_FEN_CONFIG;
 export const MIN_FEN_SLOTS = 3;
+
+const DUPLICATE_WARNING_MS = 3000;
+const PASTED_FEEDBACK_MS = 2000;
+
+function useFlashedIndex(duration: number) {
+  const [index, setIndex] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const flash = useCallback(
+    (next: number) => {
+      clearTimeout(timer.current);
+      setIndex(next);
+      timer.current = setTimeout(() => setIndex(null), duration);
+    },
+    [duration]
+  );
+  return [index, flash] as const;
+}
 
 export function useFenList() {
   const {
@@ -22,12 +39,9 @@ export function useFenList() {
     addToBatch,
     clearBatch
   } = useFENBatch();
-  const [pastedIndex, setPastedIndex] = useState<number | null>(null);
-  const [duplicateWarning, setDuplicateWarning] = useState<number | null>(null);
-  const [favorites, setFavorites] = useLocalStorage<Record<string, boolean>>(
-    STORAGE_KEYS.FAVORITES,
-    {}
-  );
+  const [pastedIndex, flashPasted] = useFlashedIndex(PASTED_FEEDBACK_MS);
+  const [duplicateWarning, flashDuplicate] =
+    useFlashedIndex(DUPLICATE_WARNING_MS);
 
   const fens = useMemo(() => {
     const slots = batchList.map((f) =>
@@ -52,39 +66,28 @@ export function useFenList() {
     return errors;
   }, [fens]);
 
-  function updateFen(idx: number, val: string) {
+  function updateFen(idx: number, val: string): boolean {
     const value = String(val || '').slice(0, MAX_POSITION_LENGTH);
     const trimmed = value.trim();
     if (
       trimmed &&
       batchList.some((f, i) => i !== idx && f.trim() === trimmed)
     ) {
-      setDuplicateWarning(idx);
-      setTimeout(() => setDuplicateWarning(null), 3000);
-      return;
+      flashDuplicate(idx);
+      return false;
     }
-    if (idx < batchList.length) updateBatchItem(idx, value);
-    else if (trimmed && batchList.length < MAX_FENS) addToBatch(trimmed);
-  }
-
-  function removeFen(i: number) {
-    if (i >= batchList.length) return;
-    removeFromBatch(i);
-    const fen = batchList[i];
-    if (fen)
-      setFavorites((p) => {
-        const { [fen]: _removed, ...rest } = p;
-        return rest;
-      });
+    if (idx < batchList.length) {
+      updateBatchItem(idx, value);
+      return true;
+    }
+    return trimmed !== '' && addToBatch(trimmed) === 'added';
   }
 
   async function pasteFen(i: number) {
     try {
       const text = (await navigator.clipboard.readText())?.trim();
       if (!text) return;
-      updateFen(i, text);
-      setPastedIndex(i);
-      setTimeout(() => setPastedIndex(null), 2000);
+      if (updateFen(i, text)) flashPasted(i);
     } catch (e) {
       logger.error('Clipboard read failed', e);
     }
@@ -103,16 +106,12 @@ export function useFenList() {
     fens,
     validFens,
     fenErrors,
-    favorites,
     pastedIndex,
     duplicateWarning,
     updateFen,
     addImported,
     clearBatch,
-    removeFen,
-    pasteFen,
-    toggleFavorite: (fen: string) => {
-      if (validateFEN(fen)) setFavorites((p) => ({ ...p, [fen]: !p[fen] }));
-    }
+    removeFen: removeFromBatch,
+    pasteFen
   };
 }

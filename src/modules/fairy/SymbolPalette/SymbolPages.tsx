@@ -1,9 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { usePagination } from '@/lib/hooks/usePagination';
+import {
+  type PaletteGroup,
+  PiecePalette
+} from '@/modules/board/PiecePalette/PiecePalette';
 import { Pagination } from '@/ui/Pagination/Pagination';
 
-import { type PaletteGroup, PiecePalette } from './PiecePalette';
 import palette from './styles/fairy-palette.module.scss';
 
 type Pager = ReturnType<typeof usePagination>;

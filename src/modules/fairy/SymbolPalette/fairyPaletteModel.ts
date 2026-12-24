@@ -6,11 +6,11 @@ import {
   type FairyRotation
 } from 'problemist/fairy';
 
-import type { PaletteGroup } from './PiecePalette';
+import type { PaletteGroup } from '@/modules/board/PiecePalette/PiecePalette';
 
-export const PIECES: readonly FairyPieceType[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
+const PIECES: readonly FairyPieceType[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
 export const MARKERS: readonly FairyPieceType[] = COMPOSITION_SYMBOL_TYPES;
-export const COLORS: readonly { color: FairyColor; label: string }[] = [
+const COLORS: readonly { color: FairyColor; label: string }[] = [
   { color: 'w', label: 'White' },
   { color: 'b', label: 'Black' },
   { color: 'n', label: 'Neutral' }

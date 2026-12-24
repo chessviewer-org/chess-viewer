@@ -4,14 +4,13 @@ import { useCallback } from 'react';
 
 import type { Notify, PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
-import type { useInteractiveBoard } from '@/modules/board/hooks/useInteractiveBoard';
+import type { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 type InteractiveBoard = ReturnType<typeof useInteractiveBoard>;
 
-export const RULES_BLOCK_ADD =
+const RULES_BLOCK_ADD =
   'Turn off "Enforce chess rules" to add pieces from the palette.';
-export const RULES_BLOCK_REMOVE =
-  'Turn off "Enforce chess rules" to remove pieces.';
+const RULES_BLOCK_REMOVE = 'Turn off "Enforce chess rules" to remove pieces.';
 
 interface Params {
   fen: string;
