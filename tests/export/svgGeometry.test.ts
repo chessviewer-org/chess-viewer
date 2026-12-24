@@ -148,7 +148,7 @@ describe('the exported SVG board', () => {
     const lines = await draw({ fen: POPEYE });
     assert.equal(
       lines.slice(1, 6).join('\n'),
-      `<metadata id="cv-composition">${POPEYE.replace('&', '&amp;')}</metadata>`
+      `<metadata id="cv-composition">${POPEYE.replaceAll('&', '&amp;')}</metadata>`
     );
     const start = lines.findIndex((line) => line.startsWith('<g font-family'));
     const size = Number(/font-size="([\d.]+)"/.exec(lines[start]!)![1]);
