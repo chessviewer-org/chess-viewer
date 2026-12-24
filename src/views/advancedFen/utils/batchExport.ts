@@ -28,7 +28,7 @@ export interface Failure {
   reason: string;
 }
 
-export interface BatchInput {
+interface BatchInput {
   fens: string[];
   validFens: string[];
   positionSettings: PositionSettings;

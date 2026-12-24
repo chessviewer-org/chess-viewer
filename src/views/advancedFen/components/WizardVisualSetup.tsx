@@ -4,7 +4,6 @@ import { BoardStylePanel } from '@/modules/appearance/BoardStyle/BoardStylePanel
 import type { useAdvancedFEN } from '@/views/advancedFen/hooks/useAdvancedFEN';
 import styles from '@/views/advancedFen/styles/advanced-fen-layout.module.scss';
 
-// Types
 type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
 
 interface WizardVisualSetupProps {
@@ -17,7 +16,7 @@ export const WizardVisualSetup = memo(function WizardVisualSetup({
   handlers
 }: WizardVisualSetupProps) {
   return (
-    <div className={styles['visualSetup']}>
+    <div className={styles.visualSetup}>
       <BoardStylePanel
         lightSquare={state.theme.lightSquare}
         darkSquare={state.theme.darkSquare}

@@ -3,45 +3,29 @@ import {
   fetchPieceSvgText,
   type PieceVector
 } from '@/lib/pieces/pieceSvg';
-import {
-  assertBoardArtwork,
-  getPieceKey,
-  waitForPieceImage
-} from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
-import { eachSquare } from '@/modules/export/render/svgBoardGeometry';
+
+import { prepareArtwork, presentPieceKeys } from './boardArtwork';
 
 export async function loadPieceVectors(
   board: ChessBoard,
   pieceImages: Record<string, HTMLImageElement>
 ): Promise<Map<string, PieceVector>> {
-  const keys = new Set<string>();
-  eachSquare((row, col) => {
-    const key = getPieceKey(board[row]?.[col] ?? '');
-    if (key) keys.add(key);
-  });
+  const keys = presentPieceKeys(board);
+  await prepareArtwork(board, keys, pieceImages);
 
-  await Promise.all(
-    [...keys].map((key) => {
-      const image = pieceImages[key];
-      return image ? waitForPieceImage(image) : Promise.resolve();
-    })
+  return new Map(
+    await Promise.all(
+      [...keys].map(async (key): Promise<[string, PieceVector]> => {
+        const image = pieceImages[key]!;
+        const text = await fetchPieceSvgText(image.currentSrc || image.src);
+        const vector = text ? buildPieceVector(text) : null;
+        if (!vector)
+          throw new Error(
+            `Vector artwork is unavailable for ${key}. Please retry the SVG export.`
+          );
+        return [key, vector];
+      })
+    )
   );
-  assertBoardArtwork(board, pieceImages);
-
-  const loaded = await Promise.all(
-    [...keys].map(async (key): Promise<[string, PieceVector] | null> => {
-      const img = pieceImages[key];
-      if (!(img && img.complete && img.naturalWidth > 0)) return null;
-      const svgText = await fetchPieceSvgText(img.currentSrc || img.src || '');
-      const vector = svgText ? buildPieceVector(svgText) : null;
-      if (!vector) {
-        throw new Error(
-          `Vector artwork is unavailable for ${key}. Please retry the SVG export.`
-        );
-      }
-      return [key, vector];
-    })
-  );
-  return new Map(loaded.filter((entry) => entry !== null));
 }

@@ -32,13 +32,15 @@ function formatEventTime(iso: string): string {
   });
 }
 
-export function SecurityActivity({ refreshSignal }: { refreshSignal: number }) {
-  const [events, setEvents] = useState<SecurityEvent[] | null>(null);
+export function SecurityActivity({ refreshSignal }: { refreshSignal: object }) {
+  const [events, setEvents] = useState<SecurityEvent[] | 'loading' | 'failed'>(
+    'loading'
+  );
 
   useEffect(() => {
     let cancelled = false;
     void securityEventsService.recent(5).then((recent) => {
-      if (!cancelled) setEvents(recent);
+      if (!cancelled) setEvents(recent ?? 'failed');
     });
     return () => {
       cancelled = true;
@@ -51,9 +53,13 @@ export function SecurityActivity({ refreshSignal }: { refreshSignal: number }) {
       title="Recent activity"
       description="The latest security events on your account."
     >
-      {events === null ? (
+      {events === 'loading' ? (
         <p className={styles.empty} aria-busy="true">
           Loading activity…
+        </p>
+      ) : events === 'failed' ? (
+        <p className={styles.empty} role="alert">
+          Your recent activity could not be loaded.
         </p>
       ) : events.length === 0 ? (
         <p className={styles.empty}>No recent activity to show.</p>

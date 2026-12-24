@@ -25,7 +25,7 @@ export const WizardExportSettings = memo(function WizardExportSettings({
   const fileNameId = useId();
 
   return (
-    <div className={styles['panel']}>
+    <div className={styles.panel}>
       <FormatGroup
         selected={state.selectedFormats}
         onToggle={handlers.toggleFormat}
@@ -44,52 +44,50 @@ export const WizardExportSettings = memo(function WizardExportSettings({
         classes={styles}
       />
 
-      <div className={controls['group']}>
-        <h3 id={fileNameId} className={controls['eyebrow']}>
+      <div className={controls.group}>
+        <h3 id={fileNameId} className={controls.eyebrow}>
           File Name
         </h3>
-        <div className={styles['fileName']}>
+        <div className={styles.fileName}>
           <input
             aria-labelledby={fileNameId}
             value={state.fileNamesInput}
             onChange={(e) => handlers.updateFileNames(e.target.value)}
             placeholder="e.g. Position1, Tactic2"
-            className={controls['textInput']}
+            className={controls.textInput}
           />
-          <div className={styles['fileHint']}>
+          <div className={styles.fileHint}>
             <span>Preview for Board {state.safeCurrentIndex + 1}:</span>
-            <span className={styles['fileHintValue']}>
-              {state.activeFileName}
-            </span>
+            <span className={styles.fileHintValue}>{state.activeFileName}</span>
           </div>
         </div>
-        <div className={styles['tip']}>
-          <div className={styles['tipAccent']}></div>
-          <div className={styles['tipBody']}>
-            <div className={styles['tipIconWrap']}>
-              <div className={styles['tipIconBadge']}>
-                <Lightbulb className={styles['tipIcon']} />
+        <div className={styles.tip}>
+          <div className={styles.tipAccent}></div>
+          <div className={styles.tipBody}>
+            <div className={styles.tipIconWrap}>
+              <div className={styles.tipIconBadge}>
+                <Lightbulb className={styles.tipIcon} />
               </div>
             </div>
-            <div className={styles['tipContent']}>
-              <h4 className={styles['tipTitle']}>
-                Pro Tip <span className={styles['tipBadge']}>Smart Naming</span>
+            <div className={styles.tipContent}>
+              <h4 className={styles.tipTitle}>
+                Pro Tip <span className={styles.tipBadge}>Smart Naming</span>
               </h4>
-              <ul className={styles['tipList']}>
-                <li className={styles['tipItem']}>
-                  <span className={styles['tipBullet']}>•</span>
+              <ul className={styles.tipList}>
+                <li className={styles.tipItem}>
+                  <span className={styles.tipBullet}>•</span>
                   <span>
                     Enter a single name (e.g.,{' '}
-                    <code className={styles['tipCode']}>Tactic</code>) to
+                    <code className={styles.tipCode}>Tactic</code>) to
                     auto-number positions (
-                    <code className={styles['tipCode']}>Tactic-1</code>, etc).
+                    <code className={styles.tipCode}>Tactic-1</code>, etc).
                   </span>
                 </li>
-                <li className={styles['tipItem']}>
-                  <span className={styles['tipBullet']}>•</span>
+                <li className={styles.tipItem}>
+                  <span className={styles.tipBullet}>•</span>
                   <span>
                     Use brackets for ranges:{' '}
-                    <code className={styles['tipCode']}>
+                    <code className={styles.tipCode}>
                       Sicilian[1-4], Trap[5-6]
                     </code>{' '}
                     to assign specific names to ranges.
@@ -101,32 +99,32 @@ export const WizardExportSettings = memo(function WizardExportSettings({
         </div>
       </div>
 
-      <div className={styles['chain']}>
-        <label className={styles['chainLabel']}>
-          <div className={styles['chainControl']}>
+      <div className={styles.chain}>
+        <label className={styles.chainLabel}>
+          <div className={styles.chainControl}>
             <input
               type="checkbox"
               checked={state.isChained}
               onChange={(e) => handlers.setIsChained(e.target.checked)}
-              className={styles['chainInput']}
+              className={styles.chainInput}
             />
-            <div className={styles['chainBox']} />
-            <Check className={styles['chainCheck']} strokeWidth={3} />
+            <div className={styles.chainBox} />
+            <Check className={styles.chainCheck} strokeWidth={3} />
           </div>
-          <span className={styles['chainText']}>Apply to all positions</span>
+          <span className={styles.chainText}>Apply to all positions</span>
         </label>
       </div>
 
-      <div className={styles['actions']}>
+      <div className={styles.actions}>
         <button
           type="button"
           onClick={handlers.handleExportActive}
           disabled={noFormats}
-          className={styles['downloadActive']}
+          className={styles.downloadActive}
         >
-          <Download className={styles['downloadIcon']} />
+          <Download className={styles.downloadIcon} />
           <span>
-            <span className={styles['downloadPrefix']}>Download </span>Active (
+            <span className={styles.downloadPrefix}>Download </span>Active (
             {state.safeCurrentIndex + 1})
           </span>
         </button>
@@ -134,11 +132,11 @@ export const WizardExportSettings = memo(function WizardExportSettings({
           type="button"
           onClick={handlers.handleExportBatch}
           disabled={noFormats}
-          className={styles['downloadZip']}
+          className={styles.downloadZip}
         >
-          <Archive className={styles['downloadIcon']} />
+          <Archive className={styles.downloadIcon} />
           <span>
-            <span className={styles['downloadPrefix']}>Download </span>ZIP (
+            <span className={styles.downloadPrefix}>Download </span>ZIP (
             {state.validFens.length})
           </span>
         </button>

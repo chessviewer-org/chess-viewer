@@ -73,8 +73,7 @@ export const ExportProgress = memo(function ExportProgress({
   }
 
   const estimatedSize = exportInfo
-    ? exportInfo.fileSizeEstimates[format] ||
-      exportInfo.fileSizeEstimates['png']
+    ? exportInfo.fileSizeEstimates[format] || exportInfo.fileSizeEstimates.png
     : '';
   const fileSizeText =
     actualBytes !== null && actualBytes !== undefined
@@ -92,17 +91,17 @@ export const ExportProgress = memo(function ExportProgress({
       showCloseButton={!!onClose}
       disableBackdropClick={true}
     >
-      <div className={styles['body']}>
-        <p className={styles['status']}>
+      <div className={styles.body}>
+        <p className={styles.status}>
           {isPaused ? 'Paused' : statusText || 'Creating image...'}
         </p>
 
         {exportInfo && (
-          <div className={styles['details']}>
+          <div className={styles.details}>
             <div>Resolution: {exportInfo.displaySize}</div>
             <div>{fileSizeText}</div>
             {exportInfo.isLargeExport && (
-              <div className={styles['warning']}>
+              <div className={styles.warning}>
                 Large export (RAM: {exportInfo.memoryEstimateMB} MB). May take
                 longer.
               </div>
@@ -110,38 +109,38 @@ export const ExportProgress = memo(function ExportProgress({
           </div>
         )}
 
-        <div className={styles['progress']}>
+        <div className={styles.progress}>
           <div
-            className={styles['track']}
+            className={styles.track}
             role="progressbar"
             aria-valuenow={displayProgress}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
-              className={styles['bar']}
+              className={styles.bar}
               style={{
                 width: `${displayProgress}%`
               }}
             ></div>
           </div>
-          <p className={styles['percent']}>
+          <p className={styles.percent}>
             {Math.round(displayProgress)}% complete
           </p>
         </div>
 
-        <div className={styles['actions']}>
+        <div className={styles.actions}>
           {onPause && onResume && (
             <button
               type="button"
               onClick={isPaused ? onResume : onPause}
-              className={`${uiStyles['btnSecondary']} ${styles['actionButton']}`}
+              className={`${uiStyles.btnSecondary} ${styles.actionButton}`}
               aria-label={isPaused ? 'Resume export' : 'Pause export'}
             >
               {isPaused ? (
                 <>
                   <Play
-                    className={styles['icon']}
+                    className={styles.icon}
                     strokeWidth={2.5}
                     fill="currentColor"
                     aria-hidden="true"
@@ -151,7 +150,7 @@ export const ExportProgress = memo(function ExportProgress({
               ) : (
                 <>
                   <Pause
-                    className={styles['icon']}
+                    className={styles.icon}
                     strokeWidth={2.5}
                     aria-hidden="true"
                   />
@@ -165,11 +164,11 @@ export const ExportProgress = memo(function ExportProgress({
             <button
               type="button"
               onClick={onCancel}
-              className={styles['cancelButton']}
+              className={styles.cancelButton}
               aria-label="Cancel export"
             >
               <XCircle
-                className={styles['icon']}
+                className={styles.icon}
                 strokeWidth={2.5}
                 aria-hidden="true"
               />

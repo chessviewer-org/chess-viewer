@@ -32,39 +32,39 @@ export const PlaybackControls = memo(function PlaybackControls({
   onNext
 }: PlaybackControlsProps): React.JSX.Element {
   return (
-    <div className={styles['bar']}>
-      <div className={styles['counter']}>
-        <span className={styles['counterText']}>
-          {currentIndex + 1} <span className={styles['counterSlash']}>/</span>{' '}
+    <div className={styles.bar}>
+      <div className={styles.counter}>
+        <span className={styles.counterText}>
+          {currentIndex + 1} <span className={styles.counterSlash}>/</span>{' '}
           {totalCount}
         </span>
       </div>
 
-      <div className={styles['transport']}>
+      <div className={styles.transport}>
         <button
           type="button"
           onClick={onPrevious}
           disabled={totalCount <= 1}
-          className={styles['stepButton']}
+          className={styles.stepButton}
           aria-label="Previous"
         >
-          <ChevronLeft className={styles['stepIcon']} aria-hidden="true" />
+          <ChevronLeft className={styles.stepIcon} aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={onTogglePlay}
-          className={styles['playButton']}
+          className={styles.playButton}
           aria-label={isPlaying ? 'Pause' : 'Play'}
         >
           {isPlaying ? (
             <Pause
-              className={styles['playIcon']}
+              className={styles.playIcon}
               aria-hidden="true"
               strokeWidth={3}
             />
           ) : (
-            <Play className={styles['resumeIcon']} aria-hidden="true" />
+            <Play className={styles.resumeIcon} aria-hidden="true" />
           )}
         </button>
 
@@ -72,26 +72,26 @@ export const PlaybackControls = memo(function PlaybackControls({
           type="button"
           onClick={onNext}
           disabled={totalCount <= 1}
-          className={styles['stepButton']}
+          className={styles.stepButton}
           aria-label="Next"
         >
-          <ChevronRight className={styles['stepIcon']} aria-hidden="true" />
+          <ChevronRight className={styles.stepIcon} aria-hidden="true" />
         </button>
       </div>
 
-      <div className={styles['interval']}>
+      <div className={styles.interval}>
         <button
           type="button"
           onClick={onToggleIntervalMenu}
           aria-haspopup="menu"
           aria-expanded={showIntervalMenu}
           aria-label={`Playback interval: ${interval} seconds`}
-          className={styles['intervalToggle']}
+          className={styles.intervalToggle}
         >
           {interval}s
         </button>
         {showIntervalMenu && (
-          <div role="menu" className={styles['intervalMenu']}>
+          <div role="menu" className={styles.intervalMenu}>
             {intervalOptions.map((opt) => (
               <button
                 key={opt}
@@ -99,7 +99,7 @@ export const PlaybackControls = memo(function PlaybackControls({
                 role="menuitemradio"
                 aria-checked={opt === interval}
                 onClick={() => onSetInterval(opt)}
-                className={styles['intervalOption']}
+                className={styles.intervalOption}
               >
                 {opt}s
               </button>

@@ -9,13 +9,15 @@ import styles from './styles/two-factor.module.scss';
 import {
   EnabledCard,
   LoadingCard,
-  SetupStartCard
+  SetupStartCard,
+  UnknownCard
 } from './TwoFactorStatusCards';
 
 export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
   const {
     status,
     isMfaUnavailable,
+    refreshStatus,
     startEnrollment,
     verifyAndEnable,
     disableMfa
@@ -87,6 +89,12 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
     }
   };
 
+  const handleRetry = async () => {
+    setIsSubmitting(true);
+    await refreshStatus();
+    setIsSubmitting(false);
+  };
+
   const handleDone = () => {
     setStep(1);
     setTotpData(null);
@@ -117,9 +125,9 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
 
   if (status === 'loading') return <LoadingCard />;
 
-  if (status === 'enabled' && step !== 3) {
-    return <EnabledCard isDisabling={isSubmitting} onDisable={handleDisable} />;
-  }
+  const isEnabled = status === 'enabled' && step !== 3;
+  const isUnknown = status === 'unknown' && step === 1;
+  const isSettingUp = !isEnabled && !isUnknown;
 
   return (
     <div className={styles.container}>
@@ -129,7 +137,15 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
         </div>
       )}
 
-      {step === 1 && (
+      {isEnabled && (
+        <EnabledCard isDisabling={isSubmitting} onDisable={handleDisable} />
+      )}
+
+      {isUnknown && (
+        <UnknownCard isChecking={isSubmitting} onRetry={handleRetry} />
+      )}
+
+      {isSettingUp && step === 1 && (
         <SetupStartCard
           isSubmitting={isSubmitting}
           isMfaUnavailable={isMfaUnavailable}
@@ -137,7 +153,7 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
         />
       )}
 
-      {step === 2 && totpData && (
+      {isSettingUp && step === 2 && totpData && (
         <ScanQrCard
           totpUri={totpData.uri}
           secret={totpData.secret}

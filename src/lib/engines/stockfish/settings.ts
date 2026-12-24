@@ -9,9 +9,9 @@ export const threadedEngine = () =>
   globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined';
 export const maxThreads = () =>
   threadedEngine() ? Math.min(readDevice().cores, MAX_THREADS) : 1;
-export const recommendedThreads = () =>
+const recommendedThreads = () =>
   Math.max(1, Math.min(maxThreads(), readDevice().cores - 1));
-export const recommendedMemory = () => {
+const recommendedMemory = () => {
   const { cores, memoryGb } = readDevice();
   return recommendedHash(HASH_SIZES, cores, memoryGb);
 };
@@ -33,7 +33,7 @@ export const MODELS = [
   }
 ] as const;
 
-export type ModelId = (typeof MODELS)[number]['id'];
+type ModelId = (typeof MODELS)[number]['id'];
 
 export interface AnalysisSettings {
   model: ModelId;

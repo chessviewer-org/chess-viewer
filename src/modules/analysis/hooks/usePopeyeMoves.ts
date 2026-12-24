@@ -29,7 +29,7 @@ export function usePopeyeMoves({
   onNotify
 }: Props) {
   const resolver = useRef<PopeyeMoveResolver | null>(null);
-  const request = useRef(0);
+  const request = useRef<object>({});
   const [previous, setPrevious] = useState<{
     fen: string;
     move: PreviousMove;
@@ -38,7 +38,7 @@ export function usePopeyeMoves({
   const [choices, setChoices] = useState<PopeyeMove[]>([]);
 
   const cancel = useCallback(() => {
-    request.current++;
+    request.current = {};
     resolver.current?.cancel();
     setPending(false);
     setChoices([]);

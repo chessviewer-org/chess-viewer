@@ -2,16 +2,25 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
+import { setBoardCell } from '@/lib/chess/boardUpdates';
+import {
+  appendAnalysisPosition,
+  selectAnalysisNode
+} from '@/modules/analysis/tree/operations';
 import { HistoryLine } from '@/modules/analysis/tree/view/HistoryLines';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 
-import { branchedGame } from './analysisFixtures';
+import { branchedGame, playEditor } from './analysisFixtures';
 
 afterEach(cleanup);
 
-function show(draftMove?: number) {
-  const { tree, ...ids } = branchedGame();
+function show(
+  draftMove?: number,
+  given?: ReturnType<typeof branchedGame>['tree']
+) {
+  const { tree: game, ...ids } = branchedGame();
+  const tree = given ?? game;
   const selected: number[] = [];
   let cancelled = 0;
   render(
@@ -56,5 +65,36 @@ describe('move history lines', () => {
     );
     user.click(screen.getByRole('button', { name: 'Cancel new variation' }));
     assert.equal(cancelled(), 1);
+  });
+
+  test('a side line repeats the number only after an interruption', () => {
+    const { tree: game, c5, nc3 } = branchedGame();
+    let tree = playEditor(game, [1, 3], [2, 3]);
+    tree = playEditor(tree, [6, 3], [4, 3]);
+    tree = playEditor(tree, [3, 2], [4, 3]);
+    tree = playEditor(selectAnalysisNode(tree, c5), [6, 5], [4, 5]);
+    tree = playEditor(selectAnalysisNode(tree, nc3), [1, 4], [2, 4]);
+    tree = playEditor(tree, [6, 6], [5, 6]);
+    show(undefined, tree);
+    assert.deepEqual(
+      screen
+        .getAllByRole('group', { name: 'Variation' })
+        .map((group) => group.textContent),
+      ['1…c52.Nc32.f42…d62…e63.g33.d4cxd4', '2.f4', '2…e63.g3']
+    );
+  });
+
+  test('an edit inside a side line stands without a number', () => {
+    const { tree: game, nc3 } = branchedGame();
+    const { position } = game.nodes[nc3]!;
+    let tree = appendAnalysisPosition(
+      selectAnalysisNode(game, nc3),
+      { ...position, board: setBoardCell(position.board, 4, 7, 'Q') },
+      { kind: 'edit', text: '+Qh4', description: 'Added a queen' }
+    );
+    tree = playEditor(tree, [1, 3], [2, 3]);
+    show(undefined, tree);
+    const [variation] = screen.getAllByRole('group', { name: 'Variation' });
+    assert.equal(variation!.textContent, '1…c52.Nc3+Qh42…d6');
   });
 });
