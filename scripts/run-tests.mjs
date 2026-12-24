@@ -1,20 +1,25 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { run } from 'node:test';
 import { spec } from 'node:test/reporters';
 import { inspect, parseArgs } from 'node:util';
 import { transformSync } from 'esbuild';
 
+import { longestFirst, readDurations, writeDurations } from './test-order.ts';
 import { renderReport } from './test-report.ts';
 
-const COVERAGE_THRESHOLDS = { line: 92, branch: 92, function: 91 };
-const MAX_UNTESTED_MODULES = 8;
+const COVERAGE_THRESHOLDS = { line: 97, branch: 93, function: 93 };
+const MIN_FILE_LINE_COVERAGE = 75;
+const MAX_UNTESTED_MODULES = 1;
 const TEST_FILE = /^tests\/[a-z][A-Za-z0-9]*\/[a-z][A-Za-z0-9]*\.test\.ts$/;
 const SOURCE_MODULES = 'src/**/*.{ts,tsx}';
 const ASSERTION_PREFIX = 'assertions:';
 const NATIVE_TOTAL =
   /^(tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) \d/;
 const SLOWEST_SHOWN = 5;
+const CONCURRENCY = availableParallelism();
+const DURATIONS_FILE = 'node_modules/.cache/test-durations.json';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -35,6 +40,7 @@ for (const file of files)
     );
 if (files.length === 0) violations.push('no test files matched');
 
+const durations = readDurations(DURATIONS_FILE);
 const controller = new AbortController();
 const reporter = new spec();
 reporter.pipe(process.stdout);
@@ -51,8 +57,8 @@ const gates = [];
 const stream =
   violations.length === 0
     ? run({
-        files,
-        concurrency: 1,
+        files: longestFirst(files, durations),
+        concurrency: CONCURRENCY,
         signal: controller.signal,
         timeout: 60_000,
         env: {
@@ -266,6 +272,26 @@ function checkCoverage() {
         `${kind} coverage ${actual.toFixed(2)}% is below the required ${minimum}%`
       );
   }
+  const weakest = coverage.files
+    .filter(
+      (file) =>
+        file.coveredLinePercent < MIN_FILE_LINE_COVERAGE &&
+        hasRuntimeCode(file.path)
+    )
+    .map(
+      (file) =>
+        `${path.relative(process.cwd(), file.path)} (${file.coveredLinePercent.toFixed(1)}%)`
+    );
+  gates.push({
+    name: `files below ${MIN_FILE_LINE_COVERAGE}% line coverage`,
+    actual: String(weakest.length),
+    required: '0',
+    passed: weakest.length === 0
+  });
+  if (weakest.length > 0)
+    violations.push(
+      `every file needs ${MIN_FILE_LINE_COVERAGE}% line coverage:\n    ${weakest.join('\n    ')}`
+    );
   const loaded = new Set(coverage.files.map((file) => file.path));
   const untested = globSync(SOURCE_MODULES, { exclude: ['**/*.d.ts'] })
     .map((file) => path.resolve(file))
@@ -304,6 +330,13 @@ function writeReport() {
 
 function finish() {
   writeReport();
+  writeDurations(
+    DURATIONS_FILE,
+    durations,
+    [...suites.values()].filter(({ name }) =>
+      completedFiles.has(path.resolve(name))
+    )
+  );
   if (violations.length === 0 && process.exitCode !== 1) {
     process.stderr.write(
       `\nStrict test policy: ${tests} tests passed in ${files.length} files\n`

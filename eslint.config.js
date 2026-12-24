@@ -46,6 +46,8 @@ export default tseslint.config(
     ]
   },
 
+  { linterOptions: { noInlineConfig: true } },
+
   js.configs.recommended,
   ...tseslint.configs.strict,
 
@@ -184,6 +186,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unnecessary-type-assertion': 'error',
       '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
       '@typescript-eslint/prefer-optional-chain': 'error',
+      '@typescript-eslint/dot-notation': 'error',
       '@typescript-eslint/return-await': ['error', 'in-try-catch']
     }
   },
@@ -194,7 +197,13 @@ export default tseslint.config(
       ...importBoundaries(PARENT_IMPORT, LEGACY_ALIAS),
       'no-restricted-syntax': [
         'error',
-        ...dynamicImportBoundaries(PARENT_IMPORT, LEGACY_ALIAS)
+        ...dynamicImportBoundaries(PARENT_IMPORT, LEGACY_ALIAS),
+        {
+          selector:
+            "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+          message:
+            'A forced cast hides type errors: narrow the value with a type guard.'
+        }
       ]
     }
   },

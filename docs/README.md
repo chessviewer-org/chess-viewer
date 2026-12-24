@@ -71,10 +71,11 @@ pnpm preview          # serve dist/ on :4173
 pnpm validate         # typecheck + lint + format:check + test (the CI contract)
 pnpm test             # strict unit tests (node:test), stops at the first failure
 pnpm test:coverage    # unit tests plus the CI coverage gates
+pnpm mutate <file>    # mutation test: do the tests notice changes in this file?
 pnpm typecheck        # tsc --noEmit — must be 0 errors
 pnpm check            # auto-fix and format everything, then typecheck and test
 pnpm new              # create a component, hook, util, page or test from its template
-pnpm lint             # oxlint, ESLint, Stylelint and structure rules — must be 0 errors
+pnpm lint             # oxlint, ESLint, Stylelint, structure and unused exports — must be 0 errors
 pnpm lint:fix         # auto-fix with all three linters (also sorts imports)
 pnpm format           # oxfmt write
 pnpm pieces:fairy     # regenerate public/fairypiece from the base sets

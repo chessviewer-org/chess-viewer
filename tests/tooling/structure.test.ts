@@ -101,6 +101,34 @@ describe('structure rules', () => {
     );
   });
 
+  test('feature modules never depend on each other in a circle', () => {
+    const file = (name: string, target: string) => ({
+      path: `src/modules/${name}/${name}.ts`,
+      source: `import { x } from '@/modules/${target}/x';`
+    });
+    const cycles = (...files: ReturnType<typeof file>[]) =>
+      findStructureViolations(files).map(({ path, rule }) => [path, rule]);
+    assert.deepStrictEqual(
+      cycles(file('a', 'b'), file('b', 'c'), file('d', 'a'), file('a', 'a')),
+      []
+    );
+    assert.deepStrictEqual(
+      cycles(file('a', 'b'), file('b', 'c'), file('c', 'a'), file('d', 'a')),
+      [
+        ['src/modules/a/a.ts', 'module-cycle'],
+        ['src/modules/b/b.ts', 'module-cycle'],
+        ['src/modules/c/c.ts', 'module-cycle']
+      ]
+    );
+    assert.deepStrictEqual(
+      cycles(file('a', 'b'), {
+        path: 'src/modules/b/lazy.ts',
+        source: "void import('@/modules/a/x');"
+      }).map(([path]) => path),
+      ['src/modules/a/a.ts', 'src/modules/b/lazy.ts']
+    );
+  });
+
   test('source folders outside the layers are reported', () => {
     assert.deepStrictEqual(check('src/shared/x.ts'), ['layer-folder']);
   });
