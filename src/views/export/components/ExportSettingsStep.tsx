@@ -23,12 +23,12 @@ import { DownloadActions, OutputSummary } from './ExportOutput';
 const MAX_INPUT_LENGTH = 240;
 
 const BlockedCharsNotice = () => (
-  <p role="status" className={styles['notice']}>
+  <p role="status" className={styles.notice}>
     {`${FORBIDDEN_NAME_CHARS} can't be used in file or folder names.`}
   </p>
 );
 
-export interface ExportSettingsStepProps {
+interface ExportSettingsStepProps {
   wizard: ReturnType<typeof useExportWizard>;
   onExport: (asZip: boolean) => void;
   isComposition: boolean;
@@ -60,8 +60,8 @@ export function ExportSettingsStep({
       : 'Download';
 
   return (
-    <div className={styles['step']}>
-      <div className={styles['fields']}>
+    <div className={styles.step}>
+      <div className={styles.fields}>
         {isComposition && (
           <Checkbox
             checked={printCaption}
@@ -87,8 +87,8 @@ export function ExportSettingsStep({
           classes={styles}
         />
 
-        <div className={controls['group']}>
-          <label htmlFor={`${id}-file`} className={controls['eyebrow']}>
+        <div className={controls.group}>
+          <label htmlFor={`${id}-file`} className={controls.eyebrow}>
             File Name
           </label>
           <input
@@ -101,34 +101,34 @@ export function ExportSettingsStep({
                 : DEFAULT_EXPORT_FILE_NAME
             }
             maxLength={MAX_INPUT_LENGTH}
-            spellCheck={false}
+            spellCheck="false"
             autoComplete="off"
             aria-invalid={wizard.fileNameError ? true : undefined}
             aria-describedby={`${id}-file-hint`}
-            className={controls['textInput']}
+            className={controls.textInput}
           />
-          <p id={`${id}-file-hint`} className={styles['hint']}>
+          <p id={`${id}-file-hint`} className={styles.hint}>
             {wizard.multipleFormats
               ? `One name per format, separated by commas, in the order ${formatList}.`
               : 'Leave empty to use the default name.'}
           </p>
           {wizard.fileNameError && (
-            <p className={controls['error']}>{wizard.fileNameError}</p>
+            <p className={controls.error}>{wizard.fileNameError}</p>
           )}
           {wizard.blockedCharsIn === 'file' && <BlockedCharsNotice />}
         </div>
 
-        <div className={controls['group']}>
-          <label htmlFor={`${id}-folder`} className={controls['eyebrow']}>
+        <div className={controls.group}>
+          <label htmlFor={`${id}-folder`} className={controls.eyebrow}>
             Folder Name
           </label>
-          <div className={styles['folderRow']}>
+          <div className={styles.folderRow}>
             <input
               type="checkbox"
               checked={wizard.folderEnabled}
               onChange={(e) => wizard.setFolderEnabled(e.target.checked)}
               aria-label="Save the files into a folder"
-              className={styles['folderToggle']}
+              className={styles.folderToggle}
             />
             <input
               id={`${id}-folder`}
@@ -137,13 +137,13 @@ export function ExportSettingsStep({
               disabled={!wizard.folderEnabled}
               placeholder={DEFAULT_EXPORT_FOLDER_NAME}
               maxLength={MAX_INPUT_LENGTH}
-              spellCheck={false}
+              spellCheck="false"
               autoComplete="off"
               aria-describedby={`${id}-folder-hint`}
-              className={`${controls['textInput']} ${styles['folderInput']}`}
+              className={`${controls.textInput} ${styles.folderInput}`}
             />
           </div>
-          <p id={`${id}-folder-hint`} className={styles['hint']}>
+          <p id={`${id}-folder-hint`} className={styles.hint}>
             {wizard.folderEnabled
               ? 'Chrome and Edge ask where to create the folder. Other browsers save it as a ZIP archive.'
               : 'Optional. Until it is enabled, each format downloads as a separate file.'}

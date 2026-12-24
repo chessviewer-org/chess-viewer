@@ -39,7 +39,6 @@ export function useCopyBoardImage(
         darkSquare,
         flipped,
         showCoords: true,
-        showCoordinateBorder: true,
         showThinFrame: true
       });
       return true;

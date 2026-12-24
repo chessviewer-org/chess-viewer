@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isHydrating } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
@@ -7,7 +7,7 @@ import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
 const CUSTOM_THEME_PRESETS_KEY = 'custom-theme-presets';
 
-export interface ThemePreset {
+interface ThemePreset {
   id: number;
   name: string;
   light: string;
@@ -15,7 +15,7 @@ export interface ThemePreset {
   timestamp: number;
 }
 
-export interface UseThemePresetsResult {
+interface UseThemePresetsResult {
   customPresets: ThemePreset[];
   savePreset: (name: string, light: string, dark: string) => void;
   deletePreset: (id: number) => void;
@@ -35,73 +35,99 @@ function readLocalPresets(): ThemePreset[] {
   }
 }
 
+type Edit = (presets: ThemePreset[]) => ThemePreset[];
+
 export function useThemePresets(): UseThemePresetsResult {
   const [customPresets, setCustomPresets] = useState<ThemePreset[]>(() =>
     isHydrating() ? [] : readLocalPresets()
   );
+  const presetsRef = useRef(customPresets);
+  const unsentRef = useRef<Edit[]>([]);
+  const cloudRef = useRef<'unread' | 'reading' | 'read'>('unread');
+
+  const show = useCallback((presets: ThemePreset[]) => {
+    presetsRef.current = presets;
+    setCustomPresets(presets);
+  }, []);
+
+  const store = useCallback(
+    (presets: ThemePreset[]) => {
+      show(presets);
+      try {
+        window.localStorage.setItem(
+          CUSTOM_THEME_PRESETS_KEY,
+          JSON.stringify(presets)
+        );
+      } catch (err) {
+        logger.error('Failed to save theme presets:', err);
+      }
+    },
+    [show]
+  );
+
+  const readCloud = useCallback(async () => {
+    if (cloudRef.current !== 'unread') return;
+    cloudRef.current = 'reading';
+    try {
+      const cloud = await syncStorage.read(CUSTOM_THEME_PRESETS_KEY);
+      cloudRef.current = 'read';
+      const saved = cloud
+        ? safeJSONParse<ThemePreset[] | null>(cloud.value, null)
+        : null;
+      const edits = unsentRef.current.splice(0);
+      if (Array.isArray(saved))
+        store(edits.reduce((presets, edit) => edit(presets), saved));
+      if (edits.length > 0)
+        void syncStorage.set(
+          CUSTOM_THEME_PRESETS_KEY,
+          JSON.stringify(presetsRef.current)
+        );
+    } catch (err) {
+      cloudRef.current = 'unread';
+      logger.error('Failed to load theme presets:', err);
+    }
+  }, [store]);
 
   useEffect(() => {
     const load = async () => {
-      try {
-        const localPresets = readLocalPresets();
-        setCustomPresets((prev) => (prev.length > 0 ? prev : localPresets));
-
-        const cloud = await syncStorage.get(CUSTOM_THEME_PRESETS_KEY);
-        if (cloud && typeof cloud.value === 'string') {
-          const cloudPresets = safeJSONParse<ThemePreset[] | null>(
-            cloud.value,
-            null
-          );
-          if (
-            Array.isArray(cloudPresets) &&
-            JSON.stringify(cloudPresets) !== JSON.stringify(localPresets)
-          ) {
-            setCustomPresets(cloudPresets);
-            window.localStorage.setItem(
-              CUSTOM_THEME_PRESETS_KEY,
-              JSON.stringify(cloudPresets)
-            );
-          }
-        }
-      } catch (err) {
-        logger.error('Failed to load theme presets:', err);
-      }
+      show(readLocalPresets());
+      await readCloud();
     };
-
     void load();
-  }, []);
+  }, [show, readCloud]);
 
-  const persist = (presets: ThemePreset[]) => {
-    setCustomPresets(presets);
-    const data = JSON.stringify(presets);
-    try {
-      window.localStorage.setItem(CUSTOM_THEME_PRESETS_KEY, data);
-      void syncStorage.set(CUSTOM_THEME_PRESETS_KEY, data);
-    } catch (err) {
-      logger.error('Failed to save theme presets:', err);
+  const persist = (edit: Edit) => {
+    store(edit(presetsRef.current));
+    if (cloudRef.current === 'read') {
+      void syncStorage.set(
+        CUSTOM_THEME_PRESETS_KEY,
+        JSON.stringify(presetsRef.current)
+      );
+      return;
     }
+    unsentRef.current.push(edit);
+    void readCloud();
   };
 
   const savePreset = (name: string, light: string, dark: string) => {
-    persist([
-      ...customPresets,
-      { id: Date.now(), name, light, dark, timestamp: Date.now() }
-    ]);
+    const now = Date.now();
+    const preset = { id: now, name, light, dark, timestamp: now };
+    persist((presets) => [...presets, preset]);
   };
 
   const updatePreset = (
     id: number,
     updates: Partial<Pick<ThemePreset, 'name' | 'light' | 'dark'>>
   ) => {
-    persist(
-      customPresets.map((preset) =>
+    persist((presets) =>
+      presets.map((preset) =>
         preset.id === id ? { ...preset, ...updates } : preset
       )
     );
   };
 
   const deletePreset = (id: number) => {
-    persist(customPresets.filter((preset) => preset.id !== id));
+    persist((presets) => presets.filter((preset) => preset.id !== id));
   };
 
   return { customPresets, savePreset, updatePreset, deletePreset };

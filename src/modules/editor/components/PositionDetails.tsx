@@ -92,11 +92,7 @@ export function PositionDetails({
           label="Side to move"
           value={turn}
           options={SIDES}
-          onChange={(side) => {
-            if (side === turn) return;
-            setTurn(side);
-            setEnPassant('-');
-          }}
+          onChange={setTurn}
         />
         <fieldset className={styles.rights}>
           <legend>Castling rights</legend>

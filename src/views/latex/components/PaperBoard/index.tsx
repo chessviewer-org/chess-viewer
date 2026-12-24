@@ -44,7 +44,7 @@ function useAvailableWidth() {
 
 interface PaperBoardProps extends BoardPreviewPosition {
   latexPackage: StudioSettings['latexPackage'];
-  showCoords: boolean;
+  showCoords?: boolean;
   alt: string;
   plain?: boolean;
   className?: string;

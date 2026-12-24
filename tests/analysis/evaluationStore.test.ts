@@ -12,6 +12,7 @@ import {
   type FakeIndexedDb,
   installFakeIndexedDb
 } from '@tests/support/fakeIndexedDb';
+import { nextTask } from '@tests/support/globals';
 
 import '@tests/support/domEnvironment';
 
@@ -35,8 +36,8 @@ function store() {
   );
 }
 
-function flushWrites() {
-  return new Promise((resolve) => setTimeout(resolve, 10));
+async function flushWrites() {
+  for (let turn = 0; turn < 10; turn++) await nextTask();
 }
 
 function storedIds() {
@@ -62,9 +63,11 @@ describe('EvaluationStore', () => {
     assert.deepEqual([...(await store().load())], [['a', probe(18)]]);
   });
 
-  test('keeps only the newest 80 results', async () => {
+  test('keeps only the newest 80 results', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'] });
     const evaluations = store();
     for (let index = 0; index < 81; index++) {
+      t.mock.timers.tick(1);
       evaluations.record(
         `p${String(index).padStart(2, '0')}`,
         probe(index + 1)
@@ -94,6 +97,62 @@ describe('EvaluationStore', () => {
     );
   });
 
+  test('a running search is saved every two seconds, a finished one at once', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const evaluations = store();
+    const saved = async () => {
+      await flushWrites();
+      return (
+        database.rows(DATABASE, 'evaluations') as Array<{ state: Probe }>
+      ).map(({ state }) => [state.status, state.depth]);
+    };
+    await evaluations.load();
+    evaluations.record('a', probe(9, 'running'));
+    t.mock.timers.tick(1999);
+    assert.deepEqual(await saved(), []);
+    evaluations.record('a', probe(10, 'running'));
+    t.mock.timers.tick(1);
+    assert.deepEqual(await saved(), [['stopped', 10]]);
+    evaluations.record('a', probe(11, 'running'));
+    evaluations.record('a', probe(12));
+    t.mock.timers.tick(2000);
+    assert.deepEqual(await saved(), [['complete', 12]]);
+    evaluations.record('a', probe(13, 'running'));
+    evaluations.flush();
+    evaluations.record('a', probe(14));
+    evaluations.flush();
+    assert.deepEqual(await saved(), [['complete', 14]]);
+  });
+
+  test('a flushed search is not written again and its timer is gone', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const evaluations = store();
+    await evaluations.load();
+    evaluations.record('a', probe(9, 'running'));
+    t.mock.timers.tick(1000);
+    evaluations.flush();
+    await flushWrites();
+    assert.deepEqual(storedIds(), ['stockfish:a']);
+    await clearEvaluations();
+    evaluations.record('b', probe(9, 'running'));
+    t.mock.timers.tick(1999);
+    await flushWrites();
+    assert.deepEqual(storedIds(), []);
+    t.mock.timers.tick(1);
+    await flushWrites();
+    assert.deepEqual(storedIds(), ['stockfish:b']);
+  });
+
+  test('lets another tab upgrade or delete the database at once', async () => {
+    await store().load();
+    assert.equal(database.version(DATABASE), 1);
+    const request = indexedDB.deleteDatabase(DATABASE);
+    let blocked = 0;
+    request.onblocked = () => void blocked++;
+    await flushWrites();
+    assert.equal(blocked, 0);
+  });
+
   test('a result that cannot be stored is dropped without breaking later saves', async () => {
     const evaluations = store();
     evaluations.record('bad', {
@@ -105,6 +164,16 @@ describe('EvaluationStore', () => {
     evaluations.record('good', probe(6));
     await flushWrites();
     assert.deepEqual(storedIds(), ['stockfish:good']);
+  });
+
+  test('reconnects after the browser closes the connection by itself', async () => {
+    const evaluations = store();
+    evaluations.record('a', probe(3));
+    await flushWrites();
+    database.dropConnections(DATABASE);
+    evaluations.record('b', probe(4));
+    await flushWrites();
+    assert.deepEqual(storedIds(), ['stockfish:a', 'stockfish:b']);
   });
 
   test('reconnects after the database is replaced by another tab', async () => {

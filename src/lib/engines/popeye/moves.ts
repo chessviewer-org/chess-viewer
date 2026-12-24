@@ -94,7 +94,6 @@ export class PopeyeMoveResolver {
           !/Partial solution/i.test(state.output)
         ) {
           this.reject = null;
-          client.destroy();
           this.client = null;
           this.cached = { key, moves: state.moves };
           resolve(state.moves);
@@ -102,7 +101,6 @@ export class PopeyeMoveResolver {
           ['error', 'timeout', 'stopped', 'complete'].includes(state.status)
         ) {
           this.reject = null;
-          client.destroy();
           this.client = null;
           reject(
             new Error(state.message || 'Popeye could not check this move.')

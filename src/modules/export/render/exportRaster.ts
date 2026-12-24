@@ -8,7 +8,6 @@ import {
 import type { ExportConfig, ProgressCallback } from './canvasExporter';
 import { createUltraQualityCanvas } from './canvasRenderer';
 
-// Helpers
 function canvasToBlob(
   canvas: HTMLCanvasElement,
   mimeType: string,
@@ -41,7 +40,6 @@ function canvasToBlob(
   });
 }
 
-// Service
 export async function createRasterBlob(
   config: ExportConfig,
   format: 'png' | 'jpeg',

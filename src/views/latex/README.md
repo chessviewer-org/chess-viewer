@@ -14,7 +14,7 @@ components/
   DiagramNavigator/             Print order, filtering and bulk import
   ExportCard/                   Downloads, statistics and compiler commands
   PaperBoard/                   Measured vector preview and coordinates
-  PreviewPanel/                 Paper layout, printed cards and source renderer
+  PreviewPanel/                 To-scale sheet, printed cards and source renderer
   ProjectBar/                   Page header with open, save, undo and new project
   SettingsPanel/                Document/layout controls and option definitions
   controls/                     Mark, range and pager controls (sections, fields and
@@ -38,6 +38,8 @@ component files have no compatibility exports.
   redefined here.
 - The paper preview owns its fixed white page and print-ink colors in
   `PreviewPanel/styles/_paper.scss`; this remains paper in both app themes.
+- `previewSheet` in `utils/layoutFit.ts` gives the sheet its paper, margin, board
+  and font sizes in millimetres; the paper styles scale them to the panel width.
 - Runtime board dimensions, coordinate font sizes, source line-number width and
   preview column counts remain dynamic values. Static presentation stays in SCSS.
 - The print-order list owns its bounded scrolling. Document forms and the selected

@@ -1,20 +1,20 @@
-export interface ExportJob<T> {
+interface ExportJob<T> {
   label: string;
   run: () => Promise<T>;
 }
 
-export interface ExportFailure {
+interface ExportFailure {
   label: string;
   reason: string;
 }
 
-export interface ExportOutcome<T> {
+interface ExportOutcome<T> {
   results: T[];
   done: string[];
   failed: ExportFailure[];
 }
 
-export interface ExportSummary {
+interface ExportSummary {
   type: 'warning' | 'error';
   message: string;
 }
@@ -23,9 +23,15 @@ export function isExportCancelled(error: unknown): boolean {
   return error instanceof Error && error.message === 'Export cancelled';
 }
 
+export class ExplainedError extends Error {}
+
 export function exportFailureReason(error: unknown): string {
   let current: unknown = error;
-  while (current instanceof Error && current.cause instanceof Error)
+  while (
+    current instanceof Error &&
+    !(current instanceof ExplainedError) &&
+    current.cause instanceof Error
+  )
     current = current.cause;
   return current instanceof Error ? current.message : String(current);
 }

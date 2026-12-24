@@ -2,7 +2,7 @@ import { isFairyFEN } from 'problemist/fairy';
 import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
 import { popeyeProblems } from 'problemist/popeye';
 
-export type PositionFormat = 'fen' | 'fairy' | 'popeye';
+type PositionFormat = 'fen' | 'fairy' | 'popeye';
 
 const WIDE_POSITION_LENGTH = 90;
 
@@ -55,7 +55,7 @@ export function splitImportedPositions(text: string): string[] {
   return problems.length > 1 ? problems : [source];
 }
 
-export interface PopeyeSummary {
+interface PopeyeSummary {
   stipulation: string | null;
   conditions: string[];
   pieces: number;

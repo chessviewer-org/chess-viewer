@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
 import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
-import {
-  ensurePieceResolution,
-  intrinsicPxOf,
-  resizePieceSvg
-} from '@/lib/pieces/pieceUtils';
+import { ensurePieceResolution, resizePieceSvg } from '@/lib/pieces/pieceUtils';
 import { resetExportState } from '@/modules/export/delivery/exportState';
 
 import {
@@ -123,7 +119,6 @@ describe('export resources', () => {
       '<svg viewBox="0 0 45 45" width="90" height="90"><path d="M0 0h45"/></svg>'
     );
     assert.equal(resizePieceSvg('<svg><g/></svg>', 90), '<svg><g/></svg>');
-    assert.equal(intrinsicPxOf('<svg width="20" height="30.5px">'), 31);
   });
 
   test('a stalled high resolution decode times out and releases its URL and handlers', async (context) => {

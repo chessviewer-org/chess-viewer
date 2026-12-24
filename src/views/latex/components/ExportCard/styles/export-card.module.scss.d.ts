@@ -15,7 +15,6 @@ declare const styles: {
   readonly fileNameField: string;
   readonly fileNameInput: string;
   readonly icon: string;
-  readonly instructions: string;
   readonly instructionsText: string;
   readonly label: string;
   readonly packageNames: string;
@@ -26,6 +25,5 @@ declare const styles: {
   readonly stat: string;
   readonly statValue: string;
   readonly stats: string;
-  readonly title: string;
 };
 export default styles;

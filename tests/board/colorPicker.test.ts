@@ -80,6 +80,38 @@ describe('ColorPickerPanel', () => {
     );
   });
 
+  test('black and white keep the hue they were reached from', () => {
+    const changes = livePicker({ ...RED, light: '#0000ff' });
+    layout(field(), { top: 0, left: 0, width: 100, height: 100 });
+    for (const [x, y] of [
+      [100, 100],
+      [100, 0],
+      [0, 0],
+      [100, 0]
+    ] as const) {
+      user.pointer(field(), 'pointerdown', x, y);
+      user.pointer(field(), 'pointerup', x, y);
+      assert.equal(hue().value, '240');
+    }
+    assert.deepEqual(
+      changes.map(([light]) => light),
+      ['#000000', '#0000ff', '#ffffff', '#0000ff']
+    );
+  });
+
+  test('the hue of a grey square can be chosen before its strength', () => {
+    const changes = livePicker({ ...RED, light: '#808080' });
+    user.type(hue(), '120');
+    assert.equal(hue().value, '120');
+    layout(field(), { top: 0, left: 0, width: 100, height: 100 });
+    user.pointer(field(), 'pointerdown', 100, 0);
+    assert.equal(changes.at(-1)![0], '#00ff00');
+    user.type(hue(), '360');
+    assert.equal(hue().value, '360');
+    user.click(screen.getByRole('button', { name: 'Dark square #0000ff' }));
+    assert.equal(hue().value, '240');
+  });
+
   test('dragging over the field picks the colour under the pointer', () => {
     const changes = livePicker();
     layout(field(), { top: 0, left: 0, width: 100, height: 100 });

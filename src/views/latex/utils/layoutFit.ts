@@ -9,7 +9,12 @@ const STANDALONE_WIDTH_MM = 170;
 const ARTICLE_TEXT_WIDTH_PT = 345;
 const MOVER_MARKER_SQUARES = 1.2;
 
+const CROPPED_MARGIN_MM = 6;
+const CAPTION_LINES = 6;
+const LINE_HEIGHT_RATIO = 1.375;
+
 const PAPER_WIDTH_MM = { a4: 210, a5: 148, letter: 216 } as const;
+const PAPER_HEIGHT_MM = { a4: 297, a5: 210, letter: 279 } as const;
 
 const BOARD_WIDTH_PT: Record<LatexPackage, Record<LatexBoardSize, number>> = {
   skak: { tiny: 81.6, small: 121.5, normal: 161.4, large: 241.1 },
@@ -24,7 +29,7 @@ const CHESSBOARD_SQUARE_PT: Record<LatexBoardSize, number> = {
   large: 30
 };
 
-export interface FitReport {
+interface FitReport {
   boardMm: number;
   cellMm: number;
   fits: boolean;
@@ -48,6 +53,40 @@ export function boardWidthMm(settings: StudioSettings): number {
       ? CHESSBOARD_SQUARE_PT[settings.boardSize] * MOVER_MARKER_SQUARES
       : 0;
   return (base + mover) * PT_TO_MM;
+}
+
+interface PreviewSheet {
+  widthMm: number;
+  heightMm: number | null;
+  marginMm: number;
+  boardMm: number;
+  fontMm: number;
+  rows: number;
+}
+
+export function previewSheet(settings: StudioSettings): PreviewSheet {
+  const boardMm = boardWidthMm(settings);
+  const fontMm = settings.fontSize * PT_TO_MM;
+  if (settings.mode !== 'document') {
+    return {
+      widthMm: textWidthMm(settings) + CROPPED_MARGIN_MM * 2,
+      heightMm: null,
+      marginMm: CROPPED_MARGIN_MM,
+      boardMm,
+      fontMm,
+      rows: settings.columns === 1 ? 2 : 3
+    };
+  }
+  const heightMm = PAPER_HEIGHT_MM[settings.paper];
+  const rowMm = boardMm + CAPTION_LINES * LINE_HEIGHT_RATIO * fontMm;
+  return {
+    widthMm: PAPER_WIDTH_MM[settings.paper],
+    heightMm,
+    marginMm: settings.marginMm,
+    boardMm,
+    fontMm,
+    rows: Math.max(1, Math.floor((heightMm - settings.marginMm * 2) / rowMm))
+  };
 }
 
 export function estimateFit(settings: StudioSettings): FitReport {

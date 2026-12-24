@@ -87,6 +87,31 @@ describe('Settings account', () => {
     });
   });
 
+  test('a name that could not be saved stays in the form with the reason', async () => {
+    await supabase.auth.signInWithPassword({
+      email: testUser.email!,
+      password: 'correct horse'
+    });
+    await visit('/settings', 'live');
+    await waitFor(
+      () => mainText().includes('Ada Player'),
+      'the loaded profile'
+    );
+    onSupabase('POST', '/rest/v1/profiles', () => ({
+      status: 500,
+      body: { message: 'down' }
+    }));
+    user.click(screen.getByRole('button', { name: 'Edit display name' }));
+    await settle();
+    user.type(screen.getByLabelText('Display name'), 'Bea');
+    user.click(screen.getByRole('button', { name: 'Save display name' }));
+    await waitFor(
+      () => mainText().includes('The name could not be saved.'),
+      'the reason'
+    );
+    assert.equal(screen.getByLabelText('Display name').value, 'Bea');
+  });
+
   test('sends a confirmation to a new email address', async () => {
     await openSection('Account');
     user.type(screen.getByLabelText('Email Address'), 'new@chessviewer.test');
@@ -140,6 +165,10 @@ describe('Settings security', () => {
     assert.deepEqual(callsTo('PUT', '/auth/v1/user')[0]!.body, {
       password: 'a-strong-pass-1'
     });
+    await waitFor(
+      () => callsTo('GET', '/rest/v1/security_events').length === 2,
+      'the activity to be read again'
+    );
   });
 
   test('emails a reset link to the account address', async () => {
@@ -324,7 +353,9 @@ describe('Deleting the account', () => {
       body: { msg: 'Invalid TOTP code entered' }
     }));
     await openDelete({ ...testUser, factors: [verifiedFactor] });
-    user.type(screen.getByLabelText('2FA Verification Code'), '123456');
+    const code = screen.getByLabelText('2FA Verification Code');
+    assert.equal(code.getAttribute('maxlength'), '6');
+    user.type(code, '123456');
     confirmDelete();
     await waitFor(() => screen.queryByRole('alert'), 'the error');
     assert.equal(screen.getByRole('alert').textContent, 'Invalid MFA code.');

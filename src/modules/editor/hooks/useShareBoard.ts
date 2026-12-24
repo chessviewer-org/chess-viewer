@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-export interface SharePayload {
+interface SharePayload {
   fen: string;
   positionUrl: string;
 }
 
-// Helpers
 function buildPositionUrl(fen: string): string {
   const url = new URL(window.location.origin + window.location.pathname);
   url.hash = new URLSearchParams({ position: fen }).toString();
@@ -19,7 +18,7 @@ interface UseShareBoardArgs {
   onNotify?: ShareNotify;
 }
 
-export const COPIED_FEEDBACK_MS = 2000;
+const COPIED_FEEDBACK_MS = 2000;
 
 export function useShareBoard({ fen, onNotify }: UseShareBoardArgs) {
   const [copied, setCopied] = useState(false);

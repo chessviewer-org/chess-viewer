@@ -13,7 +13,7 @@ import {
   type LatexCaptionStyle
 } from 'problemist/latex';
 
-import { safeJSONParse } from '@/lib/utils/json';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 import { createDefaultProject, newPositionId, newProjectId } from './positions';
 import {
@@ -66,10 +66,6 @@ function clampInteger(
 
 function colorOr(value: unknown, fallback: string): string {
   return isValidHexColor(value) ? value : fallback;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function sanitizePosition(raw: unknown): StudioPosition | null {

@@ -1,19 +1,16 @@
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 
-// Types
 export interface SecurityEvent {
   id: string;
   eventType: string;
   createdAt: string;
 }
 
-// Constants
 const TABLE_MISSING_ERROR = '42P01';
 
-// Service
 export const securityEventsService = {
-  async recent(limit = 5): Promise<SecurityEvent[]> {
+  async recent(limit = 5): Promise<SecurityEvent[] | null> {
     try {
       const { data, error } = await supabase
         .from('security_events')
@@ -35,7 +32,7 @@ export const securityEventsService = {
       }));
     } catch (err) {
       logger.error('Failed to fetch recent security events:', err);
-      return [];
+      return null;
     }
   }
 };

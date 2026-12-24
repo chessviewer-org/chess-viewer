@@ -8,7 +8,7 @@ export const LATEX_HANDOFF_KEY = 'cv_latex_incoming';
 const FIELD_LIMIT = 500;
 export const LATEX_SOLUTION_LIMIT = 2000;
 
-export interface StagedPosition {
+interface StagedPosition {
   fen: string;
   flipped: boolean;
   caption: string;

@@ -37,13 +37,7 @@ export function useProjectPersistence(project: LatexProject) {
     return () => clearTimeout(timer);
   }, [project, flush]);
 
-  useLayoutEffect(() => {
-    const untrack = trackPendingWrite(flush);
-    return () => {
-      untrack();
-      flush();
-    };
-  }, [flush]);
+  useLayoutEffect(() => trackPendingWrite(flush), [flush]);
 
   return { latest, flush };
 }

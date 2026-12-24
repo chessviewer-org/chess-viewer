@@ -82,7 +82,9 @@ export const MoveAnimation = memo(function MoveAnimation({
             key={`static-${square}`}
             className={styles.still}
             data-shade={
-              (Math.floor(square / 8) + (square % 8)) % 2 ? 'dark' : 'light'
+              (Math.floor(square / 8) + (square % 8)) % 2 === 1
+                ? 'dark'
+                : 'light'
             }
             style={
               {

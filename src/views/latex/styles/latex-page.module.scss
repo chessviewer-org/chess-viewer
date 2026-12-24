@@ -14,11 +14,11 @@ html:has(.page) {
 .content {
   display: flex;
   flex-direction: column;
-  gap: space(4);
-  padding-block: space(4);
+  gap: space(5);
+  padding-block: space(6);
 
   @media (min-width: 640px) {
-    padding-block: space(6);
+    padding-block: space(8);
   }
 }
 
@@ -47,13 +47,14 @@ html:has(.page) {
   }
 }
 
+.exportWorkspace,
 .documentWorkspace {
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(24rem, 42%, 47rem);
   }
 
-  @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  @media (min-width: 1440px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(50%, 47rem));
   }
 }
 

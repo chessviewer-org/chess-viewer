@@ -1,49 +1,21 @@
-import {
-  getDisplayCoordinates,
-  getSquareBounds,
-  isLightSquare,
-  type SquarePattern
-} from 'problemist';
+import { isLightSquare } from 'problemist';
 import type { CaptionLayout } from 'problemist/popeye';
 
-import {
-  assertBoardArtwork,
-  ensurePieceResolution,
-  getPieceKey,
-  waitForPieceImage
-} from '@/lib/pieces/pieceUtils';
+import { ensurePieceResolution, getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
 import {
   drawBoardPiece,
-  fillBoardSquare,
   isHatchedSquare
 } from '@/modules/appearance/boardPattern';
+import {
+  type BoardOrigin,
+  displayedSquare,
+  type SquareFill
+} from '@/modules/export/drawSquares';
+
+const TIME_SLICE_MS = 8;
 
 type PieceImages = Record<string, HTMLImageElement>;
-
-export function presentPieceKeys(board: ChessBoard): Set<string> {
-  const keys = new Set<string>();
-  for (const row of board)
-    for (const cell of row) {
-      const key = getPieceKey(cell);
-      if (key) keys.add(key);
-    }
-  return keys;
-}
-
-export async function prepareArtwork(
-  board: ChessBoard,
-  keys: Set<string>,
-  pieceImages: PieceImages
-) {
-  await Promise.all(
-    [...keys].map((key) => {
-      const image = pieceImages[key];
-      return image ? waitForPieceImage(image, 10000) : Promise.resolve();
-    })
-  );
-  assertBoardArtwork(board, pieceImages);
-}
 
 export async function resolvePieces(
   keys: Set<string>,
@@ -59,39 +31,13 @@ export async function resolvePieces(
   return resolved;
 }
 
-export function createYielder(sliceMs = 8) {
+export function createYielder() {
   let last = performance.now();
   return async () => {
-    if (performance.now() - last < sliceMs) return;
+    if (performance.now() - last < TIME_SLICE_MS) return;
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     last = performance.now();
   };
-}
-
-export interface BoardOrigin {
-  x: number;
-  y: number;
-  squarePx: number;
-}
-
-export interface SquareFill {
-  light: string;
-  dark: string;
-  pattern: SquarePattern;
-}
-
-export function drawSquares(
-  ctx: CanvasRenderingContext2D,
-  { x: bX, y: bY, squarePx }: BoardOrigin,
-  fill: SquareFill,
-  flipped: boolean
-) {
-  for (let row = 0; row < 8; row++)
-    for (let col = 0; col < 8; col++) {
-      const [vR, vC] = getDisplayCoordinates(row, col, flipped);
-      const { x, y, width, height } = getSquareBounds(vR, vC, squarePx, bX, bY);
-      fillBoardSquare(ctx, x, y, width, height, isLightSquare(row, col), fill);
-    }
 }
 
 export async function drawPieces(
@@ -103,20 +49,13 @@ export async function drawPieces(
   flipped: boolean,
   yieldToMain: () => Promise<void>
 ) {
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const key = getPieceKey(board[row]?.[col] ?? '');
+  for (const [row, rank] of board.entries()) {
+    for (const [col, cell] of rank.entries()) {
+      const key = getPieceKey(cell);
       if (!key) continue;
       const img = images.resolved[key] ?? images.original[key];
-      if (!img?.complete || img.naturalWidth <= 0) continue;
-      const [vR, vC] = getDisplayCoordinates(row, col, flipped);
-      const square = getSquareBounds(
-        vR,
-        vC,
-        origin.squarePx,
-        origin.x,
-        origin.y
-      );
+      if (!img?.complete || !img.naturalWidth) continue;
+      const square = displayedSquare(row, col, origin, flipped);
       const size = Math.min(square.width, square.height);
       drawBoardPiece(
         ctx,

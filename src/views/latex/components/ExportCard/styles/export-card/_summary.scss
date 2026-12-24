@@ -1,20 +1,13 @@
-@use '@/views/latex/styles/controls';
 @use '@/styles/abstracts/functions' as *;
 
 .exportCard {
-  @include controls.panel;
+  display: grid;
+  min-width: 0;
+  gap: space(4);
 
-  @media (min-width: 1024px) {
-    position: sticky;
-    top: calc(var(--navbar-height) + 1rem);
-    align-self: start;
+  @media (min-width: 640px) {
+    gap: space(5);
   }
-}
-
-.title {
-  color: var(--color-text-primary);
-  font-size: 0.875rem;
-  font-weight: 700;
 }
 
 .stats {
@@ -36,11 +29,9 @@
 
 .label,
 .commandLabel {
-  color: var(--color-text-muted);
-  font-size: fine-text(0.625rem);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .statValue {

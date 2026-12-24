@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import type { Notify } from '@/lib/engines/core/types';
 
-export interface CollectionProblem {
+interface CollectionProblem {
   source: string;
   label: string;
   error: string | null;
@@ -43,10 +43,10 @@ export function useProblemCollection(
   const [collection, setCollection] = useState<ProblemCollection | null>(null);
 
   const show = useCallback(
-    (next: ProblemCollection, index: number) => {
-      const problem = next.problems[index];
+    ({ name, problems }: Omit<ProblemCollection, 'index'>, index: number) => {
+      const problem = problems[index];
       if (!problem) return;
-      setCollection({ ...next, index });
+      setCollection({ name, problems, index });
       if (problem.error)
         notify(
           `Problem ${index + 1} cannot be shown: ${problem.error}`,
@@ -61,7 +61,7 @@ export function useProblemCollection(
     (name: string, sources: readonly string[]) => {
       const problems = sources.map(describeProblem);
       const first = problems.findIndex((problem) => !problem.error);
-      show({ name, problems, index: 0 }, Math.max(first, 0));
+      show({ name, problems }, Math.max(first, 0));
     },
     [show]
   );

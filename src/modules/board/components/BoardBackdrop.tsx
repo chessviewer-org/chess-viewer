@@ -8,10 +8,10 @@ const DIAGONALS = Array.from({ length: 16 * HATCH_DIVISIONS + 1 }, (_, n) => {
   const sum = n * STEP;
   return `M${sum},0L0,${sum}`;
 }).join('');
-const DARK_SQUARES = Array.from({ length: 64 }, (_, index) => {
-  const row = Math.floor(index / 8);
-  const col = index % 8;
-  return (row + col) % 2 ? `M${col},${row}h1v1h-1z` : '';
+const DARK_SQUARES = Array.from({ length: 32 }, (_, index) => {
+  const row = Math.floor(index / 4);
+  const col = 2 * (index % 4) + (row % 2 ? 0 : 1);
+  return `M${col},${row}h1v1h-1z`;
 }).join('');
 
 interface BoardBackdropProps {

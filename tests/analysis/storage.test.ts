@@ -78,6 +78,52 @@ describe('analysis storage', () => {
     invalid.nodes[1]!.position.board.pop();
     assert.equal(restoreAnalysisTree(invalid), null);
   });
+
+  type Damage = { path: string[]; value: unknown };
+  const damaged = ({ path, value }: Damage): unknown => {
+    const tree: unknown = JSON.parse(JSON.stringify(continued()));
+    const parent = path
+      .slice(0, -1)
+      .reduce(
+        (part, key) => (part as Record<string, unknown>)[key],
+        tree
+      ) as Record<string, unknown>;
+    parent[path.at(-1)!] = value;
+    return tree;
+  };
+  for (const [name, path, value] of [
+    ['a fractional selection', ['current'], 0.5],
+    ['a selection that is gone', ['current'], 9],
+    ['a missing counter', ['nextId'], null],
+    ['a counter behind its moves', ['nextId'], 1],
+    ['a start with a parent', ['nodes', '0', 'parent'], 1],
+    ['a move under another number', ['nodes', '1', 'id'], 5],
+    ['children that are not a list', ['nodes', '1', 'children'], {}],
+    ['a child that is gone', ['nodes', '0', 'children'], [1, 2]],
+    ['a move nobody leads to', ['nodes', '0', 'children'], []],
+    ['a move that forgot its parent', ['nodes', '1', 'parent'], null],
+    ['an unknown kind', ['nodes', '1', 'note', 'kind'], 'other'],
+    ['a text that is not text', ['nodes', '1', 'note', 'text'], 3],
+    ['a missing description', ['nodes', '1', 'note', 'description'], null],
+    ['an unknown annotation', ['nodes', '1', 'annotation'], '???'],
+    ['a preferred move that is gone', ['preferred', '0'], 7],
+    [
+      'missing metadata',
+      ['nodes', '1', 'position', 'metadata', 'fenMetadata'],
+      null
+    ],
+    ['a short board', ['nodes', '1', 'position', 'board'], [[]]],
+    ['a short rank', ['nodes', '1', 'position', 'board', '3'], ['']],
+    ['a rank that is not a list', ['nodes', '1', 'position', 'board', '3'], ''],
+    [
+      'a cell that is not text',
+      ['nodes', '1', 'position', 'board', '3', '3'],
+      1
+    ]
+  ] as [string, string[], unknown][])
+    test(`a saved history with ${name} is refused`, () => {
+      assert.equal(restoreAnalysisTree(damaged({ path, value })), null);
+    });
 });
 
 describe('solution move previews', () => {

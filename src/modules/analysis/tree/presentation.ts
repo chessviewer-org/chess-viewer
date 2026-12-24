@@ -1,6 +1,6 @@
 import type { AnalysisNode, AnalysisTree } from './model';
 
-export type HistoryRow =
+type HistoryRow =
   | {
       kind: 'moves';
       number: number;

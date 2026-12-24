@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { escapeXmlAttr } from '@/modules/export/render/svgBoardGeometry';
 import {
-  escapeXmlAttr,
   generateBoardSVG,
   getSVGBlob
 } from '@/modules/export/render/svgExporter';

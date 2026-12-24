@@ -27,6 +27,24 @@ describe('LaTeX preview', () => {
       remark: 'Dedicated to X'
     });
 
+    test('reads the mover, the pieces and the conditions of a position', () => {
+      assert.deepEqual(
+        captionContext(FEN.replace(' w ', ' b ')).toMove,
+        'Black to move'
+      );
+      assert.deepEqual(captionContext('junk'), {
+        valid: false,
+        counts: null,
+        toMove: 'White to move',
+        composition: []
+      });
+      const problem = captionContext(
+        'BeginProblem\nStipulation h#2\nCondition Circe\nPieces White Ke1 Black Ke8\nEndProblem'
+      );
+      assert.equal(problem.valid, true);
+      assert.match(problem.composition.join('\n'), /Circe/);
+    });
+
     test('follows diagram.sty: authors above, stipulation left, count right', () => {
       const layout = captionLayout(
         position,

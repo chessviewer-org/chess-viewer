@@ -38,7 +38,7 @@ export const BoardRank = memo(function BoardRank({
         const col = flipped ? 7 - displayCol : displayCol;
         const piece = rank[col] || '';
         const pieceKey = getPieceKey(piece);
-        const isLight = (row + col) % 2 === 0;
+        const isLight = row % 2 === col % 2;
         return (
           <DroppableSquare
             key={col}

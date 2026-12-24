@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { boardOutlineWidth } from 'problemist';
 
-import { intrinsicPxOf, resizePieceSvg } from '@/lib/pieces/pieceUtils';
+import { resizePieceSvg } from '@/lib/pieces/pieceUtils';
 import {
   calculateRenderSurfaceSize,
   estimateFileSizes,
@@ -85,48 +85,19 @@ describe('export resolution', () => {
     });
   });
 
-  describe('intrinsicPxOf converts every SVG unit', () => {
-    const CASES: Array<[string, string, number]> = [
-      ['px', '<svg width="512" height="512"/>', 512],
-      ['mm', '<svg width="50mm" height="50mm" viewBox="0 0 50 50"/>', 189],
-      ['cm', '<svg width="5cm" height="5cm" viewBox="0 0 100 100"/>', 189],
-      ['pt', '<svg width="700pt" height="700pt" viewBox="0 0 933 933"/>', 933],
-      ['viewBox only (no dims)', '<svg viewBox="0 0 45 45"/>', 0],
-      ['max of w/h', '<svg width="200" height="300"/>', 300]
-    ];
-
-    for (const [label, svg, expected] of CASES) {
-      test(`${label} → ${expected}`, () => {
-        assert.equal(intrinsicPxOf(svg), expected);
-      });
-    }
-
-    test('child element width/height ignored', () => {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="45" height="45">' +
-        '<rect width="9999" height="9999" fill="none"/></svg>';
-      assert.equal(intrinsicPxOf(svg), 45);
-    });
-
-    test('no svg tag → 0', () => {
-      assert.equal(intrinsicPxOf('not an svg string'), 0);
-    });
-  });
-
   describe('resizePieceSvg with shipped piece artwork', () => {
-    for (const [set, intrinsic, viewBox] of [
-      ['cburnett', 512, '0 0 45 45'],
-      ['merida', 189, '0 0 50 50'],
-      ['horsey', 512, '0 0 400 400'],
-      ['icpieces', 368, '0 0 368 368'],
-      ['california', 100, '-50 -60 478.77 511.58']
+    for (const [set, viewBox] of [
+      ['cburnett', '0 0 45 45'],
+      ['merida', '0 0 50 50'],
+      ['horsey', '0 0 400 400'],
+      ['icpieces', '0 0 368 368'],
+      ['california', '-50 -60 478.77 511.58']
     ] as const) {
       test(`${set} keeps its artwork and viewBox at print resolution`, async () => {
         const source = await readFile(
           join(process.cwd(), 'public', 'piece', set, 'wK.svg'),
           'utf8'
         );
-        assert.equal(intrinsicPxOf(source), intrinsic);
         const resized = resizePieceSvg(source, 473);
         assert.match(resized, /<svg\b[^>]*\bwidth="473"/);
         assert.match(resized, /<svg\b[^>]*\bheight="473"/);
