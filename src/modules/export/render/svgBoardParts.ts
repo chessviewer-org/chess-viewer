@@ -1,4 +1,5 @@
 import {
+  getCoordinateParams,
   getDisplayCoordinates,
   hatchPatternSVG,
   isLightSquare,
@@ -10,10 +11,10 @@ import type { CaptionLayout } from 'problemist/popeye';
 import { namespacePieceIds, type PieceVector } from '@/lib/pieces/pieceSvg';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
+import { SQUARES } from '@/modules/export/drawSquares';
 
 import {
   type BoardGeometry,
-  eachSquare,
   escapeXmlAttr,
   HALO_ID,
   HATCH_ID
@@ -77,8 +78,7 @@ export function backdropSVG(
     );
   }
   if (withFrame) {
-    const f = g.framePx / 2;
-    const { totalWidth: w, boardCanvasHeight: h } = g;
+    const { frameOffset: f, totalWidth: w, boardCanvasHeight: h } = g;
     parts.push(
       `<rect x="0" y="0" width="${w}" height="${f}" fill="#333333"/>`,
       `<rect x="0" y="${h - f}" width="${w}" height="${f}" fill="#333333"/>`,
@@ -101,7 +101,7 @@ export function squaresSVG(
   darkSquare: string
 ): string[] {
   const parts: string[] = [];
-  eachSquare((row, col) => {
+  for (const [row, col] of SQUARES) {
     const [visRow, visCol] = getDisplayCoordinates(row, col, flipped);
     const isLight = isLightSquare(row, col);
     const color = isLight || hatched ? lightSquare : darkSquare;
@@ -110,7 +110,7 @@ export function squaresSVG(
     const rect = `<rect x="${x}" y="${y}" width="${g.squarePx}" height="${g.squarePx}" `;
     parts.push(`${rect}fill="${escapeXmlAttr(color)}"/>`);
     if (hatched && !isLight) parts.push(`${rect}fill="url(#${HATCH_ID})"/>`);
-  });
+  }
   return parts;
 }
 
@@ -121,9 +121,9 @@ export function piecesSVG(
   hatched: boolean
 ): string[] {
   const parts: string[] = [];
-  eachSquare((row, col) => {
+  for (const [row, col] of SQUARES) {
     const key = getPieceKey(board[row]?.[col] ?? '');
-    if (!key) return;
+    if (!key) continue;
     const [visRow, visCol] = getDisplayCoordinates(row, col, flipped);
     const x = g.boardX + visCol * g.squarePx;
     const y = g.boardY + visRow * g.squarePx;
@@ -135,33 +135,29 @@ export function piecesSVG(
         (onHatch ? `<g filter="url(#${HALO_ID})">${piece}</g>` : piece) +
         `</svg>`
     );
-  });
+  }
   return parts;
 }
 
 export function coordinatesSVG(g: BoardGeometry, flipped: boolean): string[] {
   const files = flipped ? [...FILES].reverse() : FILES;
   const ranks = flipped ? [...RANKS].reverse() : RANKS;
-  const fontSize = Math.round(Math.max(10, Math.min(480, g.borderPx * 0.72)));
+  const { fontSize } = getCoordinateParams(g.boardPx);
   const textAttrs =
     `font-family="${escapeXmlAttr(FONT_FAMILY)}" font-size="${fontSize}" ` +
-    `font-weight="600" fill="${escapeXmlAttr('#000000')}" text-anchor="middle"`;
+    `font-weight="600" fill="#000000" text-anchor="middle"`;
   const parts: string[] = [];
 
-  for (let col = 0; col < 8; col++) {
+  for (const [col, file] of files.entries()) {
     const x = g.boardX + col * g.squarePx + g.squarePx / 2;
     const y =
       g.boardY + g.boardPx + g.outline + g.borderPx * 0.55 + fontSize * 0.35;
-    parts.push(
-      `<text x="${x}" y="${y}" ${textAttrs}>${escapeXmlAttr(files[col]!)}</text>`
-    );
+    parts.push(`<text x="${x}" y="${y}" ${textAttrs}>${file}</text>`);
   }
-  for (let row = 0; row < 8; row++) {
+  for (const [row, rank] of ranks.entries()) {
     const x = g.frameOffset + g.borderPx * 0.5;
     const y = g.boardY + row * g.squarePx + g.squarePx / 2 + fontSize * 0.35;
-    parts.push(
-      `<text x="${x}" y="${y}" ${textAttrs}>${escapeXmlAttr(ranks[row]!)}</text>`
-    );
+    parts.push(`<text x="${x}" y="${y}" ${textAttrs}>${rank}</text>`);
   }
   return parts;
 }

@@ -174,6 +174,28 @@ describe('useMoveMenuPosition', () => {
     inside.hook.unmount();
   });
 
+  test('a move that has just left the page closes the menu without focus', (t) => {
+    const gone = setup(t, { move: rect(100, -20) });
+    assert.deepEqual(gone.closed, ['closed']);
+    assert.equal(gone.doc.activeElement, null);
+    assert.equal(gone.listeners(), 0);
+    gone.hook.unmount();
+    for (const region of [null, rect(0, 0, 400, 500)]) {
+      const left = setup(t, { move: rect(100, -19), region });
+      assert.deepEqual(left.closed, []);
+      assert.equal(left.doc.activeElement, left.items[0]);
+      left.hook.unmount();
+    }
+  });
+
+  test('follows the trigger when its own list scrolls', (t) => {
+    const s = setup(t);
+    s.geometry.move = rect(200, 300);
+    win.dispatchEvent(eventAt('scroll', new FakeNode()));
+    assert.equal(s.style.top, '324px');
+    s.hook.unmount();
+  });
+
   test('follows the trigger while the page scrolls but ignores scrolling inside the menu', (t) => {
     const s = setup(t);
     s.geometry.move = rect(200, 300);

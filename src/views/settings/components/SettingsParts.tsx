@@ -13,18 +13,18 @@ export function SettingsHeading({
   description?: ReactNode;
 }) {
   return (
-    <div className={styles['headingWrapper']}>
-      <h2 className={styles['headingTitle']}>
-        <Icon className={styles['headingIcon']} aria-hidden="true" />
+    <div className={styles.headingWrapper}>
+      <h2 className={styles.headingTitle}>
+        <Icon className={styles.headingIcon} aria-hidden="true" />
         {title}
       </h2>
-      {description && <p className={styles['headingDesc']}>{description}</p>}
+      {description && <p className={styles.headingDesc}>{description}</p>}
     </div>
   );
 }
 
 export function SettingsPanel({ children }: { children: ReactNode }) {
-  return <div className={styles['panel']}>{children}</div>;
+  return <div className={styles.panel}>{children}</div>;
 }
 
 export function SettingsRow({
@@ -39,13 +39,13 @@ export function SettingsRow({
   children?: ReactNode;
 }) {
   return (
-    <section className={styles['row']}>
-      <div className={styles['rowMain']}>
-        <div className={styles['rowText']}>
-          <h3 className={styles['rowTitle']}>{title}</h3>
-          <p className={styles['rowDesc']}>{description}</p>
+    <section className={styles.row}>
+      <div className={styles.rowMain}>
+        <div className={styles.rowText}>
+          <h3 className={styles.rowTitle}>{title}</h3>
+          <p className={styles.rowDesc}>{description}</p>
         </div>
-        <div className={styles['rowControl']}>{control}</div>
+        <div className={styles.rowControl}>{control}</div>
       </div>
       {children}
     </section>
@@ -66,16 +66,16 @@ export function SettingsCard({
   children?: ReactNode;
 }) {
   return (
-    <section className={styles['card']}>
-      <div className={styles['cardHeader']}>
-        <Icon className={styles['cardIcon']} aria-hidden="true" />
-        <div className={styles['cardHeading']}>
-          <h3 className={styles['cardTitle']}>{title}</h3>
-          <p className={styles['cardDesc']}>{description}</p>
+    <section className={styles.card}>
+      <div className={styles.cardHeader}>
+        <Icon className={styles.cardIcon} aria-hidden="true" />
+        <div className={styles.cardHeading}>
+          <h3 className={styles.cardTitle}>{title}</h3>
+          <p className={styles.cardDesc}>{description}</p>
         </div>
         {action}
       </div>
-      {children && <div className={styles['cardBody']}>{children}</div>}
+      {children && <div className={styles.cardBody}>{children}</div>}
     </section>
   );
 }
@@ -92,15 +92,15 @@ export function SettingsBlock({
   children: ReactNode;
 }) {
   return (
-    <section className={styles['blockSection']}>
-      <div className={styles['blockHeader']}>
-        <div className={styles['blockTitleWrapper']}>
-          <h3 className={styles['blockTitle']}>{title}</h3>
-          {action && <div className={styles['blockAction']}>{action}</div>}
+    <section className={styles.blockSection}>
+      <div className={styles.blockHeader}>
+        <div className={styles.blockTitleWrapper}>
+          <h3 className={styles.blockTitle}>{title}</h3>
+          {action && <div className={styles.blockAction}>{action}</div>}
         </div>
-        {description && <p className={styles['blockDesc']}>{description}</p>}
+        {description && <p className={styles.blockDesc}>{description}</p>}
       </div>
-      <div className={styles['blockContent']}>{children}</div>
+      <div className={styles.blockContent}>{children}</div>
     </section>
   );
 }

@@ -13,7 +13,7 @@ export const BULK_INPUT_LIMIT = LATEX_MAX_POSITIONS * ENTRY_LIMIT;
 export const BULK_FILE_MAX_BYTES = BULK_INPUT_LIMIT * MAX_BYTES_PER_CHARACTER;
 export const BULK_FILE_TYPES = '.txt,.fen,.epd,.inp,.pbm,text/plain';
 
-export type BulkFileResult =
+type BulkFileResult =
   | { text: string; error: null }
   | { text: null; error: string };
 

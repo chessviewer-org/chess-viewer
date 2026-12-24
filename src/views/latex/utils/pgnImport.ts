@@ -10,11 +10,11 @@ import {
 } from '@/modules/latex/project/projectModel';
 
 export type PgnPositionMode = 'final' | 'mainline' | 'variations';
-export interface PgnImportOptions {
+interface PgnImportOptions {
   mode: PgnPositionMode;
   includeInitial: boolean;
 }
-export interface PgnImportResult {
+interface PgnImportResult {
   positions: StudioPosition[];
   error: string;
 }

@@ -40,18 +40,13 @@ export function ProjectsDialog({ current, onOpen, onClose }: Props) {
   const [state, setState] = useState<LoadState>('loading');
 
   useEffect(() => {
-    let active = true;
     listProjects().then(
       (list) => {
-        if (!active) return;
         setEntries(list);
         setState('ready');
       },
-      () => active && setState('failed')
+      () => setState('failed')
     );
-    return () => {
-      active = false;
-    };
   }, []);
 
   const toggleDeleted = (entry: LibraryEntry) => {

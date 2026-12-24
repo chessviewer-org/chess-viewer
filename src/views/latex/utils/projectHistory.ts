@@ -7,7 +7,7 @@ interface EditGroup {
   time: number;
 }
 
-export interface ProjectHistory {
+interface ProjectHistory {
   past: readonly LatexProject[];
   present: LatexProject;
   future: readonly LatexProject[];

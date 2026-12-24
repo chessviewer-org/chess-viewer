@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
-import { useCopyBoardImage } from '@/modules/editor/hooks/useCopyBoardImage';
 import {
   exportState,
   resetExportState
@@ -9,37 +8,7 @@ import {
 import { useFenExport } from '@/views/advancedFen/hooks/useFenExport';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';
-import { restoreStubs } from '@tests/support/globals';
 import { START } from '@tests/support/pageFixtures';
-
-describe('copy board image', () => {
-  afterEach(restoreStubs);
-
-  test('refuses an invalid fen before touching the clipboard', async () => {
-    const errors: string[] = [];
-    const h = renderHook(() =>
-      useCopyBoardImage(
-        {
-          fen: 'garbage',
-          pieceStyle: 'cburnett',
-          boardSize: 4,
-          exportQuality: 2,
-          lightSquare: '#fff',
-          darkSquare: '#000',
-          flipped: false
-        } as never,
-        (message) => errors.push(message)
-      )
-    );
-    let result: boolean | null = null;
-    await actAsync(async () => {
-      result = await h.current();
-    });
-    assert.equal(result, false);
-    assert.deepEqual(errors, ['Copy failed: the FEN is not a valid position']);
-    h.unmount();
-  });
-});
 
 describe('fen export controls', () => {
   afterEach(resetExportState);

@@ -11,6 +11,7 @@ import {
   type StudioSettings,
   usableFen
 } from '@/views/latex/utils/latexProject';
+import { previewSheet } from '@/views/latex/utils/layoutFit';
 
 import { type CodeLine, CodePage } from './CodePage';
 import { PreviewCard } from './PreviewCard';
@@ -21,10 +22,6 @@ const VIEWS: ReadonlyArray<{ value: PreviewMode; label: string }> = [
   { value: 'preview', label: 'Preview' },
   { value: 'code', label: 'Code' }
 ];
-
-function rowsPerPage(columns: number): number {
-  return columns === 1 ? 2 : 3;
-}
 
 interface PreviewPanelProps {
   build: BuildResult;
@@ -55,8 +52,9 @@ export const PreviewPanel = memo(function PreviewPanel({
     [build.code, view]
   );
 
-  const columns = Math.min(settings.columns, 4);
-  const perPage = columns * rowsPerPage(columns);
+  const { columns } = settings;
+  const sheet = useMemo(() => previewSheet(settings), [settings]);
+  const perPage = columns * sheet.rows;
   const pageCount =
     view === 'preview'
       ? Math.max(1, Math.ceil(printable.length / perPage))
@@ -100,31 +98,44 @@ export const PreviewPanel = memo(function PreviewPanel({
         <p className={styles.empty}>Nothing to show yet.</p>
       ) : view === 'preview' ? (
         <div className={styles.previewBody}>
-          <div className={styles.paper}>
-            {titled && (
-              <header className={styles.documentHeading}>
-                <p className={styles.documentTitle}>{settings.title}</p>
-                {settings.documentAuthor.trim() && (
-                  <p className={styles.documentAuthor}>
-                    {settings.documentAuthor}
-                  </p>
-                )}
-              </header>
-            )}
-            <div
-              className={styles.diagrams}
-              style={{ '--preview-columns': columns } as CSSProperties}
-            >
-              {printable
-                .slice(page * perPage, (page + 1) * perPage)
-                .map((position, offset) => (
-                  <PreviewCard
-                    key={position.id}
-                    position={position}
-                    number={page * perPage + offset + 1}
-                    settings={settings}
-                  />
-                ))}
+          <div
+            className={styles.sheet}
+            style={
+              {
+                '--sheet-width': sheet.widthMm,
+                '--sheet-ratio': sheet.heightMm
+                  ? `${sheet.widthMm} / ${sheet.heightMm}`
+                  : 'auto',
+                '--sheet-margin': sheet.marginMm,
+                '--sheet-board': sheet.boardMm,
+                '--sheet-font': sheet.fontMm,
+                '--preview-columns': columns
+              } as CSSProperties
+            }
+          >
+            <div className={styles.paper}>
+              {titled && (
+                <header className={styles.documentHeading}>
+                  <p className={styles.documentTitle}>{settings.title}</p>
+                  {settings.documentAuthor.trim() && (
+                    <p className={styles.documentAuthor}>
+                      {settings.documentAuthor}
+                    </p>
+                  )}
+                </header>
+              )}
+              <div className={styles.diagrams}>
+                {printable
+                  .slice(page * perPage, (page + 1) * perPage)
+                  .map((position, offset) => (
+                    <PreviewCard
+                      key={position.id}
+                      position={position}
+                      number={page * perPage + offset + 1}
+                      settings={settings}
+                    />
+                  ))}
+              </div>
             </div>
           </div>
           <p className={styles.previewHint}>

@@ -15,6 +15,7 @@ const PREVIEW_GAP = 6;
 const MIN_PREVIEW_SIZE = 128;
 
 type Origin = 'pointer' | 'focus';
+type AutoScroll = 'idle' | 'moving' | 'done';
 
 export type ShowPreview = (
   location: MoveLocation,
@@ -41,20 +42,16 @@ export function useMovePreview(
 ) {
   const [target, setTarget] = useState<Target | null>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
-  const scrollingForPreview = useRef(false);
-  const autoScrollPending = useRef(false);
+  const autoScroll = useRef<AutoScroll>('idle');
   const hoveredMove = target ? moveAt(solutions, target.location) : undefined;
 
   const hide = useCallback(() => {
-    scrollingForPreview.current = false;
-    autoScrollPending.current = false;
     setTarget(null);
     setPlacement(null);
   }, []);
 
   const show = useCallback<ShowPreview>((location, element, origin) => {
-    scrollingForPreview.current = false;
-    autoScrollPending.current = false;
+    autoScroll.current = 'idle';
     setTarget({ location, element, origin });
   }, []);
 
@@ -65,8 +62,8 @@ export function useMovePreview(
   useEffect(() => {
     if (target?.origin !== 'pointer') return;
     const followPointer = (event: PointerEvent) => {
-      if (autoScrollPending.current) return;
-      scrollingForPreview.current = false;
+      if (autoScroll.current === 'moving') return;
+      autoScroll.current = 'idle';
       const move =
         event.target instanceof Element
           ? event.target.closest('[data-preview-move]')
@@ -92,9 +89,11 @@ export function useMovePreview(
       const rowRect =
         element.closest('[data-solution-row]')?.getBoundingClientRect() ??
         moveRect;
-      const bounds =
-        element.closest('[data-analysis-panel]')?.getBoundingClientRect() ??
-        new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+      const panelRect = element
+        .closest('[data-analysis-panel]')
+        ?.getBoundingClientRect();
+      const boundsLeft = panelRect?.left ?? 0;
+      const boundsRight = panelRect?.right ?? window.innerWidth;
       const ratio = window.devicePixelRatio;
       const top = Math.round((rowRect.bottom + PREVIEW_GAP) * ratio) / ratio;
       const available = window.innerHeight - top - PREVIEW_GAP;
@@ -106,10 +105,9 @@ export function useMovePreview(
       if (
         available < MIN_PREVIEW_SIZE &&
         scrollRemaining > 1 &&
-        !scrollingForPreview.current
+        autoScroll.current === 'idle'
       ) {
-        scrollingForPreview.current = true;
-        autoScrollPending.current = true;
+        autoScroll.current = 'moving';
         window.scrollBy(
           0,
           Math.min(MIN_PREVIEW_SIZE - available, scrollRemaining)
@@ -117,25 +115,26 @@ export function useMovePreview(
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (cancelled) return;
+            autoScroll.current = 'done';
             place();
-            autoScrollPending.current = false;
           })
         );
         return;
       }
 
-      const availableSize = Math.max(
-        0,
-        Math.min(PREVIEW_SIZE, bounds.width - 2 * PREVIEW_GAP, available)
+      const availableSize = Math.min(
+        PREVIEW_SIZE,
+        boundsRight - boundsLeft - 2 * PREVIEW_GAP,
+        available
       );
       const size = (Math.floor((availableSize * ratio) / 8) * 8) / ratio;
-      if (size < 1) {
+      if (size <= 0) {
         hide();
         return;
       }
       const left = Math.max(
-        bounds.left + PREVIEW_GAP,
-        Math.min(moveRect.left, bounds.right - size - PREVIEW_GAP)
+        boundsLeft + PREVIEW_GAP,
+        Math.min(moveRect.left, boundsRight - size - PREVIEW_GAP)
       );
       setPlacement({ size, left: Math.round(left * ratio) / ratio, top });
     };

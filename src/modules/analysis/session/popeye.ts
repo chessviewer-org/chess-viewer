@@ -1,4 +1,4 @@
-import type { AnalysisSettings } from 'problemist/popeye';
+import type { AnalysisSettings, PopeyeMove } from 'problemist/popeye';
 import { buildAnalysisInput } from 'problemist/popeye';
 
 import {
@@ -13,7 +13,7 @@ import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import type { EngineAdapter } from './controller';
 import { EvaluationStore } from './evaluationStore';
 
-export interface PopeyeRequest {
+interface PopeyeRequest {
   fen: string;
   stipulation: string;
   settings: AnalysisSettings;
@@ -31,20 +31,21 @@ export function retainPopeye(
     : incoming;
 }
 
+const isPopeyeMove = (value: unknown): value is PopeyeMove =>
+  isPreviewMove(value) && 'intent' in value && isRecord(value.intent);
+
 export function restorePopeye(value: unknown): AnalysisState | null {
   const state = restoredBase(value);
+  if (!state) return null;
+  const { output, moves } = state;
   if (
-    !state ||
-    !isText(state.output) ||
-    !Array.isArray(state.moves) ||
-    state.moves.length > 4096 ||
-    !state.moves.every(
-      (move) =>
-        isPreviewMove(move) && isRecord((move as { intent?: unknown }).intent)
-    )
+    !isText(output) ||
+    !Array.isArray(moves) ||
+    moves.length > 4096 ||
+    !moves.every(isPopeyeMove)
   )
     return null;
-  return state as unknown as AnalysisState;
+  return { ...state, output, moves };
 }
 
 export const popeyeEvaluations = new EvaluationStore<AnalysisState>(

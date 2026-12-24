@@ -1,6 +1,10 @@
 import type { AnalysisSettings } from 'problemist/popeye';
 
-import { MEMORY_SIZES, SEARCH_TIMES } from '@/lib/engines/core/limits';
+import {
+  MAX_POPEYE_SOLUTIONS,
+  MEMORY_SIZES,
+  SEARCH_TIMES
+} from '@/lib/engines/core/limits';
 import { Checkbox } from '@/ui/Checkbox';
 
 import { EngineSettings, RangeSetting } from './EngineSettings';
@@ -27,7 +31,7 @@ export function PopeyeSettingsForm({ settings, onChange }: Props) {
         label="Solutions"
         value={settings.solutions}
         min={1}
-        max={10}
+        max={MAX_POPEYE_SOLUTIONS}
         onChange={(value) => onChange('solutions', value)}
       />
       <Checkbox

@@ -9,7 +9,6 @@ import { Seo } from '@/ui/Seo';
 
 import styles from './styles/auth-page.module.scss';
 
-// Constants
 const GROUPS: PageTabGroup[] = [
   {
     items: [
@@ -19,20 +18,12 @@ const GROUPS: PageTabGroup[] = [
   }
 ];
 
-const SIGN_IN_ROUTES = ['sign-in', 'mfa', 'forgot-password', 'reset-password'];
-
-// Types
 interface AuthPageProps {
   children: ReactNode;
 }
 
 export function AuthPage({ children }: AuthPageProps) {
   const [pathname, navigate] = useLocation();
-
-  let activeId = '';
-  if (SIGN_IN_ROUTES.some((route) => pathname.includes(route)))
-    activeId = 'sign-in';
-  else if (pathname.includes('sign-up')) activeId = 'sign-up';
 
   return (
     <div className={styles.page}>
@@ -42,7 +33,7 @@ export function AuthPage({ children }: AuthPageProps) {
         sidebar={
           <PageTabs
             groups={GROUPS}
-            activeId={activeId}
+            activeId={pathname === '/auth/sign-up' ? 'sign-up' : 'sign-in'}
             onSelect={(id) => navigate(`/auth/${id}`)}
             ariaLabel="Authentication sections"
           />

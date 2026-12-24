@@ -39,7 +39,7 @@ export const MarkField = memo(function MarkField({
             maxLength={500}
             placeholder={placeholder}
             autoComplete="off"
-            spellCheck={false}
+            spellCheck="false"
             onChange={(event) => onChange(event.target.value)}
             className={fieldStyles.markInput}
           />

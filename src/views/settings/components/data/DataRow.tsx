@@ -1,7 +1,7 @@
 import type { LucideIcon } from '@/assets/icons';
 import styles from '@/views/settings/styles/data-row.module.scss';
 
-export type DataRowVariant = 'primary' | 'neutral' | 'danger';
+type DataRowVariant = 'primary' | 'neutral' | 'danger';
 
 const ROW_BUTTON_CLASSES: Record<DataRowVariant, string> = {
   primary: styles.buttonPrimary,

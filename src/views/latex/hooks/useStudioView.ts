@@ -31,8 +31,8 @@ const DEFAULT_STUDIO_VIEW: StudioView = {
 };
 
 function pageIndex(value: unknown): number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-    ? value
+  return typeof value === 'number' && Number.isSafeInteger(value)
+    ? Math.max(0, value)
     : 0;
 }
 

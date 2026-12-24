@@ -24,7 +24,7 @@ $frame-width: 2px;
 
 .canvas {
   display: block;
-  box-shadow: 0 0 0 var(--outline-px) #000;
+  box-shadow: 0 0 0 var(--outline-px) palette('black');
 }
 
 .frame {
@@ -32,7 +32,7 @@ $frame-width: 2px;
   inset: calc(-1 * (var(--outline-px) + #{$frame-width}));
   z-index: 10;
   box-sizing: border-box;
-  border: $frame-width solid #333;
+  border: $frame-width solid palette(frame);
   pointer-events: none;
 }
 

@@ -29,28 +29,21 @@ export function useRevealActiveMove(
           (element) => offset + element.getBoundingClientRect().top - region.top
         )
         .sort((a, b) => a - b);
+      const minimumTop = offset + move.bottom - region.bottom;
       if (move.top < region.top) container.scrollTop = Math.max(0, selectedTop);
       else if (move.bottom > region.bottom) {
-        const minimumTop = offset + move.bottom - region.bottom;
-        container.scrollTop =
-          anchors.find((top) => top >= minimumTop && top <= selectedTop) ??
-          selectedTop;
+        const nearest = anchors.find((top) => top >= minimumTop) ?? selectedTop;
+        container.scrollTop = Math.min(nearest, selectedTop);
       } else {
         // A breakpoint can change row heights while retaining the old pixel offset.
         const maximumTop = container.scrollHeight - container.clientHeight;
-        const nextRow = anchors.find(
-          (top) => top >= offset - 1 && top <= selectedTop && top <= maximumTop
+        const rows = anchors.filter(
+          (top) => top >= minimumTop && top <= maximumTop
         );
-        const minimumTop = offset + move.bottom - region.bottom;
-        const previousRow = anchors
-          .slice()
-          .reverse()
-          .find((top) => top <= offset && top >= minimumTop);
         // If all moves fit, the next row can exceed the scroll limit. Align up
         // instead of letting the browser clamp it to a partially visible row.
-        const alignedTop = nextRow ?? previousRow;
-        if (alignedTop !== undefined)
-          container.scrollTop = Math.max(0, alignedTop);
+        container.scrollTop =
+          rows.find((top) => top >= offset - 1) ?? rows.at(-1) ?? offset;
       }
     };
     reveal();

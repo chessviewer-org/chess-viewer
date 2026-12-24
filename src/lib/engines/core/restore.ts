@@ -1,4 +1,8 @@
-import type { AnalysisStatus, PreviewMove } from '@/lib/engines/core/types';
+import type {
+  AnalysisStatus,
+  PreviewMove,
+  SolutionLine
+} from '@/lib/engines/core/types';
 
 const STATUSES: ReadonlySet<string> = new Set<AnalysisStatus>([
   'complete',
@@ -40,6 +44,11 @@ type Field =
   | 'via'
   | 'exchange';
 type Fields = Partial<Record<Field, unknown>>;
+type RestoredBase = Fields & {
+  status: AnalysisStatus;
+  message: string;
+  elapsedMs: number;
+};
 
 export const isRecord = (value: unknown): value is Fields =>
   !!value && typeof value === 'object' && !Array.isArray(value);
@@ -47,10 +56,16 @@ export const isRecord = (value: unknown): value is Fields =>
 export const isText = (value: unknown, max = MAX_TEXT): value is string =>
   typeof value === 'string' && value.length <= max;
 
+export const isFiniteNumber = (value: unknown): value is number =>
+  Number.isFinite(value);
+
+const isRestorableStatus = (value: unknown): value is AnalysisStatus =>
+  typeof value === 'string' && STATUSES.has(value);
+
 const isSquare = (value: unknown) =>
   Number.isInteger(value) && Number(value) >= -1 && Number(value) < 64;
 
-export function isBoard(value: unknown): boolean {
+function isBoard(value: unknown): boolean {
   return (
     Array.isArray(value) &&
     value.length === 8 &&
@@ -98,12 +113,37 @@ export function isPreviewMove(value: unknown): value is PreviewMove {
   );
 }
 
-export function restoredBase(value: unknown): Fields | null {
-  return isRecord(value) &&
-    typeof value.status === 'string' &&
-    STATUSES.has(value.status) &&
-    isText(value.message, 4096) &&
-    Number.isFinite(value.elapsedMs)
-    ? value
+function isVariation(
+  value: unknown
+): value is SolutionLine['variations'][number] {
+  return (
+    isRecord(value) &&
+    Number.isInteger(value.id) &&
+    isText(value.text, 4096) &&
+    Array.isArray(value.moves) &&
+    value.moves.every(isPreviewMove)
+  );
+}
+
+export function isSolutionLine(value: unknown): value is SolutionLine {
+  return (
+    isRecord(value) &&
+    Number.isInteger(value.id) &&
+    isText(value.key, 512) &&
+    (value.score === undefined || isText(value.score, 64)) &&
+    Array.isArray(value.moves) &&
+    value.moves.every(isPreviewMove) &&
+    Array.isArray(value.variations) &&
+    value.variations.every(isVariation)
+  );
+}
+
+export function restoredBase(value: unknown): RestoredBase | null {
+  if (!isRecord(value)) return null;
+  const { status, message, elapsedMs } = value;
+  return isRestorableStatus(status) &&
+    isText(message, 4096) &&
+    isFiniteNumber(elapsedMs)
+    ? { ...value, status, message, elapsedMs }
     : null;
 }

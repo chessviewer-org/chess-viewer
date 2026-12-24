@@ -71,11 +71,15 @@ export const profileService = {
   },
 
   async updateDisplayName(userId: string, newName: string): Promise<void> {
-    await supabase
+    const { error } = await supabase
       .from('profiles')
       .upsert(
         { user_id: userId, display_name: newName },
         { onConflict: 'user_id' }
       );
+    if (error)
+      throw new Error('The name could not be saved. Please try again.', {
+        cause: error
+      });
   }
 };

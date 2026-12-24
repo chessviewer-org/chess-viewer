@@ -151,7 +151,7 @@ export const PositionCard = memo(function PositionCard({
           if (event.key === 'Enter' && format !== 'popeye')
             event.preventDefault();
         }}
-        spellCheck={false}
+        spellCheck="false"
         autoCapitalize="off"
         autoComplete="off"
         placeholder="Paste FEN, Fairy FEN or a Popeye problem…"
