@@ -40,6 +40,7 @@ pnpm format        # oxfmt write
 pnpm format:check  # oxfmt check without writing
 pnpm test          # node:test unit tests in tests/<area>/*.test.ts (strict, see below)
 pnpm test:coverage # the same run with the coverage gates CI enforces
+pnpm test:e2e      # the built site in real browsers (needs dist/, see below)
 pnpm mutate <file> # check that the tests notice changes in one source file
 ```
 
@@ -81,6 +82,31 @@ Only existing `tests/<area>/*.test.ts` paths are accepted.
 
 Tests are grouped by domain in `tests/<area>/`; shared helpers live in
 `tests/support/`.
+
+### Browser tests
+
+`pnpm test:e2e` opens the built site in Chromium, Firefox and WebKit (the engines
+of Chrome, Edge and Brave, of Firefox and Zen, and of Safari), plus an Android and
+an iPhone screen size. `e2e/server.ts` serves `dist/` with the rules in `_headers`,
+so the content security policy is the one visitors get. Every test also fails on an
+uncaught error, a console error or a failed request.
+
+| File                 | What it checks                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `e2e/pages.spec.ts`  | Every prerendered route opens, fits the screen width and shows its images           |
+| `e2e/board.spec.ts`  | Dragging, tapping, Stockfish and copying the board image                            |
+| `e2e/export.spec.ts` | PNG, JPEG and SVG of a fairy position have full size and show the same picture; ZIP |
+
+```bash
+pnpm exec playwright install chromium firefox webkit # once
+pnpm build
+pnpm test:e2e
+pnpm test:e2e --project=webkit e2e/export.spec.ts    # one browser, one file
+```
+
+Set `E2E_SITE` to test another build folder. In CI the job runs on the build
+artifact, and a failure stops the deployment. WebKit on Linux is close to Safari but
+not identical: check a real iPhone before a large release.
 
 ### Mutation testing
 
