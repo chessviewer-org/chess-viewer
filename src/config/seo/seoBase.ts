@@ -9,7 +9,7 @@ export const DEFAULT_OG_IMAGE_ALT =
 export const TITLE_SEPARATOR = ' • ';
 
 export const DEFAULT_DESCRIPTION =
-  'Free chess diagram generator — convert FEN to PNG, JPEG, or SVG in seconds. Professional-quality chess diagrams for books, articles, and social media. No sign-up required.';
+  'Free chess diagram generator: convert FEN to print-ready PNG, JPEG or SVG images for books, articles and social media. No sign-up required.';
 
 export interface SeoMeta {
   name?: string;

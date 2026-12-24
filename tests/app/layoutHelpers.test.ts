@@ -21,9 +21,9 @@ import { fakeDocument, FakeElement, refTo } from '@tests/support/uiStateEnv';
 import { FakeResizeObserver, onlyObserver, sizedElement } from './layoutSetup';
 
 describe('link and id helpers', () => {
-  test('the overview chapter is the docs root and others are tabs', () => {
+  test('the overview chapter is the docs root and every other chapter has its own page', () => {
     assert.equal(docHref('overview'), '/docs');
-    assert.equal(docHref('latex'), '/docs?tab=latex');
+    assert.equal(docHref('latex'), '/docs/latex');
   });
 
   test('a section tab and its panel get distinct related ids', () => {

@@ -26,9 +26,13 @@ const ROUTES = [
     'Free Chess Diagram Generator',
     'Free Chess Diagram Generator — FEN to PNG, JPEG & SVG'
   ],
-  ['/fairy-chess', 'Fairy Chess Diagram Editor', 'Fairy Chess Studio'],
+  [
+    '/fairy-chess',
+    'Fairy Chess Board Editor and Diagram Maker',
+    'Fairy Chess Studio'
+  ],
   ['/about', 'About', 'About ChessViewer'],
-  ['/docs', 'ChessViewer Handbook', 'ChessViewer handbook'],
+  ['/docs', 'Chess Diagram Handbook', 'ChessViewer handbook'],
   [
     '/export',
     'Export Chess Diagram as PNG, JPEG or SVG',
@@ -37,7 +41,7 @@ const ROUTES = [
   ['/settings', 'Settings', 'Settings'],
   ['/fen-history', 'FEN History', 'FEN History'],
   ['/advanced-fen', 'Batch FEN to Image Export', 'Batch Export'],
-  ['/latex', 'LaTeX Studio', 'LaTeX Studio'],
+  ['/latex', 'LaTeX Chess Diagram Generator', 'LaTeX Studio'],
   ['/auth/sign-in', 'Sign In', 'Welcome back'],
   ['/auth/sign-up', 'Create Account', 'Create your account'],
   ['/auth/forgot-password', 'Reset Password', 'Reset your password'],
@@ -50,7 +54,7 @@ describe('every route', () => {
   for (const [path, title, heading] of ROUTES)
     test(`${path} renders its page inside the shell`, async () => {
       await visit(path);
-      assert.equal(document.title, `ChessViewer • ${title}`);
+      assert.equal(document.title, `${title} • ChessViewer`);
       assert.deepEqual(pageHeading(), [heading]);
       assert.equal(
         screen.getByRole('navigation', { name: 'Main navigation' }).localName,
