@@ -33,6 +33,13 @@ describe('manual database links', () => {
     );
   });
 
+  test('PDB links count the files of neighbouring pieces', () => {
+    assert.match(
+      decodeURIComponent(buildPdbUrl('KQ1k4/8/8/8/8/8/8/8')),
+      /'wKa8 wDb8 sKd8'$/
+    );
+  });
+
   test('PDB links mark pieces without a PDB letter with a question mark', () => {
     assert.equal(
       buildPdbUrl('8/8/8/3k4/8/4K3/3C4/8 w - - 0 1'),
