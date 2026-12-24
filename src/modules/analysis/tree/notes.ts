@@ -49,16 +49,16 @@ export function describePositionEdit(
   before: ChessBoard,
   after: ChessBoard
 ): MoveNote {
-  const changes: string[] = [];
-  for (let row = 0; row < 8; row++)
-    for (let col = 0; col < 8; col++) {
-      const old = before[row]![col]!,
-        next = after[row]![col]!;
-      if (old !== next)
-        changes.push(
-          `${squareName(row, col)}: ${cellName(old) || 'empty'} → ${cellName(next) || 'empty'}`
-        );
-    }
+  const changes = after.flatMap((rank, row) =>
+    rank.flatMap((next, col) => {
+      const old = before[row]![col]!;
+      return old === next
+        ? []
+        : [
+            `${squareName(row, col)}: ${cellName(old) || 'empty'} → ${cellName(next) || 'empty'}`
+          ];
+    })
+  );
   return {
     kind: 'position',
     text: changes.length > 0 ? 'Position edited' : 'Position settings',

@@ -326,6 +326,23 @@ describe('usePopeyeMoves', () => {
       previousMove: given
     });
     assert.deepEqual(hook.current.previousMove, given);
+    hook.rerender({
+      active: true,
+      fen: nextFen,
+      board: afterE4,
+      previousMove: given
+    });
+    assert.deepEqual(hook.current.previousMove, given);
+    hook.unmount();
+  });
+
+  test('nothing is pending on the first render', () => {
+    const pending: boolean[] = [];
+    const hook = renderHook(() => {
+      const moves = usePopeyeMoves({ ...START, onCommit: () => {} });
+      pending.push(moves.pending);
+    });
+    assert.equal(pending[0], false);
     hook.unmount();
   });
 });

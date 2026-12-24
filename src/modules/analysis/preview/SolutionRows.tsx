@@ -39,7 +39,10 @@ export const SolutionRows = memo(function SolutionRows({
   const previewId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const [wrapped, setWrapped] = useState<Record<number, boolean>>({});
-  const visible = useMemo(() => solutions.slice(0, limit), [solutions, limit]);
+  const visible = useMemo(
+    () => (variant === 'principal' ? solutions.slice(0, limit) : solutions),
+    [variant, solutions, limit]
+  );
   const { hoveredMove, placement, show, hide } = useMovePreview(
     active,
     visible,
@@ -74,7 +77,7 @@ export const SolutionRows = memo(function SolutionRows({
   return (
     <>
       <div ref={containerRef} className={styles.solutions} aria-label={label}>
-        {Array.from({ length: limit }, (_, index) => {
+        {Array.from({ length: Math.max(limit, visible.length) }, (_, index) => {
           const solution =
             variant === 'principal'
               ? solutions.find((s) => s.id === index + 1)
