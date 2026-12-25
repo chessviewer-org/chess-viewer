@@ -117,7 +117,7 @@ export const editorSection: DocSection = {
             <Term>Clear marks</Term> removes all highlights and arrows. These
             marks are editor annotations; the position string, share link and
             board image export do not carry them. For printable colored arrows
-            and marks, use the Annotated board in LaTeX .
+            and marks, use the Annotated board layout in LaTeX Studio.
           </li>
           <li>
             The Board tools counter lists White + Black, then Neutral when

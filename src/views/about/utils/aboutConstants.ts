@@ -21,4 +21,4 @@ export const CRYPTO_WALLETS = [
   }
 ] as const;
 
-export const LICENSE_NAME = 'GNU AGPL-3.0';
+export const LICENSE_NAME = 'AGPL-3.0-only';

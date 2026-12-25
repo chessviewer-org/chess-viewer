@@ -59,7 +59,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Decision:** FEN and Fairy FEN parsing run on the client. The parsers live in `problemist` (`problemist` for orthodox FEN, `problemist/fairy` for Fairy FEN). `MAX_FEN_LENGTH = 93` is enforced for orthodox FEN before any parse attempt; Fairy FEN has its own bounded limit.
 
-**Rationale:** No server round-trip, instant validation feedback, works offline. A full chess engine (chess.js: ~80 KB) is unnecessary since we only need position parsing, not move validation.
+**Rationale:** No server round-trip, instant validation feedback, works offline. Orthodox move rules (`problemist/rules`) came later and serve **Enforce chess rules**, SAN notation and PGN import; they are not needed to parse a position, and fairy moves always come from Popeye.
 
 ---
 
@@ -171,15 +171,19 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 ---
 
-## ADR-015: Build-Time Prerender with Inlined Page Styles
+## ADR-015: Build-Time Prerender
 
-**Date:** 2026-10 | **Status:** Accepted
+**Date:** 2026-10 | **Updated:** 2026-12 | **Status:** Accepted
 
-**Decision:** `scripts/prerender.mjs` renders every public route in headless Chrome after `vite build` and writes static HTML. Each page's stylesheets are inlined into a `<style>` block; the original `<link>` stays with `disabled` so it is not fetched but still counts as loaded for Vite's preload helper. Page metadata is written into `<head>` by the `Seo` component, and a reload snapshot restores the last rendered page before scripts load.
+**Decision:** `scripts/prerender.mjs` renders every public route in headless Chrome after `vite build` and writes static HTML. Each page keeps `<link>` elements to its hashed stylesheets in `<head>`. Page metadata is written into `<head>` by the `Seo` component, and a reload snapshot restores the last rendered page before scripts load.
 
-**Rationale:** Crawlers and first-time visitors get complete HTML with metadata in `<head>`, and the first paint no longer waits for render-blocking stylesheet requests. Mobile Lighthouse improved from 86 to 100 on a local build (FCP 2.5 s → 1.2 s).
+**Rationale:** Crawlers and first-time visitors get complete HTML with metadata in `<head>`, the first paint already uses the styles of the route, and stylesheets are cached once and shared by every page.
 
-**Trade-offs:** Each HTML response is about 20 KB larger compressed, and the page CSS is not shared from cache between routes. The prerender step needs Chrome in CI.
+**Trade-offs:** A first visit fetches the stylesheets before it paints. The prerender step needs Chrome in CI.
+
+**Previously:** the first version inlined each page's stylesheets into a `<style>` block. That saved the stylesheet requests but made every HTML response about 20 KB larger and kept CSS out of the shared cache. The measurements are in the [performance audits](../reference/PERFORMANCE.md).
+
+---
 
 ## ADR-016: SCSS Modules on a Token Design System
 
@@ -203,5 +207,5 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 ---
 
-_Last updated: November 2026_  
+_Last updated: December 2026_  
 _Maintainer: [Khatai Huseynzada](https://github.com/BilgeGates)_

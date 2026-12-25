@@ -116,8 +116,8 @@ export const fairyChessSection: DocSection = {
       body: (
         <Steps>
           <li>
-            <Term>Stipulation</Term>: type it, pick a quick chip such as{' '}
-            <Code>#2</Code>, <Code>h#2</Code>, <Code>s#2</Code>,{' '}
+            <Term>Stipulation</Term>: type it, pick a preset from the list such
+            as <Code>#2</Code>, <Code>h#2</Code>, <Code>s#2</Code>,{' '}
             <Code>r#2</Code>, <Code>ser-h#5</Code> or <Code>h=2</Code>, or
             switch to <Term>Structured</Term> to enter a Popeye SStipulation
             expression.
@@ -126,9 +126,8 @@ export const fairyChessSection: DocSection = {
             <Term>Conditions</Term>: one or more per line with their parameters,
             for example <Code>Circe RexInclusive Mirror</Code> or{' '}
             <Code>Imitator d4</Code>. Abbreviations follow Popeye&apos;s own
-            rules. Each condition is a chip you can edit or remove;{' '}
-            <Term>Add a condition</Term> searches all 242 Popeye conditions with
-            their parameter syntax.
+            rules. The search field covers all 242 Popeye conditions with their
+            parameter syntax. Each condition is a chip you can edit or remove.
           </li>
           <li>
             <Term>Options</Term>: solving options such as <Code>SetPlay</Code>,{' '}
@@ -136,8 +135,8 @@ export const fairyChessSection: DocSection = {
             38 options.
           </li>
           <li>
-            <Term>Details</Term> (optional): author, source, title, remarks and
-            twin declarations.
+            <Term>Publication</Term> (optional): author, title, source, remark
+            and twins.
           </li>
           <li>
             Press <Term>Apply to board</Term>. The legend under the board then
@@ -162,16 +161,16 @@ export const fairyChessSection: DocSection = {
             In condition and option lists, a case-insensitive prefix works only
             when it uniquely identifies a name; an exact name wins.{' '}
             <Code>madr</Code> identifies Madrasi; <Code>Circ</Code> is
-            ambiguous. Use <Term>Edit as text</Term> when pasting several
-            entries or detailed parameters. Popeye checks parameter syntax and
-            compatibility when solving.
+            ambiguous. Use the code button beside the search field when pasting
+            several entries or detailed parameters. Popeye checks parameter
+            syntax and compatibility when solving.
           </li>
           <li>
-            Add author, title, source and remarks under <Term>Details</Term>.
-            Enter one twin per line or start from a template. The twin picker
-            includes 13 twinnings plus <Code>ZeroPosition</Code>. Applying the
-            problem updates the legend; expand it to see the fairy pieces or
-            twins when available.
+            Add author, title, source and a remark under{' '}
+            <Term>Publication</Term>. Enter one twin per line or start from a
+            template. The twin picker includes 13 twinnings plus{' '}
+            <Code>ZeroPosition</Code>. Applying the problem updates the legend;
+            expand it to see the fairy pieces or twins when available.
           </li>
         </Bullets>
       )

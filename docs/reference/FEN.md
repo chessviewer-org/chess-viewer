@@ -260,7 +260,7 @@ Lucena Position:
 1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1
 
 Philidor Position:
-3k4/R7/8/8/8/8/r7/4K3 b - - 0 1
+4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
 ```
 
 ---
@@ -275,13 +275,13 @@ Philidor Position:
 
 `parseFEN` accepts three inputs and returns an 8×8 `ChessBoard` of `BoardCell` values (`''` for an empty square):
 
-| Input                                      | Handling                                                                                                                              | Length limit                    |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Orthodox FEN                               | Delegated to the domain package; cells are FEN letters                                                                                | `MAX_FEN_LENGTH` = 93           |
-| Fairy FEN (`-B`, `*2N`, markers `C X S T`) | Parsed in `fenParser.ts`; neutral, rotated and marker cells hold image keys such as `nB` or `wN180`, ordinary pieces stay FEN letters | `MAX_FFEN_LENGTH` = 93 + 64 × 3 |
-| Popeye problem (`BeginProblem` …)          | Parsed by `parsePopeye` in `problemist/popeye`; named walks are stored as named cells                                                 | `MAX_POSITION_LENGTH` = 32,768  |
+| Input                                      | Handling                                                                                                                                  | Length limit                    |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Orthodox FEN                               | Parsed by `problemist`; cells are FEN letters                                                                                             | `MAX_FEN_LENGTH` = 93           |
+| Fairy FEN (`-B`, `*2N`, markers `C X S T`) | Parsed by `problemist/fairy`; neutral, rotated and marker cells hold image keys such as `nB` or `wN180`, ordinary pieces stay FEN letters | `MAX_FFEN_LENGTH` = 93 + 64 × 3 |
+| Popeye problem (`BeginProblem` …)          | Parsed by `parsePopeye` in `problemist/popeye`; named walks are stored as named cells                                                     | `MAX_POSITION_LENGTH` = 32,768  |
 
-Validation (`validateFENDetailed`) parses the input, reduces every cell to its base orthodox glyph and validates the resulting placement plus metadata with the domain package's validator. A placement-only input is validated with `w - - 0 1`. Results are memoized per input string. Fairy FEN is described in [FAIRY_CHESS.md](FAIRY_CHESS.md).
+Validation (`validateFENDetailed`) parses the input, reduces every cell to its base orthodox glyph and validates the resulting placement plus metadata with the orthodox validator. A placement-only input is validated with `w - - 0 1`. Results are memoized per input string. Fairy FEN is described in [FAIRY_CHESS.md](FAIRY_CHESS.md).
 
 ### Board Array to FEN (`boardToFEN`)
 
@@ -331,4 +331,4 @@ e3    ← correct (rank 3 or 6 only)
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

@@ -12,7 +12,7 @@ Select the computer icon beside the board to open or close analysis. The switch
 in the panel pauses or resumes the engine, and the thin line above it shows
 search time or download progress. Engine settings are saved locally.
 
-![Stockfish analysis in the standard editor](../assets/screenshot-home.png)
+![Stockfish analysis in the standard editor](../assets/screenshot-analysis.png)
 
 ![Popeye solving a fairy problem, with a move preview](../assets/screenshot-fairy-analysis.png)
 
@@ -172,11 +172,11 @@ no cloud or opening-book state is fabricated to imitate reference content.
 The existing ChessViewer board sizes, command bar, theme and SCSS design are
 unchanged by the behavioral refactor. Functional modules live in:
 
-- `Analysis/tree/`: model, edits, prefix play, navigation, note descriptions and
+- `src/modules/analysis/tree/`: model, edits, prefix play, navigation, note descriptions and
   the column/inline tree view.
-- `Analysis/session/`: a position-scoped session controller, engine transport
+- `src/modules/analysis/session/`: a position-scoped session controller, engine transport
   adapters and the lifecycle hook shared by Stockfish and Popeye.
-- `Analysis/preview/`: candidate-line tokens, prefix reconstruction, live hover
+- `src/modules/analysis/preview/`: candidate-line tokens, prefix reconstruction, live hover
   and the real SVG mini-board.
 
 The Lila `master` sources this behaviour follows are `ui/analyse/src/ctrl.ts`

@@ -3,10 +3,10 @@
 These are the five direct packages listed under `dependencies` in the
 ChessViewer application. Each notice is stored beside its package name.
 
-| Package      | Version | License                            | Source                                                      |
-| ------------ | ------- | ---------------------------------- | ----------------------------------------------------------- |
-| `fflate`     | 0.8.3   | [MIT](fflate/LICENSE.txt)          | [fflate](https://github.com/101arrowz/fflate)               |
-| `preact`     | 11.1.1  | [MIT](preact/LICENSE.txt)          | [preact](https://github.com/preactjs/preact)                |
-| `problemist` | 1.7.0   | [AGPL-3.0](problemist/LICENSE.txt) | [problemist](https://github.com/chessviewer-org/problemist) |
-| `uqr`        | 0.1.3   | [MIT](uqr/LICENSE.txt)             | [uqr](https://github.com/unjs/uqr)                          |
-| `wouter`     | 3.13.0  | [Unlicense](wouter/LICENSE.txt)    | [wouter](https://github.com/molefrog/wouter/tree/v3.13.0)   |
+| Package      | Version | License                                 | Source                                                      |
+| ------------ | ------- | --------------------------------------- | ----------------------------------------------------------- |
+| `fflate`     | 0.8.4   | [MIT](fflate/LICENSE.txt)               | [fflate](https://github.com/101arrowz/fflate)               |
+| `preact`     | 11.3.0  | [MIT](preact/LICENSE.txt)               | [preact](https://github.com/preactjs/preact)                |
+| `problemist` | 0.1.0   | [AGPL-3.0-only](problemist/LICENSE.txt) | [problemist](https://github.com/chessviewer-org/problemist) |
+| `uqr`        | 0.1.3   | [MIT](uqr/LICENSE.txt)                  | [uqr](https://github.com/unjs/uqr)                          |
+| `wouter`     | 3.13.0  | [Unlicense](wouter/LICENSE.txt)         | [wouter](https://github.com/molefrog/wouter/tree/v3.13.0)   |

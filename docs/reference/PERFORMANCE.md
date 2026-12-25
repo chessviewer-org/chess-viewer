@@ -22,6 +22,8 @@ route stylesheets competing with about 25 module preloads.
 
 - The prerender step inlines each route's stylesheets into its HTML and keeps the
   original `<link>` with `disabled`, so client navigation never loads a sheet twice.
+  This was later replaced by cacheable stylesheet links; see
+  [ADR-015](../architecture/DECISIONS.md#adr-015-build-time-prerender).
 - Board ranks and date-picker weeks are wrapped in `role="row"`; the Save and Reset
   buttons have accessible names that contain their visible text; the logo is
   decorative next to the brand name.

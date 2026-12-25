@@ -15,8 +15,8 @@ Board rendering, image export and engine analysis run in the browser. Stockfish 
 - No tracking cookies or telemetry; visits are counted in aggregate with cookieless Cloudflare Web Analytics
 - Orthodox FEN is capped at 93 characters, Fairy FEN at 93 + 3 characters per square and Popeye compositions at 32,768 characters before parsing
 - localStorage and Supabase responses are parsed with `safeJSONParse` to prevent prototype pollution
-- FEN strings and hex colours are sanitized at input boundaries (`sanitizeInput`, `sanitizeHexColor`)
-- Imported files are size-capped (Popeye/FEN files 1 MB, LaTeX projects 5 MB, history backups 64 MB) and validated before use
+- Positions are validated before use, and hex colours pass `sanitizeHexColor`
+- Imported files are size-capped (Popeye/FEN files 1 MB, LaTeX projects 16 MB, history backups 64 MB) and validated before use
 - LaTeX output escapes free text and only lets FEN characters from an allowlist reach the markup
 - Share links keep the position in the URL fragment (`#position=`), which browsers do not send to servers
 
@@ -90,4 +90,4 @@ Dependencies are monitored via Dependabot. Run `pnpm audit` locally to check for
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

@@ -22,10 +22,6 @@ The interactive board editor is operable end-to-end without a mouse: it exposes 
   own), so the browser handles these keys natively. The board grid and range
   sliders keep their own arrow-key behaviour because they consume the keys
   while focused.
-  - **Changed (October 2026):** the app-wide `usePageScrollKeys` hook and its
-    scroll-container resolver (`pageScroll.ts`, `[data-page-scroll]`,
-    `data-arrow-keys="self"`) were removed together with the nested scroll
-    container they existed to work around.
 - Editor action shortcuts (`useEditorKeyboard`): `F` flip · `Ctrl/Cmd+Z` undo ·
   `Ctrl/Cmd+Y` / `Ctrl/Cmd+Shift+Z` redo · `Delete`/`Backspace` remove the
   selected piece · `Escape` clear selection.
@@ -64,7 +60,7 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
   square; choosing a palette piece clears any board selection. Dragging or
   switching to keyboard editing clears the previous pointer selection.
 - The cursor ring uses the `--color-accent` token and is shown only while the
-  grid holds focus; the focus ring is the standard `focus-visible:ring-accent`.
+  grid holds focus; the focus ring is the shared `focus-ring` mixin.
 - The keyboard state is a **single small object** (cursor + held piece) in the
   board container, never mirrored into the 64 memo'd square components — only the
   one or two cells whose `isCursor`/`isHeldSource` flag changes re-render, so the
@@ -82,9 +78,8 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 - Keyboard handling in Navbar: Escape closes mobile menu, scroll lock when menu is open. The collapsed mobile menu is `inert` + `aria-hidden` while closed, so its links/buttons are not in the tab order or the accessibility tree when hidden (WCAG 2.4.3 / 4.1.2)
 - **Every interactive `<button>` carries an explicit `type="button"`** so an enclosing form can never be submitted by an action control (verified by a repo-wide scan)
 - **Icon-only controls have an `aria-label`; every decorative icon is `aria-hidden="true"`** so screen readers announce the control's name once, not the icon glyph (Navbar, modals, export/progress, FEN-history, advanced-FEN, clipboard-history, playback, notifications)
-- **Visible focus on every interactive control**: `focus-visible:ring-accent` (or `outline-accent`) on the Navbar logo/menu/account triggers, all modal buttons, the `Checkbox` (focus ring moved to the wrapping label via `:has(:focus-visible)` after its native outline was suppressed), and the page/wizard/history action buttons
-- **Custom controls expose correct name/role/value**: `Switch` (`role="switch"`), `CustomSelect` (`role="combobox"` + `role="listbox"`/`option`, `aria-activedescendant`, dedicated `useListboxKeyboard`), `PageTabs` and the auth / FEN-history / advanced-FEN tab strips (`role="tablist"`/`role="tab"` + `aria-selected`), the advanced-FEN wizard stepper (`aria-current="step"`), and popover triggers (`aria-haspopup` + `aria-expanded`)
-- The drop-to-delete `TrashZone` is a pointer-only affordance marked `aria-hidden="true"` (it has no click/keyboard action); its function — removing a piece — is fully available to keyboard/SR users via Delete/Backspace on the board cursor, so it no longer advertises a non-operable `role="button"`
+- **Visible focus on every interactive control**: an accent ring from the shared `focus-ring` mixin on the Navbar logo/menu/account triggers, all modal buttons, the `Checkbox` (focus ring moved to the wrapping label via `:has(:focus-visible)` after its native outline was suppressed), and the page/wizard/history action buttons
+- **Custom controls expose correct name/role/value**: `Switch` (`role="switch"`), `CustomSelect` (`role="combobox"` + `role="listbox"`/`option`, `aria-activedescendant`, dedicated `useListboxKeyboard`), `PageTabs` and `SectionTabs` (`role="tablist"`/`role="tab"` + `aria-selected`, one tab stop with arrow, Home and End keys), pagination (`aria-current="page"`), and popover triggers (`aria-haspopup` + `aria-expanded`)
 
 ### Interactive Board Screen-Reader Model (edit mode)
 
@@ -166,7 +161,7 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
   (the former focusable-but-inert draggable piece was removed).
 - **2.5.1 Pointer Gestures** — board editing no longer requires a path-based drag
   gesture; a single-pointer/keyboard pick-and-place alternative exists.
-- **2.4.7 Focus Visible** — `focus-visible:ring-accent` on the grid, palette
+- **2.4.7 Focus Visible** — the shared `focus-ring` on the grid, palette
   buttons, and action buttons; a roving accent cursor on the focused square.
 - **4.1.2 Name, Role, Value** — grid (`role="grid"`), cells (`role="gridcell"` +
   algebraic `aria-label` + `aria-selected`), `aria-activedescendant`, palette
@@ -189,10 +184,6 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 - Add `aria-live="polite"` region for export status announcements
   (the notification toast region is already `aria-live="polite"`; export
   progress is not yet announced)
-- Add roving-`tabIndex` + arrow-key traversal to the auth / FEN-history /
-  advanced-FEN tab strips (they now expose `role="tab"` + `aria-selected`, but
-  unlike `PageTabs` they are still individual tab stops rather than a single
-  roving one)
 
 **Medium effort:**
 
@@ -219,4 +210,4 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for setup instructions.
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_

@@ -18,7 +18,7 @@ components/
   ProjectBar/                   Page header with open, save, undo and new project
   SettingsPanel/                Document/layout controls and option definitions
   controls/                     Mark, range and pager controls (sections, fields and
-                                segmented controls live in src/shared/ui/form/)
+                                segmented controls live in src/ui/form/)
 hooks/                          Project state and persistence
 utils/                          Parsing, caption layout and export rules
 styles/
@@ -47,9 +47,9 @@ component files have no compatibility exports.
 - Caption style uses the platform-owned native select popup. Text fields, status
   messages, focus states and disabled controls use the page's existing semantics.
 - The FEN input shared with Standard/Fairy Chess is styled in
-  `src/components/features/Fen/styles/`, with toolbar, input and action partials.
+  `src/modules/editor/Fen/styles/`, with toolbar, input and action partials.
   Shared app primitives, including PageHeader, SectionTabs, Switch,
-  notifications and dialogs, keep their canonical owners in `src/shared/ui/`.
+  notifications and dialogs, keep their canonical owners in `src/ui/`.
 
 Refactoring styles must preserve FEN validation, project storage, game/problem
 metadata, print order, export source and vector rendering. Check all three tabs,

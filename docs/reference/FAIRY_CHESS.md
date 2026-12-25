@@ -46,10 +46,10 @@ board options and computer analysis. It adds a piece panel beside the board.
 
 ![Fairy chess symbols palette](../assets/screenshot-fairy-chess.png)
 
-**The piece panel** beside the board has two tabs:
+The piece panel has two tabs:
 
 - **Symbols** — the six orthodox shapes in white, black and neutral, a rotation
-  control (0°, 90°, 180°, 270°) and six diagram markers. The marker colour
+  stepper (0°, 90°, 180°, 270°) and six diagram markers. The marker colour
   selector appears beside the page controls on the marker page. Drag a symbol
   onto the board or select it and click a square.
 - **Named pieces** — the Popeye catalogue as letter discs, paged in two rows with
@@ -64,20 +64,35 @@ board options and computer analysis. It adds a piece panel beside the board.
 
 ### Problem
 
-The **Problem** tab holds the composition and applies it to the board with
-**Apply to board**:
+The **Problem** tab edits the composition. The board changes only when you press
+**Apply to board**; **Discard** returns to the problem on the board, and the
+footer says whether the two agree. The tab has two cards.
+
+**Problem** — the goal, fairy conditions and solving options:
 
 - **Stipulation**: free text, a preset (`#2`, `#3`, `h#2`, `h#3`, `s#2`,
   `hs#2`, `r#2`, `ser-h#5`, `=2`, `h=2`) or, with **Structured**, a Popeye
-  `SStipulation` expression. The list also offers one example for each of Popeye's 23 official goals, including target, capture, circuit, exchange, castling, proof game and A-to-B.
-- **Conditions**: one or more conditions per line with their parameters, for
-  example `Madrasi RexInclusive Circe Mirror`, `Imitator d4` or
-  `PromOnly Q R`. Each condition is a chip: select it to edit its parameters, or remove it. **Add a condition…** searches all 242 Popeye conditions with their
-  parameter syntax.
+  `SStipulation` expression. The list also offers one example for each of
+  Popeye's 23 official goals, including target, capture, circuit, exchange,
+  castling, proof game and A-to-B.
+- **Conditions**: the search field covers all 242 Popeye conditions and shows
+  their parameter syntax. Each added condition is a chip: select it to edit its
+  parameters, or remove it. The code button beside the field edits the list as
+  plain Popeye text, for example `Madrasi RexInclusive Circe Mirror`,
+  `Imitator d4` or `PromOnly Q R`.
 - **Options**: solving options such as `SetPlay`, `Try`, `Defence 1` or
-  `WhiteToPlay`. **Add an option…** searches all 38 Popeye options; **Edit as text** switches either list to plain Popeye text. The engine panel's own
-  solution limit, variation and threat settings are added when it solves.
-- **Details**: author, title, source, remarks and twins. Write one twin per line; buttons insert a template for each of the 13 official twinnings and for `ZeroPosition`. Under the board the legend stays short: credits, stipulation, piece count such as `(5+3+1)` and conditions, with fairy pieces and twins behind a toggle. The same details print below exported diagrams unless you turn off **Print the problem details below the diagram** in Export Settings.
+  `WhiteToPlay`, searchable across all 38 Popeye options and edited the same
+  way. The engine panel adds its own solution limit, variation and threat
+  settings when it solves.
+
+**Publication** — author, title, source, remark and twins. Write one twin per
+line; the buttons below insert a template for `ZeroPosition` and for each of the
+13 official twinnings.
+
+Under the board the legend stays short: credits, stipulation, piece count such
+as `(5+3+1)` and conditions, with fairy pieces and twins behind a toggle. The
+same details print below exported diagrams unless you turn off **Print the
+problem details below the diagram** in Export Settings.
 
 Condition and option names follow Popeye's abbreviation rule: a case-insensitive
 prefix is accepted when it matches exactly one name, and an exact name always
@@ -107,7 +122,7 @@ settings control time, memory, maximum solutions, threats and defensive
 variations. Hover over a move for a position preview; select it to inspect the
 position on the main board. Search limits can leave more solutions undiscovered.
 
-![Popeye solving a Madrasi and Circe problem](../assets/screenshot-fairy-analysis.png)
+![Popeye solving a helpmate in two with a grasshopper promotion](../assets/screenshot-fairy-analysis.png)
 
 Popeye is distinct from Stockfish on the Standard page: it reads Popeye problem
 notation and fairy movement rules, and it does not produce a centipawn score.
@@ -265,5 +280,4 @@ SVG also embeds the source notation. LaTeX uses documented `\pieces` and
   unavailable while the project contains fairy symbols. Counts include neutral
   pieces separately.
 
-Regression tests: `tests/board/`, `tests/board/`,
-`tests/popeye/` and `tests/export/`.
+Regression tests: `tests/board/`, `tests/popeye/` and `tests/export/`.

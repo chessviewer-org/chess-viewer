@@ -1,6 +1,6 @@
 # ChessViewer
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg?style=flat-square)](LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg?style=flat-square)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 
 ChessViewer is a browser-based chess diagram editor. Set up any position — orthodox or fairy — choose how the board looks, and export a sharp image at the resolution you need, or LaTeX for a book. No installation, no account required.
@@ -9,7 +9,11 @@ ChessViewer is a browser-based chess diagram editor. Set up any position — ort
 
 ---
 
-![ChessViewer — standard diagram editor](docs/assets/screenshot-home.png)
+![Standard editor with the board, piece palette, board tools and database search](docs/assets/screenshot-home.png)
+
+|                                     Fairy Chess Studio                                     |                                      LaTeX Studio                                       |
+| :----------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
+| ![Popeye solving a helpmate with a grasshopper](docs/assets/screenshot-fairy-analysis.png) | ![Three problem diagrams on a print preview](docs/assets/screenshot-latex-document.png) |
 
 ---
 
@@ -62,7 +66,8 @@ infra/smoke-test.sh http://127.0.0.1:3000
 
 ## What it does
 
-- **Board editor** — drag pieces onto any square or pick one and click, with adjustable touch sensitivity and undo across drops; flip the board with coordinates and a border frame always visible; full keyboard editing for screen-reader users
+- **Board editor** — drag pieces onto any square or pick one and click, with undo and redo, a live piece count and full keyboard editing
+- **Board tools** — highlight squares and draw arrows on screen; mirror, rotate or shift the position and swap its colours; set the side to move, castling rights and en passant square; optionally allow only legal moves
 - **FEN input** — paste any FEN string with real-time validation; [batch FEN export](https://chessvision.org/advanced-fen) supports up to 10 FEN, Fairy FEN or Popeye positions at once, with file import
 - **[Fairy Chess Studio](https://chessvision.org/fairy-chess)** — neutral and rotated symbols, 162 named Popeye walks grouped by family, all 242 Popeye conditions and 38 options, and Popeye `.inp` import/export in English, German or French, including multi-problem collections
 - **Computer analysis** — local Stockfish 18/19 Lite analysis in Standard Chess and Popeye 4.103 composition solving in Fairy Chess, with move previews, settings, browser-side WebAssembly workers and analysis download as PGN or text
@@ -110,7 +115,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Tech stack
 
-Preact 11, TypeScript 7, Vite 8.3 (Rolldown/Oxc), Sass (SCSS modules), wouter, fflate. Public routes are prerendered at build time with Puppeteer and hosted on Cloudflare Pages. TypeScript 6’s API package is used only by ESLint, following Microsoft’s recommended setup for TypeScript 7. No active service worker.
+Preact 11, TypeScript 7, Vite 8 (Rolldown/Oxc), Sass (SCSS modules), wouter, fflate. FEN, Fairy FEN, Popeye, move rules and LaTeX output come from [`problemist`](https://github.com/chessviewer-org/problemist), a zero-dependency package maintained by the same organisation. Public routes are prerendered at build time with Puppeteer and hosted on Cloudflare Pages. TypeScript 6’s API package is used only by ESLint, following Microsoft’s recommended setup for TypeScript 7. No active service worker.
 
 Supabase is used for auth and cloud sync via a custom hand-written client (`src/modules/auth/core/Supabase.ts`) — the `@supabase/supabase-js` SDK is not installed. Icons are Lucide SVG paths embedded directly in `src/assets/icons/` under the [Lucide and Feather notices](public/licenses/lucide/LICENSE.txt) — `lucide-react` is not installed. Page transition animations are CSS-based — `framer-motion` is not installed.
 
@@ -118,7 +123,9 @@ Supabase is used for auth and cloud sync via a custom hand-written client (`src/
 
 ## License
 
-ChessViewer application code is [AGPL-3.0](LICENSE). &copy; 2026 Khatai Huseynzada.
+ChessViewer application code is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE)
+(`AGPL-3.0-only`). &copy; 2026 Khatai Huseynzada.
 Bundled engines, icons, fonts and chess piece artwork retain their own licenses;
 see [third-party notices](public/licenses/README.md) and
 [piece-set attribution](public/piece/ATTRIBUTION.md).
