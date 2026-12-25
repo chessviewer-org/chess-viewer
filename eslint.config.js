@@ -128,8 +128,9 @@ export default tseslint.config(
     files: [
       'src/**/*.{js,ts,tsx}',
       'tests/**/*.ts',
+      'e2e/**/*.ts',
       'scripts/**/*.{mjs,ts}',
-      '*.js'
+      '*.{js,ts}'
     ],
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
@@ -150,7 +151,7 @@ export default tseslint.config(
   },
 
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -209,7 +210,7 @@ export default tseslint.config(
   },
 
   {
-    files: ['tests/**/*.ts'],
+    files: ['tests/**/*.ts', 'e2e/**/*.ts'],
     rules: {
       ...importBoundaries(PARENT_IMPORT, SRC_FROM_TESTS, LEGACY_ALIAS),
       'no-restricted-properties': [

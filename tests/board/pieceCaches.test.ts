@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { ensurePieceResolution } from '@/lib/pieces/pieceResolution';
-import { buildPieceVector, fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { buildPieceVector } from '@/lib/pieces/pieceVector';
 
 import { readyImage, resolutionRuntime } from '@tests/export/exportFixtures';
 import {

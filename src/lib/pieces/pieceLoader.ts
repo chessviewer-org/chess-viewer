@@ -6,7 +6,8 @@ import { compositionSymbolSVG, isCompositionSymbol } from 'problemist/popeye';
 import { logger } from '@/lib/platform/logger';
 
 import { pieceSrc } from './pieceSources';
-import { buildPieceVector, fetchPieceSvgText } from './pieceSvg';
+import { fetchPieceSvgText } from './pieceSvg';
+import { buildPieceVector } from './pieceVector';
 
 function evictOldest(cache: Map<string, unknown>, maxSize: number): void {
   if (cache.size > maxSize) cache.delete(cache.keys().next().value!);

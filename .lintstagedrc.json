@@ -1,5 +1,5 @@
 {
-  "{src,tests,scripts}/**/*.{js,mjs,jsx,ts,tsx}": [
+  "{src,tests,e2e,scripts}/**/*.{js,mjs,jsx,ts,tsx}": [
     "oxlint --fix",
     "eslint --max-warnings=0 --fix",
     "oxfmt --no-error-on-unmatched-pattern"

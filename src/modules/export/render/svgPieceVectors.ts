@@ -1,8 +1,5 @@
-import {
-  buildPieceVector,
-  fetchPieceSvgText,
-  type PieceVector
-} from '@/lib/pieces/pieceSvg';
+import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { buildPieceVector, type PieceVector } from '@/lib/pieces/pieceVector';
 import type { ChessBoard } from '@/lib/types';
 
 import { prepareArtwork, presentPieceKeys } from './boardArtwork';
