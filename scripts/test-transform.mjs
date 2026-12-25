@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+process.env['ESBUILD_WORKER_THREADS'] = '0';
 const { version } = require('esbuild/package.json');
 const OPTIONS = {
   format: 'esm',
