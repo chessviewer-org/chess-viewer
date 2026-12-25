@@ -248,7 +248,7 @@ See [EXPORT_PIPELINE.md](../reference/EXPORT_PIPELINE.md) for the full reference
 1. The download button in the CommandBar opens `/export` (Board Style and Export Settings tabs).
 2. The user picks formats (PNG, JPEG, SVG — several at once), quality (1×–4×), board size (4, 6, 8 cm or a custom value between 4 and 8) and file names.
 3. PNG/JPEG: `createRasterBlob()` renders on the main-thread canvas, then `changeDPI()` writes the DPI metadata.
-4. SVG: `generateBoardSVG()` embeds every piece as a vector `<symbol>`, plus the fairy legend and source notation when present.
+4. SVG: `generateBoardSVG()` embeds every piece as a vector shape, plus the fairy legend and source notation when present.
 5. Files are saved separately through `<a download>` (`saveBlob.ts`), packed into a ZIP (`zipFiles.ts`), or written into a folder with the File System Access API (`saveToFolder.ts`); browsers without it receive a ZIP.
 6. Batch export on `/advanced-fen` repeats this for every position and packs the files into a ZIP with fflate.
 

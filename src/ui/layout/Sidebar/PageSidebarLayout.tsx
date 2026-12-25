@@ -1,6 +1,4 @@
-import { memo, type ReactNode, useLayoutEffect } from 'react';
-
-import { NAVBAR_PINNED_CLASS } from '@/ui/layout/layoutClasses';
+import { memo, type ReactNode } from 'react';
 
 import styles from './styles/page-sidebar-layout.module.scss';
 
@@ -17,12 +15,6 @@ const PageSidebarLayout = memo(function PageSidebarLayout({
   contentLabel,
   stableSidebar
 }: PageSidebarLayoutProps) {
-  useLayoutEffect(() => {
-    const { classList } = document.documentElement;
-    classList.add(NAVBAR_PINNED_CLASS);
-    return () => classList.remove(NAVBAR_PINNED_CLASS);
-  }, []);
-
   return (
     <div
       className={`page-container ${styles.layout}`}

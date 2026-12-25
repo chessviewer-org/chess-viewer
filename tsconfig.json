@@ -38,6 +38,6 @@
       "@functions/*": ["./supabase/functions/*"]
     }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "e2e", "playwright.config.ts"],
   "exclude": ["supabase", "node_modules", "dist", "build"]
 }

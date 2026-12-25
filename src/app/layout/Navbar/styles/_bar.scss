@@ -7,14 +7,6 @@
   z-index: 50;
   padding-top: max(0px, env(safe-area-inset-top));
   width: var(--shell-viewport-width, 100%);
-  transition: transform 180ms ease;
-  &[data-menu-open='true'] {
-    transition: none;
-  }
-  &[data-hidden='true'] {
-    transform: translateY(calc(-100% - 3px));
-    pointer-events: none;
-  }
 }
 
 .navActions {
@@ -59,12 +51,6 @@
     transform 160ms ease,
     fill 160ms ease;
 }
-@media (prefers-reduced-motion: reduce) {
-  .nav {
-    transition: none;
-  }
-}
-
 .navInner {
   position: relative;
   z-index: 50;

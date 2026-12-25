@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { resizePieceSvg } from '@/lib/pieces/pieceResolution';
-import { buildPieceVector, fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
+import { buildPieceVector } from '@/lib/pieces/pieceVector';
 
 import '@tests/support/domEnvironment';
 
@@ -23,6 +24,15 @@ describe('piece vectors from sized SVG roots', () => {
           ?.viewBox,
         viewBox
       );
+  });
+
+  test('a rule set on the root still applies to the body', () => {
+    assert.equal(
+      buildPieceVector(
+        `<svg viewBox="0 0 1 1" clip-rule="evenodd" id="king" fill-rule="evenodd" width="9">${BODY}</svg>`
+      )?.content,
+      `<g clip-rule="evenodd" fill-rule="evenodd">${BODY}</g>`
+    );
   });
 
   test('a root without both sizes, a closing tag or a body is no vector', () => {

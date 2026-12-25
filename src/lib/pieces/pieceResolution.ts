@@ -1,7 +1,8 @@
 import { logger } from '@/lib/platform/logger';
 import { createWeightedCache } from '@/lib/utils/weightedCache';
 
-import { buildPieceVector, fetchPieceSvgText } from './pieceSvg';
+import { fetchPieceSvgText } from './pieceSvg';
+import { buildPieceVector } from './pieceVector';
 
 export function resizePieceSvg(svgText: string, targetPx: number): string {
   if (!/viewBox\s*=\s*"/i.test(svgText)) {

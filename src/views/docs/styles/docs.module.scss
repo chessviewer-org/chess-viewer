@@ -148,7 +148,7 @@
 }
 
 .topicHeading {
-  scroll-margin-block-start: calc(var(--navbar-height) + #{space(5)});
+  scroll-margin-block-start: space(5);
 }
 
 .topicBody {

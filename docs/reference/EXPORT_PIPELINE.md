@@ -28,7 +28,7 @@ The export system converts a chess board configuration into a high-resolution im
 - Formats: PNG, JPEG, SVG — several can be selected for one download
 - Fairy positions include a composition legend, conditions and metadata
 - DPI metadata embedded in PNG (`pHYs` chunk) and JPEG (JFIF density fields)
-- SVG piece artwork embedded as vector `<symbol>` definitions — fully self-contained output
+- SVG piece artwork embedded as vector shapes — fully self-contained output
 - Export can be paused, resumed, or cancelled mid-way
 - Files are saved separately, as one ZIP, or into a named folder (File System Access API in Chrome and Edge; a ZIP elsewhere)
 - Batch export: multiple FEN positions → individual files in a ZIP
@@ -76,7 +76,7 @@ All four presets at 8 cm or below stay within every [browser limit](#browser-lim
 ### SVG
 
 - Resolution-independent vector output
-- Piece artwork embedded as vector `<symbol>` definitions, reused with `<use>` (self-contained file with no external image dependencies)
+- Piece artwork embedded as vector shapes, reused with `<use>` (self-contained file with no external image dependencies)
 - Coordinate labels as `<text>` elements
 - Fairy diagrams also embed the source notation (FFEN or Popeye)
 - File size scales with board complexity, not pixel dimensions
@@ -156,10 +156,27 @@ This is mandatory. Safari does not release canvas GPU backing memory on referenc
 
 `fetchPieceSvgText()` in `pieceSvg.ts` reads local SVG artwork or an SVG data
 URL. The parsed source retains its vector paths and viewBox; `svgExporter.ts`
-places each distinct piece in one `<symbol>` and uses `<use>` on board squares.
+defines each distinct piece once as a `<g>` and places it with `<use transform>`.
+Ids and class names are prefixed per piece, so two pieces never share a rule.
 The output does not substitute a PNG when vector artwork cannot be read. It
 returns an error for that piece, so an SVG request never silently becomes a
 raster export. Temporary server failures are retried; a missing source is not.
+
+Exported files also have to open outside browsers, so the markup avoids features
+that desktop viewers get wrong:
+
+| Avoided                         | Reason                                | Used instead                   |
+| ------------------------------- | ------------------------------------- | ------------------------------ |
+| Nested `<svg>`, `<symbol>`      | missing in Qt, shifted in LibreOffice | `<g>` with a scaling transform |
+| `<image>` with an SVG inside    | not a vector; many editors skip it    | inlined paths                  |
+| `<clipPath>` for neutral pieces | ignored by Qt                         | `<mask>`                       |
+| `<pattern>` for hatching        | missing in Qt 5, black in LibreOffice | one path per dark square       |
+| `<defs>` inside a reused shape  | drawn by LibreOffice                  | moved to the document `<defs>` |
+| `paint-order` on the caption    | ignored by Qt and LibreOffice         | outline and text drawn apart   |
+
+The halo behind pieces on hatched squares is a filter in its own layer: a viewer
+without that filter still shows the piece. Qt 5 supports neither clipping nor
+masks, so neutral pieces are black there.
 
 SVG text is cached by source URL within a bounded memory budget. Concurrent
 requests for the same piece share one promise.
