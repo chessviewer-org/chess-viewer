@@ -9,7 +9,7 @@ ChessViewer is a browser-based chess diagram editor. Set up any position — ort
 
 ---
 
-![Standard editor in the light and dark themes, with the board, piece palette, board tools and database search](docs/assets/screenshot-home.png)
+![Standard editor in the dark and light themes, with the board, piece palette, board tools and database search](docs/assets/screenshot-home.png)
 
 ---
 
