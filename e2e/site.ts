@@ -48,4 +48,24 @@ export const square = (page: Page, name: string) => {
     .first();
 };
 
+export async function pageSettled(page: Page) {
+  await page.waitForFunction(() => {
+    const QUIET_MS = 500;
+    const lastResponse = Math.max(
+      0,
+      ...performance
+        .getEntriesByType('resource')
+        .map((entry) => (entry as PerformanceResourceTiming).responseEnd)
+    );
+    return (
+      document.readyState === 'complete' &&
+      document.fonts.status === 'loaded' &&
+      [...document.images]
+        .filter((image) => image.getClientRects().length > 0)
+        .every((image) => image.complete) &&
+      performance.now() - lastResponse > QUIET_MS
+    );
+  });
+}
+
 export { expect };

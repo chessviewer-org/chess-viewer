@@ -1,6 +1,6 @@
 import { PRERENDERED_ROUTES } from '@scripts/prerendered-routes.mjs';
 
-import { expect, test } from './site';
+import { expect, pageSettled, test } from './site';
 
 for (const route of PRERENDERED_ROUTES) {
   test(`${route} opens, fits the screen and shows its images`, async ({
@@ -10,7 +10,7 @@ for (const route of PRERENDERED_ROUTES) {
     expect(response?.status()).toBe(200);
     await expect(page.locator('main')).toBeVisible();
     await expect(page.locator('main')).not.toBeEmpty();
-    await page.waitForLoadState('networkidle');
+    await pageSettled(page);
     const layout = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       brokenImages: [...document.images]
