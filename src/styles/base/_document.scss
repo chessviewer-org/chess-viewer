@@ -8,6 +8,9 @@
     );
 
     scroll-behavior: auto;
+    scroll-padding-block-start: calc(
+      var(--navbar-height) + max(0px, env(safe-area-inset-top)) + 0.5rem
+    );
     font-synthesis: none;
   }
 
