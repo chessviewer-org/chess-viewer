@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   mkdtempSync,
   readdirSync,
@@ -9,6 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import {
   longestFirst,
@@ -25,6 +27,7 @@ afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
 describe('transpiled sources', () => {
   const FILE = '/project/src/a.ts';
+  const TRANSFORM = pathToFileURL('scripts/test-transform.mjs').href;
   const ONE = 'export const a: number = 1;';
   const TWO = 'export const a: number = 2;';
   const entries = () => readdirSync(directory);
@@ -69,6 +72,20 @@ describe('transpiled sources', () => {
       assert.equal(cached(ONE), expected);
       assert.equal(readFileSync(entry(), 'utf8'), whole);
     }
+  });
+
+  test('are made without a second thread that could cut a coverage file short', () => {
+    const { status } = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `const { transpile } = await import(${JSON.stringify(TRANSFORM)}); transpile('/a.ts', 'let a: 1');`
+      ],
+      { env: { ...process.env, NODE_V8_COVERAGE: directory } }
+    );
+    assert.equal(status, 0);
+    assert.equal(entries().length, 1);
   });
 
   test('know JSX only in tsx files', () => {
