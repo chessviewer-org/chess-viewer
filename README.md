@@ -9,11 +9,7 @@ ChessViewer is a browser-based chess diagram editor. Set up any position — ort
 
 ---
 
-![Standard editor with the board, piece palette, board tools and database search](docs/assets/screenshot-home.png)
-
-|                                     Fairy Chess Studio                                     |                                      LaTeX Studio                                       |
-| :----------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
-| ![Popeye solving a helpmate with a grasshopper](docs/assets/screenshot-fairy-analysis.png) | ![Three problem diagrams on a print preview](docs/assets/screenshot-latex-document.png) |
+![Standard editor in the light and dark themes, with the board, piece palette, board tools and database search](docs/assets/screenshot-home.png)
 
 ---
 
