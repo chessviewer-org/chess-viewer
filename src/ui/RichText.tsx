@@ -48,9 +48,9 @@ function richPart(part: string, key: number): ReactNode {
         {part.slice(2, -2)}
       </kbd>
     );
-  const [, label, href] = LINK.exec(part)!;
+  const [, label, href = ''] = LINK.exec(part) ?? [];
   return (
-    <TextLink key={key} href={href!}>
+    <TextLink key={key} href={href}>
       {label}
     </TextLink>
   );

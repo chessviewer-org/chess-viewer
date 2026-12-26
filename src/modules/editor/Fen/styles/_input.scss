@@ -47,6 +47,10 @@ $field-pad: 0.25rem;
   font: 400 #{font-size(sm)} / #{$line-height} var(--font-data);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  @include viewport-up($bp-sm) {
+    font-size: font-size(base);
+  }
   max-height: calc(#{$max-lines * $line-height}em + #{2 * $field-pad});
 }
 

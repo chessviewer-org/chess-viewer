@@ -26,7 +26,7 @@
   gap: 0.25rem;
   border-radius: radius(sm);
   padding: 0.25rem 0.375rem;
-  font-size: font-size(xs);
+  font-size: font-size(ui);
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -45,11 +45,9 @@
     justify-content: center;
     min-width: 2.25rem;
     min-height: 2.25rem;
-    font-size: font-size(ui);
   }
   @include viewport-up($bp-sm) {
     padding-inline: 0.5rem;
-    font-size: font-size(xs);
   }
 }
 .toolbarBtnNeutral,

@@ -159,14 +159,15 @@ export default function DocsPage() {
     0,
     CHAPTER_IDS.findIndex((id) => id === requested)
   );
-  const id = CHAPTER_IDS[index]!;
+  const legacyChapter = CHAPTER_IDS.find((known) => known === legacyTab);
+  const id = CHAPTER_IDS[index] ?? 'overview';
   const text = handbook.read();
   const chapters = useMemo<DocChapter[]>(
     () =>
       CHAPTER_IDS.map((chapterId) => ({ id: chapterId, ...text[chapterId] })),
     [text]
   );
-  const chapter = chapters[index]!;
+  const chapter = text[id];
   const path = docHref(id);
   const ChapterIcon = ICONS[id];
   const selection = useHistoryState<{ docsTopic?: string } | null>();
@@ -191,8 +192,8 @@ export default function DocsPage() {
 
   return (
     <div className={styles.page}>
-      {index === 0 && CHAPTER_IDS.some((known) => known === legacyTab) && (
-        <Redirect to={docHref(legacyTab!)} replace />
+      {index === 0 && legacyChapter && (
+        <Redirect to={docHref(legacyChapter)} replace />
       )}
       <Seo
         {...getRouteSeo(path)}
