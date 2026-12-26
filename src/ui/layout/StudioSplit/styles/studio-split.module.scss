@@ -1,10 +1,9 @@
 @use '@/styles/abstracts' as *;
 
-$stacked-board-max: 30rem;
-$board-min: 20rem;
-$board-share: 44%;
+$board-min: 17rem;
+$board-share: 47%;
 $board-max: 32rem;
-$panel-min: 20rem;
+$panel-min: 18rem;
 $column-gap: space(8);
 $split: $board-min + $column-gap + $panel-min;
 $scroll-fade: space(12);
@@ -47,14 +46,10 @@ $scroll-fade: space(12);
 
 .board {
   @include stack(space(4));
-  width: 100%;
-  max-width: $stacked-board-max;
-  margin-inline: auto;
+  min-width: 0;
 
   @include container-up($split) {
     align-self: start;
-    max-width: none;
-    margin-inline: 0;
   }
 }
 
@@ -72,7 +67,7 @@ $scroll-fade: space(12);
   @include container-up($split) {
     position: absolute;
     inset: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     mask-image: linear-gradient(

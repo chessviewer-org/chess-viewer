@@ -18,7 +18,6 @@ import { useNotifications } from '@/ui/hooks/useNotifications';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { NotificationContainer } from '@/ui/NotificationContainer';
-import { PageHeader } from '@/ui/PageHeader/PageHeader';
 import { Seo } from '@/ui/Seo';
 
 import { BoardStyleStep } from './components/BoardStyleStep';
@@ -124,6 +123,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
 
   return (
     <div className={styles.page}>
+      <h1 className="sr-only">Export Chess Diagram</h1>
       <PageSidebarLayout
         contentLabel="Export Studio"
         sidebar={
@@ -135,18 +135,15 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
           />
         }
       >
-        <div className={styles.workspace}>
-          <PageHeader title="Export Chess Diagram" />
-          {activeTab === 'board-style' ? (
-            <BoardStyleStep homeState={homeState} />
-          ) : (
-            <ExportSettingsStep
-              wizard={wizard}
-              onExport={handleFinish}
-              isComposition={isPopeye(homeState.fen)}
-            />
-          )}
-        </div>
+        {activeTab === 'board-style' ? (
+          <BoardStyleStep homeState={homeState} />
+        ) : (
+          <ExportSettingsStep
+            wizard={wizard}
+            onExport={handleFinish}
+            isComposition={isPopeye(homeState.fen)}
+          />
+        )}
       </PageSidebarLayout>
       <NotificationContainer
         notifications={notifications}

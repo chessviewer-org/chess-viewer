@@ -7,24 +7,22 @@
 }
 
 .saveTargetTitle {
-  @include text(xs);
-  font-weight: 600;
-  color: color(text-secondary);
+  @include text(sm);
+  font-weight: 700;
+  color: color(text-primary);
 }
 
 .closeBtn {
   @include transition;
-  padding: space(1.5);
+  @include focus-ring;
+  margin: space(-1.5);
+  padding: space(2);
   border-radius: radius(md);
-  color: color(error);
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color(error);
-  }
+  color: color(text-secondary);
 
   @include hover {
-    background-color: alpha(error, 10%);
+    background-color: color(surface-hover);
+    color: color(text-primary);
   }
 }
 
@@ -50,6 +48,15 @@
   flex: 1 1 0%;
   flex-direction: column;
   gap: space(3);
+}
+
+.saveTargetCard {
+  flex: none;
+  gap: space(4);
+  padding: space(4);
+  border: 1px solid color(border);
+  border-radius: radius(lg);
+  background-color: color(surface);
 }
 
 .pager {

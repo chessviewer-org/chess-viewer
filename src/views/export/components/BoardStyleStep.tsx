@@ -9,6 +9,7 @@ import { hasMarks } from '@/modules/board/boardMarks';
 import { BoardPreviewCanvas } from '@/modules/export/BoardPreviewCanvas';
 import { CompositionLegend } from '@/modules/fairy/CompositionLegend';
 import { StudioSplit } from '@/ui/layout/StudioSplit/StudioSplit';
+import styles from '@/views/export/styles/board-style-step.module.scss';
 import type { HomeStateForExport } from '@/views/export/utils/exportPageTypes';
 
 interface BoardStyleStepProps {
@@ -42,7 +43,7 @@ export function BoardStyleStep({ homeState }: BoardStyleStepProps) {
       pageScroll
       board={
         <>
-          <div>
+          <div className={styles.framed}>
             <BoardPreviewCanvas
               fen={homeState.fen}
               lightSquare={lightSquare}
@@ -56,17 +57,19 @@ export function BoardStyleStep({ homeState }: BoardStyleStepProps) {
             />
             <CompositionLegend fen={homeState.fen} pieceImages={pieceImages} />
           </div>
-          <DisplayOptions
-            showCoords={homeState.showCoords}
-            setShowCoords={homeState.setShowCoords}
-            showThinFrame={homeState.showThinFrame}
-            setShowThinFrame={homeState.setShowThinFrame}
-            hideLabel={true}
-            {...(hasMarks(homeState.marks) && {
-              showMarks: homeState.showMarks,
-              setShowMarks: homeState.setShowMarks
-            })}
-          />
+          <div className={styles.options}>
+            <DisplayOptions
+              showCoords={homeState.showCoords}
+              setShowCoords={homeState.setShowCoords}
+              showThinFrame={homeState.showThinFrame}
+              setShowThinFrame={homeState.setShowThinFrame}
+              hideLabel={true}
+              {...(hasMarks(homeState.marks) && {
+                showMarks: homeState.showMarks,
+                setShowMarks: homeState.setShowMarks
+              })}
+            />
+          </div>
         </>
       }
       panel={

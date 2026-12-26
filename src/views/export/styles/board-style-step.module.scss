@@ -1,0 +1,13 @@
+@use '@/styles/abstracts' as *;
+
+$frame-room: space(1);
+$coord-gutter: 5%;
+
+.framed {
+  padding-block-start: $frame-room;
+  padding-inline-end: $frame-room;
+}
+
+.options {
+  padding-inline-start: $coord-gutter;
+}

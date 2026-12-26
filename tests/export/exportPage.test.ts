@@ -55,6 +55,17 @@ describe('the export page', () => {
     assert.equal(files(), 'abcdefgh');
   });
 
+  test('keeps its heading for screen readers only', async () => {
+    await visit('/export');
+    assert.deepEqual(
+      [...document.querySelectorAll('h1')].map((heading) => [
+        heading.textContent,
+        heading.className
+      ]),
+      [['Export Chess Diagram', 'sr-only']]
+    );
+  });
+
   test('takes over the board the editor handed on', async () => {
     saveExportPageConfig(saved);
     await visit('/export');
