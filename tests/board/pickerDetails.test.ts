@@ -148,6 +148,7 @@ describe('the tabs of the theme picker', () => {
       'tabBtn tabBtnActive'
     ]);
     assert.equal(document.querySelectorAll('.saveTargetHeader').length, 0);
+    assert.equal(document.querySelectorAll('.saveTargetCard').length, 0);
   });
 
   test('are away only while a theme is edited', () => {
@@ -157,6 +158,7 @@ describe('the tabs of the theme picker', () => {
     press('Next page');
     press('Create a custom theme');
     assert.equal(hidden(), 1);
+    assert.equal(document.querySelectorAll('.saveTargetCard').length, 1);
     press('Close and return to presets');
     assert.equal(hidden(), 0);
     press('Create a custom theme');
@@ -231,17 +233,18 @@ describe('the colour panel', () => {
     const squares = () =>
       [...document.querySelectorAll('.squareBtn')].map((button) => [
         button.getAttribute('aria-label'),
+        button.getAttribute('aria-pressed'),
         button.className
       ]);
     assert.deepEqual(squares(), [
-      ['Light square #ff0000', 'squareBtn squareBtnActive'],
-      ['Dark square #0000ff', 'squareBtn squareBtnInactive']
+      ['Light square #ff0000', 'true', 'squareBtn squareBtnActive'],
+      ['Dark square #0000ff', 'false', 'squareBtn squareBtnInactive']
     ]);
     press('Dark square #0000ff');
     user.type(hue(), '120');
     assert.deepEqual(squares(), [
-      ['Light square #ff0000', 'squareBtn squareBtnInactive'],
-      ['Dark square #00ff00', 'squareBtn squareBtnActive']
+      ['Light square #ff0000', 'false', 'squareBtn squareBtnInactive'],
+      ['Dark square #00ff00', 'true', 'squareBtn squareBtnActive']
     ]);
   });
 

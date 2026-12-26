@@ -1,12 +1,16 @@
 @use '@/styles/abstracts' as *;
 
 .options {
-  @include stack(space(1));
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: space(3);
+  margin-inline-start: space(-2);
 }
 
 .label {
-  display: block;
+  flex-basis: 100%;
   margin-bottom: space(3);
+  margin-inline-start: space(2);
   @include text(sm);
   font-weight: 600;
   color: color(text-secondary);

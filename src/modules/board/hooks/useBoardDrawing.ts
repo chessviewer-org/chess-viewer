@@ -9,26 +9,17 @@ import {
 } from 'react';
 
 import type { Square } from '@/lib/engines/core/arrows';
+import {
+  type Brush,
+  BRUSHES,
+  type Highlight,
+  sameSquare,
+  type Shape
+} from '@/modules/board/boardMarks';
 import type { BoardTool } from '@/modules/board/components/interactiveBoardTypes';
-
-export type Brush = 'green' | 'red' | 'blue' | 'yellow';
-
-export interface Shape {
-  from: Square;
-  to: Square;
-  brush: Brush;
-  pinned?: true;
-}
-
-export interface Highlight {
-  square: Square;
-  brush: Brush;
-}
 
 const HIGHLIGHT_BRUSH: Brush = 'yellow';
 const ARROW_BRUSH: Brush = 'green';
-
-const BRUSHES: readonly Brush[] = ['green', 'red', 'blue', 'yellow'];
 
 function brushOf(event: ReactPointerEvent): Brush | null {
   const blue =
@@ -41,8 +32,6 @@ function brushOf(event: ReactPointerEvent): Brush | null {
     return blue ? 'blue' : 'green';
   return null;
 }
-
-const sameSquare = (a: Square, b: Square) => a[0] === b[0] && a[1] === b[1];
 
 export function toggleShape(known: readonly Shape[], shape: Shape): Shape[] {
   const same = known.find(

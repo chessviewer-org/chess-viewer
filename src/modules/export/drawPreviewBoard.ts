@@ -6,7 +6,9 @@ import {
   drawBoardPiece,
   isHatchedSquare
 } from '@/modules/appearance/boardPattern';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { displayedSquare, drawSquares } from '@/modules/export/drawSquares';
+import { drawMarks } from '@/modules/export/render/drawMarks';
 
 interface PreviewDrawOptions {
   board: ChessBoard;
@@ -17,6 +19,7 @@ interface PreviewDrawOptions {
   pattern: SquarePattern;
   flipped: boolean;
   pieceImages: Record<string, HTMLImageElement>;
+  marks?: BoardMarks | undefined;
 }
 
 export function drawPreviewBoard(
@@ -29,7 +32,8 @@ export function drawPreviewBoard(
     dark,
     pattern,
     flipped,
-    pieceImages
+    pieceImages,
+    marks
   }: PreviewDrawOptions
 ) {
   const sq = boardPx / 8;
@@ -57,4 +61,5 @@ export function drawPreviewBoard(
       );
     })
   );
+  if (marks) drawMarks(ctx, origin, marks, flipped);
 }

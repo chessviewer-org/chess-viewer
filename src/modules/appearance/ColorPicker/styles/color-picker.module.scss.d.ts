@@ -44,6 +44,10 @@ declare const styles: {
   readonly saveTarget: string;
   readonly pager: string;
   readonly tabListHidden: string;
+  readonly saveTargetCard: string;
+  readonly toneRow: string;
+  readonly hexContainer: string;
+  readonly hexInput: string;
 };
 
 export default styles;

@@ -5,6 +5,7 @@ import { useLocation } from 'wouter';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { ChessEditor } from '@/modules/editor/components/ChessEditor';
 import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
 import type { useHome } from '@/modules/editor/hooks/useHome';
@@ -37,23 +38,22 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
   const isFairyPage = variant === 'fairy';
   const [, setLocation] = useLocation();
 
-  const handleDownloadClick = useCallback(() => {
-    saveExportPageConfig({
-      fen: home.fen,
-      pieceStyle: home.pieceStyle,
-      showCoords: true,
-      showThinFrame: true,
-      lightSquare: home.lightSquare,
-      darkSquare: home.darkSquare,
-      flipped: home.flipped
-    });
-  }, [
-    home.fen,
-    home.pieceStyle,
-    home.lightSquare,
-    home.darkSquare,
-    home.flipped
-  ]);
+  const handleDownloadClick = useCallback(
+    (marks: BoardMarks) => {
+      saveExportPageConfig({
+        fen: home.fen,
+        pieceStyle: home.pieceStyle,
+        showCoords: true,
+        showThinFrame: true,
+        lightSquare: home.lightSquare,
+        darkSquare: home.darkSquare,
+        flipped: home.flipped,
+        marks,
+        showMarks: true
+      });
+    },
+    [home.fen, home.pieceStyle, home.lightSquare, home.darkSquare, home.flipped]
+  );
 
   const { setFen } = home;
   const handleFenInput = useCallback(

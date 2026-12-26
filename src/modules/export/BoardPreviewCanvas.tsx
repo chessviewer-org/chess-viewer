@@ -13,6 +13,7 @@ import { useElementWidth } from '@/lib/hooks/useElementWidth';
 import { boardImagesReady } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { drawPreviewBoard } from '@/modules/export/drawPreviewBoard';
 import styles from '@/modules/export/styles/board-preview-canvas.module.scss';
 
@@ -36,6 +37,7 @@ interface BoardPreviewCanvasProps {
   showCoords?: boolean;
   showThinFrame?: boolean;
   flipped?: boolean;
+  marks?: BoardMarks | undefined;
 }
 
 export const BoardPreviewCanvas = memo(
@@ -47,7 +49,8 @@ export const BoardPreviewCanvas = memo(
     piecesLoading = false,
     showCoords = false,
     showThinFrame = false,
-    flipped = false
+    flipped = false,
+    marks
   }: BoardPreviewCanvasProps) {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,7 +108,8 @@ export const BoardPreviewCanvas = memo(
           dark,
           pattern: squarePattern,
           flipped,
-          pieceImages
+          pieceImages,
+          marks
         });
       } catch (err: unknown) {
         logger.error('BoardPreviewCanvas render error:', err);
@@ -120,7 +124,8 @@ export const BoardPreviewCanvas = memo(
       piecesLoading,
       flipped,
       hasImages,
-      boardPx
+      boardPx,
+      marks
     ]);
 
     const ranks = flipped
@@ -185,7 +190,8 @@ export const BoardPreviewCanvas = memo(
     prev.piecesLoading === next.piecesLoading &&
     prev.showCoords === next.showCoords &&
     prev.showThinFrame === next.showThinFrame &&
-    prev.flipped === next.flipped
+    prev.flipped === next.flipped &&
+    prev.marks === next.marks
 );
 
 BoardPreviewCanvas.displayName = 'BoardPreviewCanvas';

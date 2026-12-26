@@ -45,6 +45,7 @@ export const BoardThemePicker = memo(function BoardThemePicker({
   const [tab, setTab] = useState<'main' | 'custom'>('main');
   const [saveTarget, setSaveTarget] = useState<SaveTarget | null>(null);
   const [saveError, setSaveError] = useState('');
+  const [pairBefore, setPairBefore] = useState<[string, string] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const { cols, rows } = useResponsiveGrid(containerRef, maxRows);
   const perPage = rows * cols;
@@ -91,12 +92,18 @@ export const BoardThemePicker = memo(function BoardThemePicker({
   const openEditor = (target: SaveTarget) => {
     setTab('custom');
     setSaveTarget(target);
+    setPairBefore([lightSquare, darkSquare]);
   };
 
   const closeEditor = () => {
     setSaveTarget(null);
     setSaveError('');
     setTab('main');
+    if (
+      pairBefore &&
+      (pairBefore[0] !== lightSquare || pairBefore[1] !== darkSquare)
+    )
+      onApply(...pairBefore);
   };
 
   return (
@@ -131,7 +138,9 @@ export const BoardThemePicker = memo(function BoardThemePicker({
           onAdd={() => openEditor(currentPair)}
         />
       ) : (
-        <div className={styles.saveTarget}>
+        <div
+          className={`${styles.saveTarget} ${saveTarget !== null ? styles.saveTargetCard : ''}`}
+        >
           {saveTarget !== null && (
             <div className={styles.saveTargetHeader}>
               <span className={styles.saveTargetTitle}>

@@ -10,6 +10,9 @@ interface DisplayOptionsProps {
   showThinFrame: boolean;
   setShowThinFrame: (show: boolean) => void;
 
+  showMarks?: boolean;
+  setShowMarks?: (show: boolean) => void;
+
   hideLabel?: boolean;
 
   applyToAll?: boolean;
@@ -21,6 +24,8 @@ function DisplayOptionsComponent({
   setShowCoords,
   showThinFrame,
   setShowThinFrame,
+  showMarks,
+  setShowMarks,
   hideLabel = false,
   applyToAll,
   setApplyToAll
@@ -44,6 +49,16 @@ function DisplayOptionsComponent({
         }
         label="Board Frame"
       />
+
+      {showMarks !== undefined && setShowMarks !== undefined && (
+        <Checkbox
+          checked={showMarks}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setShowMarks(e.target.checked)
+          }
+          label="Arrows and Highlights"
+        />
+      )}
 
       {applyToAll !== undefined && setApplyToAll !== undefined && (
         <Checkbox

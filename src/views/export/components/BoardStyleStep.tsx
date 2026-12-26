@@ -5,9 +5,11 @@ import { useCallback } from 'react';
 import { BoardStylePanel } from '@/modules/appearance/BoardStyle/BoardStylePanel';
 import { DisplayOptions } from '@/modules/appearance/BoardStyle/DisplayOptions';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
+import { hasMarks } from '@/modules/board/boardMarks';
 import { BoardPreviewCanvas } from '@/modules/export/BoardPreviewCanvas';
 import { CompositionLegend } from '@/modules/fairy/CompositionLegend';
 import { StudioSplit } from '@/ui/layout/StudioSplit/StudioSplit';
+import styles from '@/views/export/styles/board-style-step.module.scss';
 import type { HomeStateForExport } from '@/views/export/utils/exportPageTypes';
 
 interface BoardStyleStepProps {
@@ -41,7 +43,7 @@ export function BoardStyleStep({ homeState }: BoardStyleStepProps) {
       pageScroll
       board={
         <>
-          <div>
+          <div className={styles.framed}>
             <BoardPreviewCanvas
               fen={homeState.fen}
               lightSquare={lightSquare}
@@ -51,16 +53,23 @@ export function BoardStyleStep({ homeState }: BoardStyleStepProps) {
               showCoords={homeState.showCoords}
               showThinFrame={homeState.showThinFrame}
               flipped={homeState.flipped}
+              marks={homeState.showMarks ? homeState.marks : undefined}
             />
             <CompositionLegend fen={homeState.fen} pieceImages={pieceImages} />
           </div>
-          <DisplayOptions
-            showCoords={homeState.showCoords}
-            setShowCoords={homeState.setShowCoords}
-            showThinFrame={homeState.showThinFrame}
-            setShowThinFrame={homeState.setShowThinFrame}
-            hideLabel={true}
-          />
+          <div className={styles.options}>
+            <DisplayOptions
+              showCoords={homeState.showCoords}
+              setShowCoords={homeState.setShowCoords}
+              showThinFrame={homeState.showThinFrame}
+              setShowThinFrame={homeState.setShowThinFrame}
+              hideLabel={true}
+              {...(hasMarks(homeState.marks) && {
+                showMarks: homeState.showMarks,
+                setShowMarks: homeState.setShowMarks
+              })}
+            />
+          </div>
         </>
       }
       panel={

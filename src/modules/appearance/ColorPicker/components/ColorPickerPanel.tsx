@@ -10,6 +10,7 @@ import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.
 import { SaturationField } from './SaturationField';
 
 const MAX_NAME_LEN = 10;
+const HEX_COLOR = /^#?([\da-f]{6})$/i;
 
 interface PickedColor {
   h: number;
@@ -35,6 +36,8 @@ export function ColorPickerPanel({
   const [light, setLight] = useState(initial.light);
   const [dark, setDark] = useState(initial.dark);
   const [active, setActive] = useState<'light' | 'dark'>('light');
+
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
 
   const selectedHex = active === 'light' ? light : dark;
 
@@ -76,11 +79,30 @@ export function ColorPickerPanel({
     [hsv.h, pick]
   );
 
+  const handleHex = (text: string) => {
+    setHexDraft(text);
+    const digits = HEX_COLOR.exec(text.trim())?.[1];
+    if (digits) setSelected(`#${digits.toLowerCase()}`);
+  };
+
+  const handleSubmit = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    onSave?.(
+      plainText(name, MAX_NAME_LEN),
+      sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE),
+      sanitizeHexColor(dark, DEFAULT_DARK_SQUARE)
+    );
+  };
+
   const fieldClass =
     mode === 'live' ? styles.saturationFieldLive : styles.saturationFieldSave;
 
   return (
-    <div className={styles.panelContainer}>
+    <form
+      onSubmit={handleSubmit}
+      autoComplete="off"
+      className={styles.panelContainer}
+    >
       <div className={styles.squareGrid}>
         {(['light', 'dark'] as const).map((side) => {
           const hex = side === 'light' ? light : dark;
@@ -88,9 +110,14 @@ export function ColorPickerPanel({
           return (
             <button
               key={side}
+              ref={mode === 'save' && side === 'light' ? focusOnMount : null}
               type="button"
               aria-label={`${label} ${hex}`}
-              onClick={() => setActive(side)}
+              aria-pressed={active === side}
+              onClick={() => {
+                setActive(side);
+                setHexDraft(null);
+              }}
               className={`${styles.squareBtn} ${
                 active === side
                   ? styles.squareBtnActive
@@ -110,8 +137,6 @@ export function ColorPickerPanel({
         })}
       </div>
 
-      <span className={styles.sectionHeading}>Color Picker</span>
-
       <SaturationField
         hue={hsv.h}
         s={hsv.s}
@@ -120,30 +145,43 @@ export function ColorPickerPanel({
         className={fieldClass}
       />
 
-      <div className={styles.hueContainer}>
-        <span className={styles.sectionHeading}>Hue</span>
-        <input
-          type="range"
-          min={0}
-          max={360}
-          value={Math.round(hsv.h * 360)}
-          onChange={(e) => handleHue(Number(e.target.value))}
-          className={styles.hueInput}
-          style={{
-            background: `linear-gradient(to right,
+      <div className={styles.toneRow}>
+        <div className={styles.hueContainer}>
+          <span className={styles.sectionHeading}>Hue</span>
+          <input
+            type="range"
+            min={0}
+            max={360}
+            value={Math.round(hsv.h * 360)}
+            onChange={(e) => handleHue(Number(e.target.value))}
+            className={styles.hueInput}
+            style={{
+              background: `linear-gradient(to right,
               hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),
               hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),
               hsl(360,100%,50%))`
-          }}
-          aria-label="Hue"
-        />
+            }}
+            aria-label="Hue"
+          />
+        </div>
+        <label className={styles.hexContainer}>
+          <span className={styles.sectionHeading}>Hex</span>
+          <input
+            value={hexDraft ?? selectedHex}
+            maxLength={7}
+            spellCheck="false"
+            onChange={(e) => handleHex(e.target.value)}
+            onBlur={() => setHexDraft(null)}
+            aria-label="Hex colour"
+            className={styles.hexInput}
+          />
+        </label>
       </div>
 
       {mode === 'save' && (
         <div className={styles.saveContainer}>
           <input
             id="board-theme-name"
-            ref={focusOnMount}
             value={name}
             maxLength={MAX_NAME_LEN}
             onChange={(e) => setName(e.target.value)}
@@ -151,17 +189,7 @@ export function ColorPickerPanel({
             aria-label="Theme name"
             className={styles.saveInput}
           />
-          <button
-            type="button"
-            onClick={() =>
-              onSave?.(
-                plainText(name, MAX_NAME_LEN),
-                sanitizeHexColor(light, DEFAULT_LIGHT_SQUARE),
-                sanitizeHexColor(dark, DEFAULT_DARK_SQUARE)
-              )
-            }
-            className={styles.saveBtn}
-          >
+          <button type="submit" className={styles.saveBtn}>
             Save
           </button>
         </div>
@@ -171,6 +199,6 @@ export function ColorPickerPanel({
           {error}
         </p>
       )}
-    </div>
+    </form>
   );
 }

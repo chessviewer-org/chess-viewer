@@ -43,7 +43,7 @@ beforeEach((t) => {
 });
 afterEach(restoreStubs);
 
-function mount() {
+function mount(showMarks = false) {
   const calls: string[] = [];
   const note = (type: string) => (text: string) =>
     calls.push(`${type}:${text}`);
@@ -56,6 +56,11 @@ function mount() {
       lightSquare: '#ffffff',
       darkSquare: '#000000',
       flipped: false,
+      marks: {
+        shapes: [{ from: [6, 4], to: [4, 4], brush: 'green' }],
+        highlights: []
+      },
+      showMarks,
       notify: {
         error: note('error'),
         info: note('info'),
@@ -74,6 +79,21 @@ describe('exporting from the export page', () => {
     assert.deepEqual(names(), ['one.jpg', 'chessboard.png', 'two.png']);
     assert.deepEqual(calls, []);
   });
+
+  for (const [showMarks, arrows] of [
+    [true, 1],
+    [false, 0]
+  ] as const)
+    test(`draws ${arrows} arrows when marks are ${showMarks ? 'on' : 'off'}`, async () => {
+      let drawn: unknown[][] = [];
+      encodeWith(function (this: unknown, done) {
+        drawn = [...(this as { calls: unknown[][] }).calls];
+        done(FILE);
+      });
+      await mount(showMarks).run(['png'], ['one'], SIZE);
+      assert.deepEqual(names(), ['one.png']);
+      assert.equal(drawn.filter(([name]) => name === 'fill').length, arrows);
+    });
 
   test('a second click while it is busy does nothing', async () => {
     let finish!: () => void;

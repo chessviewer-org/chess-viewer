@@ -2,6 +2,7 @@ import { changeDPI, type SquarePattern } from 'problemist';
 
 import { type FileSizeEstimates } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { ExplainedError } from '@/modules/export/delivery/exportJobs';
 import {
   checkCancellation,
@@ -31,6 +32,7 @@ export interface ExportConfig {
   flipped: boolean;
   showCoordinateBorder?: boolean;
   squarePattern?: SquarePattern;
+  marks?: BoardMarks;
 }
 
 export interface ExportInfo {

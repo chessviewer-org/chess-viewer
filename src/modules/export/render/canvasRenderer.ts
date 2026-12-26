@@ -4,6 +4,7 @@ import { parseFEN } from 'problemist/fairy';
 import { drawCoordinates } from '@/lib/chess/coordinateCalculations';
 import { calculatePositionSurfaceSize } from '@/lib/popeye/compositionCaption';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { drawSquares } from '@/modules/export/drawSquares';
 
 import { prepareArtwork, presentPieceKeys } from './boardArtwork';
@@ -13,6 +14,7 @@ import {
   drawPieces,
   resolvePieces
 } from './canvasBoardLayers';
+import { drawMarks } from './drawMarks';
 
 interface RenderConfig {
   boardSize: number;
@@ -26,6 +28,7 @@ interface RenderConfig {
   exportQuality: number;
   showThinFrame?: boolean;
   squarePattern?: SquarePattern;
+  marks?: BoardMarks;
 }
 
 export async function createUltraQualityCanvas(
@@ -42,7 +45,8 @@ export async function createUltraQualityCanvas(
     format = 'png',
     exportQuality,
     showThinFrame = false,
-    squarePattern = readSquarePattern()
+    squarePattern = readSquarePattern(),
+    marks
   } = config;
 
   const board = parseFEN(fen);
@@ -134,6 +138,8 @@ export async function createUltraQualityCanvas(
       flipped,
       yieldToMain
     );
+
+    if (marks) drawMarks(ctx, origin, marks, flipped);
 
     if (showCoords)
       drawCoordinates(ctx, {

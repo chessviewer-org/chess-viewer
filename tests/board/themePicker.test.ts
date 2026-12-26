@@ -106,6 +106,26 @@ describe('the board theme picker', () => {
     assert.deepEqual(themes(), page);
   });
 
+  test('closing the editor gives the board its colours back', () => {
+    render(h(Picker, null));
+    const start = [DEFAULT_LIGHT_SQUARE, DEFAULT_DARK_SQUARE];
+    const edit = (side: RegExp) => {
+      lastPage();
+      press('Create a custom theme');
+      press(side);
+      user.type(hue(), '200');
+      assert.notDeepEqual(applied.at(-1), start);
+      press('Close and return to presets');
+      assert.deepEqual(applied.at(-1), start);
+    };
+    edit(/^Light square/);
+    edit(/^Dark square/);
+    assert.equal(applied.length, 4);
+    press('Create a custom theme');
+    press('Close and return to presets');
+    assert.equal(applied.length, 4);
+  });
+
   test('an edited theme keeps its place under the new name', () => {
     render(h(Picker, null));
     addTheme('Mine', '200');

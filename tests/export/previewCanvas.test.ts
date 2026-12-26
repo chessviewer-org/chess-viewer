@@ -129,7 +129,13 @@ describe('the export preview', () => {
       { lightSquare: '#ffffff' },
       { darkSquare: '#000000' },
       { flipped: true },
-      { pieceImages: { ...IMAGES } }
+      { pieceImages: { ...IMAGES } },
+      {
+        marks: {
+          shapes: [{ from: [6, 4], to: [4, 4], brush: 'green' }],
+          highlights: []
+        }
+      }
     ];
     let before = drawn('setTransform');
     assert.equal(before, 1);

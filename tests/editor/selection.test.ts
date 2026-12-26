@@ -7,12 +7,18 @@ import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 import type { MoveNote } from '@/modules/analysis/tree/model';
 import type { BoardKeyboardApi } from '@/modules/board';
+import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
 import { useDisplayedDrop } from '@/modules/editor/hooks/useDisplayedDrop';
 import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
 
 import { actSync, renderHook } from '@tests/support/dom';
 
 import { KINGS, KINGS_AFTER_KA2, track } from './editorSetup';
+
+const MARKS: BoardMarks = {
+  shapes: [{ from: [6, 4], to: [4, 4], brush: 'green' }],
+  highlights: []
+};
 
 describe('useEditorSelection', () => {
   const mount = (fen = KINGS) => {
@@ -24,6 +30,7 @@ describe('useEditorSelection', () => {
       clearHeld: () => calls.push('clearHeld'),
       pickUpFromPalette: (piece) => calls.push(`pick ${piece}`),
       clearMarks: () => calls.push('clearMarks'),
+      readMarks: () => MARKS,
       focus: () => calls.push('focus')
     };
     return { h, api, calls };
@@ -99,6 +106,13 @@ describe('useEditorSelection', () => {
     actSync(() => h.current.registerKeyboardApi(api));
     actSync(() => h.current.clearMarks());
     assert.deepStrictEqual(calls, ['clearMarks']);
+  });
+
+  test('readMarks asks the board and is empty before it registers', () => {
+    const { h, api } = mount();
+    assert.deepEqual(h.current.readMarks(), NO_MARKS);
+    actSync(() => h.current.registerKeyboardApi(api));
+    assert.equal(h.current.readMarks(), MARKS);
   });
 
   test('toggling a palette piece releases a keyboard-held piece', () => {

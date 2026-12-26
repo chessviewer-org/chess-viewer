@@ -7,6 +7,7 @@ import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { EXPORT_BREADCRUMB_SCHEMA } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
+import { NO_MARKS } from '@/modules/board/boardMarks';
 import {
   editorExportFen,
   EXPORT_CONFIG_KEY,
@@ -17,7 +18,6 @@ import { useNotifications } from '@/ui/hooks/useNotifications';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { NotificationContainer } from '@/ui/NotificationContainer';
-import { PageHeader } from '@/ui/PageHeader/PageHeader';
 import { Seo } from '@/ui/Seo';
 
 import { BoardStyleStep } from './components/BoardStyleStep';
@@ -50,7 +50,9 @@ const ExportPage = () => {
     showThinFrame: true,
     lightSquare,
     darkSquare,
-    flipped: false
+    flipped: false,
+    marks: NO_MARKS,
+    showMarks: true
   };
 
   return (
@@ -88,6 +90,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
     setPieceStyle: (v) => updateConfig('pieceStyle', v),
     setShowCoords: (v) => updateConfig('showCoords', v),
     setShowThinFrame: (v) => updateConfig('showThinFrame', v),
+    setShowMarks: (v) => updateConfig('showMarks', v),
     setLightSquare: (v) => updateConfig('lightSquare', v),
     setDarkSquare: (v) => updateConfig('darkSquare', v)
   };
@@ -120,6 +123,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
 
   return (
     <div className={styles.page}>
+      <h1 className="sr-only">Export Chess Diagram</h1>
       <PageSidebarLayout
         contentLabel="Export Studio"
         sidebar={
@@ -131,18 +135,15 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
           />
         }
       >
-        <div className={styles.workspace}>
-          <PageHeader title="Export Chess Diagram" />
-          {activeTab === 'board-style' ? (
-            <BoardStyleStep homeState={homeState} />
-          ) : (
-            <ExportSettingsStep
-              wizard={wizard}
-              onExport={handleFinish}
-              isComposition={isPopeye(homeState.fen)}
-            />
-          )}
-        </div>
+        {activeTab === 'board-style' ? (
+          <BoardStyleStep homeState={homeState} />
+        ) : (
+          <ExportSettingsStep
+            wizard={wizard}
+            onExport={handleFinish}
+            isComposition={isPopeye(homeState.fen)}
+          />
+        )}
       </PageSidebarLayout>
       <NotificationContainer
         notifications={notifications}

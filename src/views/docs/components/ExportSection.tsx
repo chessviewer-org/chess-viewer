@@ -53,6 +53,10 @@ export const exportSection: DocSection = {
             dimensions; the centimeter size refers to the playable board.
           </li>
           <li>
+            <Term>Arrows and Highlights</Term> appears when you drew marks on
+            the editor board. Untick it to export the diagram without them.
+          </li>
+          <li>
             The single export preview inherits the orientation from the editor.
             To change it, flip the editor board before opening Download /
             Export. The position’s square names stay the same.

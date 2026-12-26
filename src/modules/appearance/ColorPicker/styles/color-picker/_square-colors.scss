@@ -3,7 +3,7 @@
 .panelContainer {
   display: flex;
   flex-direction: column;
-  gap: space(2);
+  gap: space(3);
   height: 100%;
 }
 
@@ -87,7 +87,7 @@
 
 .saturationFieldSave {
   width: 100%;
-  height: space(28);
+  height: space(40);
   overflow: hidden;
   border-radius: radius(lg);
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.25);
@@ -95,16 +95,32 @@
   touch-action: none;
 }
 
+.toneRow {
+  display: flex;
+  align-items: stretch;
+  gap: space(4);
+}
+
+.hexContainer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: space(1.5);
+  width: space(24);
+}
+
 .hueContainer {
   display: flex;
   flex-direction: column;
-  gap: space(1);
-  margin-top: space(1);
+  flex: 1 1 0%;
+  gap: space(1.5);
+  min-width: 0;
 }
 
 .hueInput {
   width: 100%;
-  height: space(2);
+  height: space(3);
+  margin-block: auto;
   border-radius: radius(full);
   cursor: pointer;
   appearance: none;
@@ -112,42 +128,56 @@
 
 .saveContainer {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: space(2);
-  margin-top: space(2);
 }
 
 .saveError {
-  margin-top: space(1);
   @include text(xs);
   color: color(error);
 }
 
-.saveInput {
-  flex: 1 1 0%;
+%text-field {
+  @include transition;
   min-width: 0;
-  padding-block: space(1.5);
-  padding-inline: space(2);
-  border: 1px solid alpha(border, 60%);
+  padding-block: space(2);
+  padding-inline: space(3);
+  border: 1px solid color(border);
   border-radius: radius(lg);
   outline: none;
-  background-color: color(surface);
-  @include text(xs);
+  background-color: color(bg);
+  @include text(sm);
   color: color(text-primary);
+
+  &:focus-visible {
+    border-color: var(--color-focus-ring);
+  }
 
   &::placeholder {
     color: color(text-muted);
   }
 }
 
+.saveInput {
+  @extend %text-field;
+  flex: 1 1 0%;
+}
+
+.hexInput {
+  @extend %text-field;
+  width: 100%;
+  font-family: var(--font-data);
+  text-transform: uppercase;
+}
+
 .saveBtn {
   @include transition;
   flex-shrink: 0;
   padding-block: space(1.5);
-  padding-inline: space(3);
+  padding-inline: space(5);
   border-radius: radius(lg);
   background-color: color(accent);
-  @include text(xs);
+  @include text(sm);
   font-weight: 700;
   color: color(bg);
 
