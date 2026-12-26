@@ -1,6 +1,7 @@
 import { POPEYE_TWIN_TEMPLATES, POPEYE_ZERO_TEMPLATE } from 'problemist/popeye';
 import { type MetadataKey } from 'problemist/popeye';
 
+import { t } from '@/lib/language/translate';
 import { TextField } from '@/ui/form/Fields';
 import { Section } from '@/ui/form/Section';
 
@@ -18,15 +19,15 @@ const SINGLE_LINE = ['author', 'title', 'origin'] as const;
 export function PublicationFields({ metadata, twinError, onChange }: Props) {
   return (
     <Section
-      title="Publication"
-      description="Credits and notes shown in exports and the legend."
+      title={t('Publication')}
+      description={t('Credits and notes shown in exports and the legend.')}
       className={styles.card}
     >
       <div className={styles.publicationNames}>
         {SINGLE_LINE.map((key) => (
           <TextField
             key={key}
-            label={METADATA_LABELS[key]}
+            label={t(METADATA_LABELS[key])}
             value={metadata[key]}
             maxLength={200}
             onChange={(value) => onChange(key, value)}
@@ -34,7 +35,7 @@ export function PublicationFields({ metadata, twinError, onChange }: Props) {
         ))}
       </div>
       <TextField
-        label={METADATA_LABELS.remark}
+        label={t(METADATA_LABELS.remark)}
         value={metadata.remark}
         multiline
         rows={2}
@@ -42,13 +43,13 @@ export function PublicationFields({ metadata, twinError, onChange }: Props) {
         onChange={(value) => onChange('remark', value)}
       />
       <TextField
-        label={METADATA_LABELS.twin}
+        label={t(METADATA_LABELS.twin)}
         value={metadata.twin}
         multiline
         rows={2}
         mono
         maxLength={4000}
-        hint="One twin per line."
+        hint={t('One twin per line.')}
         error={twinError}
         placeholder="Move e4 e3"
         inputClassName={styles.twinInput}
@@ -56,7 +57,7 @@ export function PublicationFields({ metadata, twinError, onChange }: Props) {
       />
       <div
         role="group"
-        aria-label="Insert a Popeye twinning"
+        aria-label={t('Insert a Popeye twinning')}
         className={styles.twinTemplates}
       >
         <button

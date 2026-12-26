@@ -1,0 +1,111 @@
+export const exporting = {
+  'Board Style': 'Style de l’échiquier',
+  'Export Settings': 'Paramètres d’export',
+  'Export Chess Diagram': 'Exporter le diagramme d’échecs',
+  'Export Studio': 'Studio d’export',
+  'Export Studio sections': 'Sections du studio d’export',
+  'Piece set': 'Jeu de pièces',
+  'Sort piece sets': 'Trier les jeux de pièces',
+  'Most popular': 'Les plus populaires',
+  'Name (A–Z)': 'Nom (A–Z)',
+  'Display Options': 'Options d’affichage',
+  'Show Coordinates': 'Afficher les coordonnées',
+  'Board Frame': 'Cadre de l’échiquier',
+  'Arrows and Highlights': 'Flèches et surbrillances',
+  'Apply to All Positions': 'Appliquer à toutes les positions',
+  'This color pair already exists: "{name}"':
+    'Cette paire de couleurs existe déjà : « {name} »',
+  'Edit theme': 'Modifier le thème',
+  'New theme': 'Nouveau thème',
+  'Close and return to presets': 'Fermer et revenir aux préréglages',
+  'Board theme pages': 'Pages des thèmes d’échiquier',
+  'Hatched dark squares': 'Cases foncées hachurées',
+  'Draw dark squares as diagonal lines in the dark colour, the classic style of printed problem books.':
+    'Dessiner les cases foncées en lignes diagonales, style classique des recueils de problèmes imprimés.',
+  'Light square': 'Case claire',
+  'Dark square': 'Case foncée',
+  Hue: 'Teinte',
+  Hex: 'Hex',
+  'Hex colour': 'Code couleur hex',
+  'Name (optional)': 'Nom (facultatif)',
+  'Theme name': 'Nom du thème',
+  'Piece set, use left and right arrow keys to page':
+    'Jeu de pièces, utilisez les flèches gauche et droite pour changer de page',
+  'Piece set pages': 'Pages des jeux de pièces',
+  'Saturation and brightness': 'Saturation et luminosité',
+  'Saturation {saturation}%, brightness {brightness}%':
+    'Saturation {saturation} %, luminosité {brightness} %',
+  'Apply {name} theme': 'Appliquer le thème {name}',
+  Presets: 'Préréglages',
+  Custom: 'Personnalisé',
+  'Theme source': 'Source du thème',
+  'Edit {name}': 'Modifier {name}',
+  'Delete {name}': 'Supprimer {name}',
+  'Create a custom theme': 'Créer un thème personnalisé',
+  'Board themes': 'Thèmes d’échiquier',
+  Format: 'Format',
+  Quality: 'Qualité',
+  'Board Size': 'Taille de l’échiquier',
+  '{size} cm': '{size} cm',
+  'Custom board size in centimetres (4 to 8)':
+    'Taille personnalisée en centimètres (4 à 8)',
+  'File size: {size}': 'Taille du fichier : {size}',
+  'File size estimate: ~{size}': 'Taille estimée du fichier : ~{size}',
+  Paused: 'En pause',
+  'Creating image...': 'Création de l’image...',
+  'Exporting {format}': 'Export {format} en cours',
+  'Resolution: {size}': 'Résolution : {size}',
+  'Large export (RAM: {memory} MB). May take longer.':
+    'Export volumineux (RAM : {memory} Mo). Peut prendre plus de temps.',
+  '{percent}% complete': '{percent} % terminé',
+  Resume: 'Reprendre',
+  Pause: 'Pause',
+  'Resume export': 'Reprendre l’export',
+  'Pause export': 'Mettre l’export en pause',
+  'Cancel export': 'Annuler l’export',
+  'Export cancelled': 'Export annulé',
+  '{formats} failed: {reason}': 'Échec {formats} : {reason}',
+  'Export failed: {reason}': 'Échec de l’export : {reason}',
+  Output: 'Résultat',
+  'Download ZIP': 'Télécharger le ZIP',
+  'Download {name}': 'Télécharger {name}',
+  'Download as ZIP archive {name}': 'Télécharger l’archive ZIP {name}',
+  "{characters} can't be used in file or folder names.":
+    '{characters} ne peuvent pas figurer dans un nom de fichier ou de dossier.',
+  'Download folder': 'Télécharger le dossier',
+  Download: 'Télécharger',
+  'Print the problem details below the diagram':
+    'Imprimer les détails du problème sous le diagramme',
+  'File Name': 'Nom du fichier',
+  'One name per format, separated by commas, in the order {formats}.':
+    'Un nom par format, séparés par des virgules, dans l’ordre {formats}.',
+  'e.g. {example}': 'p. ex. {example}',
+  'Leave empty to use the default name.':
+    'Laissez vide pour utiliser le nom par défaut.',
+  'Folder Name': 'Nom du dossier',
+  'Save the files into a folder': 'Enregistrer les fichiers dans un dossier',
+  'Chrome and Edge ask where to create the folder. Other browsers save it as a ZIP archive.':
+    'Chrome et Edge demandent où créer le dossier. Les autres navigateurs l’enregistrent en archive ZIP.',
+  'Optional. Until it is enabled, each format downloads as a separate file.':
+    'Facultatif. Tant que l’option est désactivée, chaque format est téléchargé séparément.',
+  'Board size must be a valid number.':
+    'La taille de l’échiquier doit être un nombre valide.',
+  'Board size must be between {min} cm and {max} cm.':
+    'La taille doit être comprise entre {min} cm et {max} cm.',
+  'Too many names for selected formats. Remove extra names or select more formats.':
+    'Trop de noms pour les formats choisis. Retirez des noms ou choisissez plus de formats.',
+  Preparing: 'Préparation',
+  'Image encoded': 'Image encodée',
+  'SVG ready': 'SVG prêt',
+  'Canvas ready': 'Dessin prêt',
+  Done: 'Terminé',
+  '{formats} downloaded.': 'Téléchargement terminé : {formats}.',
+  '{positions} saved to {file}.': 'Enregistrement dans {file} : {positions}.',
+  'the browser blocked clipboard access, click the page and try again':
+    'le navigateur a bloqué l’accès au presse-papiers, cliquez sur la page et réessayez',
+  'Download {count} files': {
+    one: 'Télécharger {count} fichier',
+    many: 'Télécharger {count} fichiers',
+    other: 'Télécharger {count} fichiers'
+  }
+};

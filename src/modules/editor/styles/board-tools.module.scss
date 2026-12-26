@@ -25,14 +25,14 @@
 }
 
 .count {
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: color(text-secondary);
 }
 
 .title {
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   line-height: panel-rem(1.125);
   font-weight: 700;
   letter-spacing: 0.075em;
@@ -74,7 +74,7 @@ $labels-min: 30rem;
   border-radius: radius(sm);
   color: var(--color-text-secondary);
   background-color: var(--color-surface);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -90,7 +90,7 @@ $labels-min: 30rem;
   }
 
   @include viewport-down($bp-sm) {
-    font-size: 0.8rem;
+    font-size: font-size(ui);
   }
 
   &:focus-visible {
@@ -146,7 +146,7 @@ $labels-min: 30rem;
   padding-block: 0;
   padding-inline: panel-rem(0.5);
   gap: panel-rem(0.375);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   white-space: nowrap;
   cursor: pointer;
 
@@ -168,7 +168,7 @@ $labels-min: 30rem;
   }
 
   @include viewport-down($bp-sm) {
-    font-size: 0.8rem;
+    font-size: font-size(ui);
   }
 }
 

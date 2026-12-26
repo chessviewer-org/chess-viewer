@@ -1,13 +1,5 @@
 @use '@/styles/abstracts' as *;
 
-@mixin underline-on-hover {
-  @include hover-capable {
-    &:hover {
-      text-decoration-line: underline;
-    }
-  }
-}
-
 .page {
   flex: 1;
   background-color: color(bg);
@@ -30,19 +22,9 @@
   @include stack(space(3));
 }
 
-.term {
-  color: color(text-primary);
-}
-
-.audienceList {
-  @include stack(space(2));
-  padding-left: space(5);
-  list-style-type: disc;
-}
-
 .featureList {
   @include stack(space(3));
-  padding-left: space(5);
+  padding-inline-start: space(5);
   list-style-type: disc;
 }
 
@@ -56,34 +38,6 @@
   letter-spacing: 0.05em;
   color: color(text-secondary);
   text-transform: uppercase;
-}
-
-.strongLink {
-  font-weight: 600;
-  color: color(accent);
-  @include underline-on-hover;
-}
-
-.focusLink {
-  font-weight: 600;
-  color: color(accent);
-  @include underline-on-hover;
-
-  @include focus-ring;
-
-  &:focus-visible {
-    border-radius: radius(sm);
-  }
-}
-
-.inlineLink {
-  color: color(accent);
-  text-underline-offset: 2px;
-  @include underline-on-hover;
-
-  &:focus-visible {
-    text-decoration-line: underline;
-  }
 }
 
 .thanksBody {
@@ -157,7 +111,7 @@
   display: block;
   padding-block: space(2);
   padding-inline: space(3);
-  padding-right: space(12);
+  padding-inline-end: space(12);
   border: 1px solid color(border);
   border-radius: radius(md);
   background-color: color(surface);
@@ -172,7 +126,7 @@
   @include transition;
   position: absolute;
   top: space(1);
-  right: space(1);
+  inset-inline-end: space(1);
   display: inline-flex;
   padding: space(2);
   border-radius: radius(sm);

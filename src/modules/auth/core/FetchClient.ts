@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
 
@@ -80,7 +81,7 @@ export class FetchClient {
           readField(data, 'message') ??
           readField(data, 'error_description') ??
           readField(data, 'msg') ??
-          'An error occurred';
+          t('An error occurred');
         return {
           data: null,
           error: {
@@ -97,7 +98,7 @@ export class FetchClient {
       return { data: data as T, error: null, response };
     } catch (err: unknown) {
       logger.error(`FetchClient error on ${method} ${path}:`, err);
-      const message = err instanceof Error ? err.message : 'Network Error';
+      const message = err instanceof Error ? err.message : t('Network Error');
       return {
         data: null,
         error: { message, status: 0, code: '', details: '', hint: '' },

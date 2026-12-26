@@ -26,14 +26,14 @@
   padding: 0.625rem 0.75rem;
   color: var(--color-text-primary);
   background: transparent;
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   outline: none;
 }
 
 .fileExtension {
   padding-inline-end: 0.75rem;
   color: var(--color-text-muted);
-  font: 400 0.75rem / 1.5 var(--font-data);
+  font: 400 #{font-size(xs)} / 1.5 var(--font-data);
 }
 
 .exportActions {
@@ -50,7 +50,7 @@
   min-height: 2.75rem;
   border-radius: radius(sm);
   padding: 0.625rem 1rem;
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   font-weight: 700;
 }
 

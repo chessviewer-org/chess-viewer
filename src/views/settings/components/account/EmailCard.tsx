@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Mail } from '@/assets/icons';
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 import styles from '@/views/settings/styles/email-card.module.scss';
@@ -33,15 +34,20 @@ export function EmailCard({
       const { error } = await supabase.auth.updateUser({ email: next });
       if (error) throw error;
       showAlert(
-        'Confirm your new email',
-        `We sent a confirmation link to ${next}. Your email changes once you click that link. Until then you keep signing in with your current address.`,
+        t('Confirm your new email'),
+        t(
+          'We sent a confirmation link to {email}. Your email changes once you click that link. Until then you keep signing in with your current address.',
+          { email: next }
+        ),
         'info'
       );
     } catch (error: unknown) {
       logger.warn('Email update failed:', error);
       showAlert(
-        'Could not update email',
-        'Something went wrong updating your email. Please try again in a moment.',
+        t('Could not update email'),
+        t(
+          'Something went wrong updating your email. Please try again in a moment.'
+        ),
         'danger'
       );
       setDraft(currentEmail);
@@ -55,7 +61,7 @@ export function EmailCard({
       <div className={styles.field}>
         <label htmlFor="account-email" className={styles.label}>
           <Mail className={styles.icon} aria-hidden="true" />
-          Email Address
+          {t('Email Address')}
         </label>
         <div className={styles.row}>
           <input
@@ -80,13 +86,14 @@ export function EmailCard({
             disabled={!isDirty || submitting}
             className={`${styles.submit} focus-ring`}
           >
-            {submitting ? 'Sending…' : 'Update Email'}
+            {submitting ? t('Sending…') : t('Update Email')}
           </button>
         </div>
       </div>
       <p className={styles.note}>
-        Changing your email sends a confirmation link to the new address. The
-        change takes effect only after you confirm it.
+        {t(
+          'Changing your email sends a confirmation link to the new address. The change takes effect only after you confirm it.'
+        )}
       </p>
     </section>
   );

@@ -74,7 +74,7 @@ describe('DatePicker', () => {
     render(
       h(DatePicker, { value: MARCH_15, onChange: record, placeholder: 'From' })
     );
-    const trigger = screen.getByRole('button', { name: '15/03/2026' });
+    const trigger = screen.getByRole('button', { name: '03/15/2026' });
     user.click(trigger);
     return { calls, trigger };
   }

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { stripForbiddenNameChars, toSafeName } from '@/lib/utils/safeFileName';
 import {
   DEFAULT_EXPORT_FILE_NAME,
@@ -33,9 +34,12 @@ function parseNames(value: string): string[] {
 function getBoardSizeError(input: string): string | null {
   if (!input.trim()) return null;
   const parsed = Number(input);
-  if (!Number.isFinite(parsed)) return 'Board size must be a valid number.';
+  if (!Number.isFinite(parsed)) return t('Board size must be a valid number.');
   if (parsed < BOARD_SIZE_MIN || parsed > BOARD_SIZE_MAX) {
-    return `Board size must be between ${BOARD_SIZE_MIN}cm and ${BOARD_SIZE_MAX}cm.`;
+    return t('Board size must be between {min} cm and {max} cm.', {
+      min: BOARD_SIZE_MIN,
+      max: BOARD_SIZE_MAX
+    });
   }
   return null;
 }
@@ -130,7 +134,9 @@ export function useExportWizard() {
       const parsedNames = parseNames(allowed);
       if (parsedNames.length > selectedFormats.length) {
         setFileNameError(
-          'Too many names for selected formats. Remove extra names or select more formats.'
+          t(
+            'Too many names for selected formats. Remove extra names or select more formats.'
+          )
         );
       } else {
         setFileNameError(null);

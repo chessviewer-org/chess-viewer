@@ -17,7 +17,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font: 600 0.8125rem / 1.4 var(--font-ui);
+  font: 600 #{font-size(ui)} / 1.4 var(--font-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -40,6 +40,6 @@
 .count {
   flex-shrink: 0;
   color: var(--color-text-secondary);
-  font: 600 0.75rem / 1.4 var(--font-ui);
+  font: 600 #{font-size(xs)} / 1.4 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }

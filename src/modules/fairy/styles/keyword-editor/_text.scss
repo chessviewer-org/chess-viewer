@@ -52,7 +52,7 @@
   padding: 0.625rem 2.75rem 0.625rem 0.75rem;
   color: var(--color-text-primary);
   background: transparent;
-  font: 400 0.75rem / 1.7 var(--font-data);
+  font: 400 #{font-size(xs)} / 1.7 var(--font-data);
   outline: none;
 
   &:focus,

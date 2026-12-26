@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/public/og-image.png}"
-FONT="$ROOT/public/fonts/inter/inter-latin-wght-normal.woff2"
+FONT="$ROOT/public/fonts/inter/inter-latin-az-wght-normal.woff2"
 BOLD_FONT="$(fc-match -f '%{file}' 'sans-serif:weight=bold')"
 
 magick -size 1200x630 gradient:'#141419'-'#0d0d10' \

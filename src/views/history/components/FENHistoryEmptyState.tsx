@@ -2,6 +2,7 @@ import type React from 'react';
 import { memo } from 'react';
 
 import { Clock } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { type TabType } from '@/views/history/hooks/useFENHistoryPage';
 import styles from '@/views/history/styles/history-grid.module.scss';
 
@@ -16,17 +17,17 @@ export const FENHistoryEmptyState: React.FC<FENHistoryEmptyStateProps> = memo(
         <Clock className={styles.emptyIcon} />
         <p className={styles.emptyTitle}>
           {activeTab === 'archive'
-            ? 'No archived positions yet'
+            ? t('No archived positions yet')
             : activeTab === 'favorites'
-              ? 'No favorite positions yet'
-              : 'No FEN history yet'}
+              ? t('No favorite positions yet')
+              : t('No FEN history yet')}
         </p>
         <p className={styles.emptyHint}>
           {activeTab === 'archive'
-            ? 'Positions older than 90 days are automatically archived'
+            ? t('Positions older than 90 days are automatically archived')
             : activeTab === 'favorites'
-              ? 'Star positions to mark them as favorites'
-              : 'Load FEN positions to build your history'}
+              ? t('Star positions to mark them as favorites')
+              : t('Load FEN positions to build your history')}
         </p>
       </div>
     );

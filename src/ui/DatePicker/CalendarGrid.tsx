@@ -1,7 +1,7 @@
 import type { KeyboardEventHandler, RefObject } from 'react';
 import { useState } from 'react';
 
-import { formatLongDate, WEEK_DAYS } from './calendar';
+import { formatLongDate, weekDays } from './calendar';
 import styles from './styles/date-picker.module.scss';
 
 interface Props {
@@ -30,6 +30,7 @@ export function CalendarGrid({
   onKeyDown
 }: Props) {
   const [today] = useState(() => new Date());
+  const dayNames = weekDays();
   const matches = (date: Date | null, day: number) =>
     date?.getDate() === day &&
     date.getMonth() === month &&
@@ -45,7 +46,7 @@ export function CalendarGrid({
   return (
     <div className={styles.dpBody}>
       <div className={styles.dpGrid} aria-hidden="true">
-        {WEEK_DAYS.map((day) => (
+        {dayNames.map((day) => (
           <div key={day} className={styles.dpWeekDay}>
             {day}
           </div>
@@ -68,7 +69,7 @@ export function CalendarGrid({
               role="row"
               className={styles.dpWeek}
             >
-              {WEEK_DAYS.map((weekDay, weekIndex) => {
+              {dayNames.map((weekDay, weekIndex) => {
                 const day = week * 7 + weekIndex - firstDay + 1;
                 if (day > daysInMonth) return null;
                 if (day < 1)

@@ -11,7 +11,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: space(2);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   color: color(text-secondary);
   button {
     color: color(accent);
@@ -36,7 +36,7 @@
   gap: space(4);
   p {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: font-size(xs);
     color: color(text-secondary);
   }
   button[type='submit'] {
@@ -46,7 +46,7 @@
 .field {
   display: grid;
   gap: space(2);
-  font-size: 0.8125rem;
+  font-size: font-size(ui);
   color: color(text-secondary);
   input {
     min-width: 0;

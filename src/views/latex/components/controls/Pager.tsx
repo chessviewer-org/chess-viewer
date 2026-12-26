@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { ChevronLeft, ChevronRight } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/pager.module.scss';
 
@@ -21,24 +22,24 @@ export const Pager = memo(function Pager({
 }: PagerProps) {
   if (!alwaysVisible && pageCount <= 1) return null;
   return (
-    <nav aria-label={`${label} pages`} className={styles.pager}>
+    <nav aria-label={t('{label} pages', { label })} className={styles.pager}>
       <button
         type="button"
         className={styles.button}
         disabled={page === 0}
-        aria-label="Previous page"
+        aria-label={t('Previous page')}
         onClick={() => onChange(page - 1)}
       >
         <ChevronLeft aria-hidden="true" />
       </button>
       <span className={styles.label}>
-        Page {page + 1} of {pageCount}
+        {t('Page {page} of {total}', { page: page + 1, total: pageCount })}
       </span>
       <button
         type="button"
         className={styles.button}
         disabled={page >= pageCount - 1}
-        aria-label="Next page"
+        aria-label={t('Next page')}
         onClick={() => onChange(page + 1)}
       >
         <ChevronRight aria-hidden="true" />

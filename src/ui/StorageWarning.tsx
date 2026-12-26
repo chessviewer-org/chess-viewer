@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 
 import { AlertTriangle, X } from '@/assets/icons';
+import { type Label, t } from '@/lib/language/translate';
 import {
   isStorageNearlyFull,
   STORAGE_FULL_EVENT
@@ -11,7 +12,7 @@ import styles from './styles/storage-warning.module.scss';
 
 type StorageState = 'full' | 'nearly-full' | null;
 
-const MESSAGES: Record<Exclude<StorageState, null>, [string, string]> = {
+const MESSAGES: Record<Exclude<StorageState, null>, [Label, Label]> = {
   full: [
     'Browser storage is full.',
     'Recent changes could not be saved on this device. Free up space to keep working safely.'
@@ -41,15 +42,15 @@ export function StorageWarning() {
     <div role="alert" className={styles.banner} data-state={state}>
       <AlertTriangle className={styles.icon} aria-hidden="true" />
       <p className={styles.text}>
-        <strong>{title}</strong> {detail}
+        <strong>{t(title)}</strong> {t(detail)}
       </p>
       <Link href="/settings?tab=data" className={styles.action}>
-        Manage data
+        {t('Manage data')}
       </Link>
       <button
         type="button"
         className={styles.dismiss}
-        aria-label="Dismiss storage warning"
+        aria-label={t('Dismiss storage warning')}
         onClick={() => setState(null)}
       >
         <X aria-hidden="true" />

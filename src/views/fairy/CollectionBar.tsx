@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, X } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { PageAction } from '@/ui/PageHeader/PageHeader';
 
@@ -25,7 +26,7 @@ export function CollectionBar({
     <div
       className={styles.bar}
       role="group"
-      aria-label={`Problem collection ${name}`}
+      aria-label={t('Problem collection {name}', { name })}
     >
       <span className={styles.name} title={name}>
         {name}
@@ -33,8 +34,8 @@ export function CollectionBar({
       <div className={styles.controls}>
         <PageAction
           icon={<ChevronLeft aria-hidden="true" />}
-          label="Previous"
-          aria-label="Previous problem"
+          label={t('Previous')}
+          aria-label={t('Previous problem')}
           disabled={index === 0}
           onClick={() => onSelect(index - 1)}
         />
@@ -43,7 +44,7 @@ export function CollectionBar({
             value={index}
             onChange={onSelect}
             options={options}
-            placeholder="Problem"
+            placeholder={t('Problem')}
             label=""
           />
         </div>
@@ -52,15 +53,15 @@ export function CollectionBar({
         </span>
         <PageAction
           icon={<ChevronRight aria-hidden="true" />}
-          label="Next"
-          aria-label="Next problem"
+          label={t('Next')}
+          aria-label={t('Next problem')}
           disabled={index === problems.length - 1}
           onClick={() => onSelect(index + 1)}
         />
         <PageAction
           icon={<X aria-hidden="true" />}
-          label="Close"
-          aria-label="Close the collection"
+          label={t('Close')}
+          aria-label={t('Close the collection')}
           onClick={onClose}
         />
       </div>

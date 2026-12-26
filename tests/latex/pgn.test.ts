@@ -119,7 +119,7 @@ test('slot limits reject the entire import, while final-only selection fits', ()
   assert.equal(importPgn('1.e4 e5 *', options, 1).positions.length, 0);
   assert.match(
     importPgn('1.e4 e5 *', options, 1).error,
-    /available diagram slots/
+    /^This import exceeds the free diagram slots \(1\)/
   );
   assert.equal(final('1.e4 e5 *').positions.length, 1);
   assert.equal(

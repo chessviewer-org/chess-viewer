@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { Switch } from '@/ui/Switch';
 import type { StudioSettings } from '@/views/latex/utils/latexProject';
 
@@ -14,41 +15,44 @@ export function LayoutSwitches({ settings, onChange }: Props) {
   return (
     <div className={styles.switches}>
       <Switch
-        label="Number the diagrams"
-        description="Print No. 1, No. 2, … above each board."
+        label={t('Number the diagrams')}
+        description={t('Print No. 1, No. 2, … above each board.')}
         checked={settings.numbering}
         onChange={(numbering) => onChange({ numbering })}
       />
       <Switch
-        label="Solutions section"
-        description="List every solution you entered at the end."
+        label={t('Solutions section')}
+        description={t('List every solution you entered at the end.')}
         checked={settings.solutions}
         onChange={(solutions) => onChange({ solutions })}
       />
       {isDiagram ? (
         <p className={styles.hint}>
-          Problem diagrams always print White at the bottom, without
-          coordinates, with the piece count beside the stipulation.
+          {t(
+            'Problem diagrams always print White at the bottom, without coordinates, with the piece count beside the stipulation.'
+          )}
         </p>
       ) : (
         <>
           <Switch
-            label="Coordinates"
-            description="Show file letters and rank numbers."
+            label={t('Coordinates')}
+            description={t('Show file letters and rank numbers.')}
             checked={settings.showCoords}
             onChange={(showCoords) => onChange({ showCoords })}
           />
           {isChessboard && (
             <Switch
-              label="Side-to-move marker"
-              description="A small square beside the board shows who is to move."
+              label={t('Side-to-move marker')}
+              description={t(
+                'A small square beside the board shows who is to move.'
+              )}
               checked={settings.showMover}
               onChange={(showMover) => onChange({ showMover })}
             />
           )}
           <Switch
-            label="Piece count"
-            description="Print (white+black) beside the stipulation."
+            label={t('Piece count')}
+            description={t('Print (white+black) beside the stipulation.')}
             checked={settings.pieceCount}
             onChange={(pieceCount) => onChange({ pieceCount })}
           />

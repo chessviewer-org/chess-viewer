@@ -2,6 +2,7 @@ import { isFairyFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
 import type { Notify } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import {
   buildManualDatabaseUrl,
   MANUAL_PROVIDER_HOME_URL,
@@ -22,7 +23,13 @@ export function useDatabasePanel(
   const openManualProvider = useCallback(
     (provider: ManualDatabaseProvider) => {
       onNotify?.(
-        `${MANUAL_PROVIDER_LABEL[provider]} requires a login on their site. Log in at ${MANUAL_PROVIDER_HOME_URL[provider]}, then run the search there.`,
+        t(
+          '{name} requires a login on their site. Log in at {url}, then run the search there.',
+          {
+            name: MANUAL_PROVIDER_LABEL[provider],
+            url: MANUAL_PROVIDER_HOME_URL[provider]
+          }
+        ),
         'info'
       );
       window.open(

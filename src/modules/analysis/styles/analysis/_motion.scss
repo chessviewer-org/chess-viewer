@@ -1,6 +1,6 @@
 @keyframes slide-in {
   from {
-    transform: translateX(100%);
+    transform: translateX(var(--panel-slide, 100%));
     opacity: 0;
   }
   to {
@@ -15,9 +15,13 @@
     opacity: 1;
   }
   to {
-    transform: translateX(100%);
+    transform: translateX(var(--panel-slide, 100%));
     opacity: 0;
   }
+}
+
+[dir='rtl'] .panel {
+  --panel-slide: -100%;
 }
 
 .panel[data-analysis-entering] {

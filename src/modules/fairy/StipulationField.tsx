@@ -1,6 +1,8 @@
 import { POPEYE_GOALS } from 'problemist/popeye';
 import { memo, type Ref, useId, useState } from 'react';
 
+import { t, tKnown } from '@/lib/language/translate';
+
 import { Listbox, type ListboxOption } from './Listbox';
 import styles from './styles/keyword-editor.module.scss';
 
@@ -45,6 +47,7 @@ export const StipulationField = memo(function StipulationField({
   const term = value.trim().toLowerCase();
   const options = PRESETS.map((preset) => ({
     ...preset,
+    detail: preset.detail && tKnown(preset.detail),
     selected: preset.value === value.trim()
   }));
   const expanded = open && !structured;
@@ -74,7 +77,7 @@ export const StipulationField = memo(function StipulationField({
         value={value}
         maxLength={200}
         placeholder={
-          structured ? 'Popeye SStipulation expression' : 'For example #2'
+          structured ? t('Popeye SStipulation expression') : t('For example #2')
         }
         autoComplete="off"
         spellCheck="false"
@@ -108,7 +111,7 @@ export const StipulationField = memo(function StipulationField({
       {expanded && (
         <Listbox
           id={listId}
-          label="Common stipulations"
+          label={t('Common stipulations')}
           inline
           options={options}
           active={active}

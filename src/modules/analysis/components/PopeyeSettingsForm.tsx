@@ -5,6 +5,7 @@ import {
   MEMORY_SIZES,
   SEARCH_TIMES
 } from '@/lib/engines/core/limits';
+import { t } from '@/lib/language/translate';
 import { Checkbox } from '@/ui/Checkbox';
 
 import { EngineSettings, RangeSetting } from './EngineSettings';
@@ -28,7 +29,7 @@ export function PopeyeSettingsForm({ settings, onChange }: Props) {
       onMemoryChange={(value) => onChange('memoryMb', value)}
     >
       <RangeSetting
-        label="Solutions"
+        label={t('Solutions')}
         value={settings.solutions}
         min={1}
         max={MAX_POPEYE_SOLUTIONS}
@@ -39,14 +40,14 @@ export function PopeyeSettingsForm({ settings, onChange }: Props) {
         onChange={(event) =>
           onChange('variations', event.currentTarget.checked)
         }
-        label="Show defensive variations"
+        label={t('Show defensive variations')}
       />
       <a
         href="/licenses/popeye/py-engl.txt"
         target="_blank"
         rel="noopener noreferrer"
       >
-        Popeye manual
+        {t('Popeye manual')}
       </a>
     </EngineSettings>
   );

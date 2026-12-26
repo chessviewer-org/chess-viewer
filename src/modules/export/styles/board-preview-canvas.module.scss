@@ -47,7 +47,7 @@ $frame-width: 2px;
 }
 
 .errorText {
-  font-size: fine-text(0.5714rem);
+  font-size: font-size('2xs');
   font-weight: 500;
   color: color(error);
 }

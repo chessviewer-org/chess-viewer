@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
 
+import { t, tCount } from '@/lib/language/translate';
 import {
   describePosition,
   MAX_NOTE_LENGTH,
@@ -43,30 +44,31 @@ export const EditorForm = memo(function EditorForm({
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
       <p className={styles.hint}>
-        {KIND_LABELS[info.kind]} · {info.pieces} pieces
+        {t(KIND_LABELS[info.kind])} ·{' '}
+        {tCount('{count} piece', '{count} pieces', info.pieces)}
         {info.stipulation ? ` · ${info.stipulation}` : ''}
         {info.author ? ` · ${info.author}` : ''}
       </p>
 
       <label className={styles.field}>
-        <span className={styles.label}>Title</span>
+        <span className={styles.label}>{t('Title')}</span>
         <input
           type="text"
           value={title}
           maxLength={MAX_TITLE_LENGTH}
-          placeholder={info.title ?? 'Untitled position'}
+          placeholder={info.title ?? t('Untitled position')}
           onChange={(event) => setTitle(event.target.value)}
           className={uiStyles.inputBase}
         />
       </label>
 
       <label className={styles.field}>
-        <span className={styles.label}>Notes</span>
+        <span className={styles.label}>{t('Notes')}</span>
         <textarea
           value={note}
           maxLength={MAX_NOTE_LENGTH}
           rows={5}
-          placeholder="Ideas, solution lines, tourney, version remarks…"
+          placeholder={t('Ideas, solution lines, tourney, version remarks…')}
           onChange={(event) => setNote(event.target.value)}
           className={`${uiStyles.inputBase} ${styles.notes}`}
         />
@@ -86,10 +88,10 @@ export const EditorForm = memo(function EditorForm({
           onClick={onClose}
           className={uiStyles.btnSecondary}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="submit" className={uiStyles.btnPrimary}>
-          Save
+          {t('Save')}
         </button>
       </div>
     </form>

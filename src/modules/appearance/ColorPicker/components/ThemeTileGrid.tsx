@@ -1,10 +1,14 @@
 import type { HTMLAttributes } from 'react';
 
 import { Pencil, Plus, Trash2 } from '@/assets/icons';
+import { t, tKnown } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 
 import { Swatch } from './Swatch';
 import { isSameColors, type Tile } from './themeTiles';
+
+const tileName = ({ custom, name }: Tile) =>
+  custom === undefined ? tKnown(name) : name;
 
 interface Props {
   tiles: Tile[];
@@ -35,7 +39,7 @@ export function ThemeTileGrid({
     <ul
       className={styles.gridContainer}
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-      aria-label="Board themes"
+      aria-label={t('Board themes')}
       {...swipeHandlers}
     >
       {tiles.map((tile) => (
@@ -43,7 +47,7 @@ export function ThemeTileGrid({
           <Swatch
             light={tile.light}
             dark={tile.dark}
-            name={tile.name}
+            name={tileName(tile)}
             isSelected={isSameColors(tile, lightSquare, darkSquare)}
             onClick={() => onApply(tile.light, tile.dark)}
           />
@@ -54,7 +58,7 @@ export function ThemeTileGrid({
                 type="button"
                 onClick={() => onEdit(tile)}
                 className={`${styles.actionBtn} ${styles.actionBtnEdit}`}
-                aria-label={`Edit ${tile.name}`}
+                aria-label={t('Edit {name}', { name: tile.name })}
               >
                 <Pencil className={styles.actionIcon} />
               </button>
@@ -62,14 +66,14 @@ export function ThemeTileGrid({
                 type="button"
                 onClick={() => onDelete(tile.custom!)}
                 className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
-                aria-label={`Delete ${tile.name}`}
+                aria-label={t('Delete {name}', { name: tile.name })}
               >
                 <Trash2 className={styles.actionIcon} />
               </button>
             </div>
           )}
 
-          <span className={styles.itemLabel}>{tile.name}</span>
+          <span className={styles.itemLabel}>{tileName(tile)}</span>
         </li>
       ))}
 
@@ -78,12 +82,12 @@ export function ThemeTileGrid({
           <button
             type="button"
             onClick={onAdd}
-            aria-label="Create a custom theme"
+            aria-label={t('Create a custom theme')}
             className={styles.addBtn}
           >
             <Plus className={styles.addBtnIcon} />
           </button>
-          <span className={styles.addBtnLabel}>Add</span>
+          <span className={styles.addBtnLabel}>{t('Add')}</span>
         </li>
       )}
     </ul>

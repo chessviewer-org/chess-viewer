@@ -23,7 +23,7 @@
   border-width: 1px;
   border-style: solid;
   border-radius: radius(lg);
-  text-align: left;
+  text-align: start;
 }
 
 .squareBtnActive {
@@ -67,7 +67,7 @@
 }
 
 .sectionHeading {
-  font-size: fine-text(0.5714rem);
+  font-size: font-size('2xs');
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;

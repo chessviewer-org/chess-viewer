@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { KeyRound, Loader2, ShieldAlert } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { focusOnMount } from '@/lib/preferences/a11yUtils';
 import { supabase } from '@/modules/auth/core/Supabase';
@@ -25,7 +26,7 @@ function MfaChallengePage() {
     if (!factors) throw new Error(factorsError?.message);
 
     const [totpFactor] = factors.totp;
-    if (!totpFactor) throw new Error('No verified TOTP factor found.');
+    if (!totpFactor) throw new Error(t('No verified TOTP factor found.'));
 
     const { data: challenge, error: challengeError } =
       await supabase.auth.mfa.challenge({ factorId: totpFactor.id });
@@ -36,7 +37,7 @@ function MfaChallengePage() {
       challengeId: challenge.id,
       code: code.trim()
     });
-    if (verifyError) throw new Error('Invalid verification code.');
+    if (verifyError) throw new Error(t('Invalid verification code.'));
   };
 
   const handleVerifyBackup = async () => {
@@ -45,7 +46,7 @@ function MfaChallengePage() {
       { code: code.trim().toUpperCase() }
     );
     if (verifyError || !isValid)
-      throw new Error('Invalid or already used backup code.');
+      throw new Error(t('Invalid or already used backup code.'));
     supabase.auth.mfa.completeRecovery();
   };
 
@@ -62,7 +63,7 @@ function MfaChallengePage() {
       navigate(isPasswordRecoveryPending() ? '/auth/reset-password' : '/');
     } catch (err: unknown) {
       logger.error('MFA verification error:', err);
-      setError(err instanceof Error ? err.message : 'Verification failed.');
+      setError(err instanceof Error ? err.message : t('Verification failed.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -82,12 +83,14 @@ function MfaChallengePage() {
             )}
           </div>
           <h1 className={styles.statusTitle}>
-            {isTotp ? 'Two-Factor Authentication' : 'Backup Code Verification'}
+            {isTotp
+              ? t('Two-Factor Authentication')
+              : t('Backup Code Verification')}
           </h1>
           <p className={styles.challengeText}>
             {isTotp
-              ? 'Enter the 6-digit code from your authenticator app.'
-              : 'Enter one of your 16-character recovery codes.'}
+              ? t('Enter the 6-digit code from your authenticator app.')
+              : t('Enter one of your 16-character recovery codes.')}
           </p>
         </div>
 
@@ -99,7 +102,7 @@ function MfaChallengePage() {
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <label htmlFor="mfa-code" className="sr-only">
-            {isTotp ? 'Authenticator code' : 'Backup recovery code'}
+            {isTotp ? t('Authenticator code') : t('Backup recovery code')}
           </label>
           <input
             id="mfa-code"
@@ -126,7 +129,7 @@ function MfaChallengePage() {
                 aria-hidden="true"
               />
             )}
-            {isSubmitting ? 'Verifying…' : 'Verify & Sign In'}
+            {isSubmitting ? t('Verifying…') : t('Verify & Sign In')}
           </button>
         </form>
 
@@ -140,11 +143,13 @@ function MfaChallengePage() {
             }}
             className={`${styles.link} ${styles.smallLink} ${styles.underlinedLink}`}
           >
-            {isTotp ? 'Use a backup code instead' : 'Use authenticator app'}
+            {isTotp
+              ? t('Use a backup code instead')
+              : t('Use authenticator app')}
           </button>
 
           <Link href="/auth/sign-in" className={styles.mutedLink}>
-            Back to Sign In
+            {t('Back to Sign In')}
           </Link>
         </div>
       </div>

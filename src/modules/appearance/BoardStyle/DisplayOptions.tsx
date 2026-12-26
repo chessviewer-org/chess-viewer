@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { Checkbox } from '@/ui/Checkbox';
 
 import styles from './styles/display-options.module.scss';
@@ -32,14 +33,16 @@ function DisplayOptionsComponent({
 }: DisplayOptionsProps) {
   return (
     <div className={styles.options}>
-      {!hideLabel && <span className={styles.label}>Display Options</span>}
+      {!hideLabel && (
+        <span className={styles.label}>{t('Display Options')}</span>
+      )}
 
       <Checkbox
         checked={showCoords}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setShowCoords(e.target.checked)
         }
-        label="Show Coordinates"
+        label={t('Show Coordinates')}
       />
 
       <Checkbox
@@ -47,7 +50,7 @@ function DisplayOptionsComponent({
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setShowThinFrame(e.target.checked)
         }
-        label="Board Frame"
+        label={t('Board Frame')}
       />
 
       {showMarks !== undefined && setShowMarks !== undefined && (
@@ -56,7 +59,7 @@ function DisplayOptionsComponent({
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setShowMarks(e.target.checked)
           }
-          label="Arrows and Highlights"
+          label={t('Arrows and Highlights')}
         />
       )}
 
@@ -66,7 +69,7 @@ function DisplayOptionsComponent({
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setApplyToAll(e.target.checked)
           }
-          label="Apply to All Positions"
+          label={t('Apply to All Positions')}
         />
       )}
     </div>

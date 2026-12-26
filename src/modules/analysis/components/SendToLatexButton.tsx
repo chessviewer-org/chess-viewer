@@ -2,6 +2,7 @@ import { useLocation } from 'wouter';
 
 import { BookOpen } from '@/assets/icons';
 import type { Notify } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
   LATEX_SOLUTION_LIMIT,
@@ -31,8 +32,8 @@ export function SendToLatexButton({
       type="button"
       className={styles.iconButton}
       disabled={disabled || !solution.trim()}
-      aria-label="Send analysis to LaTeX solution"
-      title="Send analysis to LaTeX solution"
+      aria-label={t('Send analysis to LaTeX solution')}
+      title={t('Send analysis to LaTeX solution')}
       onClick={() => {
         if (solution.length > LATEX_SOLUTION_LIMIT) {
           onNotify?.(
@@ -45,7 +46,9 @@ export function SendToLatexButton({
         }
         if (!stageLatexPositions([{ fen, flipped, caption, solution }])) {
           onNotify?.(
-            'Could not transfer the analysis. Browser storage is unavailable.',
+            t(
+              'Could not transfer the analysis. Browser storage is unavailable.'
+            ),
             'error'
           );
           return;

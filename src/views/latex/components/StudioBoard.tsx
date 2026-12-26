@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { Eraser } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { InteractiveBoard } from '@/modules/board';
@@ -83,7 +84,7 @@ export function StudioBoard({
     return (
       <>
         <p role="status" className={styles.empty}>
-          Enter a valid position to edit the board.
+          {t('Enter a valid position to edit the board.')}
         </p>
         <div className={styles.controls}>{sideContent}</div>
       </>
@@ -134,13 +135,13 @@ export function StudioBoard({
           <div className={styles.footer}>{footer}</div>
         </div>
         <div className={styles.controls}>
-          <section className={styles.palette} aria-label="Piece Palette">
+          <section className={styles.palette} aria-label={t('Piece Palette')}>
             <div className={styles.paletteBar}>
-              <h3 className={styles.paletteTitle}>Piece Palette</h3>
+              <h3 className={styles.paletteTitle}>{t('Piece Palette')}</h3>
               <div
                 className={styles.paletteTabs}
                 role="group"
-                aria-label="Pieces"
+                aria-label={t('Pieces')}
               >
                 {PALETTES.map(({ value, label }) => (
                   <button
@@ -154,19 +155,19 @@ export function StudioBoard({
                       setPalette(value);
                     }}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
                 className={styles.tool}
-                aria-label="Erase pieces"
+                aria-label={t('Erase pieces')}
                 aria-pressed={selection.tool === 'erase'}
                 onClick={() => selection.toggleTool('erase')}
               >
                 <Eraser aria-hidden="true" />
-                Erase
+                {t('Erase')}
               </button>
             </div>
             {palette === 'standard' ? (
@@ -179,7 +180,9 @@ export function StudioBoard({
                 />
               </div>
             ) : (
-              <Suspense fallback={<p role="status">Loading fairy pieces…</p>}>
+              <Suspense
+                fallback={<p role="status">{t('Loading fairy pieces…')}</p>}
+              >
                 <FairyPalette
                   pieceStyle={pieceStyle}
                   selectedPiece={selection.selectedPalettePiece}

@@ -44,7 +44,7 @@ $field-pad: 0.25rem;
   grid-area: 1 / 1;
   min-width: 0;
   padding: $field-pad;
-  font: 400 0.875rem / #{$line-height} var(--font-data);
+  font: 400 #{font-size(sm)} / #{$line-height} var(--font-data);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: calc(#{$max-lines * $line-height}em + #{2 * $field-pad});
@@ -98,7 +98,7 @@ $field-pad: 0.25rem;
   gap: 0.5rem;
   margin-top: 0.25rem;
   color: var(--color-error);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
 }
 .errorIcon {
   width: 0.875rem;

@@ -38,7 +38,7 @@ describe('history transfer', () => {
         fileOf(JSON.stringify([{ id: 5, fen: FEN_A }]))
       )
     );
-    assert.equal(h.current.statusMessage, 'Imported 1 position.');
+    assert.equal(h.current.statusMessage, 'Imported: 1 position.');
     assert.deepStrictEqual(
       imported.map((list) => list.map(({ id, fen }) => ({ id, fen }))),
       [[{ id: 5, fen: FEN_A }]]
@@ -59,7 +59,7 @@ describe('history transfer', () => {
       version: 1,
       entries: JSON.parse(JSON.stringify(entries))
     });
-    assert.equal(h.current.statusMessage, 'Exported 3 positions.');
+    assert.equal(h.current.statusMessage, 'Exported: 3 positions.');
     assert.deepEqual(revoked, []);
     t.mock.timers.tick(100);
     assert.deepEqual(revoked, ['blob:1']);
@@ -78,7 +78,7 @@ describe('history transfer', () => {
       payload.entries.map(({ id }) => id),
       [1, 3]
     );
-    assert.equal(h.current.statusMessage, 'Exported 2 positions.');
+    assert.equal(h.current.statusMessage, 'Exported: 2 positions.');
     h.unmount();
   });
 
@@ -94,7 +94,7 @@ describe('history transfer', () => {
       payload.entries.map(({ id }) => id),
       [2]
     );
-    assert.equal(h.current.statusMessage, 'Exported 1 position.');
+    assert.equal(h.current.statusMessage, 'Exported: 1 position.');
     h.unmount();
   });
 
@@ -106,7 +106,7 @@ describe('history transfer', () => {
     const text = (await saved[0]?.blob.text()) ?? '';
     const importer = setup();
     await actAsync(() => importer.h.current.importHistoryFile(fileOf(text)));
-    assert.equal(importer.h.current.statusMessage, 'Imported 3 positions.');
+    assert.equal(importer.h.current.statusMessage, 'Imported: 3 positions.');
     assert.deepEqual(
       importer.imported[0]?.map(({ id, fen, isFavorite }) => [
         id,
@@ -175,7 +175,7 @@ describe('history transfer', () => {
       ]),
       [[2, true, 'manual']]
     );
-    assert.equal(h.current.statusMessage, 'Imported 1 position.');
+    assert.equal(h.current.statusMessage, 'Imported: 1 position.');
     h.unmount();
   });
 

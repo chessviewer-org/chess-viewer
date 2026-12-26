@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, test } from 'node:test';
+import { afterEach, before, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
+import { aboutText } from '@/views/about/aboutText';
 import { MonthList } from '@/views/about/components/ChangelogEntries';
 import { ChangelogSection } from '@/views/about/components/ChangelogSection';
 import { DonateSection } from '@/views/about/components/DonateSection';
@@ -19,6 +20,7 @@ import {
   user
 } from '@tests/support/domEnvironment';
 
+before(() => aboutText.load());
 afterEach(cleanup);
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -55,7 +57,7 @@ describe('the changelog', () => {
       year: '2026',
       months: [
         {
-          title: 'May',
+          date: new Date(2026, 4),
           note: 'A _big_ month',
           groups: [
             {

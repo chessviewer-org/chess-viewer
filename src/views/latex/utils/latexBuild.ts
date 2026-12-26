@@ -1,5 +1,6 @@
 import type { LatexPosition } from 'problemist/latex';
 
+import { t } from '@/lib/language/translate';
 import { generatePositionLatex as generateLatexDocument } from '@/modules/latex/fairyLatex';
 import { fenProblem, usableFen } from '@/modules/latex/project/fenCheck';
 import { textField } from '@/modules/latex/project/positions';
@@ -51,7 +52,7 @@ export function buildLatex<
       skipped.push({
         id: position.id,
         index,
-        reason: fenProblem(position.fen) ?? 'Invalid FEN'
+        reason: fenProblem(position.fen) ?? t('Invalid FEN')
       });
       return;
     }
@@ -59,7 +60,7 @@ export function buildLatex<
   });
 
   if (positions.length === 0) {
-    return { code: '', skipped, error: 'Add at least one valid position.' };
+    return { code: '', skipped, error: t('Add at least one valid position.') };
   }
 
   const { settings } = project;
@@ -92,7 +93,7 @@ export function buildLatex<
     return {
       code: '',
       skipped,
-      error: err instanceof Error ? err.message : 'Could not build LaTeX'
+      error: err instanceof Error ? err.message : t('Could not build LaTeX')
     };
   }
 }

@@ -52,7 +52,7 @@
   padding: 0.5rem 0.625rem;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  font: 600 0.75rem / 1.4 var(--font-ui);
+  font: 600 #{font-size(xs)} / 1.4 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
 

@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
 import { supabase } from '@/modules/auth/core/Supabase';
@@ -78,7 +79,7 @@ export const profileService = {
         { onConflict: 'user_id' }
       );
     if (error)
-      throw new Error('The name could not be saved. Please try again.', {
+      throw new Error(t('The name could not be saved. Please try again.'), {
         cause: error
       });
   }

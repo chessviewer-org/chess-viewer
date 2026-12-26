@@ -32,7 +32,7 @@
 .empty {
   padding-block: 2.5rem;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   text-align: center;
 }
 
@@ -46,7 +46,7 @@
 
 .previewHint {
   color: var(--color-text-muted);
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
   line-height: 1.625;
   text-align: center;
 }

@@ -9,6 +9,7 @@ import {
   restoreSnapshot,
   snapshotOnHide
 } from '@/app/snapshot/pageSnapshot';
+import { loadLanguage } from '@/lib/language/currentLanguage';
 import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
 import { duringHydration } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
@@ -112,6 +113,7 @@ async function mount() {
   const { recovered } = supabase.auth;
   await Promise.all([
     recovered,
+    loadLanguage(),
     preloadPage(path).catch(() => {}),
     prepareLatexFont(),
     restoringStockfish &&

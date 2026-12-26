@@ -3,6 +3,7 @@ import { parsePopeye, popeyeStipulation } from 'problemist/popeye';
 import { useCallback, useState } from 'react';
 
 import type { Notify } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 
 interface CollectionProblem {
   source: string;
@@ -22,8 +23,8 @@ function describeProblem(source: string, index: number): CollectionProblem {
   if (!isValid)
     return {
       source,
-      label: `${number} Cannot be shown`,
-      error: errorMessage ?? 'Invalid problem.'
+      label: `${number} ${t('Cannot be shown')}`,
+      error: errorMessage ?? t('Invalid problem.')
     };
   const { commands } = parsePopeye(source);
   const value = (keyword: string) =>
@@ -49,7 +50,10 @@ export function useProblemCollection(
       setCollection({ name, problems, index });
       if (problem.error)
         notify(
-          `Problem ${index + 1} cannot be shown: ${problem.error}`,
+          t('Problem {number} cannot be shown: {reason}', {
+            number: index + 1,
+            reason: problem.error
+          }),
           'error'
         );
       else onPosition(problem.source);

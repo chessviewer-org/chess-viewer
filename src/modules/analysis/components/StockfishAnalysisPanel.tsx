@@ -8,6 +8,7 @@ import {
   modelById
 } from '@/lib/engines/stockfish/settings';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import { t } from '@/lib/language/translate';
 import { stockfishSolution } from '@/modules/analysis/latexSolution';
 import { SolutionRows } from '@/modules/analysis/preview/SolutionRows';
 import { engineStatus } from '@/modules/analysis/session/engineStatus';
@@ -152,16 +153,20 @@ export const StockfishAnalysisPanel = memo(function StockfishAnalysisPanel({
           : timeUsed
       }
       score={state.score || '—'}
-      scoreLabel={`Evaluation ${state.score || 'unavailable'}`}
-      scoreTitle="Evaluation from White's point of view"
+      scoreLabel={
+        state.score
+          ? t('Evaluation {score}', { score: state.score })
+          : t('Evaluation unavailable')
+      }
+      scoreTitle={t("Evaluation from White's point of view")}
       name={model.label}
       shortName={model.label.replace('Stockfish', 'SF').replace(' Lite', '')}
       badge="WASM"
-      status={threat ? `Threat · ${status}` : status}
+      status={threat ? t('Threat · {status}', { status }) : status}
       actions={
         <>
           <DownloadAnalysisButton
-            label="Download analysis as PGN"
+            label={t('Download analysis as PGN')}
             extension="pgn"
             type="application/x-chess-pgn"
             disabled={history.tree.nextId === 1 && state.lines.length === 0}
@@ -185,7 +190,7 @@ export const StockfishAnalysisPanel = memo(function StockfishAnalysisPanel({
             onNotify={onNotify}
           />
           <ThreatButton
-            label="Show the opponent's threat"
+            label={t("Show the opponent's threat")}
             pressed={threat}
             disabled={!threat && inCheck}
             onClick={() => setThreatPosition(threat ? null : fen)}
@@ -205,10 +210,10 @@ export const StockfishAnalysisPanel = memo(function StockfishAnalysisPanel({
         <SolutionRows
           active={active}
           variant="principal"
-          label="Stockfish lines"
+          label={t('Stockfish lines')}
           solutions={state.lines}
           limit={settings.lines}
-          emptyText={busy ? 'Searching…' : '—'}
+          emptyText={busy ? t('Searching…') : '—'}
           onPlay={onPlay}
           pieceStyle={pieceStyle}
           lightSquare={lightSquare}

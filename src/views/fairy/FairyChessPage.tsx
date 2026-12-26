@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useId, useRef } from 'react';
 import { Download, Upload } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useVisited } from '@/lib/hooks/useVisited';
+import { t, tLabels } from '@/lib/language/translate';
 import { DiagramWorkspace } from '@/modules/editor/DiagramWorkspace';
 import { useHome } from '@/modules/editor/hooks/useHome';
 import { FairySymbolPalette } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
@@ -77,19 +78,19 @@ export default function FairyChessPage() {
       header={
         <div className={styles.studio}>
           <PageHeader
-            title="Fairy Chess Studio"
+            title={t('Fairy Chess Studio')}
             actions={
               <>
                 <PageAction
                   icon={<Upload aria-hidden="true" />}
-                  label="Import"
-                  aria-label="Import a Popeye or FEN file"
+                  label={t('Import')}
+                  aria-label={t('Import a Popeye or FEN file')}
                   onClick={() => fileRef.current?.click()}
                 />
                 <PageAction
                   icon={<Download aria-hidden="true" />}
-                  label="Save .inp"
-                  aria-label="Save the problem as a Popeye input file"
+                  label={t('Save .inp')}
+                  aria-label={t('Save the problem as a Popeye input file')}
                   onClick={saveFile}
                 />
                 <input
@@ -97,7 +98,7 @@ export default function FairyChessPage() {
                   type="file"
                   accept=".inp,.txt,.fen"
                   hidden
-                  aria-label="Popeye or FEN file"
+                  aria-label={t('Popeye or FEN file')}
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
                     if (file) void importFile(file);
@@ -116,8 +117,8 @@ export default function FairyChessPage() {
           )}
           <SectionTabs
             id={tabsId}
-            label="Studio sections"
-            tabs={TABS}
+            label={t('Studio sections')}
+            tabs={tLabels(TABS)}
             value={tab}
             onChange={setTab}
           />
@@ -126,7 +127,7 @@ export default function FairyChessPage() {
     >
       <div {...panel('problem')}>
         {visited('problem') && (
-          <Suspense fallback={<p role="status">Loading problem…</p>}>
+          <Suspense fallback={<p role="status">{t('Loading problem…')}</p>}>
             <FairyProblem
               fen={home.fen}
               onChange={home.handleEditorFenChange}

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 
+import { t, tCount } from '@/lib/language/translate';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { zipFiles } from '@/lib/platform/zipFiles';
-import { countNoun } from '@/lib/utils/plural';
 import {
   exportFailureReason,
   isExportCancelled,
@@ -86,11 +86,13 @@ export function useFenExport({
 
   function notifyError(error: unknown) {
     if (isExportCancelled(error)) {
-      notifier.info('Export cancelled');
+      notifier.info(t('Export cancelled'));
       return;
     }
     logger.error('Export failed', error);
-    notifier.error(`Export failed: ${exportFailureReason(error)}`);
+    notifier.error(
+      t('Export failed: {reason}', { reason: exportFailureReason(error) })
+    );
   }
 
   function start(
@@ -106,7 +108,7 @@ export function useFenExport({
       isExporting: true,
       progress: 0,
       currentFormat: formats[0]!,
-      status: 'Preparing'
+      status: t('Preparing')
     });
     run.finished = (async () => {
       await previous;
@@ -182,18 +184,25 @@ export function useFenExport({
         isExporting: true,
         progress: 99,
         currentFormat: 'zip',
-        status: 'Zipping...'
+        status: t('Zipping...')
       });
       const zip = await zipFiles(entries);
       checkCancellation();
       saveBlob(zip, 'chess_batch_export', 'zip');
       const count =
         failed.length > 0
-          ? `${saved.length} of ${countNoun(saved.length + failed.length, 'file')}`
-          : countNoun(saved.length, 'file');
+          ? t('{shown} of {total}', {
+              shown: saved.length,
+              total: tCount(
+                '{count} file',
+                '{count} files',
+                saved.length + failed.length
+              )
+            })
+          : tCount('{count} file', '{count} files', saved.length);
       const summary = summariseExport(
         { done: [count], failed },
-        'saved to chess_batch_export.zip'
+        'chess_batch_export.zip'
       );
       if (summary) notifier[summary.type](summary.message);
     });

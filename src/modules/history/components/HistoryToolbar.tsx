@@ -8,7 +8,7 @@ import {
   Trash2,
   Upload
 } from '@/assets/icons';
-import { countNoun } from '@/lib/utils/plural';
+import { t, tCount } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/history-toolbar.module.scss';
 
 type HistoryTab = 'active' | 'favorites' | 'archive';
@@ -51,10 +51,13 @@ export const HistoryToolbar = memo(function HistoryToolbar({
     <div className={styles.toolbar}>
       <p className={styles.summary} aria-live="polite">
         {selecting
-          ? `${selectedCount} selected`
+          ? t('{count} selected', { count: selectedCount })
           : shown === total
-            ? countNoun(total, 'position')
-            : `${shown} of ${countNoun(total, 'position')}`}
+            ? tCount('{count} position', '{count} positions', total)
+            : t('{shown} of {total}', {
+                shown,
+                total: tCount('{count} position', '{count} positions', total)
+              })}
       </p>
 
       {selecting ? (
@@ -66,7 +69,7 @@ export const HistoryToolbar = memo(function HistoryToolbar({
               className={styles.action}
             >
               <Star className={styles.actionIcon} aria-hidden="true" />
-              {allFavorite ? 'Unfavorite' : 'Favorite'}
+              {allFavorite ? t('Unfavorite') : t('Favorite')}
             </button>
           )}
           {isArchive ? (
@@ -77,7 +80,7 @@ export const HistoryToolbar = memo(function HistoryToolbar({
                 className={styles.action}
               >
                 <RotateCcw className={styles.actionIcon} aria-hidden="true" />
-                Reactivate
+                {t('Reactivate')}
               </button>
               <button
                 type="button"
@@ -85,40 +88,40 @@ export const HistoryToolbar = memo(function HistoryToolbar({
                 className={`${styles.action} ${styles.actionDanger}`}
               >
                 <Trash2 className={styles.actionIcon} aria-hidden="true" />
-                Delete
+                {t('Delete')}
               </button>
             </>
           ) : (
             <button type="button" onClick={onArchive} className={styles.action}>
               <Inbox className={styles.actionIcon} aria-hidden="true" />
-              Archive
+              {t('Archive')}
             </button>
           )}
           <button type="button" onClick={onExport} className={styles.action}>
             <Download className={styles.actionIcon} aria-hidden="true" />
-            Export
+            {t('Export')}
           </button>
           <button
             type="button"
             onClick={onClearSelection}
             className={styles.action}
           >
-            Clear
+            {t('Clear')}
           </button>
         </>
       ) : (
         <>
           <button type="button" onClick={onSelectAll} className={styles.action}>
-            Select all
+            {t('Select all')}
           </button>
           <button type="button" onClick={onExport} className={styles.action}>
             <Download className={styles.actionIcon} aria-hidden="true" />
-            Export
+            {t('Export')}
           </button>
           {!isArchive && (
             <button type="button" onClick={onImport} className={styles.action}>
               <Upload className={styles.actionIcon} aria-hidden="true" />
-              Import
+              {t('Import')}
             </button>
           )}
         </>

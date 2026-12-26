@@ -38,7 +38,7 @@
 
 .label {
   font-family: var(--font-data);
-  font-size: max(12px, 0.6857rem);
+  font-size: font-size(xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;

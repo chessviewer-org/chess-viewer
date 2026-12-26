@@ -23,7 +23,7 @@ function Editor({
   invalid
 }: {
   initial: string;
-  noun: string;
+  noun: 'condition' | 'option';
   invalid: boolean;
 }) {
   const [value, setValue] = useState(initial);
@@ -42,8 +42,11 @@ function Editor({
   });
 }
 
-const open = (initial = '', noun = 'condition', invalid = false) =>
-  render(h(Editor, { initial, noun, invalid }));
+const open = (
+  initial = '',
+  noun: 'condition' | 'option' = 'condition',
+  invalid = false
+) => render(h(Editor, { initial, noun, invalid }));
 const combo = () => screen.getByRole('combobox');
 const box = () => combo().closest('.box')!;
 const expanded = () => combo().getAttribute('aria-expanded');

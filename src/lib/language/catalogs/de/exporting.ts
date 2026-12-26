@@ -1,0 +1,110 @@
+export const exporting = {
+  'Board Style': 'Brettstil',
+  'Export Settings': 'Exporteinstellungen',
+  'Export Chess Diagram': 'Schachdiagramm exportieren',
+  'Export Studio': 'Export-Studio',
+  'Export Studio sections': 'Bereiche des Export-Studios',
+  'Piece set': 'Figurensatz',
+  'Sort piece sets': 'Figurensätze sortieren',
+  'Most popular': 'Beliebteste',
+  'Name (A–Z)': 'Name (A–Z)',
+  'Display Options': 'Anzeigeoptionen',
+  'Show Coordinates': 'Koordinaten anzeigen',
+  'Board Frame': 'Brettrahmen',
+  'Arrows and Highlights': 'Pfeile und Markierungen',
+  'Apply to All Positions': 'Auf alle Stellungen anwenden',
+  'This color pair already exists: "{name}"':
+    'Dieses Farbpaar gibt es schon: „{name}“',
+  'Edit theme': 'Farbschema bearbeiten',
+  'New theme': 'Neues Farbschema',
+  'Close and return to presets': 'Schließen und zurück zu den Vorlagen',
+  'Board theme pages': 'Seiten der Brettfarben',
+  'Hatched dark squares': 'Schraffierte dunkle Felder',
+  'Draw dark squares as diagonal lines in the dark colour, the classic style of printed problem books.':
+    'Dunkle Felder als diagonale Linien zeichnen, der klassische Stil gedruckter Problembücher.',
+  'Light square': 'Helles Feld',
+  'Dark square': 'Dunkles Feld',
+  Hue: 'Farbton',
+  Hex: 'Hex',
+  'Hex colour': 'Hex-Farbcode',
+  'Name (optional)': 'Name (optional)',
+  'Theme name': 'Name des Farbschemas',
+  'Piece set, use left and right arrow keys to page':
+    'Figurensatz, mit den Pfeiltasten links und rechts blättern',
+  'Piece set pages': 'Seiten der Figurensätze',
+  'Saturation and brightness': 'Sättigung und Helligkeit',
+  'Saturation {saturation}%, brightness {brightness}%':
+    'Sättigung {saturation} %, Helligkeit {brightness} %',
+  'Apply {name} theme': 'Farbschema {name} anwenden',
+  Presets: 'Vorlagen',
+  Custom: 'Eigene',
+  'Theme source': 'Quelle des Farbschemas',
+  'Edit {name}': '{name} bearbeiten',
+  'Delete {name}': '{name} löschen',
+  'Create a custom theme': 'Eigenes Farbschema erstellen',
+  'Board themes': 'Brettfarben',
+  Format: 'Format',
+  Quality: 'Qualität',
+  'Board Size': 'Brettgröße',
+  '{size} cm': '{size} cm',
+  'Custom board size in centimetres (4 to 8)':
+    'Eigene Brettgröße in Zentimetern (4 bis 8)',
+  'File size: {size}': 'Dateigröße: {size}',
+  'File size estimate: ~{size}': 'Geschätzte Dateigröße: ~{size}',
+  Paused: 'Pausiert',
+  'Creating image...': 'Bild wird erstellt...',
+  'Exporting {format}': '{format} wird exportiert',
+  'Resolution: {size}': 'Auflösung: {size}',
+  'Large export (RAM: {memory} MB). May take longer.':
+    'Großer Export (RAM: {memory} MB). Kann länger dauern.',
+  '{percent}% complete': '{percent} % abgeschlossen',
+  Resume: 'Fortsetzen',
+  Pause: 'Pause',
+  'Resume export': 'Export fortsetzen',
+  'Pause export': 'Export pausieren',
+  'Cancel export': 'Export abbrechen',
+  'Export cancelled': 'Export abgebrochen',
+  '{formats} failed: {reason}': '{formats} fehlgeschlagen: {reason}',
+  'Export failed: {reason}': 'Export fehlgeschlagen: {reason}',
+  Output: 'Ausgabe',
+  'Download ZIP': 'ZIP herunterladen',
+  'Download {name}': '{name} herunterladen',
+  'Download as ZIP archive {name}': 'Als ZIP-Archiv {name} herunterladen',
+  "{characters} can't be used in file or folder names.":
+    '{characters} sind in Datei- oder Ordnernamen nicht erlaubt.',
+  'Download folder': 'Ordner herunterladen',
+  Download: 'Herunterladen',
+  'Print the problem details below the diagram':
+    'Problemdetails unter dem Diagramm drucken',
+  'File Name': 'Dateiname',
+  'One name per format, separated by commas, in the order {formats}.':
+    'Ein Name pro Format, durch Kommas getrennt, in der Reihenfolge {formats}.',
+  'e.g. {example}': 'z. B. {example}',
+  'Leave empty to use the default name.':
+    'Leer lassen, um den Standardnamen zu verwenden.',
+  'Folder Name': 'Ordnername',
+  'Save the files into a folder': 'Dateien in einem Ordner speichern',
+  'Chrome and Edge ask where to create the folder. Other browsers save it as a ZIP archive.':
+    'Chrome und Edge fragen, wo der Ordner angelegt werden soll. Andere Browser speichern ihn als ZIP-Archiv.',
+  'Optional. Until it is enabled, each format downloads as a separate file.':
+    'Optional. Solange dies aus ist, wird jedes Format als eigene Datei geladen.',
+  'Board size must be a valid number.':
+    'Die Brettgröße muss eine gültige Zahl sein.',
+  'Board size must be between {min} cm and {max} cm.':
+    'Die Brettgröße muss zwischen {min} cm und {max} cm liegen.',
+  'Too many names for selected formats. Remove extra names or select more formats.':
+    'Zu viele Namen für die gewählten Formate. Entferne Namen oder wähle mehr Formate.',
+  Preparing: 'Wird vorbereitet',
+  'Image encoded': 'Bild kodiert',
+  'SVG ready': 'SVG bereit',
+  'Canvas ready': 'Zeichnung bereit',
+  Done: 'Fertig',
+  '{formats} downloaded.': '{formats} heruntergeladen.',
+  '{positions} saved to {file}.': 'In {file} gespeichert: {positions}.',
+  'the browser blocked clipboard access, click the page and try again':
+    'der Browser hat den Zugriff auf die Zwischenablage blockiert, klicke auf die Seite und versuche es erneut',
+  'Download {count} files': {
+    one: '{count} Datei herunterladen',
+    other: '{count} Dateien herunterladen'
+  }
+};

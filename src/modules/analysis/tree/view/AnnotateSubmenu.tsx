@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { Check, ChevronRight } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
   MOVE_ANNOTATIONS,
@@ -96,7 +97,7 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
         onClick={() => setOpen(!open)}
         onKeyDown={onTriggerKey}
       >
-        <span>Annotation</span>
+        <span>{t('Annotation')}</span>
         {current && <span className={styles.moveMenuValue}>{current}</span>}
         <ChevronRight className={styles.moveMenuChevron} aria-hidden="true" />
       </button>
@@ -105,7 +106,7 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
           ref={submenuRef}
           role="menu"
           tabIndex={-1}
-          aria-label="Annotation"
+          aria-label={t('Annotation')}
           className={styles.moveSubmenu}
           onKeyDown={onSubmenuKey}
         >
@@ -119,7 +120,7 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
               onClick={() => onSelect(annotation)}
             >
               <span className={styles.moveAnnotationSymbol}>{annotation}</span>
-              <span>{ANNOTATION_LABELS[annotation]}</span>
+              <span>{t(ANNOTATION_LABELS[annotation])}</span>
               {current === annotation && (
                 <Check className={styles.moveMenuCheck} aria-hidden="true" />
               )}
@@ -133,7 +134,7 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
             disabled={!current}
             onClick={() => onSelect(undefined)}
           >
-            Clear annotation
+            {t('Clear annotation')}
           </button>
         </div>
       )}

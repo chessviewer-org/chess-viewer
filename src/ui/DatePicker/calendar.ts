@@ -1,18 +1,12 @@
-export const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-];
-export const WEEK_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+import { tDate } from '@/lib/language/translate';
+export const formatMonth = (year: number, month: number) =>
+  tDate(new Date(year, month), { month: 'long', year: 'numeric' });
+
+const FIRST_SUNDAY = 4;
+export const weekDays = () =>
+  Array.from({ length: 7 }, (_, day) =>
+    tDate(new Date(2026, 0, FIRST_SUNDAY + day), { weekday: 'short' })
+  );
 
 export const getDaysInMonth = (year: number, month: number) =>
   new Date(year, month + 1, 0).getDate();
@@ -20,15 +14,15 @@ export const getDaysInMonth = (year: number, month: number) =>
 export const getFirstDayOfMonth = (year: number, month: number) =>
   new Date(year, month, 1).getDay();
 
-export function formatDate(timestamp: Date | string | number): string {
-  const date = new Date(timestamp);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
-}
+export const formatDate = (timestamp: Date | string | number) =>
+  tDate(new Date(timestamp), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
 
 export const formatLongDate = (year: number, month: number, day: number) =>
-  new Date(year, month, day).toLocaleDateString(undefined, {
+  tDate(new Date(year, month, day), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

@@ -1,4 +1,5 @@
 import { Check } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/swatch.module.scss';
 
 export function Swatch({
@@ -20,7 +21,7 @@ export function Swatch({
       onClick={onClick}
       aria-pressed={isSelected}
       title={name}
-      aria-label={`Apply ${name} theme`}
+      aria-label={t('Apply {name} theme', { name })}
       className={styles.swatch}
     >
       <span className={styles.half} style={{ backgroundColor: light }} />

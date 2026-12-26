@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
+
 interface SharePayload {
   fen: string;
   positionUrl: string;
@@ -38,7 +40,7 @@ export function useShareBoard({ fen, onNotify }: UseShareBoardArgs) {
       await navigator.clipboard.writeText(payload.positionUrl);
       setCopied(true);
     } catch {
-      onNotify?.('Could not copy link', 'error');
+      onNotify?.(t('Could not copy link'), 'error');
     }
   }, [payload, onNotify]);
 

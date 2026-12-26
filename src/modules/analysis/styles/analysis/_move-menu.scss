@@ -12,7 +12,7 @@
   border: 1px solid var(--color-border);
   border-radius: radius(sm);
   box-shadow: var(--shadow-md);
-  font-size: 0.8125rem;
+  font-size: font-size(ui);
   line-height: 1.25;
 }
 .moveMenu {
@@ -57,6 +57,7 @@
   color: var(--color-accent);
 }
 .moveMenuChevron {
+  @include mirror-in-rtl;
   margin-inline-start: auto;
 }
 .moveMenuValue + .moveMenuChevron {

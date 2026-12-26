@@ -14,8 +14,8 @@
   @return math.div($px, v.$root-font-size) * 1rem;
 }
 
-@function fine-text($size) {
-  @return max(#{v.$text-floor}, #{$size});
+@function text-size($size) {
+  @return calc(var(--text-unit) * #{$size});
 }
 
 @function panel-rem($rem) {
@@ -50,14 +50,28 @@
 }
 
 @function font-size($step) {
-  @return list.nth(map.get(v.$type-scale, '#{$step}'), 1);
+  @if not map.has-key(v.$type-scale, '#{$step}') {
+    @error 'Unknown type step "#{$step}".';
+  }
+  $size: text-size(list.nth(map.get(v.$type-scale, '#{$step}'), 1));
+  @if '#{$step}' == '2xs' {
+    @return max(#{v.$text-floor}, #{$size});
+  }
+  @return $size;
+}
+
+@function fluid-font-size($step) {
+  $entry: map.get(v.$fluid-type-scale, '#{$step}');
+  @return clamp(
+    #{text-size(list.nth($entry, 1))},
+    #{list.nth($entry, 3)},
+    #{text-size(list.nth($entry, 2))}
+  );
 }
 
 @function line-height($step) {
   $pair: map.get(v.$type-scale, '#{$step}');
-  $leading: math.div(list.nth($pair, 2), 1rem);
-  $size: math.div(list.nth($pair, 1), 1rem);
-  @return string.unquote('calc(#{$leading} / #{$size})');
+  @return string.unquote('calc(#{list.nth($pair, 2)} / #{list.nth($pair, 1)})');
 }
 
 @function palette($name) {

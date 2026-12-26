@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { Search, X } from '@/assets/icons';
 import { useElementWidth } from '@/lib/hooks/useElementWidth';
+import { t } from '@/lib/language/translate';
 
 import catalogue from './styles/fairy-catalogue.module.scss';
 import styles from './styles/search-field.module.scss';
@@ -53,7 +54,7 @@ export function SearchField({
             ref={triggerRef}
             type="button"
             className={styles.trigger}
-            aria-label={value ? `${label}, filter applied` : label}
+            aria-label={value ? t('{label}, filter applied', { label }) : label}
             aria-controls={id}
             aria-expanded={overlay}
             data-filtered={!!value || undefined}
@@ -95,7 +96,7 @@ export function SearchField({
           <button
             type="button"
             className={styles.clear}
-            aria-label={`Clear ${label.toLowerCase()}`}
+            aria-label={t('Clear {name}', { name: label.toLowerCase() })}
             onClick={() => {
               onChange('');
               inputRef.current?.focus();

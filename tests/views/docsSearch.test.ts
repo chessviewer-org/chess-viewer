@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
+import {
+  handbookIndex,
+  searchHandbook
+} from '@/views/docs/utils/searchHandbook';
+
 import { resetBrowser, settle, visit } from '@tests/support/appHarness';
 import { cleanup, screen, user } from '@tests/support/domEnvironment';
 
@@ -22,7 +27,7 @@ describe('Handbook search', () => {
     await visit('/docs');
     user.type(search(), 'castling');
     await settle();
-    assert.equal(screen.getByRole('status').textContent, '5 matching topics');
+    assert.equal(screen.getByRole('status').textContent, 'Matching topics: 5');
     assert.deepEqual(results(), [
       'Board actionsStandard editor',
       'Mirror, rotate, shift and reverse colorsStandard editor',
@@ -32,7 +37,7 @@ describe('Handbook search', () => {
     ]);
     user.type(search(), 'castling mirror');
     await settle();
-    assert.equal(screen.getByRole('status').textContent, '1 matching topic');
+    assert.equal(screen.getByRole('status').textContent, 'Matching topics: 1');
   });
 
   test('suggests feature names when nothing matches', async () => {
@@ -71,5 +76,27 @@ describe('Handbook search', () => {
     assert.deepEqual(history.state, { docsTopic: 'position-actions' });
     assert.equal(search().value, '');
     assert.equal(screen.queryByRole('status'), null);
+  });
+});
+
+describe('Handbook search in other languages', () => {
+  const find = (chapters: Parameters<typeof handbookIndex>[0], query: string) =>
+    searchHandbook(handbookIndex(chapters), query).map(({ title }) => title);
+  const chapter = (title: string) => [
+    { id: 'editor', title, intro: '', topics: {} }
+  ];
+
+  test('ignores case, accents and the dot of the Turkish i', () => {
+    for (const [title, query] of [
+      ['Échiquier', 'echiquier'],
+      ['İxrac', 'ixrac'],
+      ['Sınaq', 'SINAQ'],
+      ['Позиция', 'позиция'],
+      ['الرقعة', 'الرقعة'],
+      ['Übersicht', 'ÜBER']
+    ] as const)
+      assert.deepEqual(find(chapter(title), query), [title], query);
+    assert.deepEqual(find(chapter('Échiquier'), 'pion'), []);
+    assert.deepEqual(find(chapter('Échiquier'), ' … '), []);
   });
 });

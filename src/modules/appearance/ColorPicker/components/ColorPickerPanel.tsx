@@ -3,6 +3,7 @@ import { hexToRgb, rgbToHex, sanitizeHexColor } from 'problemist';
 import { useCallback, useMemo, useState } from 'react';
 
 import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
+import { t } from '@/lib/language/translate';
 import { focusOnMount } from '@/lib/preferences/a11yUtils';
 import { plainText } from '@/lib/utils/plainText';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
@@ -106,7 +107,7 @@ export function ColorPickerPanel({
       <div className={styles.squareGrid}>
         {(['light', 'dark'] as const).map((side) => {
           const hex = side === 'light' ? light : dark;
-          const label = side === 'light' ? 'Light square' : 'Dark square';
+          const label = side === 'light' ? t('Light square') : t('Dark square');
           return (
             <button
               key={side}
@@ -147,9 +148,10 @@ export function ColorPickerPanel({
 
       <div className={styles.toneRow}>
         <div className={styles.hueContainer}>
-          <span className={styles.sectionHeading}>Hue</span>
+          <span className={styles.sectionHeading}>{t('Hue')}</span>
           <input
             type="range"
+            dir="ltr"
             min={0}
             max={360}
             value={Math.round(hsv.h * 360)}
@@ -161,18 +163,18 @@ export function ColorPickerPanel({
               hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),
               hsl(360,100%,50%))`
             }}
-            aria-label="Hue"
+            aria-label={t('Hue')}
           />
         </div>
         <label className={styles.hexContainer}>
-          <span className={styles.sectionHeading}>Hex</span>
+          <span className={styles.sectionHeading}>{t('Hex')}</span>
           <input
             value={hexDraft ?? selectedHex}
             maxLength={7}
             spellCheck="false"
             onChange={(e) => handleHex(e.target.value)}
             onBlur={() => setHexDraft(null)}
-            aria-label="Hex colour"
+            aria-label={t('Hex colour')}
             className={styles.hexInput}
           />
         </label>
@@ -185,12 +187,12 @@ export function ColorPickerPanel({
             value={name}
             maxLength={MAX_NAME_LEN}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name (optional)"
-            aria-label="Theme name"
+            placeholder={t('Name (optional)')}
+            aria-label={t('Theme name')}
             className={styles.saveInput}
           />
           <button type="submit" className={styles.saveBtn}>
-            Save
+            {t('Save')}
           </button>
         </div>
       )}

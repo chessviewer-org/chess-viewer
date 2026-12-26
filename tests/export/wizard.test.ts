@@ -123,7 +123,7 @@ describe('export wizard', () => {
     assert.equal(h.current.activeBoardSize, 8);
     assert.equal(
       h.current.customBoardSizeError,
-      'Board size must be between 4cm and 8cm.'
+      'Board size must be between 4 cm and 8 cm.'
     );
     actSync(() => h.current.updateCustomBoardSize('1'));
     assert.equal(h.current.activeBoardSize, 4);

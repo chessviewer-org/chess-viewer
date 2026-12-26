@@ -4,6 +4,7 @@ import { memo, useCallback } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { History, ListPlus } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import type { FavoriteStore } from '@/modules/editor/Fen/hooks/useFavoriteFen';
 import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
 
@@ -49,13 +50,15 @@ export const FenToolbar = memo(function FenToolbar({
 
         if (rawFen.length > MAX_POSITION_LENGTH) {
           onNotification?.(
-            `FEN too long — truncated to ${MAX_POSITION_LENGTH} chars`,
+            t('FEN too long — truncated to {limit} chars', {
+              limit: MAX_POSITION_LENGTH
+            }),
             'warning'
           );
         }
       }
     } catch {
-      onNotification?.('Failed to paste from clipboard', 'error');
+      onNotification?.(t('Failed to paste from clipboard'), 'error');
     }
   }, [setFen, saveManualFen, onNotification]);
 
@@ -64,27 +67,27 @@ export const FenToolbar = memo(function FenToolbar({
       <div className={styles.toolbarInner}>
         <div className={styles.toolbarHeader}>
           <label className={styles.toolbarLabel}>
-            {isPopeye(fen) ? 'Fairy position · Popeye' : 'FEN Notation'}
+            {isPopeye(fen) ? t('Fairy position · Popeye') : t('FEN Notation')}
           </label>
           <div className={styles.toolbarActions}>
             <Link
               href="/advanced-fen"
               className={styles.actionBtn}
-              aria-label="Advanced FEN Input"
-              title="Advanced FEN Input"
+              aria-label={t('Advanced FEN Input')}
+              title={t('Advanced FEN Input')}
             >
               <ListPlus className={styles.actionIcon} aria-hidden="true" />
-              <span className={styles.actionLabel}>Advanced</span>
+              <span className={styles.actionLabel}>{t('Advanced')}</span>
             </Link>
             <button
               type="button"
               onClick={() => navigate('/fen-history')}
               className={styles.actionBtn}
-              aria-label="FEN History"
-              title="FEN History"
+              aria-label={t('FEN History')}
+              title={t('FEN History')}
             >
               <History className={styles.actionIcon} aria-hidden="true" />
-              <span className={styles.actionLabel}>History</span>
+              <span className={styles.actionLabel}>{t('History')}</span>
             </button>
           </div>
         </div>

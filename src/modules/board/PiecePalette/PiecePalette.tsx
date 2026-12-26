@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 
+import { t, tKnown } from '@/lib/language/translate';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 import { DraggablePiece } from '@/modules/board';
@@ -74,9 +75,9 @@ export const PiecePalette = memo(function PiecePalette({
               keyboardPick(p.piece);
             }
           }}
-          aria-label={`Place ${p.name}`}
+          aria-label={t('Place {piece}', { piece: tKnown(p.name) })}
           aria-pressed={isSelected}
-          title={p.name}
+          title={tKnown(p.name)}
           className={`${styles.pieceButton} ${isSelected ? styles.selected : ''}`}
         >
           <DraggablePiece
@@ -96,7 +97,7 @@ export const PiecePalette = memo(function PiecePalette({
         <div
           key={label}
           role="group"
-          aria-label={label}
+          aria-label={tKnown(label)}
           className={styles.group}
         >
           {entries.map(renderPiece)}

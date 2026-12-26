@@ -21,7 +21,7 @@
   display: none;
   position: absolute;
   top: space(-1.5);
-  right: space(-1.5);
+  inset-inline-end: space(-1.5);
   z-index: 10;
   gap: space(0.5);
 
@@ -69,7 +69,7 @@
   hyphens: auto;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  font-size: fine-text(0.6286rem);
+  font-size: font-size('2xs');
   font-weight: 600;
   text-align: center;
   color: color(text-secondary);
@@ -113,7 +113,9 @@
 }
 
 .addBtnLabel {
-  font-size: fine-text(0.6286rem);
+  @include truncate;
+  max-width: 100%;
+  font-size: font-size('2xs');
   font-weight: 600;
   color: color(text-muted);
 }

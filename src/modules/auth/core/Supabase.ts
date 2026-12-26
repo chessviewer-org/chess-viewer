@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { setAccountOwner } from '@/modules/auth/core/accountOwner';
 
@@ -53,5 +54,5 @@ export function getAuthErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error) {
     return String(error.message);
   }
-  return 'Authentication failed. Please try again.';
+  return t('Authentication failed. Please try again.');
 }

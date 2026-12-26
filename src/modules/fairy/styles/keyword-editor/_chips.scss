@@ -21,7 +21,7 @@
   border-radius: radius(sm);
   background: var(--color-surface-elevated);
   color: var(--color-text-secondary);
-  font: 500 0.75rem / 1 var(--font-data);
+  font: 500 #{font-size(xs)} / 1 var(--font-data);
 
   &[data-invalid] {
     border-color: alpha(error, 0.6);
@@ -107,7 +107,7 @@
   padding: 0 0.25rem;
   color: var(--color-text-primary);
   background: transparent;
-  font: 400 0.8125rem / 1.5 var(--font-ui);
+  font: 400 #{font-size(ui)} / 1.5 var(--font-ui);
   outline: none;
 
   &::placeholder {

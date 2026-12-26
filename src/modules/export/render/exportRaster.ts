@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import {
   checkCancellation,
   exportState,
@@ -52,7 +53,7 @@ export async function createRasterBlob(
   }
 
   try {
-    setProgress(onProgress, 45, 'Canvas ready');
+    setProgress(onProgress, 45, t('Canvas ready'));
     await waitWhilePaused();
     checkCancellation();
 

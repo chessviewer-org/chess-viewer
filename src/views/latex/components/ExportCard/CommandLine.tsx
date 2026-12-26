@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import { Check, Copy } from '@/assets/icons';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/export-card.module.scss';
 
@@ -21,7 +22,9 @@ export const CommandLine = memo(function CommandLine({
         <button
           type="button"
           onClick={() => copy(command)}
-          aria-label={`Copy the ${label.toLowerCase()} command`}
+          aria-label={t('Copy the {name} command', {
+            name: label.toLowerCase()
+          })}
           className={styles.commandCopy}
         >
           {copied ? (

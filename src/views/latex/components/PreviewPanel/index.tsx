@@ -1,5 +1,6 @@
 import { type CSSProperties, memo, useMemo } from 'react';
 
+import { type Label, t } from '@/lib/language/translate';
 import { Pager } from '@/views/latex/components/controls/Pager';
 import type {
   PreviewMode,
@@ -18,7 +19,7 @@ import { PreviewCard } from './PreviewCard';
 import styles from './styles/preview-panel.module.scss';
 
 const CODE_PAGE_LINES = 120;
-const VIEWS: ReadonlyArray<{ value: PreviewMode; label: string }> = [
+const VIEWS: ReadonlyArray<{ value: PreviewMode; label: Label }> = [
   { value: 'preview', label: 'Preview' },
   { value: 'code', label: 'Code' }
 ];
@@ -67,11 +68,11 @@ export const PreviewPanel = memo(function PreviewPanel({
     page === 0 && settings.mode === 'document' && settings.title.trim();
 
   return (
-    <section aria-label="Document preview" className={styles.previewPanel}>
+    <section aria-label={t('Document preview')} className={styles.previewPanel}>
       <header className={styles.toolbar}>
         <div
           role="group"
-          aria-label="Preview or code"
+          aria-label={t('Preview or code')}
           className={styles.viewSwitch}
         >
           {VIEWS.map((option) => (
@@ -82,20 +83,20 @@ export const PreviewPanel = memo(function PreviewPanel({
               onClick={() => onViewChange({ mode: option.value, pages })}
               className={styles.viewButton}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </div>
         <Pager
           page={page}
           pageCount={pageCount}
-          label={view === 'preview' ? 'Preview' : 'Code'}
+          label={view === 'preview' ? t('Preview') : t('Code')}
           onChange={setPage}
         />
       </header>
 
       {build.error ? (
-        <p className={styles.empty}>Nothing to show yet.</p>
+        <p className={styles.empty}>{t('Nothing to show yet.')}</p>
       ) : view === 'preview' ? (
         <div className={styles.previewBody}>
           <div
@@ -139,8 +140,9 @@ export const PreviewPanel = memo(function PreviewPanel({
             </div>
           </div>
           <p className={styles.previewHint}>
-            An approximation of the printed page; fonts and spacing come from
-            LaTeX.
+            {t(
+              'An approximation of the printed page; fonts and spacing come from LaTeX.'
+            )}
           </p>
         </div>
       ) : (

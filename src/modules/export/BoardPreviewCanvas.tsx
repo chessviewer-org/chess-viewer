@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { useElementWidth } from '@/lib/hooks/useElementWidth';
+import { t } from '@/lib/language/translate';
 import { boardImagesReady } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
@@ -138,6 +139,7 @@ export const BoardPreviewCanvas = memo(
     return (
       <div
         ref={wrapperRef}
+        dir="ltr"
         className={styles.preview}
         style={
           {
@@ -155,7 +157,7 @@ export const BoardPreviewCanvas = memo(
           {showThinFrame && <div className={styles.frame} />}
           {hasError && (
             <div className={styles.error}>
-              <p className={styles.errorText}>Invalid FEN</p>
+              <p className={styles.errorText}>{t('Invalid FEN')}</p>
             </div>
           )}
         </div>

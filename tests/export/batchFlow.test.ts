@@ -119,7 +119,7 @@ describe('Batch Export preview and download', () => {
   test('downloads the active board in each chosen format', async () => {
     await batchWithTwoPositions();
     await openTab('Export Settings');
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 2, 'two downloads', 5000);
     assert.deepEqual(
       downloads.map(({ name }) => name),
@@ -189,7 +189,7 @@ describe('Batch Export board settings', () => {
   test('downloads the active board as SVG only', async () => {
     await batchWithTwoPositions();
     await svgOnly();
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.equal(downloads[0]!.name, 'Position-1.svg');
   });
@@ -205,13 +205,13 @@ describe('Batch Export board settings', () => {
     await settle();
     press('PNG');
     await settle();
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.equal(await downloads[0]!.blob!.text(), '627x627');
     downloads.splice(0);
     press('4 cm');
     await settle();
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.equal(await downloads[0]!.blob!.text(), '500x500');
   });
@@ -258,7 +258,7 @@ describe('Batch Export board settings', () => {
       false
     );
     await svgOnly();
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.match(await downloads[0]!.blob!.text(), /#dee3e6/);
   });
@@ -287,7 +287,7 @@ describe('Batch Export board settings', () => {
     );
     await batchWithTwoPositions();
     await svgOnly();
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     await waitFor(() => downloads.length === 1, 'one download', 5000);
     assert.match(await downloads[0]!.blob!.text(), /#dee3e6/);
   });

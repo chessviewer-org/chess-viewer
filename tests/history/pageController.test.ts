@@ -238,7 +238,7 @@ describe('history page controller', () => {
     );
     await actAsync(() => h.current.handleImportFile(file));
     assert.equal(h.current.activeTab, 'active');
-    assert.equal(h.current.statusMessage, 'Imported 1 position.');
+    assert.equal(h.current.statusMessage, 'Imported: 1 position.');
     assert.equal(
       h.current.currentData.some((entry) => entry.fen === FEN_B),
       true
@@ -259,7 +259,7 @@ describe('history page controller', () => {
       payload.entries.map(({ id }) => id),
       [2]
     );
-    assert.equal(h.current.statusMessage, 'Exported 1 position.');
+    assert.equal(h.current.statusMessage, 'Exported: 1 position.');
     h.unmount();
   });
 

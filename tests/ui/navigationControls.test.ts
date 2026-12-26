@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, test } from 'node:test';
+import { afterEach, before, beforeEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { Star } from '@/assets/icons';
@@ -7,6 +7,7 @@ import { HistoryControls } from '@/modules/analysis/tree/view/HistoryControls';
 import { PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { FAQItem } from '@/ui/layout/Sidebar/SectionParts';
 import { Pagination } from '@/ui/Pagination/Pagination';
+import { aboutText } from '@/views/about/aboutText';
 import { YearPager } from '@/views/about/components/YearPager';
 
 import { branchedGame } from '@tests/analysis/analysisFixtures';
@@ -16,6 +17,7 @@ let calls: unknown[] = [];
 const record = (value: unknown) => void calls.push(value);
 const button = (name: string) => screen.getByRole('button', { name });
 
+before(() => aboutText.load());
 beforeEach(() => {
   calls = [];
 });

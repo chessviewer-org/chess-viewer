@@ -3,7 +3,7 @@ import { memo } from 'react';
 
 import { Check, Copy, Pencil } from '@/assets/icons';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
-import { countNoun } from '@/lib/utils/plural';
+import { t, tCount } from '@/lib/language/translate';
 import { MiniPreview } from '@/modules/board/MiniPreview';
 import { describePosition } from '@/modules/history/store/historyMeta';
 import { type TabType } from '@/views/history/hooks/useFENHistoryPage';
@@ -55,12 +55,12 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
     const [copied, copyFen] = useCopyToClipboard();
     const handleCopy = () => copyFen(entry.fen);
     const info = describePosition(entry.fen);
-    const heading = entry.title ?? info.title ?? 'Untitled position';
+    const heading = entry.title ?? info.title ?? t('Untitled position');
     const details = [
       info.author,
       info.stipulation,
       info.conditions,
-      countNoun(info.pieces, 'piece')
+      tCount('{count} piece', '{count} pieces', info.pieces)
     ].filter(Boolean);
     const isDraft = entry.dragSessionId !== undefined && !entry.isFavorite;
 
@@ -72,7 +72,7 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
               type="checkbox"
               checked={selected}
               onChange={() => handleSelect(entry.id)}
-              aria-label={`Select ${heading}`}
+              aria-label={t('Select {name}', { name: heading })}
               className={styles.select}
             />
           </label>
@@ -98,8 +98,8 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
                 type="button"
                 onClick={() => handleEdit(entry.id)}
                 className={styles.iconButton}
-                title="Edit title, notes and tags"
-                aria-label="Edit details"
+                title={t('Edit title, notes and tags')}
+                aria-label={t('Edit details')}
               >
                 <Pencil className={styles.tinyIcon} aria-hidden="true" />
               </button>
@@ -113,8 +113,8 @@ export const FENHistoryGridItem: React.FC<FENHistoryGridItemProps> = memo(
               type="button"
               onClick={handleCopy}
               className={styles.iconButton}
-              title={copied ? 'Copied' : 'Copy FEN'}
-              aria-label="Copy FEN to clipboard"
+              title={copied ? t('Copied') : t('Copy FEN')}
+              aria-label={t('Copy FEN to clipboard')}
             >
               {copied ? (
                 <Check className={styles.copiedIcon} />

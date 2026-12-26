@@ -11,6 +11,7 @@ import { ChevronDown } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { usePagination } from '@/lib/hooks/usePagination';
 import { useVisited } from '@/lib/hooks/useVisited';
+import { t } from '@/lib/language/translate';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
@@ -44,17 +45,18 @@ const swatches = {
   b: palette.dotBlack,
   n: palette.dotNeutral
 };
-const colorOptions = COLOR_OPTIONS.map(({ value, label }) => ({
-  value,
-  label: (
-    <span
-      className={`${palette.colorSwatch} ${swatches[value]}`}
-      aria-hidden="true"
-    />
-  ),
-  ariaLabel: label,
-  title: label
-}));
+const colorOptions = () =>
+  COLOR_OPTIONS.map(({ value, label }) => ({
+    value,
+    label: (
+      <span
+        className={`${palette.colorSwatch} ${swatches[value]}`}
+        aria-hidden="true"
+      />
+    ),
+    ariaLabel: t(label),
+    title: t(label)
+  }));
 
 export const FairySymbolPalette = memo(function FairySymbolPalette({
   pieceStyle,
@@ -121,7 +123,7 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
   const groups: PaletteGroup[] = [
     ...pieceGroups(rotation),
     {
-      label: 'Markers',
+      label: t('Markers'),
       entries: MARKERS.map((type) => entry(markerColor, type, rotation))
     }
   ];
@@ -142,15 +144,15 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
         <PaletteTabs id={id} active={tab} onSelect={setTab} />
         {named ? (
           <RadioSegments
-            label="Named piece colour"
+            label={t('Named piece colour')}
             value={namedColor}
-            options={colorOptions}
+            options={colorOptions()}
             onChange={setNamedColor}
           />
         ) : (
           <div className={palette.rotation}>
             <input
-              aria-label="Rotation in degrees"
+              aria-label={t('Rotation in degrees')}
               type="number"
               min={FAIRY_ROTATIONS[0]}
               max={FAIRY_ROTATIONS.at(-1)}
@@ -192,8 +194,8 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
                     type="button"
                     aria-label={
                       direction === 1
-                        ? 'Increase rotation'
-                        : 'Decrease rotation'
+                        ? t('Increase rotation')
+                        : t('Decrease rotation')
                     }
                     disabled={next === undefined}
                     onClick={() => {
@@ -216,9 +218,9 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
         groups={groups}
         markerControls={
           <RadioSegments
-            label="Marker colour"
+            label={t('Marker colour')}
             value={markerColor}
-            options={colorOptions}
+            options={colorOptions()}
             onChange={(color) => restyle(color, rotation)}
           />
         }

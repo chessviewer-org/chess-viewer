@@ -41,7 +41,7 @@
 
   h2 {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: font-size(sm);
     font-weight: 650;
     letter-spacing: -0.025em;
   }
@@ -49,7 +49,7 @@
 
 .count {
   color: var(--color-text-secondary);
-  font: 500 fine-text(0.6875rem) / 1.5 var(--font-data);
+  font: 500 #{font-size('2xs')} / 1.5 var(--font-data);
   white-space: nowrap;
 
   span {

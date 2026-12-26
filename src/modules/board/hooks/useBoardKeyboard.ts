@@ -3,6 +3,7 @@ import { cellName } from 'problemist/fairy';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
+import { t, tKnown } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 
 import type {
@@ -42,7 +43,7 @@ export function useBoardKeyboard({
     (dRow: number, dCol: number) => {
       const announceSquare = (row: number, col: number) => {
         const piece = board[row]?.[col] || '';
-        const name = piece ? `${cellName(piece)}, ` : '';
+        const name = piece ? `${tKnown(cellName(piece))}, ` : '';
         announce(`${name}${squareName(row, col)}`);
       };
       setCursor((cur) => {
@@ -78,24 +79,34 @@ export function useBoardKeyboard({
       );
       setHeld(null);
       announce(
-        `${cellName(carried.piece)} placed on ${squareName(cur.row, cur.col)}`
+        t('{piece} placed on {square}', {
+          piece: tKnown(cellName(carried.piece)),
+          square: squareName(cur.row, cur.col)
+        })
       );
       return;
     }
     const piece = board[cur.row]?.[cur.col] || '';
     if (!piece) {
-      announce(`${squareName(cur.row, cur.col)} is empty, nothing to pick up`);
+      announce(
+        t('{square} is empty, nothing to pick up', {
+          square: squareName(cur.row, cur.col)
+        })
+      );
       return;
     }
     setHeld({ piece, from: { row: cur.row, col: cur.col } });
     announce(
-      `${cellName(piece)} picked up from ${squareName(cur.row, cur.col)}. Move with arrow keys, press Enter to place, Escape to cancel.`
+      t(
+        '{piece} picked up from {square}. Move with arrow keys, press Enter to place, Escape to cancel.',
+        { piece: tKnown(cellName(piece)), square: squareName(cur.row, cur.col) }
+      )
     );
   }, [board, onActivateSquare, onPieceDrop, announce, cursorRef, heldRef]);
 
   const cancel = useCallback(() => {
     if (heldRef.current) {
-      announce('Cancelled');
+      announce(t('Cancelled'));
       setHeld(null);
     }
   }, [announce, heldRef]);
@@ -106,7 +117,12 @@ export function useBoardKeyboard({
     const piece = board[cur.row]?.[cur.col] || '';
     if (!piece) return;
     onPieceRemove?.(cur.row, cur.col);
-    announce(`${cellName(piece)} removed from ${squareName(cur.row, cur.col)}`);
+    announce(
+      t('{piece} removed from {square}', {
+        piece: tKnown(cellName(piece)),
+        square: squareName(cur.row, cur.col)
+      })
+    );
   }, [board, onPieceRemove, announce, cursorRef]);
 
   const onKeyDown = useCallback(
@@ -169,7 +185,10 @@ export function useBoardKeyboard({
       setHeld({ piece, from: null });
       setCursor((cur) => cur ?? { row: flipped ? 7 : 0, col: flipped ? 7 : 0 });
       announce(
-        `${cellName(piece)} selected. Move to a square with arrow keys, press Enter to place, Escape to cancel.`
+        t(
+          '{piece} selected. Move to a square with arrow keys, press Enter to place, Escape to cancel.',
+          { piece: tKnown(cellName(piece)) }
+        )
       );
     },
     [announce, flipped]

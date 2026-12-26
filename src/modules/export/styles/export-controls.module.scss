@@ -6,7 +6,7 @@
 
 .eyebrow {
   display: block;
-  font-size: fine-text(0.5714rem);
+  font-size: font-size('2xs');
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -38,7 +38,7 @@
   }
 
   &:not(:last-child) {
-    border-right: 1px solid color(border);
+    border-inline-end: 1px solid color(border);
   }
 
   &[aria-pressed='true'] {

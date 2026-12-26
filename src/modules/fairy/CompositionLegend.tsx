@@ -1,6 +1,7 @@
 import { compositionPieces, compositionSummary } from 'problemist/popeye';
 import { memo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 
 import styles from './styles/composition-legend.module.scss';
@@ -26,24 +27,24 @@ export const CompositionLegend = memo(function CompositionLegend({
   if (!details?.summary) return null;
   const { summary, pieces } = details;
   return (
-    <section aria-label="Fairy problem details" className={styles.legend}>
+    <section aria-label={t('Fairy problem details')} className={styles.legend}>
       {summary.credits.length > 0 && (
         <p className={styles.credits}>{summary.credits.join(' · ')}</p>
       )}
       <dl className={styles.headline}>
         {summary.stipulation && (
           <div className={styles.fact}>
-            <dt>Stipulation</dt>
+            <dt>{t('Stipulation')}</dt>
             <dd className={styles.stipulation}>{summary.stipulation}</dd>
           </div>
         )}
         <div className={styles.fact}>
-          <dt>Pieces</dt>
+          <dt>{t('Pieces')}</dt>
           <dd className={styles.count}>{summary.count}</dd>
         </div>
         {summary.conditions.length > 0 && (
           <div className={styles.fact}>
-            <dt>Conditions</dt>
+            <dt>{t('Conditions')}</dt>
             <dd>{summary.conditions.join(', ')}</dd>
           </div>
         )}
@@ -52,8 +53,10 @@ export const CompositionLegend = memo(function CompositionLegend({
         <details className={styles.details}>
           <summary className={styles.summary}>
             {[
-              pieces.length > 0 && `Fairy pieces (${pieces.length})`,
-              summary.twins.length > 0 && `Twins (${summary.twins.length})`
+              pieces.length > 0 &&
+                t('Fairy pieces ({count})', { count: pieces.length }),
+              summary.twins.length > 0 &&
+                t('Twins ({count})', { count: summary.twins.length })
             ]
               .filter(Boolean)
               .join(' · ')}

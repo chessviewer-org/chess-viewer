@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 
 import type { PreviewMove } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
 import type { ShowPreview } from './hooks/useMovePreview';
@@ -34,7 +35,11 @@ export const MoveLine = memo(function MoveLine({
 }: Props) {
   const parts = useMemo(() => moveTokens(text, moves), [text, moves]);
   return (
-    <span className={styles.lineText} data-native={!!moves[0] && !moves[0].fen}>
+    <span
+      dir="ltr"
+      className={styles.lineText}
+      data-native={!!moves[0] && !moves[0].fen}
+    >
       {parts.map((part) => {
         const move = part.move;
         if (!move) return <span key={part.key}>{part.text}</span>;
@@ -48,7 +53,7 @@ export const MoveLine = memo(function MoveLine({
             key={part.key}
             type="button"
             className={styles.moveButton}
-            aria-label={`Show ${part.text} on the board`}
+            aria-label={t('Show {move} on the board', { move: part.text })}
             aria-describedby={hovered === move ? previewId : undefined}
             data-preview-move=""
             data-preview-active={hovered === move}

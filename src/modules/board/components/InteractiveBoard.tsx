@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import type { BoardArrow } from '@/lib/engines/core/arrows';
+import { t } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
@@ -41,12 +42,12 @@ const BOARD_LABEL =
 
 const TOOL_LABELS = {
   erase:
-    'Erase mode. Use the arrow keys to move, then Enter or Space to remove the piece.',
+    'Chess board. Erase mode. Use the arrow keys to move, then Enter or Space to remove the piece.',
   highlight:
-    'Highlight mode. Use the arrow keys to move, then Enter or Space to toggle the square highlight.',
+    'Chess board. Highlight mode. Use the arrow keys to move, then Enter or Space to toggle the square highlight.',
   arrow:
-    'Arrow mode. Use the arrow keys to move, then Enter or Space to choose the start and end squares. Escape cancels the current arrow.'
-};
+    'Chess board. Arrow mode. Use the arrow keys to move, then Enter or Space to choose the start and end squares. Escape cancels the current arrow.'
+} as const;
 
 function groupDestinations(
   destinations: InteractiveBoardProps['destinations']
@@ -232,6 +233,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 
   return (
     <div
+      dir="ltr"
       className={styles.root}
       style={rootStyle}
       {...(drawingEnabled ? handlers : {})}
@@ -244,7 +246,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         ref={boardRef}
         role="grid"
         tabIndex={0}
-        aria-label={tool ? `Chess board. ${TOOL_LABELS[tool]}` : BOARD_LABEL}
+        aria-label={t(tool ? TOOL_LABELS[tool] : BOARD_LABEL)}
         {...(activeDescendantId
           ? { 'aria-activedescendant': activeDescendantId }
           : {})}

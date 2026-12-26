@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { AlertTriangle } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/confirmation-modal.module.scss';
 import { Checkbox } from '@/ui/Checkbox';
 import { ModalShell } from '@/ui/Modal/ModalShell';
@@ -43,7 +44,7 @@ export const ConfirmationModal = memo(function ConfirmationModal({
           onChange={(event) =>
             onDoNotAskAgainChange(event.currentTarget.checked)
           }
-          label="Do not show this again"
+          label={t('Do not show this again')}
         />
       </div>
       <div className={styles.actions}>
@@ -52,7 +53,7 @@ export const ConfirmationModal = memo(function ConfirmationModal({
           onClick={onClose}
           className={uiStyles.btnSecondary}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"

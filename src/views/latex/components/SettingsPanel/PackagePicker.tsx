@@ -4,6 +4,8 @@ import {
   type LatexPackage
 } from 'problemist/latex';
 
+import { t } from '@/lib/language/translate';
+
 import { PACKAGE_COPY } from './options';
 import styles from './styles/settings-panel.module.scss';
 
@@ -17,7 +19,7 @@ export function PackagePicker({ value, fairyPosition, onChange }: Props) {
   return (
     <div
       role="radiogroup"
-      aria-label="LaTeX package"
+      aria-label={t('LaTeX package')}
       className={styles.packages}
     >
       {LATEX_PACKAGES.map((id) => {
@@ -31,18 +33,18 @@ export function PackagePicker({ value, fairyPosition, onChange }: Props) {
             disabled={fairyPosition && id !== 'diagram'}
             title={
               fairyPosition && id !== 'diagram'
-                ? 'Neutral and rotated pieces require diagram.'
+                ? t('Neutral and rotated pieces require diagram.')
                 : undefined
             }
             aria-checked={active}
             onClick={() => onChange(id)}
             className={styles.packageOption}
           >
-            <span className={styles.packageTitle}>{copy.title}</span>
+            <span className={styles.packageTitle}>{t(copy.title)}</span>
             <span className={styles.packageName}>
               {LATEX_PACKAGE_META[id].label}
             </span>
-            <span className={styles.packageSummary}>{copy.summary}</span>
+            <span className={styles.packageSummary}>{t(copy.summary)}</span>
           </button>
         );
       })}

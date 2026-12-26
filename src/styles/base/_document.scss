@@ -1,5 +1,6 @@
 @layer base {
   html {
+    --text-unit: min(1rem, max(15.5px, 0.13vw + 13.4px));
     min-height: 100%;
 
     font-size: max(

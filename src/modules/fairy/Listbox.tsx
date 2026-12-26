@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 
 import { Check } from '@/assets/icons';
 import { useDropdownPlacement } from '@/lib/hooks/useDropdownPlacement';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/keyword-editor.module.scss';
 
@@ -88,7 +89,7 @@ export const Listbox = memo(function Listbox({
             <span className={styles.optionDetail}>{option.detail}</span>
           )}
           {option.selected && (
-            <Check className={styles.optionCheck} aria-label="Added" />
+            <Check className={styles.optionCheck} aria-label={t('Added')} />
           )}
         </button>
       ))}

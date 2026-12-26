@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { History, Plus } from '@/assets/icons';
+import { t, tCount, tDate } from '@/lib/language/translate';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import { ModalShell } from '@/ui/Modal/ModalShell';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
@@ -12,10 +13,7 @@ import {
 
 import styles from './styles/import-dialogs.module.scss';
 
-const SEEN = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short'
-});
+const SEEN = { dateStyle: 'medium', timeStyle: 'short' } as const;
 
 interface Props {
   entries: readonly ActiveHistoryEntry[];
@@ -63,13 +61,13 @@ export function HistoryPicker({
     <ModalShell
       isOpen
       onClose={onClose}
-      title="Add from history"
+      title={t('Add from history')}
       icon={History}
     >
       {usable.length > 0 ? (
         <ul
           className={styles.historyList}
-          aria-label="Positions in your history"
+          aria-label={t('Positions in your history')}
         >
           {usable.map(({ entry, board }) => {
             const checked = chosen.has(entry.id);
@@ -94,10 +92,10 @@ export function HistoryPicker({
                   />
                   <span className={styles.historyText}>
                     <span className={styles.historyTitle}>
-                      {entry.title?.trim() || 'Untitled position'}
+                      {entry.title?.trim() || t('Untitled position')}
                     </span>
                     <span className={styles.historyMeta}>
-                      {SEEN.format(entry.lastActiveAt)}
+                      {tDate(entry.lastActiveAt, SEEN)}
                     </span>
                   </span>
                 </label>
@@ -107,12 +105,12 @@ export function HistoryPicker({
         </ul>
       ) : (
         <p className={styles.hint}>
-          Positions you open in the editor appear here.
+          {t('Positions you open in the editor appear here.')}
         </p>
       )}
       <div className={styles.actions}>
         <span className={styles.status} role="status">
-          {chosen.size > 0 ? `${chosen.size} selected` : ''}
+          {chosen.size > 0 ? t('{count} selected', { count: chosen.size }) : ''}
         </span>
         <button
           type="button"
@@ -121,7 +119,9 @@ export function HistoryPicker({
           onClick={add}
         >
           <Plus aria-hidden="true" />
-          {chosen.size > 1 ? `Add ${chosen.size} diagrams` : 'Add diagram'}
+          {chosen.size > 1
+            ? tCount('Add {count} diagram', 'Add {count} diagrams', chosen.size)
+            : t('Add diagram')}
         </button>
       </div>
     </ModalShell>

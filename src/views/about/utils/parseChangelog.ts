@@ -19,8 +19,7 @@ interface ChangelogGroup {
 }
 
 interface ChangelogMonth {
-  title: string;
-  year: number;
+  date: Date;
   groups: ChangelogGroup[];
   note: string | null;
 }
@@ -108,8 +107,7 @@ function parseMonths(source: string): ChangelogMonth[] {
     if (monthMatch?.[1] && monthMatch[2]) {
       flushNote();
       currentMonth = {
-        title: `${monthMatch[1]} ${monthMatch[2]}`,
-        year: Number(monthMatch[2]),
+        date: new Date(`1 ${monthMatch[1]} ${monthMatch[2]}`),
         groups: [],
         note: null
       };
@@ -150,9 +148,10 @@ export function parseChangelog(source: string): ChangelogYear[] {
   const years: ChangelogYear[] = [];
 
   for (const month of months) {
-    let year = years.find((y) => y.year === month.year);
+    const monthYear = month.date.getFullYear();
+    let year = years.find((y) => y.year === monthYear);
     if (!year) {
-      year = { year: month.year, months: [] };
+      year = { year: monthYear, months: [] };
       years.push(year);
     }
     year.months.push(month);

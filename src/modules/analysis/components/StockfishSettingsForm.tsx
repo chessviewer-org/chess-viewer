@@ -7,6 +7,7 @@ import {
   MODELS,
   threadedEngine
 } from '@/lib/engines/stockfish/settings';
+import { t } from '@/lib/language/translate';
 import { CustomSelect } from '@/ui/CustomSelect';
 
 import { EngineSettings, RangeSetting } from './EngineSettings';
@@ -27,7 +28,7 @@ export function StockfishSettingsForm({ settings, onChange }: Props) {
       memorySizes={HASH_SIZES}
       header={
         <CustomSelect
-          label="Engine"
+          label={t('Engine')}
           value={settings.model}
           options={MODELS.map((entry) => ({
             value: entry.id,
@@ -42,7 +43,7 @@ export function StockfishSettingsForm({ settings, onChange }: Props) {
       onMemoryChange={(value) => onChange('memoryMb', value)}
     >
       <RangeSetting
-        label="Threads"
+        label={t('Threads')}
         value={threaded ? settings.threads : 1}
         min={1}
         max={Math.max(2, maxThreads())}
@@ -50,12 +51,14 @@ export function StockfishSettingsForm({ settings, onChange }: Props) {
         title={
           threaded
             ? undefined
-            : 'Multi-threading needs a cross-origin isolated page. Reload the page or restart the dev server.'
+            : t(
+                'Multi-threading needs a cross-origin isolated page. Reload the page or restart the dev server.'
+              )
         }
         onChange={(value) => onChange('threads', value)}
       />
       <RangeSetting
-        label="Lines"
+        label={t('Lines')}
         value={settings.lines}
         min={1}
         max={MAX_LINES}

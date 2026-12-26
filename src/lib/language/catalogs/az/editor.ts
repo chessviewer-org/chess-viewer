@@ -1,0 +1,217 @@
+export const editor = {
+  'Free Chess Diagram Generator — FEN to PNG, JPEG & SVG':
+    'Pulsuz şahmat diaqramı redaktoru: FEN-dən PNG, JPEG və SVG',
+  'Fairy Chess Diagram Editor': 'Fairy şahmat diaqramı redaktoru',
+  'FEN notation input': 'FEN sətri',
+  'FEN Notation': 'FEN notasiyası',
+  'Fairy position · Popeye': 'Fairy mövqe · Popeye',
+  Advanced: 'Genişləndirilmiş',
+  'Advanced FEN Input': 'Genişləndirilmiş FEN girişi',
+  History: 'Tarixçə',
+  'FEN History': 'FEN tarixçəsi',
+  Paste: 'Yapışdır',
+  'Paste FEN from clipboard': 'FEN-i buferdən yapışdır',
+  Added: 'Əlavə edildi',
+  'Remove from batch': 'Toplu siyahıdan sil',
+  'Add to batch (no redirect)': 'Toplu siyahıya əlavə et (səhifədə qal)',
+  'Add to batch': 'Toplu siyahıya əlavə et',
+  Saved: 'Saxlanıb',
+  'Remove from favorites': 'Seçilmişlərdən çıxar',
+  'Add to favorites': 'Seçilmişlərə əlavə et',
+  'Saved, remove from favorites': 'Saxlanıb, seçilmişlərdən çıxar',
+  'Save to favorites': 'Seçilmişlərə saxla',
+  Reset: 'Sıfırla',
+  'Load the starting position': 'Başlanğıc mövqeyi yüklə',
+  'Reset to starting position': 'Başlanğıc mövqeyə qaytar',
+  'Clear the board (empty position)': 'Lövhəni təmizlə (boş mövqe)',
+  'Clear board': 'Lövhəni təmizlə',
+  'FEN too long — truncated to {limit} chars':
+    'FEN çox uzundur, {limit} simvola qısaldıldı',
+  'Failed to paste from clipboard': 'Buferdən yapışdırmaq alınmadı',
+  'FEN is empty': 'FEN boşdur',
+  'Invalid FEN - cannot add to batch':
+    'FEN yanlışdır, siyahıya əlavə etmək olmur',
+  'Invalid FEN - cannot favorite':
+    'FEN yanlışdır, seçilmişlərə əlavə etmək olmur',
+  'Maximum limit of 10 FENs reached': 'Ən çox 10 FEN əlavə etmək olar',
+  'Invalid FEN': 'Yanlış FEN',
+  Erase: 'Sil',
+  'Activate an occupied square to remove its piece. Press Escape to stop.':
+    'Fiquru silmək üçün onun xanasını seçin. Dayandırmaq üçün Escape basın.',
+  Highlight: 'İşarələ',
+  'Activate a square to toggle its highlight.':
+    'Xananı işarələmək və ya işarəni götürmək üçün onu seçin.',
+  Arrow: 'Ox',
+  'Drag between squares or choose the start and end separately. Repeat to remove an arrow. Right-drag also draws without this tool.':
+    'Xanalar arasında sürüşdürün və ya başlanğıc və son xananı ayrıca seçin. Oxu silmək üçün təkrarlayın. Sağ düymə ilə sürüşdürmək bu alət olmadan da çəkir.',
+  'Position actions edit the diagram. Review any square references in the problem text after editing.':
+    'Mövqe əməliyyatları diaqramı dəyişir. Sonra məsələ mətnindəki xana adlarını yoxlayın.',
+  'Turn off Enforce chess rules to edit the position.':
+    'Mövqeyi dəyişmək üçün "Şahmat qaydalarına əməl et" seçimini söndürün.',
+  '← Left': '← Sola',
+  '→ Right': '→ Sağa',
+  '↑ Up': '↑ Yuxarı',
+  '↓ Down': '↓ Aşağı',
+  '↖ Up-left': '↖ Yuxarı-sola',
+  '↗ Up-right': '↗ Yuxarı-sağa',
+  '↙ Down-left': '↙ Aşağı-sola',
+  '↘ Down-right': '↘ Aşağı-sağa',
+  'Board tools': 'Lövhə alətləri',
+  '{white} white, {black} black pieces': '{white} ağ, {black} qara fiqur',
+  '{white} white, {black} black, {neutral} neutral pieces':
+    '{white} ağ, {black} qara, {neutral} neytral fiqur',
+  'Piece count: white + black, then neutral when present.':
+    'Fiqur sayı: ağ + qara, varsa sonra neytral.',
+  'Clear marks': 'İşarələri sil',
+  'Remove every highlight and arrow from the board.':
+    'Lövhədən bütün işarələri və oxları sil.',
+  'Drawing modes': 'Çəkmə rejimləri',
+  Mirror: 'Güzgü',
+  'Reflect the diagram across an axis.': 'Diaqramı ox üzrə güzgülə.',
+  'Left–right': 'Sol–sağ',
+  'Reflect across the line between files d and e.':
+    'd və e şaquliləri arasındakı xəttə görə güzgülə.',
+  'Up–down': 'Yuxarı–aşağı',
+  'Reflect across the line between ranks 4 and 5.':
+    '4-cü və 5-ci üfüqilər arasındakı xəttə görə güzgülə.',
+  'Diagonal a8–h1': 'a8–h1 diaqonalı',
+  'Reflect across the diagonal from a8 to h1.':
+    'a8-dən h1-ə diaqonala görə güzgülə.',
+  'Diagonal a1–h8': 'a1–h8 diaqonalı',
+  'Reflect across the diagonal from a1 to h8.':
+    'a1-dən h8-ə diaqonala görə güzgülə.',
+  Rotate: 'Döndər',
+  'Rotate the diagram around the centre.': 'Diaqramı mərkəz ətrafında döndər.',
+  '90° left': '90° sola',
+  'Turn the diagram 90° to the left.': 'Diaqramı 90° sola döndər.',
+  'Turn the diagram upside down.': 'Diaqramı başıaşağı çevir.',
+  '90° right': '90° sağa',
+  'Turn the diagram 90° to the right.': 'Diaqramı 90° sağa döndər.',
+  Shift: 'Sürüşdür',
+  'Shift one square from White’s perspective.':
+    'Ağların baxışından bir xana sürüşdür.',
+  'Shift the diagram one square up.': 'Diaqramı bir xana yuxarı sürüşdür.',
+  'Shift the diagram one square down.': 'Diaqramı bir xana aşağı sürüşdür.',
+  'Shift the diagram one square left.': 'Diaqramı bir xana sola sürüşdür.',
+  'Shift the diagram one square right.': 'Diaqramı bir xana sağa sürüşdür.',
+  'Shift the diagram one square up-left.':
+    'Diaqramı bir xana yuxarı-sola sürüşdür.',
+  'Shift the diagram one square up-right.':
+    'Diaqramı bir xana yuxarı-sağa sürüşdür.',
+  'Shift the diagram one square down-left.':
+    'Diaqramı bir xana aşağı-sola sürüşdür.',
+  'Shift the diagram one square down-right.':
+    'Diaqramı bir xana aşağı-sağa sürüşdür.',
+  'A piece or diagram symbol would leave the board.':
+    'Fiqur və ya işarə lövhədən çıxardı.',
+  Colours: 'Rənglər',
+  'Exchange white and black pieces.': 'Ağ və qara fiqurların yerini dəyiş.',
+  'Swap in place': 'Yerində dəyiş',
+  'Swap white and black on the same squares. Neutral pieces keep their colour.':
+    'Eyni xanalarda ağı və qaranı dəyiş. Neytral fiqurlar rəngini saxlayır.',
+  'Reverse colours': 'Tərəfləri çevir',
+  'Reflect ranks and swap colours so a white piece on a1 becomes a black piece on a8. The side to move changes too.':
+    'Üfüqiləri güzgülə və rəngləri dəyiş: a1-dəki ağ fiqur a8-də qara olur. Gediş növbəsi də dəyişir.',
+  'Position actions': 'Mövqe əməliyyatları',
+  'Position Details': 'Mövqe təfərrüatları',
+  'Position details': 'Mövqe təfərrüatları',
+  'Black to move': 'Gediş qaraların',
+  'White to move': 'Gediş ağların',
+  'These fields are saved with the diagram. Popeye uses the stipulation and options from the Problem tab.':
+    'Bu sahələr diaqramla birgə saxlanır. Popeye tapşırıq və seçimləri Problem bölməsindən götürür.',
+  'Side to move': 'Gediş növbəsi',
+  'Castling rights': 'Rokirovka hüququ',
+  'En passant target': 'En passant xanası',
+  'White kingside': 'Ağ, qısa',
+  'White queenside': 'Ağ, uzun',
+  'Black kingside': 'Qara, qısa',
+  'Black queenside': 'Qara, uzun',
+  'Undo (Ctrl+Z)': 'Geri al (Ctrl+Z)',
+  'Undo last change': 'Son dəyişikliyi geri al',
+  'Redo (Ctrl+Y)': 'Yenidən et (Ctrl+Y)',
+  'Redo last change': 'Son dəyişikliyi yenidən et',
+  'Flip board (F)': 'Lövhəni çevir (F)',
+  'Flip board orientation': 'Lövhənin istiqamətini çevir',
+  'Copy image': 'Şəkli kopyala',
+  'Board image copied': 'Lövhənin şəkli kopyalandı',
+  'Copy board image to clipboard': 'Lövhənin şəklini buferə kopyala',
+  Share: 'Paylaş',
+  'Share board': 'Lövhəni paylaş',
+  'Download / Export': 'Yüklə / Export',
+  'Download or export board': 'Lövhəni yüklə və ya export et',
+  'Checking move…': 'Gediş yoxlanılır…',
+  'Loading analysis…': 'Analiz yüklənir…',
+  'Piece Palette': 'Fiqurlar',
+  '{problem}. Reload to try again.':
+    '{problem}. Yenidən yoxlamaq üçün səhifəni yeniləyin.',
+  'Some piece images failed to load': 'Bəzi fiqur şəkilləri yüklənmədi',
+  'Enforce chess rules': 'Şahmat qaydalarına əməl et',
+  'Share position': 'Mövqeyi paylaş',
+  'Close share dialog': 'Paylaşma pəncərəsini bağla',
+  'Shareable link': 'Paylaşma linki',
+  'Copy link': 'Linki kopyala',
+  'Could not copy link': 'Link kopyalanmadı',
+  'Anyone who opens this link will see the position loaded on the board.':
+    'Bu linki açan hər kəs mövqeyi lövhədə görəcək.',
+  'Database Search': 'Bazada axtarış',
+  'These database searches require standard chess positions.':
+    'Bu bazalarda yalnız standart şahmat mövqeləri axtarılır.',
+  Open: 'Aç',
+  'Open {name} (login required)': '{name} aç (giriş tələb olunur)',
+  'Open {name} result in a new tab': '{name} nəticəsini yeni vərəqdə aç',
+  'No match': 'Tapılmadı',
+  'Searching…': 'Axtarılır…',
+  Search: 'Axtar',
+  '{name} requires a login on their site. Log in at {url}, then run the search there.':
+    '{name} öz saytında giriş tələb edir. {url} ünvanında daxil olub axtarışı orada edin.',
+  'Copy failed: the FEN is not a valid position':
+    'Kopyalanmadı: FEN düzgün mövqe deyil',
+  'Copy failed: {reason}': 'Kopyalanmadı: {reason}',
+  'Turn off "Enforce chess rules" to add pieces from the palette.':
+    'Fiqur əlavə etmək üçün "Şahmat qaydalarına əməl et" seçimini söndürün.',
+  'Turn off "Enforce chess rules" to remove pieces.':
+    'Fiqurları silmək üçün "Şahmat qaydalarına əməl et" seçimini söndürün.',
+  'Place {piece}': 'Yerləşdir: {piece}',
+  'White King': 'Ağ şah',
+  'White Queen': 'Ağ vəzir',
+  'White Rook': 'Ağ top',
+  'White Bishop': 'Ağ fil',
+  'White Knight': 'Ağ at',
+  'White Pawn': 'Ağ piyada',
+  'Black King': 'Qara şah',
+  'Black Queen': 'Qara vəzir',
+  'Black Rook': 'Qara top',
+  'Black Bishop': 'Qara fil',
+  'Black Knight': 'Qara at',
+  'Black Pawn': 'Qara piyada',
+  'white king': 'ağ şah',
+  'white queen': 'ağ vəzir',
+  'white rook': 'ağ top',
+  'white bishop': 'ağ fil',
+  'white knight': 'ağ at',
+  'white pawn': 'ağ piyada',
+  'black king': 'qara şah',
+  'black queen': 'qara vəzir',
+  'black rook': 'qara top',
+  'black bishop': 'qara fil',
+  'black knight': 'qara at',
+  'black pawn': 'qara piyada',
+  '{square}, empty': '{square}, boş',
+  '{piece} placed on {square}': '{piece} qoyuldu: {square}',
+  '{square} is empty, nothing to pick up':
+    '{square} boşdur, götürüləcək fiqur yoxdur',
+  '{piece} picked up from {square}. Move with arrow keys, press Enter to place, Escape to cancel.':
+    '{piece} götürüldü: {square}. Ox düymələri ilə hərəkət edin, qoymaq üçün Enter, ləğv üçün Escape basın.',
+  '{piece} removed from {square}': '{piece} silindi: {square}',
+  '{piece} selected. Move to a square with arrow keys, press Enter to place, Escape to cancel.':
+    '{piece} seçildi. Ox düymələri ilə xanaya keçin, qoymaq üçün Enter, ləğv üçün Escape basın.',
+  Cancelled: 'Ləğv edildi',
+  'Chess board, edit mode. Click a piece, then its destination to move it; click the selected piece again to cancel. Or use arrow keys to move, Enter or Space to pick up and place a piece, Delete to remove, Escape to cancel.':
+    'Şahmat lövhəsi, redaktə rejimi. Fiqura, sonra gedəcəyi xanaya klikləyin; ləğv üçün fiqura yenidən klikləyin. Və ya ox düymələri ilə hərəkət edin, götürmək və qoymaq üçün Enter və ya Space, silmək üçün Delete, ləğv üçün Escape basın.',
+  'Chess board. Erase mode. Use the arrow keys to move, then Enter or Space to remove the piece.':
+    'Şahmat lövhəsi. Silmə rejimi. Ox düymələri ilə hərəkət edin, fiquru silmək üçün Enter və ya Space basın.',
+  'Chess board. Highlight mode. Use the arrow keys to move, then Enter or Space to toggle the square highlight.':
+    'Şahmat lövhəsi. İşarələmə rejimi. Ox düymələri ilə hərəkət edin, xananı işarələmək üçün Enter və ya Space basın.',
+  'Chess board. Arrow mode. Use the arrow keys to move, then Enter or Space to choose the start and end squares. Escape cancels the current arrow.':
+    'Şahmat lövhəsi. Ox rejimi. Ox düymələri ilə hərəkət edin, başlanğıc və son xananı Enter və ya Space ilə seçin. Escape cari oxu ləğv edir.'
+};

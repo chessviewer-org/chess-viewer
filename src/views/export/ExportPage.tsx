@@ -6,6 +6,7 @@ import { Download, LayoutGrid } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { EXPORT_BREADCRUMB_SCHEMA } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import { t, tKnown } from '@/lib/language/translate';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { NO_MARKS } from '@/modules/board/boardMarks';
 import {
@@ -123,15 +124,20 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
 
   return (
     <div className={styles.page}>
-      <h1 className="sr-only">Export Chess Diagram</h1>
+      <h1 className="sr-only">{t('Export Chess Diagram')}</h1>
       <PageSidebarLayout
-        contentLabel="Export Studio"
+        contentLabel={t('Export Studio')}
         sidebar={
           <PageTabs
-            groups={TABS}
+            groups={TABS.map(({ items }) => ({
+              items: items.map((item) => ({
+                ...item,
+                label: tKnown(item.label)
+              }))
+            }))}
             activeId={activeTab}
             onSelect={(id) => setActiveTab(id as ExportTab)}
-            ariaLabel="Export Studio sections"
+            ariaLabel={t('Export Studio sections')}
           />
         }
       >

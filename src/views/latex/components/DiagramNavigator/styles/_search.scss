@@ -27,7 +27,7 @@
     padding-block: 0.4375rem;
     color: var(--color-text-primary);
     background: transparent;
-    font: 400 0.8125rem / 1.4 var(--font-ui);
+    font: 400 #{font-size(ui)} / 1.4 var(--font-ui);
     outline: none;
 
     &::placeholder {

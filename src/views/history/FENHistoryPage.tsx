@@ -3,6 +3,7 @@ import { memo, useMemo, useRef } from 'react';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA } from '@/config/seo/seoSchemas';
+import { t } from '@/lib/language/translate';
 import {
   ConfirmationModal,
   HistoryEntryEditor,
@@ -81,16 +82,16 @@ const FENHistoryPage: React.FC = memo(() => {
   return (
     <div className={pageStyles.page}>
       <Seo {...getRouteSeo('/fen-history')} schema={SOFTWARE_APP_SCHEMA} />
-      <h1 className="sr-only">FEN History</h1>
+      <h1 className="sr-only">{t('FEN History')}</h1>
 
       <PageSidebarLayout
-        contentLabel="FEN History"
+        contentLabel={t('FEN History')}
         sidebar={
           <PageTabs
             groups={historyGroups}
             activeId={activeTab}
             onSelect={(id) => setActiveTab(id as TabType)}
-            ariaLabel="History sections"
+            ariaLabel={t('History sections')}
           />
         }
       >
@@ -172,13 +173,18 @@ const FENHistoryPage: React.FC = memo(() => {
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleConfirmDelete}
-        title="Delete from Archive"
+        title={t('Delete from Archive')}
         message={
           deleteTargetCount > 1
-            ? `Are you sure you want to permanently delete ${deleteTargetCount} positions? This action cannot be undone.`
-            : 'Are you sure you want to permanently delete this position? This action cannot be undone.'
+            ? t(
+                'Permanently delete the selected positions ({count})? This action cannot be undone.',
+                { count: deleteTargetCount }
+              )
+            : t(
+                'Are you sure you want to permanently delete this position? This action cannot be undone.'
+              )
         }
-        confirmText="Delete"
+        confirmText={t('Delete')}
         doNotAskAgain={doNotAskAgain}
         onDoNotAskAgainChange={handleDoNotAskAgainChange}
       />

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { PreviewMove } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
 import { InteractiveBoard } from '@/modules/board';
 import { MoveAnimation } from '@/modules/board/components/MoveAnimation';
@@ -51,7 +52,7 @@ export function EditorBoardStage({
   return (
     <div className={styles.editorBoardCol}>
       <div className={styles.editorBoardWrap}>
-        <div className={styles.editorBoardInner}>
+        <div dir="ltr" className={styles.editorBoardInner}>
           <div className={styles.editorBoardSquare}>
             <div
               className={styles.editorBoardContainer}
@@ -81,7 +82,7 @@ export function EditorBoardStage({
               )}
               {pending && (
                 <span role="status" className={styles.editorMovePending}>
-                  Checking move…
+                  {t('Checking move…')}
                 </span>
               )}
               <div

@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 
 import { Search } from '@/assets/icons';
+import { t, tLabels } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/history-filters.module.scss';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { DatePicker } from '@/ui/DatePicker';
@@ -46,7 +47,7 @@ export const HistoryFilters = memo(function HistoryFilters({
   const orUndefined = (value: string) => value || undefined;
 
   const tagOptions = [
-    { value: '', label: 'All Tags' },
+    { value: '', label: t('All Tags') },
     ...tags.map((tag) => ({ value: tag, label: tag }))
   ];
 
@@ -58,9 +59,9 @@ export const HistoryFilters = memo(function HistoryFilters({
             <CustomSelect
               value={filters.status ?? ''}
               onChange={(value) => patch({ status: orUndefined(value) })}
-              options={STATUS_OPTIONS}
-              placeholder="Status"
-              ariaLabel="Filter by status"
+              options={tLabels(STATUS_OPTIONS)}
+              placeholder={t('Status')}
+              ariaLabel={t('Filter by status')}
             />
           </div>
         )}
@@ -69,9 +70,9 @@ export const HistoryFilters = memo(function HistoryFilters({
           <CustomSelect
             value={filters.kind ?? ''}
             onChange={(value) => patch({ kind: orUndefined(value) })}
-            options={KIND_OPTIONS}
-            placeholder="Type"
-            ariaLabel="Filter by type"
+            options={tLabels(KIND_OPTIONS)}
+            placeholder={t('Type')}
+            ariaLabel={t('Filter by type')}
           />
         </div>
 
@@ -80,8 +81,8 @@ export const HistoryFilters = memo(function HistoryFilters({
             value={filters.tag ?? ''}
             onChange={(value) => patch({ tag: orUndefined(value) })}
             options={tagOptions}
-            placeholder="Tag"
-            ariaLabel="Filter by tag"
+            placeholder={t('Tag')}
+            ariaLabel={t('Filter by tag')}
           />
         </div>
 
@@ -91,24 +92,24 @@ export const HistoryFilters = memo(function HistoryFilters({
             onChange={(value) =>
               patch({ sort: value === 'recent' ? undefined : value })
             }
-            options={SORT_OPTIONS}
-            placeholder="Sort"
-            ariaLabel="Sort order"
+            options={tLabels(SORT_OPTIONS)}
+            placeholder={t('Sort')}
+            ariaLabel={t('Sort order')}
           />
         </div>
 
         <CustomSelect
           value={filters.source ?? ''}
           onChange={(value) => patch({ source: orUndefined(value) })}
-          options={SOURCE_OPTIONS}
-          placeholder="Source"
-          ariaLabel="Filter by source"
+          options={tLabels(SOURCE_OPTIONS)}
+          placeholder={t('Source')}
+          ariaLabel={t('Filter by source')}
         />
 
         <DatePicker
           value={filters.dateFrom}
           onChange={(dateFrom) => patch({ dateFrom })}
-          placeholder="From"
+          placeholder={t('From')}
           label=""
           align="right"
         />
@@ -116,7 +117,7 @@ export const HistoryFilters = memo(function HistoryFilters({
         <DatePicker
           value={filters.dateTo}
           onChange={(dateTo) => patch({ dateTo })}
-          placeholder="To"
+          placeholder={t('To')}
           label=""
           align="right"
         />
@@ -126,8 +127,8 @@ export const HistoryFilters = memo(function HistoryFilters({
         <Search className={styles.searchIcon} aria-hidden="true" />
         <input
           type="text"
-          aria-label="Search history"
-          placeholder="Search FEN, title, notes, tags..."
+          aria-label={t('Search history')}
+          placeholder={t('Search FEN, title, notes, tags...')}
           value={filters.fenSearch ?? ''}
           onChange={(e) => patch({ fenSearch: orUndefined(e.target.value) })}
           className={uiStyles.inputSearch}

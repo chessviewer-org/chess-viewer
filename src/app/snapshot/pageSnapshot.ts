@@ -1,3 +1,4 @@
+import { readLanguage } from '@/lib/language/languages';
 import { flushPendingWrites } from '@/lib/platform/pendingWrites';
 import { SNAPSHOT_KEY, stateFingerprint } from '@/lib/utils/stateFingerprint';
 
@@ -23,6 +24,10 @@ function hasOpenModal(): boolean {
   );
 }
 
+function isShownLanguageCurrent(): boolean {
+  return (document.documentElement.lang || 'en') === readLanguage();
+}
+
 function writeSnapshot(storage: Storage, value: string | null): boolean {
   try {
     if (value === null) storage.removeItem(SNAPSHOT_KEY);
@@ -46,7 +51,7 @@ function saveSnapshot(root: HTMLElement, current: boolean) {
   const build = currentBuild();
   const state = currentState();
   const snapshot =
-    current && build && state && !hasOpenModal()
+    current && build && state && isShownLanguageCurrent() && !hasOpenModal()
       ? JSON.stringify({
           build,
           state,

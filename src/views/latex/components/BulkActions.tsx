@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { type Label, t, tLabels } from '@/lib/language/translate';
 import { TEXT_LIMIT } from '@/modules/latex/project/projectModel';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { ModalShell } from '@/ui/Modal/ModalShell';
@@ -9,7 +10,7 @@ import type { SharedFields } from '@/views/latex/utils/projectEdits';
 
 import styles from './styles/bulk-actions.module.scss';
 
-const FIELDS: Array<{ value: keyof SharedFields; label: string }> = [
+const FIELDS: Array<{ value: keyof SharedFields; label: Label }> = [
   { value: 'author', label: 'Author' },
   { value: 'source', label: 'Source' },
   { value: 'award', label: 'Award' },
@@ -32,42 +33,44 @@ export function BulkActions({ ids, room, canFlip, actions, onClear }: Props) {
   const [value, setValue] = useState('');
   if (ids.length === 0) return null;
   return (
-    <div className={styles.root} aria-label="Selected diagram actions">
+    <div className={styles.root} aria-label={t('Selected diagram actions')}>
       <div className={styles.heading}>
-        <span role="status">{ids.length} selected</span>
+        <span role="status">
+          {t('{count} selected', { count: ids.length })}
+        </span>
         <button type="button" onClick={onClear}>
-          Clear selection
+          {t('Clear selection')}
         </button>
       </div>
       <div className={styles.buttons}>
         <button type="button" onClick={() => setEditing(true)}>
-          Edit credits
+          {t('Edit credits')}
         </button>
         <button
           type="button"
           disabled={ids.length > room}
           onClick={() => actions.editSelected(ids, { type: 'duplicate' })}
         >
-          Duplicate selected
+          {t('Duplicate selected')}
         </button>
         <button
           type="button"
           disabled={!canFlip}
           onClick={() => actions.editSelected(ids, { type: 'flip' })}
         >
-          Flip selected
+          {t('Flip selected')}
         </button>
         <button
           type="button"
           onClick={() => actions.editSelected(ids, { type: 'start' })}
         >
-          Move to start
+          {t('Move to start')}
         </button>
         <button
           type="button"
           onClick={() => actions.editSelected(ids, { type: 'end' })}
         >
-          Move to end
+          {t('Move to end')}
         </button>
         <button
           type="button"
@@ -76,14 +79,14 @@ export function BulkActions({ ids, room, canFlip, actions, onClear }: Props) {
             onClear();
           }}
         >
-          Delete selected
+          {t('Delete selected')}
         </button>
       </div>
       {editing &&
         createPortal(
           <ModalShell
             isOpen
-            title={'Edit ' + ids.length + ' selected diagrams'}
+            title={t('Edit selected diagrams ({count})', { count: ids.length })}
             onClose={() => setEditing(false)}
             size="md"
           >
@@ -99,13 +102,13 @@ export function BulkActions({ ids, room, canFlip, actions, onClear }: Props) {
               }}
             >
               <CustomSelect
-                label="Field"
+                label={t('Field')}
                 value={field}
-                options={FIELDS}
+                options={tLabels(FIELDS)}
                 onChange={setField}
               />
               <label className={styles.field}>
-                Value
+                {t('Value')}
                 <input
                   value={value}
                   maxLength={TEXT_LIMIT}
@@ -113,10 +116,11 @@ export function BulkActions({ ids, room, canFlip, actions, onClear }: Props) {
                 />
               </label>
               <p>
-                Replaces this field on the selected diagrams. Leave the value
-                empty to clear it.
+                {t(
+                  'Replaces this field on the selected diagrams. Leave the value empty to clear it.'
+                )}
               </p>
-              <button type="submit">Apply to selected</button>
+              <button type="submit">{t('Apply to selected')}</button>
             </form>
           </ModalShell>,
           document.body

@@ -84,7 +84,7 @@ $name-line-height: 1.25;
 .spacerName {
   width: 100%;
   min-height: #{$name-lines * $name-line-height}em;
-  font-size: fine-text(0.5714rem);
+  font-size: font-size('2xs');
   font-weight: 600;
   line-height: $name-line-height;
   text-align: center;

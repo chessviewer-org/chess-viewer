@@ -11,6 +11,7 @@ import {
   Share2,
   Undo2
 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/styles/command-bar.module.scss';
 
 const COPIED_FEEDBACK_MS = 1500;
@@ -69,8 +70,8 @@ export const CommandBar = memo(function CommandBar({
               onClick={onUndo}
               disabled={!canUndo}
               className={styles.button}
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo last change"
+              title={t('Undo (Ctrl+Z)')}
+              aria-label={t('Undo last change')}
             >
               <Undo2 className={styles.icon} />
             </button>
@@ -79,8 +80,8 @@ export const CommandBar = memo(function CommandBar({
               onClick={onRedo}
               disabled={!canRedo}
               className={styles.button}
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo last change"
+              title={t('Redo (Ctrl+Y)')}
+              aria-label={t('Redo last change')}
             >
               <Redo2 className={styles.icon} />
             </button>
@@ -93,8 +94,8 @@ export const CommandBar = memo(function CommandBar({
           type="button"
           onClick={onFlip}
           className={styles.button}
-          title="Flip board (F)"
-          aria-label="Flip board orientation"
+          title={t('Flip board (F)')}
+          aria-label={t('Flip board orientation')}
         >
           <Repeat2 className={styles.icon} />
         </button>
@@ -105,8 +106,8 @@ export const CommandBar = memo(function CommandBar({
           type="button"
           onClick={onToggleAnalysis}
           className={`${styles.button} ${analysisOpen ? styles.active : ''}`}
-          title="Computer analysis"
-          aria-label="Computer analysis"
+          title={t('Computer analysis')}
+          aria-label={t('Computer analysis')}
           aria-pressed={analysisOpen}
           aria-expanded={analysisOpen}
           aria-controls={analysisPanelId}
@@ -117,9 +118,11 @@ export const CommandBar = memo(function CommandBar({
           type="button"
           onClick={handleCopy}
           className={`${styles.button} ${copied ? styles.success : ''}`}
-          title={copied ? 'Copied' : 'Copy image'}
+          title={copied ? t('Copied') : t('Copy image')}
           aria-label={
-            copied ? 'Board image copied' : 'Copy board image to clipboard'
+            copied
+              ? t('Board image copied')
+              : t('Copy board image to clipboard')
           }
         >
           {copied ? (
@@ -132,8 +135,8 @@ export const CommandBar = memo(function CommandBar({
           type="button"
           onClick={onShare}
           className={styles.button}
-          title="Share"
-          aria-label="Share board"
+          title={t('Share')}
+          aria-label={t('Share board')}
         >
           <Share2 className={styles.icon} />
         </button>
@@ -144,8 +147,8 @@ export const CommandBar = memo(function CommandBar({
           href="/export"
           onClick={onDownload}
           className={`${styles.button} ${styles.primary}`}
-          title="Download / Export"
-          aria-label="Download or export board"
+          title={t('Download / Export')}
+          aria-label={t('Download or export board')}
         >
           <Download className={styles.icon} />
         </Link>

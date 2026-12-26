@@ -1,4 +1,5 @@
 import { HardDrive } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/settings/styles/storage-usage.module.scss';
 
 import { formatBytes } from './storageData';
@@ -22,7 +23,7 @@ export function StorageUsage({ usage, onClear }: Props) {
       <div className={styles.header}>
         <h4 className={styles.title}>
           <HardDrive className={styles.icon} aria-hidden="true" />
-          Storage used on this browser
+          {t('Storage used on this browser')}
         </h4>
         <span className={styles.total}>{formatBytes(totalBytes)}</span>
       </div>
@@ -39,7 +40,7 @@ export function StorageUsage({ usage, onClear }: Props) {
                   disabled={cat.bytes === 0}
                   className={styles.clearButton}
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </span>
@@ -47,8 +48,9 @@ export function StorageUsage({ usage, onClear }: Props) {
         ))}
       </ul>
       <p className={styles.note}>
-        Sizes count the saved data for this browser profile before compression,
-        so the space used on disk can be smaller.
+        {t(
+          'Sizes count the saved data for this browser profile before compression, so the space used on disk can be smaller.'
+        )}
       </p>
     </section>
   );

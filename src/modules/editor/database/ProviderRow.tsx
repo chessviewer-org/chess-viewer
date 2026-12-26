@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { ArrowUpRight, Loader2, Search } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import type { ProviderState } from '@/modules/editor/hooks/useDatabaseSearch';
 import styles from '@/modules/editor/styles/database-search.module.scss';
 
@@ -18,9 +19,9 @@ const SearchActionButton = memo(function SearchActionButton({
         target="_blank"
         rel="noopener noreferrer"
         className={styles.resultAction}
-        aria-label={`Open ${state.label} result in a new tab`}
+        aria-label={t('Open {name} result in a new tab', { name: state.label })}
       >
-        <span>Open</span>
+        <span>{t('Open')}</span>
         <ArrowUpRight className={styles.actionIcon} strokeWidth={2.5} />
       </a>
     );
@@ -29,12 +30,12 @@ const SearchActionButton = memo(function SearchActionButton({
   const searching = status === 'searching';
   const label =
     status === 'notfound'
-      ? 'No match'
+      ? t('No match')
       : status === 'error'
-        ? 'Retry'
+        ? t('Retry')
         : searching
-          ? 'Searching…'
-          : 'Search';
+          ? t('Searching…')
+          : t('Search');
 
   return (
     <button

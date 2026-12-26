@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { useSearchParams } from '@/lib/hooks/useSearchParams';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { withViewTransition } from '@/lib/platform/viewTransition';
 import { useNotifications } from '@/ui/hooks/useNotifications';
@@ -99,7 +100,7 @@ export function useAdvancedFEN(props: AdvancedFENInitialProps = {}) {
 
   async function importPositions(file: File) {
     if (file.size > MAX_IMPORT_BYTES) {
-      notifier.error('Choose a Popeye or FEN file up to 1 MB.');
+      notifier.error(t('Choose a Popeye or FEN file up to 1 MB.'));
       return;
     }
     let text: string;
@@ -107,16 +108,24 @@ export function useAdvancedFEN(props: AdvancedFENInitialProps = {}) {
       text = await file.text();
     } catch (error) {
       logger.error('Could not read the position file:', error);
-      notifier.error(`Could not read ${file.name}.`);
+      notifier.error(t('Could not read {name}.', { name: file.name }));
       return;
     }
     const { added, skipped } = list.addImported(text);
     if (added === 0) {
-      notifier.error(`${file.name} has no new valid positions.`);
+      notifier.error(
+        t('{name} has no new valid positions.', { name: file.name })
+      );
       return;
     }
     if (skipped > 0)
-      notifier.warning(`Added ${added} from ${file.name}; skipped ${skipped}.`);
+      notifier.warning(
+        t('Added {count} from {name}; skipped {skipped}.', {
+          count: added,
+          name: file.name,
+          skipped
+        })
+      );
   }
 
   return {

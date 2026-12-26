@@ -8,7 +8,7 @@
 
 .label {
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -23,7 +23,7 @@
   padding: var(--field-padding, 0.625rem);
   color: var(--color-text-primary);
   background: var(--color-bg);
-  font: 400 0.8125rem / 1.5 var(--font-ui);
+  font: 400 #{font-size(ui)} / 1.5 var(--font-ui);
 
   text-overflow: ellipsis;
 
@@ -53,13 +53,13 @@
 
 .mono {
   font-family: var(--font-data);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
 }
 
 .hint,
 .error {
   margin: 0;
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
   line-height: 1.6;
 }
 

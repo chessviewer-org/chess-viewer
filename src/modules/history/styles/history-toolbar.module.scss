@@ -31,7 +31,7 @@
 
   @include viewport-down($bp-sm) {
     min-height: 2.25rem;
-    font-size: 0.8rem;
+    font-size: font-size(ui);
   }
 
   &:focus-visible {

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { BookOpen, Library, LogIn } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import {
   MANUAL_PROVIDER_LABEL,
   type ManualDatabaseProvider
@@ -37,10 +38,12 @@ export const ManualProviderRow = memo(function ManualProviderRow({
         type="button"
         onClick={() => onOpen(provider)}
         className={styles.manualAction}
-        aria-label={`Open ${MANUAL_PROVIDER_LABEL[provider]} (login required)`}
+        aria-label={t('Open {name} (login required)', {
+          name: MANUAL_PROVIDER_LABEL[provider]
+        })}
       >
         <LogIn className={styles.actionIcon} strokeWidth={2.5} />
-        <span>Open</span>
+        <span>{t('Open')}</span>
       </button>
     </div>
   );

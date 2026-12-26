@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
@@ -65,7 +66,7 @@ async function unsealInTime(raw: string): Promise<string | null> {
       unseal(raw),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error('Session storage did not respond.')),
+          () => reject(new Error(t('Session storage did not respond.'))),
           RECOVERY_TIMEOUT_MS
         );
       })

@@ -26,7 +26,7 @@
 .toolbarLabel {
   flex-shrink: 0;
   color: var(--color-text-primary);
-  font-size: var(--text-fluid-sm);
+  font-size: font-size(ui);
   font-weight: 600;
 }
 
@@ -47,7 +47,7 @@
   padding: 0.25rem 0.5rem;
   color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  font-size: var(--text-fluid-xs);
+  font-size: font-size(xs);
   font-weight: 500;
   cursor: pointer;
   transition:

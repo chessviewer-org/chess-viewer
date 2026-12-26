@@ -11,7 +11,7 @@ import { card, FEN_B } from '@tests/support/appDataFixtures';
 import { actSync, renderHook } from '@tests/support/dom';
 
 describe('history page formatting', () => {
-  test('dates and times are zero padded in the de-DE 24 hour layout', () => {
+  test('dates and times are zero padded in the order of the region, with 24 hours', () => {
     const morning = new Date(2024, 0, 5, 9, 7).getTime();
     const afternoon = new Date(2031, 11, 31, 23, 59).getTime();
     assert.deepEqual(
@@ -21,7 +21,7 @@ describe('history page formatting', () => {
         formatDate(afternoon),
         formatTime(afternoon)
       ],
-      ['05.01.2024', '09:07', '31.12.2031', '23:59']
+      ['01/05/2024', '09:07', '12/31/2031', '23:59']
     );
   });
 

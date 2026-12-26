@@ -1,6 +1,7 @@
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
+import { t } from '@/lib/language/translate';
 import { TEXT_LIMIT } from '@/modules/latex/project/projectModel';
 
 const CREDIT_FIELDS = 3;
@@ -22,11 +23,11 @@ export async function readBulkFile(
 ): Promise<BulkFileResult> {
   const tooLarge = {
     text: null,
-    error: 'That file is larger than 100 maximum-length problems.'
+    error: t('That file is larger than 100 maximum-length problems.')
   } as const;
   if (file.size > BULK_FILE_MAX_BYTES) return tooLarge;
   const text = await file.text().catch(() => null);
   if (text === null)
-    return { text: null, error: 'That file could not be read.' };
+    return { text: null, error: t('That file could not be read.') };
   return text.length > BULK_INPUT_LIMIT ? tooLarge : { text, error: null };
 }

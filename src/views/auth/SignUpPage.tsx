@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link } from 'wouter';
 
+import { t } from '@/lib/language/translate';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
 
 import { AuthPage } from './AuthPage';
@@ -40,17 +41,19 @@ function SignUpPage() {
     }
 
     if (!password) {
-      setPasswordError('Password is required.');
+      setPasswordError(t('Password is required.'));
       valid = false;
     } else if (password.length < MIN_PASSWORD_LENGTH) {
       setPasswordError(
-        `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+        t('Password must be at least {count} characters.', {
+          count: MIN_PASSWORD_LENGTH
+        })
       );
       valid = false;
     }
 
     if (confirm !== password) {
-      setConfirmError('Passwords do not match.');
+      setConfirmError(t('Passwords do not match.'));
       valid = false;
     }
 
@@ -78,7 +81,7 @@ function SignUpPage() {
         Array.isArray(data.user.identities) &&
         data.user.identities.length === 0
       ) {
-        setEmailError('An account with this email already exists.');
+        setEmailError(t('An account with this email already exists.'));
         return;
       }
 
@@ -91,7 +94,11 @@ function SignUpPage() {
   if (success) {
     return (
       <AuthPage>
-        <CheckEmailNotice message="We sent a confirmation link to finish setting up your account." />
+        <CheckEmailNotice
+          message={t(
+            'We sent a confirmation link to finish setting up your account.'
+          )}
+        />
       </AuthPage>
     );
   }
@@ -99,9 +106,9 @@ function SignUpPage() {
   return (
     <AuthPage>
       <div className={styles.intro}>
-        <h1 className={styles.title}>Create your account</h1>
+        <h1 className={styles.title}>{t('Create your account')}</h1>
         <p className={styles.subtitle}>
-          Save your boards to the cloud and sync everywhere.
+          {t('Save your boards to the cloud and sync everywhere.')}
         </p>
       </div>
 
@@ -128,10 +135,10 @@ function SignUpPage() {
         </PasswordField>
         <PasswordField
           id="signup-confirm"
-          label="Confirm Password"
+          label={t('Confirm Password')}
           name="confirm-password"
           autoComplete="new-password"
-          toggleNoun="confirm password"
+          toggleNoun={t('confirm password')}
           value={confirm}
           onChange={setConfirm}
           error={confirmError}
@@ -139,15 +146,15 @@ function SignUpPage() {
 
         <SubmitButton
           pending={isSubmitting}
-          label="Create Account"
-          pendingLabel="Creating account…"
+          label={t('Create Account')}
+          pendingLabel={t('Creating account…')}
         />
       </form>
 
       <p className={styles.footer}>
-        Already have an account?{' '}
+        {t('Already have an account?')}{' '}
         <Link href="/auth/sign-in" className={styles.link}>
-          Sign in
+          {t('Sign in')}
         </Link>
       </p>
     </AuthPage>

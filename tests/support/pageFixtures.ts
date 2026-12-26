@@ -6,7 +6,7 @@ import {
 import { stubGlobal, stubProperty } from './globals';
 import { browserWindow } from './pagesEnv';
 
-export const SIZE_ERROR = 'Board size must be between 4cm and 8cm.';
+export const SIZE_ERROR = 'Board size must be between 4 cm and 8 cm.';
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 

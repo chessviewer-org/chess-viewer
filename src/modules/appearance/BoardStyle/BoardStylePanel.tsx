@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
+import { t } from '@/lib/language/translate';
 import {
   BoardThemePicker,
   PieceGridShared
@@ -40,13 +41,16 @@ export const BoardStylePanel = memo(function BoardStylePanel({
 
       <div>
         <div className={styles.pieceHeader}>
-          <span className={styles.eyebrow}>Piece set</span>
+          <span className={styles.eyebrow}>{t('Piece set')}</span>
           <div className={styles.sort}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}
-              options={PIECE_SORT_OPTIONS}
-              ariaLabel="Sort piece sets"
+              options={PIECE_SORT_OPTIONS.map(({ value, label }) => ({
+                value,
+                label: t(label)
+              }))}
+              ariaLabel={t('Sort piece sets')}
             />
           </div>
         </div>

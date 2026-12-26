@@ -144,7 +144,10 @@ describe('limits of imported files', () => {
         ['1-0', 500, 0]
       ]
     );
-    assert.match(game(501, 1).error, /^PGN Site exceeds the 500-character/);
+    assert.match(
+      game(501, 1).error,
+      /^The PGN text for Site exceeds the 500-character/
+    );
     assert.match(game(1, 501).error, /^A PGN comment exceeds the 500-char/);
     const long = (length: number) =>
       importPgn(`1.e4 e5 {${'d'.repeat(length)}} *`, {

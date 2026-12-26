@@ -4,12 +4,14 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useRef
+  useRef,
+  useState
 } from 'react';
 
 import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { useValueChange } from '@/lib/hooks/useValueChange';
 
-const ITEM_SELECTOR = '[role="menuitem"]';
+const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
 
 interface Params {
   isOpen: boolean;
@@ -25,6 +27,24 @@ export function useAccountMenuBehavior({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const keyboardEntry = useRef<'first' | 'last' | null>(null);
+
+  const [languagesOpen, setLanguagesOpen] = useState(false);
+  const shownLanguages = useRef(false);
+
+  useValueChange(isOpen, () => {
+    if (!isOpen) setLanguagesOpen(false);
+  });
+
+  useLayoutEffect(() => {
+    if (shownLanguages.current === languagesOpen) return;
+    shownLanguages.current = languagesOpen;
+    if (!isOpen) return;
+    panelRef.current
+      ?.querySelector<HTMLElement>(
+        languagesOpen ? '[aria-checked="true"]' : '[data-languages-item]'
+      )
+      ?.focus();
+  }, [isOpen, languagesOpen]);
 
   const menuItems = useCallback(
     () =>
@@ -120,5 +140,12 @@ export function useAccountMenuBehavior({
     }
   };
 
-  return { buttonRef, panelRef, onButtonKeyDown, onPanelKeyDown };
+  return {
+    buttonRef,
+    panelRef,
+    languagesOpen,
+    setLanguagesOpen,
+    onButtonKeyDown,
+    onPanelKeyDown
+  };
 }

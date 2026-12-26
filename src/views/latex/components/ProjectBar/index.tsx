@@ -1,6 +1,7 @@
 import { type ChangeEvent, memo, useRef, useState } from 'react';
 
 import { Download, Library, Plus, Redo2, Undo2, Upload } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import type { LatexProject } from '@/views/latex/utils/latexProject';
 
@@ -43,43 +44,43 @@ export const ProjectBar = memo(function ProjectBar({
 
   return (
     <PageHeader
-      title="LaTeX Studio"
+      title={t('LaTeX Studio')}
       actions={
         <>
           <PageAction
             icon={<Undo2 aria-hidden="true" />}
-            label="Undo"
+            label={t('Undo')}
             disabled={!canUndo}
             onClick={onUndo}
           />
           <PageAction
             icon={<Redo2 aria-hidden="true" />}
-            label="Redo"
+            label={t('Redo')}
             disabled={!canRedo}
             onClick={onRedo}
           />
           <PageAction
             icon={<Library aria-hidden="true" />}
-            label="Projects"
-            aria-label="Saved projects"
+            label={t('Projects')}
+            aria-label={t('Saved projects')}
             onClick={() => setLibraryOpen(true)}
           />
           <PageAction
             icon={<Upload aria-hidden="true" />}
-            label="Open"
-            aria-label="Open project"
+            label={t('Open')}
+            aria-label={t('Open project')}
             onClick={() => fileRef.current?.click()}
           />
           <PageAction
             icon={<Download aria-hidden="true" />}
-            label="Save"
-            aria-label="Save project"
+            label={t('Save')}
+            aria-label={t('Save project')}
             onClick={onSave}
           />
           <PageAction
             icon={<Plus aria-hidden="true" />}
-            label="New"
-            aria-label="New project"
+            label={t('New')}
+            aria-label={t('New project')}
             disabled={!canNew}
             onClick={onNew}
           />
@@ -88,7 +89,7 @@ export const ProjectBar = memo(function ProjectBar({
             type="file"
             accept="application/json,.json"
             hidden
-            aria-label="Open a LaTeX Studio project file"
+            aria-label={t('Open a LaTeX Studio project file')}
             onChange={handleFile}
           />
           {libraryOpen && (

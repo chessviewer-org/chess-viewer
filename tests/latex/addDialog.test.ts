@@ -105,7 +105,7 @@ describe('typing into the add dialog', () => {
     assert.equal(savedView(), null);
     user.type(box, LOYD);
     await waitFor(() => !submit().disabled, 'the position');
-    assert.equal(status(), '1 position recognised');
+    assert.equal(status(), 'Recognised: 1 position');
     assert.equal(submit().textContent, 'Add diagram');
     user.click(submit());
     await waitFor(() => !screen.queryByRole('dialog'), 'the closed dialog');
@@ -121,7 +121,10 @@ describe('typing into the add dialog', () => {
     );
     user.type(await openAddDialog(), lines.join('\n'));
     await waitFor(() => !submit().disabled, 'the positions');
-    assert.equal(status(), '100 positions recognised · 98 fit in this project');
+    assert.equal(
+      status(),
+      'Recognised: 100 positions · 98 fit in this project'
+    );
     assert.equal(submit().textContent, 'Add 98 diagrams');
     user.click(submit());
     await waitFor(() => selectionCount() === '100 diagrams', 'a full project');

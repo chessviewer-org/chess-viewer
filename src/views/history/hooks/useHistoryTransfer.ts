@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
+import { t, tCount } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
-import { countNoun } from '@/lib/utils/plural';
 import { sanitizeEntries } from '@/modules/history/store/historyMeta';
 
 const MAX_IMPORT_BYTES = 64 * 1024 * 1024;
@@ -36,12 +36,20 @@ export function useHistoryTransfer<T extends { id: number }>({
       'chessviewer-history',
       'json'
     );
-    setStatusMessage(`Exported ${countNoun(exported.length, 'position')}.`);
+    setStatusMessage(
+      t('Exported: {positions}.', {
+        positions: tCount(
+          '{count} position',
+          '{count} positions',
+          exported.length
+        )
+      })
+    );
   }
 
   async function importHistoryFile(file: File) {
     if (file.size > MAX_IMPORT_BYTES) {
-      setStatusMessage('History files can be up to 64 MB.');
+      setStatusMessage(t('History files can be up to 64 MB.'));
       return;
     }
     try {
@@ -55,13 +63,21 @@ export function useHistoryTransfer<T extends { id: number }>({
           : data;
       const imported = sanitizeEntries(raw);
       if (imported.length === 0) {
-        setStatusMessage('No valid positions were found in that file.');
+        setStatusMessage(t('No valid positions were found in that file.'));
         return;
       }
       onImport(imported);
-      setStatusMessage(`Imported ${countNoun(imported.length, 'position')}.`);
+      setStatusMessage(
+        t('Imported: {positions}.', {
+          positions: tCount(
+            '{count} position',
+            '{count} positions',
+            imported.length
+          )
+        })
+      );
     } catch {
-      setStatusMessage('That file is not a valid history export.');
+      setStatusMessage(t('That file is not a valid history export.'));
     }
   }
 

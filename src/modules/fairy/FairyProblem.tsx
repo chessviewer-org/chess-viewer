@@ -2,6 +2,7 @@ import { CONDITION_GRAMMAR, OPTION_GRAMMAR } from 'problemist/popeye';
 import { POPEYE_CONDITIONS, POPEYE_OPTIONS } from 'problemist/popeye';
 import { memo, useId } from 'react';
 
+import { t, tLabels } from '@/lib/language/translate';
 import { Section } from '@/ui/form/Section';
 
 import { useProblemDraft } from './hooks/useProblemDraft';
@@ -48,24 +49,24 @@ export const FairyProblem = memo(function FairyProblem({
     <div className={styles.root} data-keep-selection="">
       <div className={styles.columns}>
         <Section
-          title="Problem"
-          description="The goal, fairy conditions and solving options."
+          title={t('Problem')}
+          description={t('The goal, fairy conditions and solving options.')}
           className={styles.card}
         >
           <ProblemGroup
             id={`${id}-stipulation`}
-            label="Stipulation"
+            label={t('Stipulation')}
             hint={
               draft.structured
-                ? 'A structured Popeye expression, for example 2->#1.'
-                : 'Type a goal or pick one from the list.'
+                ? t('A structured Popeye expression, for example 2->#1.')
+                : t('Type a goal or pick one from the list.')
             }
             error={fieldError('stipulation')}
             aside={
               <RadioSegments
-                label="Stipulation notation"
+                label={t('Stipulation notation')}
                 value={draft.structured ? 'structured' : 'standard'}
-                options={NOTATION_MODES}
+                options={tLabels(NOTATION_MODES)}
                 onChange={(value) =>
                   update({ structured: value === 'structured' })
                 }
@@ -86,8 +87,10 @@ export const FairyProblem = memo(function FairyProblem({
           </ProblemGroup>
           <KeywordGroup
             id={`${id}-conditions`}
-            label="Conditions"
-            hint="All 242 Popeye conditions. Select one to edit its parameters."
+            label={t('Conditions')}
+            hint={t(
+              'All 242 Popeye conditions. Select one to edit its parameters.'
+            )}
             error={fieldError('conditions')}
             noun="condition"
             keywords={POPEYE_CONDITIONS}
@@ -98,8 +101,8 @@ export const FairyProblem = memo(function FairyProblem({
           />
           <KeywordGroup
             id={`${id}-options`}
-            label="Options"
-            hint="Solving options such as SetPlay or Try."
+            label={t('Options')}
+            hint={t('Solving options such as SetPlay or Try.')}
             error={fieldError('options')}
             noun="option"
             keywords={POPEYE_OPTIONS}

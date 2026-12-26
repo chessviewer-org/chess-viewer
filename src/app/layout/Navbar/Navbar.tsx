@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 
 import { Heart } from '@/assets/icons';
+import { useLanguage } from '@/lib/language/currentLanguage';
+import { t, tKnown } from '@/lib/language/translate';
 import { Logo } from '@/ui/Logo';
 
 import { useNavbarState } from './hooks/useNavbarState';
@@ -25,6 +27,7 @@ function Navbar() {
     handleLogoClick,
     handleSignOut
   } = useNavbarState();
+  useLanguage();
   const [location] = useLocation();
   const search = useSearch();
   const isCurrent = (href: string) =>
@@ -43,7 +46,7 @@ function Navbar() {
 
   return (
     <>
-      <nav aria-label="Main navigation" className={`vt-nav ${styles.nav}`}>
+      <nav aria-label={t('Main navigation')} className={`vt-nav ${styles.nav}`}>
         <div className={styles.navInner}>
           <div className={`page-container ${styles.navContent}`}>
             <div className={styles.navContainer}>
@@ -51,7 +54,7 @@ function Navbar() {
                 ref={sectionToggle}
                 type="button"
                 className={styles.sectionsToggle}
-                aria-label="Main sections"
+                aria-label={t('Main sections')}
                 aria-expanded={sectionsOpen}
                 aria-controls="main-sections-panel"
                 onClick={() => {
@@ -72,7 +75,7 @@ function Navbar() {
               <button
                 type="button"
                 onClick={handleLogoClick}
-                aria-label="ChessViewer home"
+                aria-label={t('ChessViewer home')}
                 className={styles.logoBtn}
               >
                 <div className={styles.logoInner}>
@@ -92,7 +95,7 @@ function Navbar() {
                     className={styles.sectionLink}
                     onClick={() => setIsAccountOpen(false)}
                   >
-                    {label}
+                    {tKnown(label)}
                   </Link>
                 ))}
               </div>
@@ -110,7 +113,7 @@ function Navbar() {
               >
                 <span className={styles.donateLabel}>
                   <Heart className={styles.donateIcon} aria-hidden="true" />
-                  Donate
+                  {t('Donate')}
                 </span>
               </Link>
 
@@ -157,7 +160,7 @@ function Navbar() {
               sectionToggle.current?.focus();
             }}
           >
-            {label}
+            {tKnown(label)}
           </Link>
         ))}
       </div>

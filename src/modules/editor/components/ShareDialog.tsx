@@ -7,6 +7,7 @@ import {
   useFocusTrap,
   useScrollLock
 } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/styles/share-dialog.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
 
@@ -53,13 +54,13 @@ export const ShareDialog = memo(function ShareDialog({
         <div className={styles.header}>
           <h2 id="share-dialog-title" className={styles.title}>
             <Share2 className={styles.titleIcon} aria-hidden="true" />
-            Share position
+            {t('Share position')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className={`${uiStyles.modalCloseBtn} ${styles.close}`}
-            aria-label="Close share dialog"
+            aria-label={t('Close share dialog')}
           >
             <X className={styles.icon} />
           </button>
@@ -67,7 +68,7 @@ export const ShareDialog = memo(function ShareDialog({
 
         <div className={styles.position}>
           <div className={styles.field}>
-            <span className={styles.label}>Shareable link</span>
+            <span className={styles.label}>{t('Shareable link')}</span>
             <p className={styles.link}>{positionUrl}</p>
           </div>
           <div className={styles.divider} />
@@ -89,11 +90,13 @@ export const ShareDialog = memo(function ShareDialog({
           ) : (
             <Link2 className={styles.icon} aria-hidden="true" />
           )}
-          {copied ? 'Copied' : 'Copy link'}
+          {copied ? t('Copied') : t('Copy link')}
         </button>
 
         <p className={styles.hint}>
-          Anyone who opens this link will see the position loaded on the board.
+          {t(
+            'Anyone who opens this link will see the position loaded on the board.'
+          )}
         </p>
       </div>
     </div>

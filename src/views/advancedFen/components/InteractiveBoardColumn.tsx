@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 
 import { Code2 } from '@/assets/icons';
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
+import { t } from '@/lib/language/translate';
 import { DisplayOptions } from '@/modules/appearance/BoardStyle/DisplayOptions';
 import { BoardPreviewCanvas } from '@/modules/export/BoardPreviewCanvas';
 import { stageLatexPositions } from '@/modules/latex/latexHandoff';
@@ -27,7 +28,10 @@ function formatFormats(formats: ExportFormat[]): string {
   );
   if (labels.length === 0) return '—';
   if (labels.length === 1) return labels[0] as string;
-  return `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`;
+  return t('{first} and {second}', {
+    first: labels.slice(0, -1).join(', '),
+    second: labels.slice(-1).join('')
+  });
 }
 
 function SummaryBadge({
@@ -99,22 +103,22 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
 
       {state.activeTab === TABS.EXPORT && (
         <div className={columnStyles.summary}>
-          <SummaryBadge label="Size">
+          <SummaryBadge label={t('Size')}>
             <span className={columnStyles.summaryValue}>
               {summaryParts.size}
             </span>
           </SummaryBadge>
-          <SummaryBadge label="Quality">
+          <SummaryBadge label={t('Quality')}>
             <span className={columnStyles.summaryValue}>
               {summaryParts.quality}
             </span>
           </SummaryBadge>
-          <SummaryBadge label="Format">
+          <SummaryBadge label={t('Format')}>
             <span className={columnStyles.summaryFormats}>
               {summaryParts.formats}
             </span>
           </SummaryBadge>
-          <SummaryBadge label="Name">
+          <SummaryBadge label={t('Name')}>
             <span className={columnStyles.summaryName}>
               {summaryParts.name}
             </span>
@@ -149,8 +153,8 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
         >
           <Code2 className={columnStyles.latexIcon} aria-hidden="true" />
           {validFens.length > 1
-            ? `Open all ${validFens.length} in LaTeX Studio`
-            : 'Open in LaTeX Studio'}
+            ? t('Open all {count} in LaTeX Studio', { count: validFens.length })
+            : t('Open in LaTeX Studio')}
         </button>
       </div>
 

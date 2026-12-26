@@ -1,12 +1,17 @@
 import { type ComponentType, createElement } from 'react';
 
-export function pageModule(loader: () => Promise<{ default: ComponentType }>) {
+import type { PageText } from '@/lib/language/pageText';
+
+export function pageModule(
+  loader: () => Promise<{ default: ComponentType }>,
+  text?: Pick<PageText, 'load'>
+) {
   let Page: ComponentType | undefined;
   let pending: Promise<void> | undefined;
   let failure: unknown;
   const load = () =>
-    (pending ??= loader().then(
-      (module) => {
+    (pending ??= Promise.all([loader(), text?.load()]).then(
+      ([module]) => {
         Page = module.default;
         failure = undefined;
       },

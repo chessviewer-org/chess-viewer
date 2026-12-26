@@ -1,9 +1,11 @@
 import { type LatexCaptionStyle, type LatexPackage } from 'problemist/latex';
 
+import { type Label, t } from '@/lib/language/translate';
+
 interface CaptionStyleOption {
   value: LatexCaptionStyle;
-  label: string;
-  hint: string;
+  label: Label;
+  hint: Label;
 }
 
 const BOARD_OPTIONS: ReadonlyArray<CaptionStyleOption> = [
@@ -56,6 +58,14 @@ export function captionStyleOptions(
   latexPackage: LatexPackage
 ): ReadonlyArray<CaptionStyleOption> {
   return latexPackage === 'diagram' ? DIAGRAM_OPTIONS : BOARD_OPTIONS;
+}
+
+export function captionStyleLabels(latexPackage: LatexPackage) {
+  return captionStyleOptions(latexPackage).map(({ value, label, hint }) => ({
+    value,
+    label: t(label),
+    hint: t(hint)
+  }));
 }
 
 export function effectiveCaptionStyle(

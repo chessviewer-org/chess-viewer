@@ -1,4 +1,5 @@
 import { ChevronDown } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { LATEX_SOLUTION_LIMIT } from '@/modules/latex/latexHandoff';
 import { TextField } from '@/ui/form/Fields';
 import type { StudioPosition } from '@/views/latex/utils/latexProject';
@@ -28,28 +29,30 @@ export function NotesSection({
       className={styles.disclosure}
     >
       <summary className={styles.summary}>
-        Notes and solution
+        {t('Notes and solution')}
         <ChevronDown className={styles.disclosureIcon} aria-hidden="true" />
       </summary>
       <div className={styles.notes}>
         <div className={styles.noteFields}>
           {(!isDiagram || isGame) && (
             <TextField
-              label={isGame ? 'Caption under the board' : 'Caption'}
+              label={isGame ? t('Caption under the board') : t('Caption')}
               value={position.caption}
               onChange={(caption) => patch({ caption })}
-              placeholder={isGame ? 'after 23...Qxd4' : 'Initial position'}
+              placeholder={
+                isGame ? t('after 23...Qxd4') : t('Initial position')
+              }
             />
           )}
           <TextField
-            label="Remark"
+            label={t('Remark')}
             value={position.remark}
             onChange={(remark) => patch({ remark })}
-            placeholder="Correction, C+ (Popeye), notes"
+            placeholder={t('Correction, C+ (Popeye), notes')}
           />
         </div>
         <TextField
-          label="Solution"
+          label={t('Solution')}
           value={position.solution}
           onChange={(solution) => patch({ solution })}
           multiline
@@ -58,8 +61,8 @@ export function NotesSection({
           placeholder="1.Qh5! Nf6 2.Qxf7#"
           hint={
             solutionsPrinted
-              ? 'Printed in the Solutions section.'
-              : 'Turn on Solutions under Document to print it.'
+              ? t('Printed in the Solutions section.')
+              : t('Turn on Solutions under Document to print it.')
           }
         />
       </div>

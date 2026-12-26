@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { Clipboard, Eraser, History, Plus, Upload } from '@/assets/icons';
-import { countNoun } from '@/lib/utils/plural';
+import { t, tCount } from '@/lib/language/translate';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import type { StudioPosition } from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
@@ -36,6 +36,23 @@ import styles from './styles/import-dialogs.module.scss';
 
 const PARSE_DELAY_MS = 200;
 const HISTORY_LIMIT = 50;
+
+function recognised(found: number, skipped: number, room: number): string {
+  const parts = [
+    t('Recognised: {positions}', {
+      positions: tCount('{count} position', '{count} positions', found)
+    })
+  ];
+  if (skipped > 0)
+    parts.push(
+      t('Skipped: {lines}', {
+        lines: tCount('{count} invalid line', '{count} invalid lines', skipped)
+      })
+    );
+  if (found > room)
+    parts.push(t('{count} fit in this project', { count: room }));
+  return parts.join(' · ');
+}
 
 interface Props {
   room: number;
@@ -102,7 +119,7 @@ export function AddDiagramDialog({
     void clipboardPositions().then((copied) => {
       if (!active || copied === null) return;
       setText((current) => current || copied);
-      setNotice('Filled from your clipboard.');
+      setNotice(t('Filled from your clipboard.'));
     });
     return () => {
       active = false;
@@ -127,9 +144,9 @@ export function AddDiagramDialog({
     current && text.trim() && !found
       ? parsed.error ||
         (format === 'pgn'
-          ? 'No PGN positions recognised.'
+          ? t('No PGN positions recognised.')
           : fenProblem(firstEntry(text))) ||
-        'No position recognised.'
+        t('No position recognised.')
       : '';
 
   const replaceText = (next: string, message: string) => {
@@ -141,11 +158,11 @@ export function AddDiagramDialog({
   const pasteClipboard = async () => {
     try {
       const copied = await navigator.clipboard.readText();
-      if (!copied.trim()) setNotice('Your clipboard is empty.');
-      else replaceText(copied, 'Pasted from your clipboard.');
+      if (!copied.trim()) setNotice(t('Your clipboard is empty.'));
+      else replaceText(copied, t('Pasted from your clipboard.'));
     } catch {
       setNotice(
-        'Clipboard access was blocked. Press Ctrl+V in the box instead.'
+        t('Clipboard access was blocked. Press Ctrl+V in the box instead.')
       );
     }
   };
@@ -158,7 +175,7 @@ export function AddDiagramDialog({
     if (result.error !== null) setNotice(result.error);
     else {
       if (/\.pgn$/i.test(file.name)) setFormat('pgn');
-      replaceText(result.text, `Loaded ${file.name}.`);
+      replaceText(result.text, t('Loaded {name}.', { name: file.name }));
     }
   };
 
@@ -170,11 +187,7 @@ export function AddDiagramDialog({
 
   const skipped =
     format === 'positions' && found ? invalidBulkEntries(text) : 0;
-  const status =
-    problem ||
-    (found
-      ? `${countNoun(found, 'position')} recognised${skipped > 0 ? ` · ${countNoun(skipped, 'invalid line')} skipped` : ''}${found > room ? ` · ${room} fit in this project` : ''}`
-      : notice);
+  const status = problem || (found ? recognised(found, skipped, room) : notice);
 
   if (picking)
     return (
@@ -191,7 +204,7 @@ export function AddDiagramDialog({
     );
 
   return (
-    <ModalShell isOpen onClose={onClose} title="Add diagrams" icon={Plus}>
+    <ModalShell isOpen onClose={onClose} title={t('Add diagrams')} icon={Plus}>
       <form
         className={styles.form}
         noValidate
@@ -203,7 +216,7 @@ export function AddDiagramDialog({
         }}
       >
         <Segmented
-          label="Input format"
+          label={t('Input format')}
           value={format}
           onChange={setFormat}
           options={[
@@ -214,27 +227,27 @@ export function AddDiagramDialog({
         {format === 'pgn' && (
           <>
             <Segmented
-              label="Positions to import"
+              label={t('Positions to import')}
               value={pgnMode}
               onChange={setPgnMode}
               options={[
-                { value: 'final', label: 'Final' },
-                { value: 'mainline', label: 'Main line' },
-                { value: 'variations', label: 'All variations' }
+                { value: 'final', label: t('Final') },
+                { value: 'mainline', label: t('Main line') },
+                { value: 'variations', label: t('All variations') }
               ]}
             />
             <Checkbox
               checked={includeInitial}
               onChange={(event) => setIncludeInitial(event.target.checked)}
-              label="Include starting positions"
+              label={t('Include starting positions')}
             />
           </>
         )}
         <div className={styles.labelRow}>
           <label htmlFor={id} className={styles.label}>
             {format === 'pgn'
-              ? 'PGN games'
-              : 'FEN, Fairy FEN or Popeye problem'}
+              ? t('PGN games')
+              : t('FEN, Fairy FEN or Popeye problem')}
           </label>
           <div className={styles.tools}>
             <button
@@ -243,7 +256,7 @@ export function AddDiagramDialog({
               onClick={() => void pasteClipboard()}
             >
               <Clipboard aria-hidden="true" />
-              Paste
+              {t('Paste')}
             </button>
             <button
               type="button"
@@ -251,7 +264,7 @@ export function AddDiagramDialog({
               onClick={() => fileInput.current?.click()}
             >
               <Upload aria-hidden="true" />
-              Open file
+              {t('Open file')}
             </button>
             <button
               type="button"
@@ -260,7 +273,7 @@ export function AddDiagramDialog({
               onClick={() => replaceText('', '')}
             >
               <Eraser aria-hidden="true" />
-              Clear
+              {t('Clear')}
             </button>
           </div>
         </div>
@@ -294,8 +307,12 @@ export function AddDiagramDialog({
         </p>
         <p id={`${id}-hint`} className={styles.hint}>
           {format === 'pgn'
-            ? 'Imports legal game positions, player credits, comments and variations. Invalid games are rejected in full.'
-            : 'One FEN per line, optionally followed by | author | source | stipulation. Popeye problems go between BeginProblem and EndProblem; their author, source and stipulation fill the caption.'}
+            ? t(
+                'Imports legal game positions, player credits, comments and variations. Invalid games are rejected in full.'
+              )
+            : t(
+                'One FEN per line, optionally followed by | author | source | stipulation. Popeye problems go between BeginProblem and EndProblem; their author, source and stipulation fill the caption.'
+              )}
         </p>
         <div className={styles.actions}>
           <div className={styles.shortcuts}>
@@ -306,12 +323,14 @@ export function AddDiagramDialog({
               title={
                 historyEntries.length > 0
                   ? undefined
-                  : 'Positions you open in the editor appear in your history.'
+                  : t(
+                      'Positions you open in the editor appear in your history.'
+                    )
               }
               onClick={() => setPicking(true)}
             >
               <History aria-hidden="true" />
-              From history
+              {t('From history')}
             </button>
             <button
               type="button"
@@ -321,12 +340,14 @@ export function AddDiagramDialog({
                 finish(1);
               }}
             >
-              Starting position
+              {t('Starting position')}
             </button>
           </div>
           <button type="submit" className={styles.primary} disabled={!adding}>
             <Plus aria-hidden="true" />
-            {adding > 1 ? `Add ${adding} diagrams` : 'Add diagram'}
+            {adding > 1
+              ? tCount('Add {count} diagram', 'Add {count} diagrams', adding)
+              : t('Add diagram')}
           </button>
         </div>
         <input
@@ -334,7 +355,7 @@ export function AddDiagramDialog({
           type="file"
           accept={BULK_FILE_TYPES + ',.pgn'}
           hidden
-          aria-label="Open a file of positions"
+          aria-label={t('Open a file of positions')}
           onChange={(event) => void openFile(event)}
         />
       </form>

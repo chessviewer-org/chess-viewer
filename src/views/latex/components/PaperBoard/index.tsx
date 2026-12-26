@@ -9,6 +9,7 @@ import {
   useState
 } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { usePreviewGlyphs } from '@/views/latex/hooks/usePreviewGlyphs';
 import {
   type BoardPreviewPosition,
@@ -150,7 +151,7 @@ export const PaperBoard = memo(function PaperBoard({
             className={styles.image}
           />
         ) : (
-          <span className={styles.error}>Invalid FEN</span>
+          <span className={styles.error}>{t('Invalid FEN')}</span>
         )}
       </div>
       {coords && (

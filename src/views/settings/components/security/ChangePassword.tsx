@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { KeyRound, RotateCcw } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 import { useModal } from '@/ui/Modal/hooks/useModal';
@@ -36,15 +37,15 @@ export function ChangePassword({ email, onChanged }: Props) {
       });
       if (error) throw error;
       void showAlert(
-        'Check your inbox',
-        `We sent a password reset link to ${email}.`,
+        t('Check your inbox'),
+        t('We sent a password reset link to {email}.', { email }),
         'info'
       );
     } catch (error: unknown) {
       logger.warn('Password reset request failed:', error);
       void showAlert(
-        'Could not send reset email',
-        'Something went wrong. Please try again in a moment.',
+        t('Could not send reset email'),
+        t('Something went wrong. Please try again in a moment.'),
         'danger'
       );
     } finally {
@@ -63,16 +64,18 @@ export function ChangePassword({ email, onChanged }: Props) {
       setNewPassword('');
       setConfirmPassword('');
       void showAlert(
-        'Password updated',
-        'Your password has been changed. Use it the next time you sign in.',
+        t('Password updated'),
+        t('Your password has been changed. Use it the next time you sign in.'),
         'info'
       );
       onChanged();
     } catch (error: unknown) {
       logger.warn('Password change failed:', error);
       void showAlert(
-        'Could not change password',
-        'We could not update your password. You may need to re-authenticate, then try again.',
+        t('Could not change password'),
+        t(
+          'We could not update your password. You may need to re-authenticate, then try again.'
+        ),
         'danger'
       );
     } finally {
@@ -86,13 +89,16 @@ export function ChangePassword({ email, onChanged }: Props) {
   return (
     <SettingsCard
       icon={KeyRound}
-      title="Password"
-      description={`Use at least ${MIN_PASSWORD} characters. A new password applies immediately on this device.`}
+      title={t('Password')}
+      description={t(
+        'Use at least {count} characters. A new password applies immediately on this device.',
+        { count: MIN_PASSWORD }
+      )}
     >
       <div className={styles.fields}>
         <div className={styles.field}>
           <label htmlFor="security-new-password" className={styles.fieldLabel}>
-            New password
+            {t('New password')}
           </label>
           <input
             id="security-new-password"
@@ -110,7 +116,7 @@ export function ChangePassword({ email, onChanged }: Props) {
             htmlFor="security-confirm-password"
             className={styles.fieldLabel}
           >
-            Confirm new password
+            {t('Confirm new password')}
           </label>
           <input
             id="security-confirm-password"
@@ -131,7 +137,7 @@ export function ChangePassword({ email, onChanged }: Props) {
       </div>
       {mismatch && (
         <p id="security-password-error" className={styles.error}>
-          Passwords do not match.
+          {t('Passwords do not match.')}
         </p>
       )}
       <div className={styles.actions}>
@@ -141,7 +147,7 @@ export function ChangePassword({ email, onChanged }: Props) {
           disabled={!passwordValid || changingPassword}
           className={`${styles.updateButton} focus-ring`}
         >
-          {changingPassword ? 'Updating…' : 'Update password'}
+          {changingPassword ? t('Updating…') : t('Update password')}
         </button>
         <button
           type="button"
@@ -150,7 +156,7 @@ export function ChangePassword({ email, onChanged }: Props) {
           className={styles.resetButton}
         >
           <RotateCcw className={styles.buttonIcon} aria-hidden="true" />
-          {sendingReset ? 'Sending…' : 'Email a reset link'}
+          {sendingReset ? t('Sending…') : t('Email a reset link')}
         </button>
       </div>
     </SettingsCard>

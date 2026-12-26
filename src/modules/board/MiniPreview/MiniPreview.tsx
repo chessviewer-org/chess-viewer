@@ -2,6 +2,7 @@ import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
 import { type CSSProperties, memo, useMemo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { ChessBoard } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
@@ -47,6 +48,7 @@ export const MiniPreview = memo(function MiniPreview({
 
   return (
     <div
+      dir="ltr"
       className={styles.preview}
       style={{ '--board-light': lightSquare } as CSSProperties}
     >
@@ -78,7 +80,7 @@ export const MiniPreview = memo(function MiniPreview({
       ) : (
         <div className={styles.error}>
           <div className={styles.errorBody}>
-            <p className={styles.errorText}>Invalid FEN</p>
+            <p className={styles.errorText}>{t('Invalid FEN')}</p>
           </div>
         </div>
       )}

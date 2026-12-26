@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, test } from 'node:test';
+import { afterEach, before, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { Check, Copy } from '@/assets/icons';
+import { aboutText } from '@/views/about/aboutText';
 import { MonthList } from '@/views/about/components/ChangelogEntries';
 import { DonateSection } from '@/views/about/components/DonateSection';
 import { CRYPTO_WALLETS } from '@/views/about/utils/aboutConstants';
@@ -16,6 +17,7 @@ import { IdentityHeader } from '@/views/settings/components/account/IdentityHead
 import { settle } from '@tests/support/appHarness';
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 
+before(() => aboutText.load());
 afterEach(cleanup);
 
 const noop = () => {};
@@ -27,7 +29,7 @@ test('the changelog leaves an unfinished mark as it is written', () => {
       h(MonthList, {
         year: {
           year: '2026',
-          months: [{ title: 'May', note: text, groups: [] }]
+          months: [{ date: new Date(2026, 4), note: text, groups: [] }]
         } as unknown as ChangelogYear
       })
     );

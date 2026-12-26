@@ -9,6 +9,7 @@ import {
 } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { useVisited } from '@/lib/hooks/useVisited';
+import { t } from '@/lib/language/translate';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 import { usePageTab } from '@/ui/layout/Sidebar/hooks/usePageTab';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
@@ -27,21 +28,25 @@ import { SettingsHeading } from './components/SettingsParts';
 
 const getSettingsGroups = (isAuthenticated: boolean): PageTabGroup[] => [
   {
-    label: 'Profile',
+    label: t('Profile'),
     items: [
-      { id: 'profile', label: 'Account', icon: User },
-      { id: 'appearance', label: 'Appearance & Accessibility', icon: Palette },
-      { id: 'board', label: 'Board Style', icon: LayoutGrid }
+      { id: 'profile', label: t('Account'), icon: User },
+      {
+        id: 'appearance',
+        label: t('Appearance & Accessibility'),
+        icon: Palette
+      },
+      { id: 'board', label: t('Board Style'), icon: LayoutGrid }
     ]
   },
   {
-    label: 'Access',
+    label: t('Access'),
     items: isAuthenticated
       ? [
-          { id: 'security', label: 'Security', icon: ShieldCheck },
-          { id: 'data', label: 'Data Management', icon: Database }
+          { id: 'security', label: t('Security'), icon: ShieldCheck },
+          { id: 'data', label: t('Data Management'), icon: Database }
         ]
-      : [{ id: 'data', label: 'Data Management', icon: Database }]
+      : [{ id: 'data', label: t('Data Management'), icon: Database }]
   }
 ];
 
@@ -59,16 +64,16 @@ const SettingsPage = memo(function SettingsPage() {
   return (
     <div className={styles.page}>
       <Seo {...getRouteSeo('/settings')} />
-      <h1 className="sr-only">Settings</h1>
+      <h1 className="sr-only">{t('Settings')}</h1>
       <PageSidebarLayout
         stableSidebar
-        contentLabel="Settings"
+        contentLabel={t('Settings')}
         sidebar={
           <PageTabs
             groups={groups}
             activeId={activeTab}
             onSelect={selectTab}
-            ariaLabel="Settings sections"
+            ariaLabel={t('Settings sections')}
           />
         }
       >
@@ -82,7 +87,7 @@ const SettingsPage = memo(function SettingsPage() {
         )}
         {activeTab === 'data' && (
           <div className={styles.dataTab}>
-            <SettingsHeading icon={Database} title="Data Management" />
+            <SettingsHeading icon={Database} title={t('Data Management')} />
             <DataManagement />
           </div>
         )}

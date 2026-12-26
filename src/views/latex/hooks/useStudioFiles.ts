@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { toSafeName } from '@/lib/utils/safeFileName';
 import {
@@ -66,7 +67,7 @@ export function useStudioFiles({
   const handleOpen = useCallback(
     async (file: File) => {
       if (file.size > PROJECT_FILE_MAX_BYTES) {
-        error('That file is too large to be a LaTeX Studio project.');
+        error(t('That file is too large to be a LaTeX Studio project.'));
         return;
       }
       const imported = await file
@@ -74,7 +75,7 @@ export function useStudioFiles({
         .then(parseProjectFile)
         .catch(() => null);
       if (!imported) {
-        error('That file is not a LaTeX Studio project.');
+        error(t('That file is not a LaTeX Studio project.'));
         return;
       }
       actions.openProject({ ...imported, id: newProjectId() });

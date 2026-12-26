@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { Field } from '@/ui/form/Fields';
 
 import fieldStyles from './styles/inputs.module.scss';
@@ -46,7 +47,7 @@ export const MarkField = memo(function MarkField({
           <input
             type="color"
             value={color}
-            aria-label={`${label} colour`}
+            aria-label={t('{label} colour', { label })}
             onChange={(event) => onColorChange(event.target.value)}
             className={fieldStyles.colorInput}
           />

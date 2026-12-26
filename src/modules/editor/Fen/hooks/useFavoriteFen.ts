@@ -6,6 +6,7 @@ import {
   useMemo
 } from 'react';
 
+import { t } from '@/lib/language/translate';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import type { NotificationType } from '@/modules/editor/Fen/components/FENInputField';
 import {
@@ -37,9 +38,9 @@ export function useFavoriteFen({
 
   const toggleFavorite = useCallback(() => {
     const trimmed = fen.trim();
-    if (!trimmed) onNotification?.('FEN is empty', 'error');
+    if (!trimmed) onNotification?.(t('FEN is empty'), 'error');
     else if (!validateFEN(trimmed))
-      onNotification?.('Invalid FEN - cannot favorite', 'error');
+      onNotification?.(t('Invalid FEN - cannot favorite'), 'error');
     else setCards((prev) => setPositionFavorite(prev, trimmed, !isFavorite));
   }, [fen, isFavorite, onNotification, setCards]);
 

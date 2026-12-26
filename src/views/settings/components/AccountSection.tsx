@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 
 import { LogIn, User as UserIcon, UserPlus } from '@/assets/icons';
+import { t, tDate } from '@/lib/language/translate';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 import { useModal } from '@/ui/Modal/hooks/useModal';
 import styles from '@/views/settings/styles/account-section.module.scss';
@@ -15,7 +16,7 @@ function formatDateTime(iso: string | undefined): string | null {
   if (!iso) return null;
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
-  return new Date(ms).toLocaleString(undefined, {
+  return tDate(ms, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -42,7 +43,7 @@ export const AccountSection = memo(function AccountSection() {
 
   return (
     <div className={styles.root}>
-      <SettingsHeading icon={UserIcon} title="Account" />
+      <SettingsHeading icon={UserIcon} title={t('Account')} />
       <IdentityHeader
         displayName={displayName}
         email={user?.email ?? null}
@@ -77,12 +78,12 @@ export const AccountSection = memo(function AccountSection() {
         <section className={styles.cloudPanel}>
           <h3 className={styles.cloudTitle}>
             <UserPlus className={styles.icon} aria-hidden="true" />
-            Cloud Synchronization
+            {t('Cloud Synchronization')}
           </h3>
           <p className={styles.cloudCopy}>
-            Create a ChessViewer account to sync your boards, history, and
-            custom themes across all your devices. Your current local data will
-            be automatically migrated to the cloud.
+            {t(
+              'Create a ChessViewer account to sync your boards, history, and custom themes across all your devices. Your current local data will be automatically migrated to the cloud.'
+            )}
           </p>
           <div className={styles.actions}>
             <button
@@ -91,7 +92,7 @@ export const AccountSection = memo(function AccountSection() {
               className={styles.signUpButton}
             >
               <UserPlus className={styles.icon} aria-hidden="true" />
-              Add Account & Sync Now
+              {t('Add Account & Sync Now')}
             </button>
             <button
               type="button"
@@ -99,7 +100,7 @@ export const AccountSection = memo(function AccountSection() {
               className={`${styles.signInButton} focus-ring`}
             >
               <LogIn className={styles.icon} aria-hidden="true" />
-              Sign In
+              {t('Sign In')}
             </button>
           </div>
         </section>

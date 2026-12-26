@@ -11,9 +11,9 @@
 }
 
 @mixin small-text {
-  font-size: fine-text(0.6286rem);
+  font-size: font-size('2xs');
 
   @include viewport-down($bp-sm) {
-    font-size: 0.8rem;
+    font-size: font-size(ui);
   }
 }

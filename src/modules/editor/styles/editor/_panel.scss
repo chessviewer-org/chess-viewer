@@ -70,7 +70,7 @@
 
 .editorPaletteTitle {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   line-height: panel-rem(1.125);
   font-weight: 700;
   letter-spacing: 0.075em;
@@ -142,7 +142,7 @@
   color: color(text-secondary);
   white-space: nowrap;
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: font-size(ui);
   @include focus-ring;
 
   &:hover:not(:disabled) {
@@ -173,12 +173,12 @@
 
 .editorAnalysisLoading {
   padding: 0.75rem;
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   color: var(--color-text-secondary);
 }
 
 .editorPieceError {
   color: var(--color-error);
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   line-height: 1.25rem;
 }

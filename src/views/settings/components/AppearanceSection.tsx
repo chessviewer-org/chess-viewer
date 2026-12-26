@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { Contrast, Monitor, Moon, Palette, Sun } from '@/assets/icons';
+import { type Label, t, tLabels } from '@/lib/language/translate';
 import { type ContrastPreference } from '@/lib/preferences/a11yUtils';
 import { type ThemeModePreference } from '@/lib/preferences/themeMode';
 import {
@@ -25,7 +26,7 @@ import { SettingsHeading, SettingsPanel, SettingsRow } from './SettingsParts';
 
 const THEME_MODE_OPTIONS: Array<{
   value: ThemeModePreference;
-  label: string;
+  label: Label;
   icon: React.ReactNode;
 }> = [
   {
@@ -47,7 +48,7 @@ const THEME_MODE_OPTIONS: Array<{
 
 const CONTRAST_OPTIONS: Array<{
   value: ContrastPreference;
-  label: string;
+  label: Label;
   icon: React.ReactNode;
 }> = [
   {
@@ -73,67 +74,77 @@ export const AppearanceSection = memo(function AppearanceSection() {
     <div className={styles.root}>
       <SettingsHeading
         icon={Palette}
-        title="Appearance & Accessibility"
-        description="Saved on this device and synced when you sign in."
+        title={t('Appearance & Accessibility')}
+        description={t('Saved on this device and synced when you sign in.')}
       />
       <SettingsPanel>
         <SettingsRow
-          title="Theme"
-          description="Light, dark or your system's setting. Dark is recommended."
+          title={t('Theme')}
+          description={t(
+            "Light, dark or your system's setting. Dark is recommended."
+          )}
           control={
             <CustomSelect
               value={themeMode}
               onChange={setThemeMode}
-              options={THEME_MODE_OPTIONS}
-              ariaLabel="Theme"
+              options={tLabels(THEME_MODE_OPTIONS)}
+              ariaLabel={t('Theme')}
             />
           }
         />
         <SettingsRow
-          title="Contrast"
-          description="Stronger borders and text for better readability, on top of your theme."
+          title={t('Contrast')}
+          description={t(
+            'Stronger borders and text for better readability, on top of your theme.'
+          )}
           control={
             <CustomSelect
               value={contrast}
               onChange={setContrast}
-              options={CONTRAST_OPTIONS}
-              ariaLabel="Contrast"
+              options={tLabels(CONTRAST_OPTIONS)}
+              ariaLabel={t('Contrast')}
             />
           }
         />
         <SettingsRow
-          title="Color vision"
-          description="Preview the interface with a common color vision deficiency. Exported diagrams are not affected."
+          title={t('Color vision')}
+          description={t(
+            'Preview the interface with a common color vision deficiency. Exported diagrams are not affected.'
+          )}
           control={
             <CustomSelect
               value={colorVision}
               onChange={setColorVision}
-              options={COLOR_VISION_OPTIONS}
-              ariaLabel="Color vision"
+              options={tLabels(COLOR_VISION_OPTIONS)}
+              ariaLabel={t('Color vision')}
             />
           }
         />
         <SettingsRow
-          title="Reduced motion"
-          description="Replace animations with instant changes. Follows your system unless you override it here."
+          title={t('Reduced motion')}
+          description={t(
+            'Replace animations with instant changes. Follows your system unless you override it here.'
+          )}
           control={
             <CustomSelect
               value={reducedMotion}
               onChange={setReducedMotion}
-              options={REDUCED_MOTION_OPTIONS}
-              ariaLabel="Reduced motion"
+              options={tLabels(REDUCED_MOTION_OPTIONS)}
+              ariaLabel={t('Reduced motion')}
             />
           }
         />
         <SettingsRow
-          title="Drag sensitivity"
-          description="How far a piece moves before it counts as a drag. Choose Low if accidental touches move pieces on your phone."
+          title={t('Drag sensitivity')}
+          description={t(
+            'How far a piece moves before it counts as a drag. Choose Low if accidental touches move pieces on your phone.'
+          )}
           control={
             <CustomSelect
               value={dragSensitivity}
               onChange={setDragSensitivity}
-              options={DRAG_SENSITIVITY_OPTIONS}
-              ariaLabel="Drag sensitivity"
+              options={tLabels(DRAG_SENSITIVITY_OPTIONS)}
+              ariaLabel={t('Drag sensitivity')}
             />
           }
         />

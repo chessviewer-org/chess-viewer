@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { useLocation } from 'wouter';
 
+import { t } from '@/lib/language/translate';
+
 import { pageFor } from './pages';
 import styles from './styles/router.module.scss';
 
@@ -18,7 +20,7 @@ export function AppRoutes() {
             <span />
             <span />
           </span>
-          <span className={styles.label}>Loading</span>
+          <span className={styles.label}>{t('Loading')}</span>
         </div>
       }
     >

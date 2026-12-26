@@ -10,7 +10,7 @@ import {
   Trash2
 } from '@/assets/icons';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
-import { countNoun } from '@/lib/utils/plural';
+import { t, tCount } from '@/lib/language/translate';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';
 import {
   normalizePositionInput,
@@ -66,12 +66,14 @@ export const PositionCard = memo(function PositionCard({
       <div className={styles.cardHeader}>
         <div className={styles.cardTitle}>
           <span className={styles.index}>{index + 1}</span>
-          <span className={styles.label}>Position {index + 1}</span>
+          <span className={styles.label}>
+            {t('Position {number}', { number: index + 1 })}
+          </span>
           {format && (
             <span
               className={`${styles.validity} ${error ? styles.validityError : ''}`}
               role="img"
-              aria-label={error ? 'Invalid position' : 'Valid position'}
+              aria-label={error ? t('Invalid position') : t('Valid position')}
             />
           )}
           {valid && (
@@ -87,7 +89,7 @@ export const PositionCard = memo(function PositionCard({
               onClick={() => onToggleFavorite(fen)}
               className={styles.favorite}
               aria-pressed={favorite}
-              aria-label="Toggle favorite"
+              aria-label={t('Toggle favorite')}
             >
               <Star
                 className={styles.toolIcon}
@@ -101,8 +103,8 @@ export const PositionCard = memo(function PositionCard({
               type="button"
               onClick={() => copy(fen)}
               className={styles.tool}
-              aria-label={`Copy position ${index + 1}`}
-              title="Copy to clipboard"
+              aria-label={t('Copy position {number}', { number: index + 1 })}
+              title={t('Copy to clipboard')}
             >
               {copied ? (
                 <Check className={styles.doneIcon} aria-hidden="true" />
@@ -115,8 +117,10 @@ export const PositionCard = memo(function PositionCard({
             type="button"
             onClick={() => onPasteFEN(index)}
             className={styles.tool}
-            aria-label={`Paste into position ${index + 1}`}
-            title="Paste from clipboard"
+            aria-label={t('Paste into position {number}', {
+              number: index + 1
+            })}
+            title={t('Paste from clipboard')}
           >
             {pasted ? (
               <Check className={styles.doneIcon} aria-hidden="true" />
@@ -129,8 +133,8 @@ export const PositionCard = memo(function PositionCard({
               type="button"
               onClick={() => onRemoveFen(index)}
               className={styles.remove}
-              aria-label={`Remove position ${index + 1}`}
-              title="Remove this position"
+              aria-label={t('Remove position {number}', { number: index + 1 })}
+              title={t('Remove this position')}
             >
               <Trash2 className={styles.toolIcon} aria-hidden="true" />
             </button>
@@ -141,7 +145,7 @@ export const PositionCard = memo(function PositionCard({
       <textarea
         rows={2}
         value={fen}
-        aria-label={`Position ${index + 1}`}
+        aria-label={t('Position {number}', { number: index + 1 })}
         aria-invalid={message ? true : undefined}
         aria-describedby={message}
         onChange={(event) =>
@@ -154,21 +158,23 @@ export const PositionCard = memo(function PositionCard({
         spellCheck="false"
         autoCapitalize="off"
         autoComplete="off"
-        placeholder="Paste FEN, Fairy FEN or a Popeye problem…"
+        placeholder={t('Paste FEN, Fairy FEN or a Popeye problem…')}
         maxLength={MAX_POSITION_LENGTH}
         className={styles.input}
         data-state={duplicate ? 'duplicate' : error ? 'error' : undefined}
       />
       {summary && (
-        <ul className={styles.summary} aria-label="Popeye problem summary">
+        <ul className={styles.summary} aria-label={t('Popeye problem summary')}>
           {summary.stipulation && (
             <li className={styles.summaryStrong}>{summary.stipulation}</li>
           )}
           {summary.conditions.map((condition) => (
             <li key={condition}>{condition}</li>
           ))}
-          <li>{countNoun(summary.pieces, 'piece')}</li>
-          {summary.twins > 0 && <li>{countNoun(summary.twins, 'twin')}</li>}
+          <li>{tCount('{count} piece', '{count} pieces', summary.pieces)}</li>
+          {summary.twins > 0 && (
+            <li>{tCount('{count} twin', '{count} twins', summary.twins)}</li>
+          )}
           <li>{summary.language}</li>
         </ul>
       )}
@@ -188,8 +194,9 @@ export const PositionCard = memo(function PositionCard({
         >
           <AlertCircle className={styles.messageIcon} aria-hidden="true" />
           <span>
-            This position is already in another slot, so the change was not
-            applied.
+            {t(
+              'This position is already in another slot, so the change was not applied.'
+            )}
           </span>
         </div>
       )}

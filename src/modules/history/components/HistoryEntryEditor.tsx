@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { Pencil } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { ModalShell } from '@/ui/Modal/ModalShell';
 
 import { ConflictList } from './ConflictList';
@@ -18,7 +19,7 @@ export const HistoryEntryEditor = memo(function HistoryEntryEditor({
     <ModalShell
       isOpen={entry !== null}
       onClose={onClose}
-      title="Edit position details"
+      title={t('Edit position details')}
       icon={Pencil}
     >
       {entry && <ConflictList entry={entry} onResolve={onResolveConflict} />}

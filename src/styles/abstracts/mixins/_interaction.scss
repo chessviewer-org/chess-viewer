@@ -32,3 +32,9 @@
     box-shadow: $layers;
   }
 }
+
+@mixin mirror-in-rtl {
+  [dir='rtl'] & {
+    transform: scaleX(-1);
+  }
+}

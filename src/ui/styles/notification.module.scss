@@ -8,14 +8,14 @@
   top: calc(
     var(--navbar-height) + max(0px, env(safe-area-inset-top)) + 0.75rem
   );
-  right: space(4);
+  inset-inline-end: space(4);
   z-index: 100;
   width: calc(100% - 2rem);
   max-width: space(100);
   pointer-events: none;
 
   @include viewport-up($bp-sm) {
-    right: space(6);
+    inset-inline-end: space(6);
   }
 }
 
@@ -26,7 +26,7 @@
   align-items: center;
   gap: space(4);
   padding: space(4);
-  padding-left: space(5);
+  padding-inline-start: space(5);
   overflow: hidden;
   border: 1px solid alpha(border, 40%);
   border-radius: radius(sm);
@@ -69,7 +69,7 @@
 }
 
 .title {
-  font-size: fine-text(0.65rem);
+  font-size: font-size('2xs');
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -79,7 +79,7 @@
 
 .message {
   margin-top: space(0.5);
-  font-size: 0.9375rem;
+  font-size: font-size(sm);
   font-weight: 500;
   line-height: 1.375;
   overflow-wrap: break-word;
@@ -89,7 +89,7 @@
 .dismiss {
   @include transition($duration: 200ms);
   flex-shrink: 0;
-  margin-right: space(-1);
+  margin-inline-end: space(-1);
   padding: space(2);
   border-radius: radius(sm);
   color: alpha(text-muted, 60%);
@@ -130,7 +130,7 @@
   inset: 0;
   border-width: 0;
   border-bottom-width: 2px;
-  border-left-width: 2px;
+  border-inline-start-width: 2px;
   border-style: solid;
   border-color: alpha(border, 15%);
   border-radius: radius(sm);
@@ -141,7 +141,7 @@
   inset: 0;
   border-width: 0;
   border-bottom-width: 2px;
-  border-left-width: 2px;
+  border-inline-start-width: 2px;
   border-style: solid;
   border-radius: radius(sm);
   border-color: rgb(var(--tone));
@@ -150,15 +150,27 @@
     palette('black') 1rem,
     transparent 1rem
   );
+
+  [dir='rtl'] & {
+    mask-image: linear-gradient(
+      to left,
+      palette('black') 1rem,
+      transparent 1rem
+    );
+  }
 }
 
 .progress {
   position: absolute;
-  right: 0;
+  inset-inline: space(4) 0;
   bottom: 0;
-  left: space(4);
   height: space(0.5);
   transform-origin: right;
+
+  [dir='rtl'] & {
+    transform-origin: left;
+  }
+
   background-color: rgb(var(--tone));
   animation: shrink-x var(--toast-duration) linear forwards;
 }

@@ -4,6 +4,7 @@ import { Check, ChevronDown } from '@/assets/icons';
 import { useOutsideClick } from '@/lib/hooks/useDOM';
 import { useDropdownPlacement } from '@/lib/hooks/useDropdownPlacement';
 import { useListboxKeyboard } from '@/lib/hooks/useKeyboard';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/custom-select.module.scss';
 
@@ -22,7 +23,7 @@ const CustomSelectComponent = <T extends string | number>({
   value,
   onChange,
   options,
-  placeholder = 'Select...',
+  placeholder = t('Select...'),
   label,
   ariaLabel,
   icon,

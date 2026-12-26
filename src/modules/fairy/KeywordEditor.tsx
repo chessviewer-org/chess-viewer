@@ -3,16 +3,18 @@ import type { PopeyeKeyword } from 'problemist/popeye';
 import { memo, type Ref, useId } from 'react';
 
 import { Code2 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import { useKeywordEditor } from './hooks/useKeywordEditor';
 import { KeywordChip } from './KeywordChip';
+import { KEYWORD_PHRASES, type KeywordNoun } from './keywordPhrases';
 import { KeywordTextMode } from './KeywordTextMode';
 import { Listbox } from './Listbox';
 import styles from './styles/keyword-editor.module.scss';
 
 interface KeywordEditorProps {
   id: string;
-  noun: string;
+  noun: KeywordNoun;
   keywords: readonly PopeyeKeyword[];
   grammar: KeywordGrammar;
   value: string;
@@ -34,7 +36,7 @@ export const KeywordEditor = memo(function KeywordEditor({
   inputRef
 }: KeywordEditorProps) {
   const listId = useId();
-  const article = /^[aeiou]/i.test(noun) ? 'an' : 'a';
+  const phrases = KEYWORD_PHRASES[noun];
   const {
     query,
     setQuery,
@@ -91,7 +93,7 @@ export const KeywordEditor = memo(function KeywordEditor({
           }
         }}
       >
-        <ul className={styles.chips} aria-label={`Added ${noun}s`}>
+        <ul className={styles.chips} aria-label={t(phrases.added)}>
           {items.map((item, index) => (
             <KeywordChip
               key={keys[index]}
@@ -128,7 +130,7 @@ export const KeywordEditor = memo(function KeywordEditor({
               aria-describedby={describedBy}
               className={styles.comboInput}
               placeholder={
-                items.length > 0 ? `Add ${article} ${noun}` : `Search ${noun}s…`
+                items.length > 0 ? t(phrases.add) : t(phrases.search)
               }
               value={query}
               autoComplete="off"
@@ -148,8 +150,8 @@ export const KeywordEditor = memo(function KeywordEditor({
         <button
           type="button"
           className={styles.tool}
-          aria-label={`Edit ${noun}s as Popeye text`}
-          title="Edit as Popeye text"
+          aria-label={t(phrases.edit)}
+          title={t('Edit as Popeye text')}
           onClick={() => setTextMode(true)}
         >
           <Code2 aria-hidden="true" />
@@ -157,11 +159,11 @@ export const KeywordEditor = memo(function KeywordEditor({
         {expanded && (
           <Listbox
             id={listId}
-            label={`Popeye ${noun}s`}
+            label={t(phrases.list)}
             options={options}
             active={active}
             highlight={term}
-            empty={`No ${noun} matches “${query.trim()}”.`}
+            empty={t(phrases.none, { query: query.trim() })}
             onActive={setActive}
             onPick={(option) => add(option.value)}
           />

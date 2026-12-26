@@ -3,6 +3,7 @@ import { boardMove } from 'problemist/rules';
 import { useCallback } from 'react';
 
 import type { Notify, PreviewMove } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
 import type { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
@@ -58,7 +59,7 @@ export function useDisplayedDrop({
         );
 
       if (fromPalette) {
-        onNotify?.(RULES_BLOCK_ADD, 'info');
+        onNotify?.(t(RULES_BLOCK_ADD), 'info');
         return undefined;
       }
 
@@ -115,7 +116,7 @@ export function useDisplayedDrop({
 
   const remove = useCallback(
     (row: number, col: number) => {
-      if (enforcing) onNotify?.(RULES_BLOCK_REMOVE, 'info');
+      if (enforcing) onNotify?.(t(RULES_BLOCK_REMOVE), 'info');
       else handlePieceRemove(row, col);
     },
     [enforcing, handlePieceRemove, onNotify]

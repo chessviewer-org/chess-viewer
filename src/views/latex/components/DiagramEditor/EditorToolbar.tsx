@@ -9,6 +9,7 @@ import {
   Copy,
   Trash2
 } from '@/assets/icons';
+import { type Label, t } from '@/lib/language/translate';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
 
 import styles from './styles/diagram-editor.module.scss';
@@ -27,7 +28,7 @@ interface EditorToolbarProps {
 
 export type BoardView = 'edit' | 'print';
 
-const VIEWS: readonly [BoardView, string][] = [
+const VIEWS: readonly [BoardView, Label][] = [
   ['edit', 'Edit'],
   ['print', 'Print']
 ];
@@ -50,15 +51,15 @@ export const EditorToolbar = memo(function EditorToolbar({
           type="button"
           onClick={onBack}
           className={`${styles.toolButton} ${styles.backButton}`}
-          aria-label="Back to all diagrams"
-          title="Back to all diagrams"
+          aria-label={t('Back to all diagrams')}
+          title={t('Back to all diagrams')}
         >
           <ArrowLeft aria-hidden="true" />
         </button>
-        <h2 id="diagram-editor-title">Diagram {number}</h2>
-        <span className={styles.total}>of {total}</span>
+        <h2 id="diagram-editor-title">{t('Diagram {number}', { number })}</h2>
+        <span className={styles.total}>{t('of {total}', { total })}</span>
       </div>
-      <div className={styles.views} role="group" aria-label="Board view">
+      <div className={styles.views} role="group" aria-label={t('Board view')}>
         {VIEWS.map(([value, label]) => (
           <button
             key={value}
@@ -67,7 +68,7 @@ export const EditorToolbar = memo(function EditorToolbar({
             aria-pressed={view === value}
             onClick={() => onViewChange(value)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -75,14 +76,14 @@ export const EditorToolbar = memo(function EditorToolbar({
         <div
           className={styles.toolGroup}
           role="group"
-          aria-label="Navigate diagrams"
+          aria-label={t('Navigate diagrams')}
         >
           <button
             type="button"
             className={styles.toolButton}
             disabled={!previousId}
-            aria-label="Previous diagram"
-            title="Previous diagram"
+            aria-label={t('Previous diagram')}
+            title={t('Previous diagram')}
             onClick={() => previousId && actions.select(previousId)}
           >
             <ChevronLeft aria-hidden="true" />
@@ -91,20 +92,24 @@ export const EditorToolbar = memo(function EditorToolbar({
             type="button"
             className={styles.toolButton}
             disabled={!nextId}
-            aria-label="Next diagram"
-            title="Next diagram"
+            aria-label={t('Next diagram')}
+            title={t('Next diagram')}
             onClick={() => nextId && actions.select(nextId)}
           >
             <ChevronRight aria-hidden="true" />
           </button>
         </div>
-        <div className={styles.toolGroup} role="group" aria-label="Print order">
+        <div
+          className={styles.toolGroup}
+          role="group"
+          aria-label={t('Print order')}
+        >
           <button
             type="button"
             className={styles.toolButton}
             disabled={number === 1}
-            aria-label="Move earlier"
-            title="Move earlier"
+            aria-label={t('Move earlier')}
+            title={t('Move earlier')}
             onClick={() => actions.move(positionId, -1)}
           >
             <ChevronDown className={styles.moveEarlier} aria-hidden="true" />
@@ -113,8 +118,8 @@ export const EditorToolbar = memo(function EditorToolbar({
             type="button"
             className={styles.toolButton}
             disabled={number === total}
-            aria-label="Move later"
-            title="Move later"
+            aria-label={t('Move later')}
+            title={t('Move later')}
             onClick={() => actions.move(positionId, 1)}
           >
             <ChevronDown aria-hidden="true" />
@@ -123,14 +128,14 @@ export const EditorToolbar = memo(function EditorToolbar({
         <div
           className={styles.toolGroup}
           role="group"
-          aria-label="Diagram actions"
+          aria-label={t('Diagram actions')}
         >
           <button
             type="button"
             className={styles.toolButton}
             disabled={total >= LATEX_MAX_POSITIONS}
-            aria-label="Duplicate diagram"
-            title="Duplicate diagram"
+            aria-label={t('Duplicate diagram')}
+            title={t('Duplicate diagram')}
             onClick={() => actions.duplicate(positionId)}
           >
             <Copy aria-hidden="true" />
@@ -138,8 +143,8 @@ export const EditorToolbar = memo(function EditorToolbar({
           <button
             type="button"
             className={`${styles.toolButton} ${styles.deleteButton}`}
-            aria-label="Delete diagram"
-            title="Delete diagram"
+            aria-label={t('Delete diagram')}
+            title={t('Delete diagram')}
             onClick={() => actions.remove(positionId)}
           >
             <Trash2 aria-hidden="true" />

@@ -3,7 +3,6 @@ import { describe, test } from 'node:test';
 
 import { duringHydration } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
-import { countNoun } from '@/lib/utils/plural';
 import { SNAPSHOT_KEY, stateFingerprint } from '@/lib/utils/stateFingerprint';
 import { useThemePresets } from '@/modules/appearance/hooks/useThemePresets';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
@@ -74,15 +73,6 @@ describe('stateFingerprint', () => {
     const base = stateFingerprint();
     storage.setItem(SNAPSHOT_KEY, 'volatile');
     assert.equal(stateFingerprint(), base);
-  });
-});
-
-describe('countNoun', () => {
-  test('uses the singular only for exactly one', () => {
-    assert.deepEqual(
-      [0, 1, 2, 39].map((count) => countNoun(count, 'position')),
-      ['0 positions', '1 position', '2 positions', '39 positions']
-    );
   });
 });
 

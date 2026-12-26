@@ -81,7 +81,7 @@ $short-height: 30rem;
   gap: s.scaled(8);
   margin-bottom: s.scaled(12);
   font-family: var(--font-data);
-  font-size: max(12px, 0.6857rem);
+  font-size: font-size(xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -102,36 +102,36 @@ $short-height: 30rem;
 
 .title {
   margin-bottom: s.scaled(12);
-  font-size: max(28px, 1.6rem);
+  font-size: font-size('2xl');
   font-weight: 700;
   line-height: 1.15;
   color: var(--color-text-primary);
   text-wrap: balance;
 
   @include m.viewport-up(v.$bp-sm) {
-    font-size: max(36px, 2.0571rem);
+    font-size: font-size('3xl');
   }
 
   @include m.viewport-up(v.$bp-lg) {
-    font-size: max(40px, 2.2857rem);
+    font-size: font-size('4xl');
   }
 
   @media (max-height: $short-height) {
     margin-bottom: s.scaled(8);
-    font-size: max(28px, 1.6rem);
+    font-size: font-size('2xl');
   }
 }
 
 .lead {
   max-width: s.scaled(420);
   margin-bottom: s.scaled(32);
-  font-size: max(15px, 0.8571rem);
+  font-size: font-size(sm);
   line-height: 1.6;
   color: var(--color-text-secondary);
   text-wrap: balance;
 
   @include m.viewport-up(v.$bp-sm) {
-    font-size: max(16px, 0.9143rem);
+    font-size: font-size(base);
   }
 
   @media (max-height: $short-height) {

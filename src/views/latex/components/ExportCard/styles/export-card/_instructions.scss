@@ -3,7 +3,7 @@
 
 .instructionsText {
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   line-height: 1.625;
 }
 
@@ -31,7 +31,7 @@
   padding: 0.5rem 0.625rem;
   color: var(--color-text-primary);
   background: var(--color-bg);
-  font: 400 fine-text(0.6875rem) / 1.625 var(--font-data);
+  font: 400 #{font-size('2xs')} / 1.625 var(--font-data);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;

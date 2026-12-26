@@ -7,9 +7,11 @@ import {
   type LatexBoardSize
 } from 'problemist/latex';
 
+import { type Label } from '@/lib/language/translate';
+
 export const PACKAGE_COPY: Record<
   (typeof LATEX_PACKAGES)[number],
-  { title: string; summary: string }
+  { title: Label; summary: Label }
 > = {
   diagram: {
     title: 'Problem diagram',
@@ -34,7 +36,7 @@ export const MODE_OPTIONS = [
   {
     value: 'snippet',
     label: 'Snippet',
-    hint: 'Put package and setup lines before \\begin{document}, and the diagrams inside your document.'
+    hint: 'Put the package and setup lines in the preamble, and the diagrams inside your document.'
   },
   {
     value: 'standalone',
@@ -45,7 +47,7 @@ export const MODE_OPTIONS = [
 
 export const SIZE_OPTIONS: ReadonlyArray<{
   value: LatexBoardSize;
-  label: string;
+  label: Label;
 }> = [
   { value: 'tiny', label: 'Tiny' },
   { value: 'small', label: 'Small' },

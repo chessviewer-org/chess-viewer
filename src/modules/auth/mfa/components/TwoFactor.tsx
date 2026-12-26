@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import type { useMfa } from '@/modules/auth/mfa/hooks/useMfa';
 
@@ -46,7 +47,7 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
       setStep(2);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'An unknown error occurred.'
+        err instanceof Error ? err.message : t('An unknown error occurred.')
       );
     } finally {
       setIsSubmitting(false);
@@ -65,7 +66,7 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
       setBackupCodes(codes);
       setStep(3);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Verification failed.');
+      setError(err instanceof Error ? err.message : t('Verification failed.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -83,7 +84,9 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
       setVerifyCode('');
       setBackupCodes([]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to disable 2FA.');
+      setError(
+        err instanceof Error ? err.message : t('Failed to disable 2FA.')
+      );
     } finally {
       setIsSubmitting(false);
     }

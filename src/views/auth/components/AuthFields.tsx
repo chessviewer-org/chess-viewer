@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Eye, EyeOff, Loader2 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/auth/styles/auth-forms.module.scss';
 
 interface FieldProps {
@@ -45,7 +46,7 @@ export function EmailField({ id, value, onChange, error }: FieldProps) {
   return (
     <div>
       <label htmlFor={id} className={`form-label ${styles.label}`}>
-        Email
+        {t('Email')}
       </label>
       <input
         id={id}
@@ -76,13 +77,13 @@ interface PasswordFieldProps extends FieldProps {
 
 export function PasswordField({
   id,
-  label = 'Password',
-  name = 'password',
+  label = t('Password'),
+  name = t('password'),
   autoComplete,
   value,
   onChange,
   error,
-  toggleNoun = 'password',
+  toggleNoun = t('password'),
   children
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
@@ -112,7 +113,11 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((v) => !v)}
           className={styles.visibilityToggle}
-          aria-label={`${visible ? 'Hide' : 'Show'} ${toggleNoun}`}
+          aria-label={
+            visible
+              ? t('Hide {field}', { field: toggleNoun })
+              : t('Show {field}', { field: toggleNoun })
+          }
         >
           <Icon className={styles.visibilityIcon} aria-hidden="true" />
         </button>

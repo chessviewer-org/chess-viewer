@@ -8,6 +8,7 @@ import { popeyeProblems } from 'problemist/popeye';
 import { useCallback } from 'react';
 
 import type { Notify } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
 
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -26,7 +27,7 @@ export function useCompositionFile({
   const importFile = useCallback(
     async (file: File) => {
       if (file.size > MAX_FILE_BYTES) {
-        notify('Choose a Popeye or FEN file up to 1 MB.', 'error');
+        notify(t('Choose a Popeye or FEN file up to 1 MB.'), 'error');
         return;
       }
       const text = (await file.text()).trim();
@@ -40,7 +41,7 @@ export function useCompositionFile({
       else
         notify(
           validation.errorMessage ??
-            `${file.name} is not a Popeye or FEN file.`,
+            t('{name} is not a Popeye or FEN file.', { name: file.name }),
           'error'
         );
     },
@@ -51,7 +52,7 @@ export function useCompositionFile({
     const validation = validateFENDetailed(fen);
     if (!validation.isValid) {
       notify(
-        validation.errorMessage ?? 'Correct the position before saving.',
+        validation.errorMessage ?? t('Correct the position before saving.'),
         'error'
       );
       return;

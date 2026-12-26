@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { Database, Globe } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import type { ManualDatabaseProvider } from '@/modules/editor/database/databaseSearch';
 import type { ProviderState } from '@/modules/editor/hooks/useDatabaseSearch';
 import styles from '@/modules/editor/styles/database-search.module.scss';
@@ -21,13 +22,13 @@ export const DatabaseSearchPanel = memo(function DatabaseSearchPanel({
 }: DatabaseSearchPanelProps) {
   return (
     <div className={styles.panel}>
-      <span className={styles.title}>Database Search</span>
+      <span className={styles.title}>{t('Database Search')}</span>
       <fieldset
         className={styles.grid}
         disabled={disabled}
         title={
           disabled
-            ? 'These database searches require standard chess positions.'
+            ? t('These database searches require standard chess positions.')
             : undefined
         }
       >

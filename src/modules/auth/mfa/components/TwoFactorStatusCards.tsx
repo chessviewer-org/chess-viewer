@@ -1,4 +1,5 @@
 import { Loader2 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/two-factor-status-cards.module.scss';
 
@@ -10,7 +11,7 @@ export function LoadingCard() {
           className={`${styles.spinner} animate-spin`}
           aria-hidden="true"
         />
-        Checking status…
+        {t('Checking status…')}
       </p>
     </div>
   );
@@ -27,7 +28,7 @@ export function EnabledCard({
     <div className={styles.row}>
       <p className={styles.status}>
         <span className={styles.dot} data-on="" aria-hidden="true" />
-        Enabled. Sign-ins need a code from your authenticator app.
+        {t('Enabled. Sign-ins need a code from your authenticator app.')}
       </p>
       <button
         type="button"
@@ -35,7 +36,7 @@ export function EnabledCard({
         disabled={isDisabling}
         className={styles.disableButton}
       >
-        {isDisabling ? 'Disabling…' : 'Disable 2FA'}
+        {isDisabling ? t('Disabling…') : t('Disable 2FA')}
       </button>
     </div>
   );
@@ -52,7 +53,7 @@ export function UnknownCard({
     <div className={styles.row}>
       <p className={styles.status} role="alert">
         <span className={styles.dot} aria-hidden="true" />
-        We could not check whether two-factor sign-in is on.
+        {t('We could not check whether two-factor sign-in is on.')}
       </p>
       <button
         type="button"
@@ -60,7 +61,7 @@ export function UnknownCard({
         disabled={isChecking}
         className={styles.startButton}
       >
-        {isChecking ? 'Checking…' : 'Try again'}
+        {isChecking ? t('Checking…') : t('Try again')}
       </button>
     </div>
   );
@@ -80,8 +81,8 @@ export function SetupStartCard({
       <p className={styles.status}>
         <span className={styles.dot} aria-hidden="true" />
         {isMfaUnavailable
-          ? 'Two-factor sign-in is not available on this server.'
-          : 'Not enabled. We recommend turning this on.'}
+          ? t('Two-factor sign-in is not available on this server.')
+          : t('Not enabled. We recommend turning this on.')}
       </p>
       <button
         type="button"
@@ -89,7 +90,7 @@ export function SetupStartCard({
         disabled={isSubmitting || isMfaUnavailable}
         className={styles.startButton}
       >
-        {isSubmitting ? 'Starting…' : 'Set up 2FA'}
+        {isSubmitting ? t('Starting…') : t('Set up 2FA')}
       </button>
     </div>
   );

@@ -96,7 +96,7 @@
   color: color(text-secondary);
 
   @include viewport-down($bp-sm) {
-    font-size: 0.8rem;
+    font-size: font-size(ui);
   }
 }
 

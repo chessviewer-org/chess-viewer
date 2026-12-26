@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Star
 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
 
 interface FENInputToolbarProps {
@@ -43,12 +44,12 @@ export const FENInputToolbar = memo(function FENInputToolbar({
           onClick={onPaste}
           disabled={!onPaste}
           className={`${styles.toolbarBtnBase} ${styles.toolbarBtnNeutral}`}
-          title="Paste FEN from clipboard"
-          aria-label="Paste FEN from clipboard"
+          title={t('Paste FEN from clipboard')}
+          aria-label={t('Paste FEN from clipboard')}
           type="button"
         >
           <Clipboard className={styles.toolbarBtnIcon} aria-hidden="true" />
-          <span className={styles.srOnly}>Paste</span>
+          <span className={styles.srOnly}>{t('Paste')}</span>
         </button>
       </div>
 
@@ -61,14 +62,16 @@ export const FENInputToolbar = memo(function FENInputToolbar({
             className={`${styles.toolbarBtnBase} ${
               inBatch ? styles.toolbarBtnAdded : styles.toolbarBtnNeutral
             }`}
-            title={inBatch ? 'Remove from batch' : 'Add to batch (no redirect)'}
-            aria-label="Add to batch"
+            title={
+              inBatch ? t('Remove from batch') : t('Add to batch (no redirect)')
+            }
+            aria-label={t('Add to batch')}
             aria-pressed={inBatch}
             type="button"
           >
             <AddIcon className={styles.toolbarBtnIcon} aria-hidden="true" />
-            <span className={styles.toggleLabel} data-longest="Added">
-              {inBatch ? 'Added' : 'Add'}
+            <span className={styles.toggleLabel} data-longest={t('Added')}>
+              {inBatch ? t('Added') : t('Add')}
             </span>
           </button>
         )}
@@ -80,9 +83,13 @@ export const FENInputToolbar = memo(function FENInputToolbar({
               ? styles.toolbarBtnFavoriteActive
               : styles.toolbarBtnNeutral
           }`}
-          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          title={
+            isFavorite ? t('Remove from favorites') : t('Add to favorites')
+          }
           aria-label={
-            isFavorite ? 'Saved, remove from favorites' : 'Save to favorites'
+            isFavorite
+              ? t('Saved, remove from favorites')
+              : t('Save to favorites')
           }
           type="button"
         >
@@ -92,8 +99,8 @@ export const FENInputToolbar = memo(function FENInputToolbar({
             aria-hidden="true"
           />
           <span className={styles.buttonLabel}>
-            <span className={styles.toggleLabel} data-longest="Saved">
-              {isFavorite ? 'Saved' : 'Save'}
+            <span className={styles.toggleLabel} data-longest={t('Saved')}>
+              {isFavorite ? t('Saved') : t('Save')}
             </span>
           </span>
         </button>
@@ -105,23 +112,23 @@ export const FENInputToolbar = memo(function FENInputToolbar({
         <button
           onClick={onStartPosition}
           className={`${styles.toolbarBtnBase} ${styles.toolbarBtnNeutral}`}
-          title="Load the starting position"
-          aria-label="Reset to starting position"
+          title={t('Load the starting position')}
+          aria-label={t('Reset to starting position')}
           type="button"
         >
           <RotateCcw className={styles.toolbarBtnIcon} aria-hidden="true" />
-          <span>Reset</span>
+          <span>{t('Reset')}</span>
         </button>
 
         <button
           onClick={onClearBoard}
           className={`${styles.toolbarBtnBase} ${styles.toolbarBtnClear}`}
-          title="Clear the board (empty position)"
-          aria-label="Clear board"
+          title={t('Clear the board (empty position)')}
+          aria-label={t('Clear board')}
           type="button"
         >
           <Eraser className={styles.toolbarBtnIcon} aria-hidden="true" />
-          <span>Clear</span>
+          <span>{t('Clear')}</span>
         </button>
       </div>
     </div>

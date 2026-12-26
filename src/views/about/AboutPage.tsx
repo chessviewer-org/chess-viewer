@@ -1,4 +1,4 @@
-import { memo, Suspense } from 'react';
+import { memo, Suspense, useMemo } from 'react';
 
 import {
   Code2,
@@ -7,6 +7,7 @@ import {
   HelpCircle,
   History,
   Info,
+  type LucideIcon,
   Mail,
   Shield
 } from '@/assets/icons';
@@ -18,6 +19,7 @@ import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
 
+import { type AboutText, aboutText } from './aboutText';
 import {
   AboutMainSection,
   ContactSection,
@@ -35,35 +37,37 @@ const ChangelogSection = pageModule(() =>
   )
 ).Component;
 
-const groups: readonly PageTabGroup[] = [
-  {
-    label: 'Project',
-    items: [
-      { id: 'about', label: 'About ChessViewer', icon: Info },
-      { id: 'changelog', label: 'Changelog', icon: History },
-      { id: 'privacy', label: 'Privacy', icon: Shield }
-    ]
-  },
-  {
-    label: 'Help',
-    items: [
-      { id: 'faq', label: 'FAQ', icon: HelpCircle },
-      { id: 'contact', label: 'Contact', icon: Mail }
-    ]
-  },
-  {
-    label: 'Community',
-    items: [
-      { id: 'contribute', label: 'Contribute', icon: Code2 },
-      { id: 'donate', label: 'Donate', icon: Heart },
-      { id: 'thanks', label: 'Thanks', icon: HeartHandshake }
-    ]
-  }
-];
+type AboutTab = keyof AboutText['page']['tabs'];
+
+const TABS: Record<AboutTab, LucideIcon> = {
+  about: Info,
+  changelog: History,
+  privacy: Shield,
+  faq: HelpCircle,
+  contact: Mail,
+  contribute: Code2,
+  donate: Heart,
+  thanks: HeartHandshake
+};
+
+function tabGroups({ groups, tabs }: AboutText['page']): PageTabGroup[] {
+  const items = (...ids: AboutTab[]) =>
+    ids.map((id) => ({ id, label: tabs[id], icon: TABS[id] }));
+  return [
+    { label: groups.project, items: items('about', 'changelog', 'privacy') },
+    { label: groups.help, items: items('faq', 'contact') },
+    {
+      label: groups.community,
+      items: items('contribute', 'donate', 'thanks')
+    }
+  ];
+}
 
 const DEFAULT_TAB = 'about';
 
 const AboutPage = memo(function AboutPage() {
+  const text = aboutText.read().page;
+  const groups = useMemo(() => tabGroups(text), [text]);
   const { activeTab, selectTab } = usePageTab(groups, DEFAULT_TAB, {
     transition: true,
     scrollToTop: true
@@ -75,15 +79,15 @@ const AboutPage = memo(function AboutPage() {
         {...getRouteSeo('/about')}
         schema={[WEBSITE_SCHEMA, ORGANIZATION_SCHEMA]}
       />
-      <h1 className="sr-only">About ChessViewer</h1>
+      <h1 className="sr-only">{text.title}</h1>
       <PageSidebarLayout
-        contentLabel="About content"
+        contentLabel={text.content}
         sidebar={
           <PageTabs
             groups={groups}
             activeId={activeTab}
             onSelect={selectTab}
-            ariaLabel="About sections"
+            ariaLabel={text.sections}
           />
         }
       >
@@ -92,7 +96,7 @@ const AboutPage = memo(function AboutPage() {
           <Suspense
             fallback={
               <p role="status" className={styles.status}>
-                Loading changelog…
+                {text.loading}
               </p>
             }
           >

@@ -55,18 +55,18 @@
 
 .packageTitle {
   color: var(--color-text-primary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 700;
 }
 
 .packageName {
   color: var(--color-text-muted);
-  font: 400 fine-text(0.625rem) / 1.5 var(--font-data);
+  font: 400 #{font-size('2xs')} / 1.5 var(--font-data);
 }
 
 .packageSummary {
   color: var(--color-text-muted);
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
   line-height: 1.375;
 }
 
@@ -81,7 +81,7 @@
 
 .fitStatus {
   color: var(--color-success);
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
 }
 
 .fitWarning {
@@ -93,7 +93,7 @@
   padding: 0.5rem 0.75rem;
   color: var(--color-text-secondary);
   background: color-mix(in srgb, var(--color-warning) 5%, transparent);
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
   line-height: 1.625;
 }
 
@@ -140,7 +140,7 @@
 .hint,
 .documentHint {
   color: var(--color-text-muted);
-  font-size: fine-text(0.6875rem);
+  font-size: font-size('2xs');
   line-height: 1.625;
 }
 
