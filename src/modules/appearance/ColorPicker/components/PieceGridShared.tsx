@@ -2,6 +2,7 @@ import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { usePagination } from '@/lib/hooks/usePagination';
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { t } from '@/lib/language/translate';
 import { pieceSrc } from '@/lib/pieces/pieceSources';
 import type { PieceSet } from '@/lib/types';
 import styles from '@/modules/appearance/ColorPicker/styles/piece-grid.module.scss';
@@ -78,7 +79,7 @@ function PieceGridSharedComponent({
     <div className={styles.root}>
       <div
         role="toolbar"
-        aria-label="Piece set, use left and right arrow keys to page"
+        aria-label={t('Piece set, use left and right arrow keys to page')}
         tabIndex={0}
         onKeyDown={onKeyDown}
         {...swipeHandlers}
@@ -124,7 +125,7 @@ function PieceGridSharedComponent({
         page={page}
         pageCount={pageCount}
         onChange={goTo}
-        label="Piece set pages"
+        label={t('Piece set pages')}
       />
     </div>
   );

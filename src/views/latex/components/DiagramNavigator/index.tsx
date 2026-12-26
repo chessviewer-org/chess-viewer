@@ -2,7 +2,7 @@ import { LATEX_MAX_POSITIONS, LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useId, useRef, useState } from 'react';
 
 import { Plus, Search, X } from '@/assets/icons';
-import { countNoun } from '@/lib/utils/plural';
+import { t, tCount } from '@/lib/language/translate';
 import { Checkbox } from '@/ui/Checkbox';
 import { BulkActions } from '@/views/latex/components/BulkActions';
 import { Pager } from '@/views/latex/components/controls/Pager';
@@ -60,7 +60,7 @@ export const DiagramNavigator = memo(function DiagramNavigator({
     >
       <header className={styles.header}>
         <div className={styles.heading}>
-          <h2 id={`${id}-title`}>Diagrams</h2>
+          <h2 id={`${id}-title`}>{t('Diagrams')}</h2>
           <span className={styles.count}>
             {project.positions.length}
             <span> / {LATEX_MAX_POSITIONS}</span>
@@ -76,14 +76,14 @@ export const DiagramNavigator = memo(function DiagramNavigator({
           className={styles.addButton}
         >
           <Plus aria-hidden="true" />
-          Add diagram
+          {t('Add diagram')}
         </button>
       </header>
 
       <div className={styles.searchArea}>
         <div className={styles.searchField}>
           <label htmlFor={`${id}-search`} className={styles.srOnly}>
-            Search diagrams
+            {t('Search diagrams')}
           </label>
           <Search className={styles.searchIcon} aria-hidden="true" />
           <input
@@ -93,7 +93,7 @@ export const DiagramNavigator = memo(function DiagramNavigator({
             value={query}
             maxLength={100}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search diagrams…"
+            placeholder={t('Search diagrams…')}
             onKeyDown={(event) => {
               if (event.key === 'Escape') clearSearch();
             }}
@@ -103,7 +103,7 @@ export const DiagramNavigator = memo(function DiagramNavigator({
               type="button"
               onClick={clearSearch}
               className={styles.iconButton}
-              aria-label="Clear search"
+              aria-label={t('Clear search')}
             >
               <X aria-hidden="true" />
             </button>
@@ -138,38 +138,43 @@ export const DiagramNavigator = memo(function DiagramNavigator({
                   )
             )
           }
-          label={query ? 'Select results' : 'Select all'}
+          label={query ? t('Select results') : t('Select all')}
           disabled={matches.length === 0}
         />
         <span role="status" aria-live="polite">
           {query
-            ? `${matches.length} found`
-            : countNoun(project.positions.length, 'diagram')}
+            ? t('{count} found', { count: matches.length })
+            : tCount(
+                '{count} diagram',
+                '{count} diagrams',
+                project.positions.length
+              )}
         </span>
       </div>
       <div className={styles.listArea}>
         {project.positions.length === 0 ? (
           <div className={styles.empty}>
             <Plus aria-hidden="true" />
-            <p>No diagrams yet</p>
+            <p>{t('No diagrams yet')}</p>
             <span>
-              Add a position, paste a list of FENs or bring positions in from
-              your history.
+              {t(
+                'Add a position, paste a list of FENs or bring positions in from your history.'
+              )}
             </span>
           </div>
         ) : shown.length === 0 ? (
           <div className={styles.empty}>
             <Search aria-hidden="true" />
-            <p>No diagrams found</p>
-            <span>Try another author, stipulation or FEN.</span>
+            <p>{t('No diagrams found')}</p>
+            <span>{t('Try another author, stipulation or FEN.')}</span>
             <button type="button" onClick={clearSearch}>
-              Clear search
+              {t('Clear search')}
             </button>
           </div>
         ) : (
           <ol
             className={styles.list}
-            aria-label="Diagrams"
+            aria-label={t('Diagrams')}
             start={page * PAGE_SIZE + 1}
           >
             {shown.map(({ position, index }) => (
@@ -191,7 +196,7 @@ export const DiagramNavigator = memo(function DiagramNavigator({
         <Pager
           page={page}
           pageCount={pageCount}
-          label="Diagram list"
+          label={t('Diagram list')}
           alwaysVisible
           onChange={goToPage}
         />

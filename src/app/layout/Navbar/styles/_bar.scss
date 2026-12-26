@@ -102,7 +102,7 @@
   font-weight: 500;
   line-height: 1.25;
   color: color(text-primary);
-  font-size: 1.1875rem;
+  font-size: font-size(xl);
   opacity: 0.82;
   transition: opacity 160ms ease;
 }
@@ -115,9 +115,14 @@
   display: inline-flex;
   align-items: center;
   padding-inline: space(3);
-  font-size: 0.75rem;
+  font-size: font-size(ui);
   font-weight: 500;
   letter-spacing: 0.04em;
+
+  @include viewport-up($bp-lg) {
+    font-size: font-size(sm);
+  }
+
   color: color(text-secondary);
   position: relative;
   white-space: nowrap;

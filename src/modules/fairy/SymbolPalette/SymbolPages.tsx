@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { usePagination } from '@/lib/hooks/usePagination';
+import { t } from '@/lib/language/translate';
 import {
   type PaletteGroup,
   PiecePalette
@@ -44,7 +45,9 @@ export function SymbolPages({
       <div
         role="toolbar"
         aria-label={
-          page === 0 ? 'White and black pieces' : 'Neutral pieces and markers'
+          page === 0
+            ? t('White and black pieces')
+            : t('Neutral pieces and markers')
         }
         aria-roledescription="carousel"
         tabIndex={0}
@@ -82,14 +85,14 @@ export function SymbolPages({
           page={page}
           pageCount={pageCount}
           onChange={goTo}
-          label="Symbol palette pages"
+          label={t('Symbol palette pages')}
           className={palette.pager}
         />
         {page === 1 && markerControls}
       </div>
       {error && (
         <p role="alert" className={palette.error}>
-          {error}. Reload to try again.
+          {t('{message}. Reload to try again.', { message: error })}
         </p>
       )}
     </div>

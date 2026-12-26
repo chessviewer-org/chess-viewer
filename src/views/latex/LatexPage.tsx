@@ -4,6 +4,7 @@ import { useCallback, useId, useState } from 'react';
 
 import { Plus } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
+import { t } from '@/lib/language/translate';
 import { useNotifications } from '@/ui/hooks/useNotifications';
 import { NotificationContainer } from '@/ui/NotificationContainer';
 import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';
@@ -93,21 +94,23 @@ const LatexPage = () => {
 
         <SectionTabs
           id={tabsId}
-          label="Studio sections"
+          label={t('Studio sections')}
           value={tab}
           onChange={(tab) => updateView({ tab })}
           tabs={[
             {
               id: 'diagrams',
-              label: 'Diagrams',
+              label: t('Diagrams'),
               badge: <TabCount value={project.positions.length} />
             },
-            { id: 'document', label: 'Document' },
+            { id: 'document', label: t('Document') },
             {
               id: 'export',
-              label: 'Export',
+              label: t('Export'),
               badge: invalidCount > 0 && (
-                <TabWarning label={`${invalidCount} left out`} />
+                <TabWarning
+                  label={t('{count} left out', { count: invalidCount })}
+                />
               )
             }
           ]}
@@ -148,15 +151,15 @@ const LatexPage = () => {
                   className={styles.emptyEditor}
                   aria-labelledby={`${tabsId}-empty`}
                 >
-                  <h2 id={`${tabsId}-empty`}>Start your collection</h2>
+                  <h2 id={`${tabsId}-empty`}>{t('Start your collection')}</h2>
                   <p>
-                    Each diagram carries its own stipulation, credits, twins and
-                    solution. Add the first one, then set the layout under
-                    Document.
+                    {t(
+                      'Each diagram carries its own stipulation, credits, twins and solution. Add the first one, then set the layout under Document.'
+                    )}
                   </p>
                   <button type="button" onClick={addDiagram}>
                     <Plus aria-hidden="true" />
-                    Add diagram
+                    {t('Add diagram')}
                   </button>
                 </section>
               )}

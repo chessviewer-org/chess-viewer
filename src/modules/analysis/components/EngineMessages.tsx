@@ -1,3 +1,4 @@
+import { t, tKnown } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
 export function EngineMessage({
@@ -13,7 +14,7 @@ export function EngineMessage({
       className={`${styles.notice} ${isError ? styles.errorNotice : ''}`}
       role={isError ? 'alert' : 'status'}
     >
-      {message}
+      {tKnown(message)}
     </p>
   );
 }
@@ -21,7 +22,7 @@ export function EngineMessage({
 export function RetryButton({ onRetry }: { onRetry: () => void }) {
   return (
     <button type="button" className={styles.retry} onClick={onRetry}>
-      Retry
+      {t('Retry')}
     </button>
   );
 }

@@ -5,6 +5,7 @@ import { SlidersHorizontal } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { Notify } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import { t } from '@/lib/language/translate';
 import type { BoardMarks } from '@/modules/board/boardMarks';
 import { BoardTools } from '@/modules/editor/components/BoardTools';
 import { useDatabasePanel } from '@/modules/editor/database/hooks/useDatabasePanel';
@@ -244,13 +245,13 @@ export const ChessEditor = memo(function ChessEditor({
               >
                 <span className={styles.editorPositionDetailsLabel}>
                   <SlidersHorizontal aria-hidden="true" />
-                  Position Details
+                  {t('Position Details')}
                 </span>
                 {!currentPosition?.commands && (
                   <span className={styles.editorSideToMove}>
                     {currentPosition?.fenMetadata.startsWith('b ')
-                      ? 'Black to move'
-                      : 'White to move'}
+                      ? t('Black to move')
+                      : t('White to move')}
                   </span>
                 )}
               </button>
@@ -282,7 +283,7 @@ export const ChessEditor = memo(function ChessEditor({
               commands.resetView();
               history.commitPosition(editor.board, metadata, {
                 kind: 'position',
-                text: 'Position details',
+                text: t('Position details'),
                 description:
                   'Changed the side to move, castling rights, or en passant target.'
               });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { forgetWorkspace } from '@/lib/platform/workspaceStore';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
@@ -20,25 +21,25 @@ async function deleteOwnAccount(
   if (authError)
     throw new Error(
       authError.name === 'AuthApiError' || authError.status === 400
-        ? 'Invalid password. Please try again.'
+        ? t('Invalid password. Please try again.')
         : authError.message
     );
 
   if (mfaCode !== null) {
     const factor = data.user?.factors?.find((f) => f.status === 'verified');
-    if (!factor) throw new Error('MFA factor not found.');
+    if (!factor) throw new Error(t('MFA factor not found.'));
 
     const { data: challenge, error: challengeError } =
       await supabase.auth.mfa.challenge({ factorId: factor.id });
     if (challengeError) throw challengeError;
-    if (!challenge) throw new Error('Challenge failed');
+    if (!challenge) throw new Error(t('Challenge failed'));
 
     const { error: verifyError } = await supabase.auth.mfa.verify({
       factorId: factor.id,
       challengeId: challenge.id,
       code: mfaCode
     });
-    if (verifyError) throw new Error('Invalid MFA code.');
+    if (verifyError) throw new Error(t('Invalid MFA code.'));
   }
 
   const { error: rpcError } = await supabase.rpc('delete_own_account');
@@ -79,7 +80,7 @@ export function DeleteAccountModal({
       );
       onDeleted();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Deletion failed.');
+      setError(err instanceof Error ? err.message : t('Deletion failed.'));
     } finally {
       setLoading(false);
     }
@@ -88,7 +89,7 @@ export function DeleteAccountModal({
   return (
     <Modal
       isOpen
-      title="Delete Account"
+      title={t('Delete Account')}
       type="danger"
       busy={loading}
       onConfirm={handleDelete}
@@ -96,34 +97,35 @@ export function DeleteAccountModal({
     >
       <div className={styles.root}>
         <p className={styles.warning}>
-          This is your last chance. Deleting your account will permanently
-          remove all your saved boards, history, and preferences from the cloud.
+          {t(
+            'This is your last chance. Deleting your account will permanently remove all your saved boards, history, and preferences from the cloud.'
+          )}
         </p>
         <div className={styles.fields}>
           <div>
             <label htmlFor="del-password" className={styles.label}>
-              Current Password
+              {t('Current Password')}
             </label>
             <input
               id="del-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder={t('Enter your password')}
               className={styles.input}
             />
           </div>
           {isMfaActive && (
             <div>
               <label htmlFor="del-mfa" className={styles.label}>
-                2FA Verification Code
+                {t('2FA Verification Code')}
               </label>
               <input
                 id="del-mfa"
                 type="text"
                 value={mfaCode}
                 onChange={(e) => setMfaCode(e.target.value)}
-                placeholder="6-digit code"
+                placeholder={t('6-digit code')}
                 maxLength={6}
                 className={styles.input}
               />
@@ -136,7 +138,7 @@ export function DeleteAccountModal({
           )}
           {loading && (
             <p className={`${styles.progress} animate-pulse`}>
-              Erase in progress...
+              {t('Erase in progress...')}
             </p>
           )}
         </div>

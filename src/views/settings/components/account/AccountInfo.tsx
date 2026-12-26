@@ -13,6 +13,8 @@ import {
 } from '@/assets/icons';
 import { CONTACT_EMAIL } from '@/config/projectLinks';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { tRich } from '@/lib/language/richPhrase';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/settings/styles/account-info.module.scss';
 
 export function AccountActions({
@@ -24,13 +26,19 @@ export function AccountActions({
     <section className={styles.dangerZone}>
       <h3 className={styles.dangerTitle}>
         <ShieldAlert className={styles.icon} aria-hidden="true" />
-        Manage Account
+        {t('Manage Account')}
       </h3>
       <p className={styles.dangerCopy}>
-        Permanently erase your account and all associated cloud data. This
-        action is irreversible. If you prefer support-handled deletion, email us
-        with your <span className={styles.strong}>Support Verification ID</span>
-        .
+        {tRich(
+          'Permanently erase your account and all associated cloud data. This action is irreversible. If you prefer support-handled deletion, email us with your {id}.',
+          {
+            id: (
+              <span className={styles.strong}>
+                {t('Support Verification ID')}
+              </span>
+            )
+          }
+        )}
       </p>
       <div className={styles.actions}>
         <button
@@ -39,14 +47,14 @@ export function AccountActions({
           className={styles.deleteButton}
         >
           <Trash2 className={styles.icon} aria-hidden="true" />
-          Delete Account
+          {t('Delete Account')}
         </button>
         <a
           href={`mailto:${CONTACT_EMAIL}?subject=Account%20deletion%20request`}
           className={`${styles.supportLink} focus-ring`}
         >
           <Mail className={styles.icon} aria-hidden="true" />
-          Contact support to delete
+          {t('Contact support to delete')}
         </a>
       </div>
     </section>
@@ -68,27 +76,35 @@ export function AccountDetails({
 }) {
   return (
     <section className={styles.details}>
-      <h3 className={styles.detailsTitle}>Account Details</h3>
+      <h3 className={styles.detailsTitle}>{t('Account Details')}</h3>
       {provider && (
-        <InfoRow icon={KeyRound} label="Sign-in method" value={provider} />
+        <InfoRow icon={KeyRound} label={t('Sign-in method')} value={provider} />
       )}
       {createdAt && (
-        <InfoRow icon={CalendarDays} label="Member since" value={createdAt} />
+        <InfoRow
+          icon={CalendarDays}
+          label={t('Member since')}
+          value={createdAt}
+        />
       )}
       {lastSignInAt && (
-        <InfoRow icon={Clock} label="Last sign-in" value={lastSignInAt} />
+        <InfoRow icon={Clock} label={t('Last sign-in')} value={lastSignInAt} />
       )}
       {userId && isAuthenticated ? (
         <>
-          <CopyRow icon={Fingerprint} label="User ID" value={userId} />
+          <CopyRow icon={Fingerprint} label={t('User ID')} value={userId} />
           <CopyRow
             icon={ShieldCheck}
-            label="Support Verification ID"
+            label={t('Support Verification ID')}
             value={userId.slice(0, 8).toUpperCase()}
           />
         </>
       ) : (
-        <InfoRow icon={Fingerprint} label="Account" value="Local only" />
+        <InfoRow
+          icon={Fingerprint}
+          label={t('Account')}
+          value={t('Local only')}
+        />
       )}
     </section>
   );
@@ -115,7 +131,7 @@ function CopyRow({
         type="button"
         onClick={handleCopy}
         className={styles.copyButton}
-        title="Copy to clipboard"
+        title={t('Copy to clipboard')}
       >
         <span className={styles.copyValue}>{value}</span>
         {copied ? (

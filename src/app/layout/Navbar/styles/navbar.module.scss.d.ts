@@ -32,6 +32,11 @@ declare const styles: {
   readonly sectionsBackdrop: string;
   readonly navContent: string;
   readonly hamburger: string;
+  readonly menuItemText: string;
+  readonly menuBack: string;
+  readonly menuDirection: string;
+  readonly menuCheck: string;
+  readonly menuError: string;
 };
 
 export default styles;

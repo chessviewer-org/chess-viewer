@@ -1,0 +1,39 @@
+@use '@/styles/abstracts' as *;
+
+@mixin inline-code {
+  padding-block: space(0.5);
+  padding-inline: space(1.5);
+  border-radius: radius(sm);
+  background-color: color(surface-elevated);
+  font-family: var(--font-mono);
+  font-size: font-size(ui);
+  color: color(text-primary);
+  overflow-wrap: anywhere;
+}
+
+.term {
+  color: color(text-primary);
+}
+
+.code {
+  @include inline-code;
+}
+
+.kbd {
+  @include inline-code;
+  border: 1px solid color(border);
+}
+
+.link {
+  border-radius: radius(sm);
+  font-weight: 600;
+  color: color(accent);
+
+  @include focus-ring;
+
+  @include hover-capable {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}

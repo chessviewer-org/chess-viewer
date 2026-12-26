@@ -5,6 +5,7 @@ import { memo, useMemo } from 'react';
 import { EMPTY_ANALYSIS } from '@/lib/engines/popeye/client';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import { analysisSettings } from '@/lib/engines/popeye/settings';
+import { t } from '@/lib/language/translate';
 import { SolutionRows } from '@/modules/analysis/preview/SolutionRows';
 import { popeyeStatus } from '@/modules/analysis/session/engineStatus';
 import { useElapsedTime } from '@/modules/analysis/session/hooks/useElapsedTime';
@@ -151,8 +152,8 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       onEnabledChange={setEnabled}
       progress={state.status === 'loading' ? undefined : timeUsed}
       score={stipulation}
-      scoreLabel={`Stipulation ${stipulation}`}
-      scoreTitle={`Problem stipulation: ${stipulation}`}
+      scoreLabel={t('Stipulation {stipulation}', { stipulation })}
+      scoreTitle={t('Problem stipulation: {stipulation}', { stipulation })}
       name={`Popeye ${POPEYE_VERSION}`}
       shortName="Popeye"
       badge="WASM"
@@ -160,7 +161,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       actions={
         <>
           <DownloadAnalysisButton
-            label="Download solutions as text"
+            label={t('Download solutions as text')}
             extension="txt"
             type="text/plain"
             disabled={!state.output.trim()}
@@ -182,8 +183,8 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
             onNotify={onNotify}
           />
           <ThreatButton
-            label="Include threats"
-            title="Include threats in solutions"
+            label={t('Include threats')}
+            title={t('Include threats in solutions')}
             pressed={settings.threats}
             onClick={() => changeSetting('threats', !settings.threats)}
           />
@@ -198,14 +199,14 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
           active={active}
           variant="solutions"
           onPlay={onPlay}
-          label="Popeye solutions"
+          label={t('Popeye solutions')}
           solutions={solutions}
           limit={rows}
           emptyText={
             busy
-              ? 'Searching…'
+              ? t('Searching…')
               : state.status === 'complete'
-                ? 'No solutions found'
+                ? t('No solutions found')
                 : '—'
           }
           pieceStyle={pieceStyle}
@@ -221,12 +222,14 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       {state.status === 'complete' &&
         /Partial solution/i.test(state.output) && (
           <p className={styles.notice}>
-            Search limited. More solutions may exist.
+            {t('Search limited. More solutions may exist.')}
           </p>
         )}
       {counts.tries > SHOWN_TRIES && (
         <p className={styles.notice}>
-          Showing the first {SHOWN_TRIES} tries. The download has all of them.
+          {t('Showing the first {count} tries. The download has all of them.', {
+            count: SHOWN_TRIES
+          })}
         </p>
       )}
       {state.status === 'error' && <RetryButton onRetry={retry} />}

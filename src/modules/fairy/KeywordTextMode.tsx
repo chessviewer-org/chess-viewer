@@ -1,12 +1,14 @@
 import type { Ref } from 'react';
 
 import { Check } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
+import { KEYWORD_PHRASES, type KeywordNoun } from './keywordPhrases';
 import styles from './styles/keyword-editor.module.scss';
 
 interface Props {
   id: string;
-  noun: string;
+  noun: KeywordNoun;
   value: string;
   rows: number;
   invalid: boolean | undefined;
@@ -39,14 +41,14 @@ export function KeywordTextMode({
         spellCheck="false"
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
-        placeholder={`One ${noun} per line with its parameters`}
+        placeholder={t(KEYWORD_PHRASES[noun].lines)}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
       <button
         type="button"
         className={`${styles.tool} ${styles.textTool}`}
-        aria-label={`Done editing ${noun}s as text`}
-        title="Done"
+        aria-label={t(KEYWORD_PHRASES[noun].done)}
+        title={t('Done')}
         onClick={onDone}
       >
         <Check aria-hidden="true" />

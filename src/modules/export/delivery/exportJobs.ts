@@ -1,3 +1,4 @@
+import { t, tKnown } from '@/lib/language/translate';
 interface ExportJob<T> {
   label: string;
   run: () => Promise<T>;
@@ -64,22 +65,34 @@ function groupByReason(failed: readonly ExportFailure[]) {
 
 export function summariseExport(
   { done, failed }: Pick<ExportOutcome<unknown>, 'done' | 'failed'>,
-  savedAs = 'downloaded'
+  archive?: string
 ): ExportSummary | null {
   if (failed.length === 0) return null;
   const groups = groupByReason(failed);
+  const [first = ''] = groups.keys();
   const failures = [...groups]
-    .map(([reason, labels]) => `${labels.join(', ')} failed: ${reason}`)
+    .map(([reason, labels]) =>
+      t('{formats} failed: {reason}', {
+        formats: labels.join(', '),
+        reason: tKnown(reason)
+      })
+    )
     .join(' ');
   if (done.length === 0)
     return {
       type: 'error',
       message:
-        groups.size === 1 ? `Export failed: ${[...groups.keys()][0]}` : failures
+        groups.size === 1
+          ? t('Export failed: {reason}', { reason: tKnown(first) })
+          : failures
     };
+  const names = done.join(', ');
+  const saved = archive
+    ? t('{positions} saved to {file}.', { positions: names, file: archive })
+    : t('{formats} downloaded.', { formats: names });
   return {
     type: 'warning',
-    message: `${done.join(', ')} ${savedAs}. ${failures}`
+    message: `${saved} ${failures}`
   };
 }
 

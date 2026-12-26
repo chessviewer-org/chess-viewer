@@ -9,6 +9,7 @@ import {
   Sparkles,
   Zap
 } from '@/assets/icons';
+import { type Label } from '@/lib/language/translate';
 import type {
   ColorVisionPreference,
   DragSensitivity,
@@ -18,7 +19,7 @@ import styles from '@/views/settings/styles/select-option.module.scss';
 
 export const COLOR_VISION_OPTIONS: Array<{
   value: ColorVisionPreference;
-  label: string;
+  label: Label;
   icon: ReactNode;
 }> = [
   {
@@ -45,7 +46,7 @@ export const COLOR_VISION_OPTIONS: Array<{
 
 export const REDUCED_MOTION_OPTIONS: Array<{
   value: ReducedMotionPreference;
-  label: string;
+  label: Label;
   icon: ReactNode;
 }> = [
   {
@@ -67,7 +68,7 @@ export const REDUCED_MOTION_OPTIONS: Array<{
 
 export const DRAG_SENSITIVITY_OPTIONS: Array<{
   value: DragSensitivity;
-  label: string;
+  label: Label;
   icon: ReactNode;
 }> = [
   {

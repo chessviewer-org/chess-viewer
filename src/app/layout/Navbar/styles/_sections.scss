@@ -117,7 +117,7 @@
           env(safe-area-inset-bottom) - 0.5rem
       )
     );
-    left: 0;
+    inset-inline-start: 0;
     width: min(70%, 20rem);
     z-index: 45;
     background: var(--color-surface-hover);

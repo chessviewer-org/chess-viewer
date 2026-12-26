@@ -7,6 +7,7 @@ import {
 import { type KeyboardEvent, type Ref, useMemo, useRef, useState } from 'react';
 
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { t } from '@/lib/language/translate';
 import {
   needsParameters,
   rankKeywords,
@@ -84,7 +85,10 @@ export function useKeywordEditor({
     const name = grammar.resolve(typed.split(/\s+/)[0] ?? '');
     if (!name) {
       setNotice(
-        `Popeye does not recognise “${typed}”, or the abbreviation is ambiguous.`
+        t(
+          'Popeye does not recognise “{text}”, or the abbreviation is ambiguous.',
+          { text: typed }
+        )
       );
       return;
     }

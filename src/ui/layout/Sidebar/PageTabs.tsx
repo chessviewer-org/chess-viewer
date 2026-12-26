@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 
 import type { LucideIcon } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import { useTabKeyboard } from './hooks/useTabKeyboard';
 import styles from './styles/page-tabs.module.scss';
@@ -31,7 +32,7 @@ const PageTabs = memo(function PageTabs({
   groups,
   activeId,
   onSelect,
-  ariaLabel = 'Sections'
+  ariaLabel = t('Sections')
 }: PageTabsProps) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     () => {

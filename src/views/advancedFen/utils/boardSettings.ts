@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import type {
   AdvancedFENInitialProps,
   BoardSizePreset,
@@ -32,9 +33,12 @@ export function validateBoardSize(input: string): string | null {
   const text = input.trim();
   if (!text) return null;
   const n = Number(text);
-  if (!Number.isFinite(n)) return 'Board size must be a valid number.';
+  if (!Number.isFinite(n)) return t('Board size must be a valid number.');
   if (n < MIN_BOARD_SIZE || n > MAX_BOARD_SIZE)
-    return `Board size must be between ${MIN_BOARD_SIZE}cm and ${MAX_BOARD_SIZE}cm.`;
+    return t('Board size must be between {min} cm and {max} cm.', {
+      min: MIN_BOARD_SIZE,
+      max: MAX_BOARD_SIZE
+    });
   return null;
 }
 

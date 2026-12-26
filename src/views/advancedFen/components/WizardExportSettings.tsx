@@ -1,6 +1,8 @@
 import { memo, useId } from 'react';
 
 import { Archive, Check, Download, Lightbulb } from '@/assets/icons';
+import { tRich } from '@/lib/language/richPhrase';
+import { t } from '@/lib/language/translate';
 import {
   BoardSizeGroup,
   FormatGroup,
@@ -46,7 +48,7 @@ export const WizardExportSettings = memo(function WizardExportSettings({
 
       <div className={controls.group}>
         <h3 id={fileNameId} className={controls.eyebrow}>
-          File Name
+          {t('File Name')}
         </h3>
         <div className={styles.fileName}>
           <input
@@ -57,7 +59,11 @@ export const WizardExportSettings = memo(function WizardExportSettings({
             className={controls.textInput}
           />
           <div className={styles.fileHint}>
-            <span>Preview for Board {state.safeCurrentIndex + 1}:</span>
+            <span>
+              {t('Preview for Board {number}:', {
+                number: state.safeCurrentIndex + 1
+              })}
+            </span>
             <span className={styles.fileHintValue}>{state.activeFileName}</span>
           </div>
         </div>
@@ -71,26 +77,35 @@ export const WizardExportSettings = memo(function WizardExportSettings({
             </div>
             <div className={styles.tipContent}>
               <h4 className={styles.tipTitle}>
-                Pro Tip <span className={styles.tipBadge}>Smart Naming</span>
+                {t('Pro Tip')}{' '}
+                <span className={styles.tipBadge}>{t('Smart Naming')}</span>
               </h4>
               <ul className={styles.tipList}>
                 <li className={styles.tipItem}>
                   <span className={styles.tipBullet}>•</span>
                   <span>
-                    Enter a single name (e.g.,{' '}
-                    <code className={styles.tipCode}>Tactic</code>) to
-                    auto-number positions (
-                    <code className={styles.tipCode}>Tactic-1</code>, etc).
+                    {tRich(
+                      'Enter a single name, e.g. {name}, to number the positions automatically: {result}, etc.',
+                      {
+                        name: <code className={styles.tipCode}>Tactic</code>,
+                        result: <code className={styles.tipCode}>Tactic-1</code>
+                      }
+                    )}
                   </span>
                 </li>
                 <li className={styles.tipItem}>
                   <span className={styles.tipBullet}>•</span>
                   <span>
-                    Use brackets for ranges:{' '}
-                    <code className={styles.tipCode}>
-                      Sicilian[1-4], Trap[5-6]
-                    </code>{' '}
-                    to assign specific names to ranges.
+                    {tRich(
+                      'Use brackets to give ranges their own names: {example}',
+                      {
+                        example: (
+                          <code className={styles.tipCode}>
+                            Sicilian[1-4], Trap[5-6]
+                          </code>
+                        )
+                      }
+                    )}
                   </span>
                 </li>
               </ul>
@@ -111,7 +126,9 @@ export const WizardExportSettings = memo(function WizardExportSettings({
             <div className={styles.chainBox} />
             <Check className={styles.chainCheck} strokeWidth={3} />
           </div>
-          <span className={styles.chainText}>Apply to all positions</span>
+          <span className={styles.chainText}>
+            {t('Apply to all positions')}
+          </span>
         </label>
       </div>
 
@@ -124,8 +141,9 @@ export const WizardExportSettings = memo(function WizardExportSettings({
         >
           <Download className={styles.downloadIcon} />
           <span>
-            <span className={styles.downloadPrefix}>Download </span>Active (
-            {state.safeCurrentIndex + 1})
+            {t('Download active ({number})', {
+              number: state.safeCurrentIndex + 1
+            })}
           </span>
         </button>
         <button
@@ -136,8 +154,7 @@ export const WizardExportSettings = memo(function WizardExportSettings({
         >
           <Archive className={styles.downloadIcon} />
           <span>
-            <span className={styles.downloadPrefix}>Download </span>ZIP (
-            {state.validFens.length})
+            {t('Download ZIP ({count})', { count: state.validFens.length })}
           </span>
         </button>
       </div>

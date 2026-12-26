@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import styles from '@/views/history/styles/history-grid.module.scss';
 
 const PLACEHOLDERS = Array.from({ length: 8 }, (_, index) => index);
@@ -9,7 +10,7 @@ export const FENHistorySkeleton = memo(function FENHistorySkeleton() {
   return (
     <div
       aria-busy="true"
-      aria-label="Loading history"
+      aria-label={t('Loading history')}
       className={`${styles.grid} ${styles.loading}`}
     >
       {PLACEHOLDERS.map((index) => (

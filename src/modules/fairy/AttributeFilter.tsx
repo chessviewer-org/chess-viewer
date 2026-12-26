@@ -1,5 +1,7 @@
 import { FAIRY_ATTRIBUTES } from 'problemist/fairy';
 
+import { t } from '@/lib/language/translate';
+
 import styles from './styles/fairy-catalogue.module.scss';
 
 interface Props {
@@ -12,7 +14,7 @@ export function AttributeFilter({ attributes, onToggle, onClear }: Props) {
   return (
     <div
       role="group"
-      aria-label="Attributes for named pieces"
+      aria-label={t('Attributes for named pieces')}
       className={styles.attributeOptions}
     >
       {FAIRY_ATTRIBUTES.map((attribute) => (
@@ -32,7 +34,7 @@ export function AttributeFilter({ attributes, onToggle, onClear }: Props) {
         disabled={attributes.length === 0}
         onClick={onClear}
       >
-        Clear
+        {t('Clear')}
       </button>
     </div>
   );

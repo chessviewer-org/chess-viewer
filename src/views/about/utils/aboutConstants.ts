@@ -1,4 +1,8 @@
-import { REPO_URL } from '@/config/projectLinks';
+import {
+  CONTACT_EMAIL,
+  REPO_ISSUES_URL,
+  REPO_URL
+} from '@/config/projectLinks';
 
 export const REPO_DISCUSSIONS_URL = `${REPO_URL}/discussions`;
 export const REPO_DOCS_URL = `${REPO_URL}/tree/master/docs`;
@@ -22,3 +26,9 @@ export const CRYPTO_WALLETS = [
 ] as const;
 
 export const LICENSE_NAME = 'AGPL-3.0-only';
+
+export const TEXT_VALUES = {
+  email: `[${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})`,
+  issues: REPO_ISSUES_URL,
+  license: LICENSE_NAME
+};

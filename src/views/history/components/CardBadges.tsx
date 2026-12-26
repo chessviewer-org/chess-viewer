@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { StatusBadge } from '@/modules/history';
 import type { PositionInfo } from '@/modules/history/store/historyMeta';
 import styles from '@/views/history/styles/history-card.module.scss';
@@ -34,10 +35,10 @@ export function CardBadges({
           onClick={() => onEdit(entry.id)}
           className={styles.conflict}
         >
-          Conflict
+          {t('Conflict')}
         </button>
       )}
-      {isDraft && <span className={styles.draft}>Draft</span>}
+      {isDraft && <span className={styles.draft}>{t('Draft')}</span>}
       {tags.slice(0, MAX_VISIBLE_TAGS).map((tag) => (
         <span key={tag} className={styles.tag}>
           {tag}

@@ -1,3 +1,5 @@
+import { t } from '@/lib/language/translate';
+
 import styles from './styles/fairy-problem.module.scss';
 
 interface Props {
@@ -33,7 +35,7 @@ export function ProblemActionBar({
           disabled={!dirty}
           onClick={onDiscard}
         >
-          Discard
+          {t('Discard')}
         </button>
         <button
           type="button"
@@ -41,7 +43,7 @@ export function ProblemActionBar({
           disabled={!dirty}
           className={styles.applyButton}
         >
-          Apply to board
+          {t('Apply to board')}
         </button>
       </div>
     </div>

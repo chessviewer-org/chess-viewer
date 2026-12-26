@@ -8,6 +8,7 @@ import {
   SOFTWARE_APP_SCHEMA
 } from '@/config/seo/seoSchemas';
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
+import { t } from '@/lib/language/translate';
 import { ExportProgress } from '@/modules/export/ExportProgress';
 import pageStyles from '@/styles/layout/styles/page.module.scss';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
@@ -34,16 +35,16 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
 
   const groups: PageTabGroup[] = [
     {
-      items: [{ id: TABS.POSITIONS, icon: List, label: 'Positions' }]
+      items: [{ id: TABS.POSITIONS, icon: List, label: t('Positions') }]
     },
     {
       id: 'preview-export-group',
-      label: 'Preview / Export',
+      label: t('Preview / Export'),
       icon: Eye,
       isCollapsible: true,
       items: [
-        { id: TABS.PREVIEW, icon: Sliders, label: 'Board Style & Preview' },
-        { id: TABS.EXPORT, icon: Globe, label: 'Export Settings' }
+        { id: TABS.PREVIEW, icon: Sliders, label: t('Board Style & Preview') },
+        { id: TABS.EXPORT, icon: Globe, label: t('Export Settings') }
       ]
     }
   ];
@@ -60,18 +61,18 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
       />
       {state.activeTab !== TABS.POSITIONS && (
         <h1 className={pageStyles.title}>
-          Batch FEN Export — Chess Diagram Studio
+          {t('Batch FEN Export — Chess Diagram Studio')}
         </h1>
       )}
 
       <PageSidebarLayout
-        contentLabel="Editor content"
+        contentLabel={t('Editor content')}
         sidebar={
           <PageTabs
             groups={groups}
             activeId={state.activeTab}
             onSelect={handlers.setActiveTab}
-            ariaLabel="Advanced FEN sections"
+            ariaLabel={t('Advanced FEN sections')}
           />
         }
       >

@@ -1,6 +1,7 @@
 import { type ChangeEvent, memo, useEffect, useRef, useState } from 'react';
 
 import { CheckCircle2 } from '@/assets/icons';
+import { t, tLabels } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { forgetWorkspaceValues } from '@/lib/platform/workspaceStore';
@@ -26,7 +27,10 @@ import {
 import { StorageUsage, type UsageRow } from './data/StorageUsage';
 
 const computeUsage = (): UsageRow[] =>
-  STORAGE_CATEGORIES.map((cat) => ({ ...cat, bytes: bytesForKeys(cat.keys) }));
+  tLabels(STORAGE_CATEGORIES).map((cat) => ({
+    ...cat,
+    bytes: bytesForKeys(cat.keys)
+  }));
 
 const removeKeys = (keys: readonly string[]) => {
   keys.forEach((key) => localStorage.removeItem(key));
@@ -51,7 +55,7 @@ export const DataManagement = memo(function DataManagement() {
           Object.values(backup).reduce((sum, raw) => sum + raw.length, 0)
         )
       )
-      .catch(() => setMessage('History storage could not be read.'));
+      .catch(() => setMessage(t('History storage could not be read.')));
   };
   const refreshDatabaseUsage = () => {
     void loadEvaluationBytes().then(setEvaluationSize);
@@ -79,7 +83,7 @@ export const DataManagement = memo(function DataManagement() {
     })),
     {
       id: 'other',
-      label: 'LaTeX projects and other',
+      label: t('LaTeX projects and other'),
       keys: [],
       bytes: otherBytes
     }
@@ -100,8 +104,8 @@ export const DataManagement = memo(function DataManagement() {
     } catch (error: unknown) {
       logger.error('Could not clear saved history:', error);
       reportFailure(
-        'Clear Failed',
-        'Saved history could not be deleted. Nothing else was removed.'
+        t('Clear Failed'),
+        t('Saved history could not be deleted. Nothing else was removed.')
       );
       return false;
     }
@@ -112,15 +116,21 @@ export const DataManagement = memo(function DataManagement() {
 
   async function handleClearCategory(category: UsageRow) {
     const confirmed = await confirmDanger(
-      `Clear ${category.label}`,
-      `Remove all "${category.label}" data from this browser? This cannot be undone.`
+      t('Clear {name}', { name: category.label }),
+      t('Remove all "{name}" data from this browser? This cannot be undone.', {
+        name: category.label
+      })
     );
     if (!confirmed) return;
     if (category.id === 'history' && !(await clearing(wipeHistory))) return;
     if (category.id === 'board') await clearBoardEvaluations();
     removeKeys(category.keys);
     refreshUsage();
-    setMessage(`${category.label} cleared. Refresh the page to see changes.`);
+    setMessage(
+      t('{name} cleared. Refresh the page to see changes.', {
+        name: category.label
+      })
+    );
   }
 
   async function handleExportData() {
@@ -129,8 +139,8 @@ export const DataManagement = memo(function DataManagement() {
       Object.assign(data, await loadHistoryBackup());
     } catch {
       reportFailure(
-        'Export Failed',
-        'Saved history could not be read. No backup was downloaded.'
+        t('Export Failed'),
+        t('Saved history could not be read. No backup was downloaded.')
       );
       return;
     }
@@ -138,7 +148,7 @@ export const DataManagement = memo(function DataManagement() {
       type: 'application/json'
     });
     saveBlob(blob, 'chessviewer-data', 'json');
-    setMessage('Data exported');
+    setMessage(t('Data exported'));
   }
 
   async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
@@ -146,12 +156,12 @@ export const DataManagement = memo(function DataManagement() {
     if (!file) return;
     event.target.value = '';
     if (isBackupTooLarge(file)) {
-      reportFailure('Import Failed', 'Backup files can be up to 64 MB.');
+      reportFailure(t('Import Failed'), t('Backup files can be up to 64 MB.'));
       return;
     }
     const data = parseBackup(await file.text());
     if (!data) {
-      reportFailure('Import Failed', 'Invalid backup file format.');
+      reportFailure(t('Import Failed'), t('Invalid backup file format.'));
       return;
     }
     try {
@@ -159,8 +169,8 @@ export const DataManagement = memo(function DataManagement() {
       refreshHistoryUsage();
     } catch {
       reportFailure(
-        'Import Failed',
-        'The history in this backup could not be saved.'
+        t('Import Failed'),
+        t('The history in this backup could not be saved.')
       );
       return;
     }
@@ -168,37 +178,43 @@ export const DataManagement = memo(function DataManagement() {
       restoreStoredValues(data);
     } catch {
       reportFailure(
-        'Import Failed',
-        'The history was imported, but this browser has no room for the settings in this backup.'
+        t('Import Failed'),
+        t(
+          'The history was imported, but this browser has no room for the settings in this backup.'
+        )
       );
       return;
     } finally {
       refreshUsage();
     }
-    setMessage('Data imported. Refresh the page to see all changes.');
+    setMessage(t('Data imported. Refresh the page to see all changes.'));
   }
 
   async function handleClearHistory() {
     const confirmed = await confirmDanger(
-      'Clear FEN History',
-      'Delete all FEN history and archived positions from this browser? This cannot be undone.'
+      t('Clear FEN History'),
+      t(
+        'Delete all FEN history and archived positions from this browser? This cannot be undone.'
+      )
     );
     if (!confirmed || !(await clearing(wipeHistory))) return;
     removeKeys(['fen-history-skip-delete-confirm']);
     refreshUsage();
-    setMessage('FEN history cleared.');
+    setMessage(t('FEN history cleared.'));
   }
 
   async function handleResetData() {
     const confirmed = await confirmDanger(
-      'Reset Data',
-      'Reset saved app data on this browser? This will delete all settings and history.'
+      t('Reset Data'),
+      t(
+        'Reset saved app data on this browser? This will delete all settings and history.'
+      )
     );
     if (!confirmed || !(await clearing(wipeHistory))) return;
     await clearBoardEvaluations();
     removeKeys(STORAGE_KEYS);
     refreshUsage();
-    setMessage('Data reset. Refresh the page to start clean.');
+    setMessage(t('Data reset. Refresh the page to start clean.'));
   }
 
   return (

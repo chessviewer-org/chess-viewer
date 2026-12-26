@@ -3,6 +3,7 @@ import { parseFEN } from 'problemist/fairy';
 import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import { Switch } from '@/ui/Switch';
@@ -114,15 +115,19 @@ export const DiagramEditor = memo(function DiagramEditor({
 
   const pieceCounter = counts && (
     <p className={styles.pieceCounts}>
-      White {counts.white} · Black {counts.black}
-      {counts.neutral > 0 && ` · Neutral ${counts.neutral}`}
+      {t('White {white} · Black {black}', {
+        white: counts.white,
+        black: counts.black
+      })}
+      {counts.neutral > 0 &&
+        ` · ${t('Neutral {neutral}', { neutral: counts.neutral })}`}
     </p>
   );
   const properties = (
     <div className={styles.properties}>
       <section className={styles.group} aria-labelledby="caption-title">
         <div className={styles.groupHead}>
-          <h3 id="caption-title">Caption</h3>
+          <h3 id="caption-title">{t('Caption')}</h3>
           <ApplyToAllButton canShare={total > 1} onApplyToAll={applyShared} />
         </div>
         <MetadataFields
@@ -133,7 +138,7 @@ export const DiagramEditor = memo(function DiagramEditor({
         />
         {meta.supportsFlip && (
           <Switch
-            label="Black at the bottom"
+            label={t('Black at the bottom')}
             checked={position.flipped}
             onChange={(flipped) => patch({ flipped })}
           />
@@ -208,7 +213,7 @@ export const DiagramEditor = memo(function DiagramEditor({
                 {...boardPreviewPosition(position)}
                 latexPackage={settings.latexPackage}
                 showCoords={settings.showCoords}
-                alt={`Diagram ${number} as printed`}
+                alt={t('Diagram {number} as printed', { number })}
                 className={styles.board}
               />
               {pieceCounter}

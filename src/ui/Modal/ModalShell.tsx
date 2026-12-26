@@ -7,6 +7,7 @@ import {
   useFocusTrap,
   useScrollLock
 } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/modal.module.scss';
 
@@ -82,7 +83,7 @@ const ModalShell = memo(
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close dialog"
+                aria-label={t('Close dialog')}
                 className={styles.closeButton}
               >
                 <X className={styles.closeIconMuted} aria-hidden="true" />

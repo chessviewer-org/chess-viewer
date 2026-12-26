@@ -1,5 +1,6 @@
 import { LATEX_MARGIN_RANGE_MM } from 'problemist/latex';
 
+import { t } from '@/lib/language/translate';
 import { TextField } from '@/ui/form/Fields';
 import { Segmented } from '@/ui/form/Segmented';
 import { RangeField } from '@/views/latex/components/controls/RangeField';
@@ -20,14 +21,14 @@ export function DocumentOptions({ settings, onChange }: Props) {
         <div className={styles.documentOptions}>
           <div className={styles.documentCredits}>
             <TextField
-              label="Title"
+              label={t('Title')}
               value={settings.title}
               onChange={(title) => onChange({ title })}
               maxLength={200}
-              hint="Adds a title page when filled in."
+              hint={t('Adds a title page when filled in.')}
             />
             <TextField
-              label="Document author"
+              label={t('Document author')}
               value={settings.documentAuthor}
               onChange={(documentAuthor) => onChange({ documentAuthor })}
               maxLength={200}
@@ -35,13 +36,13 @@ export function DocumentOptions({ settings, onChange }: Props) {
           </div>
           <div className={styles.optionColumns}>
             <Segmented
-              label="Paper"
+              label={t('Paper')}
               value={settings.paper}
               options={PAPER_OPTIONS}
               onChange={(paper) => onChange({ paper })}
             />
             <Segmented
-              label="Font size"
+              label={t('Font size')}
               value={settings.fontSize}
               options={FONT_OPTIONS}
               onChange={(fontSize) => onChange({ fontSize })}
@@ -49,13 +50,13 @@ export function DocumentOptions({ settings, onChange }: Props) {
           </div>
           <div className={styles.optionColumns}>
             <Segmented
-              label="Document class"
+              label={t('Document class')}
               value={settings.documentClass}
               options={CLASS_OPTIONS}
               onChange={(documentClass) => onChange({ documentClass })}
             />
             <RangeField
-              label="Margin"
+              label={t('Margin')}
               value={settings.marginMm}
               min={LATEX_MARGIN_RANGE_MM.min}
               max={LATEX_MARGIN_RANGE_MM.max}
@@ -66,7 +67,9 @@ export function DocumentOptions({ settings, onChange }: Props) {
         </div>
       ) : (
         <p className={styles.documentHint}>
-          Title, paper, font size and margins apply to the Document output.
+          {t(
+            'Title, paper, font size and margins apply to the Document output.'
+          )}
         </p>
       )}
     </>

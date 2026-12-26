@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import {
   MAX_TAG_LENGTH,
   normalizeTags
@@ -34,14 +35,14 @@ export function TagEditor({
 
   return (
     <div className={styles.group}>
-      <span className={styles.label}>Tags</span>
+      <span className={styles.label}>{t('Tags')}</span>
       <div className={styles.chips}>
         {tags.map((tag) => (
           <button
             key={tag}
             type="button"
             onClick={() => onTagsChange(tags.filter((value) => value !== tag))}
-            aria-label={`Remove tag ${tag}`}
+            aria-label={t('Remove tag {tag}', { tag })}
             className={styles.tag}
           >
             {tag} ×
@@ -52,7 +53,7 @@ export function TagEditor({
         type="text"
         value={draft}
         maxLength={MAX_TAG_LENGTH}
-        placeholder="Add a tag and press Enter"
+        placeholder={t('Add a tag and press Enter')}
         onChange={(event) => onDraftChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' && event.key !== ',') return;

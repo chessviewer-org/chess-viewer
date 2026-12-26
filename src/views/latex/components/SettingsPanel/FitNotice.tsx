@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import type { StudioSettings } from '@/views/latex/utils/latexProject';
 import type { estimateFit } from '@/views/latex/utils/layoutFit';
 
@@ -10,22 +11,31 @@ interface Props {
 }
 
 export function FitNotice({ fit, mode, onUseColumns }: Props) {
+  const sizes = {
+    board: Math.round(fit.boardMm),
+    column: Math.round(fit.cellMm)
+  };
+  const basis =
+    mode === 'snippet' ? ` ${t('Widths are for a standard article.')}` : '';
   return fit.fits ? (
     <p role="status" className={styles.fitStatus}>
-      Fits: each board is about {Math.round(fit.boardMm)} mm in a{' '}
-      {Math.round(fit.cellMm)} mm column
-      {mode === 'snippet' ? ' of a standard article' : ''}.
+      {t(
+        'Fits: each board is about {board} mm in a {column} mm column.',
+        sizes
+      )}
+      {basis}
     </p>
   ) : (
     <div role="alert" className={styles.fitWarning}>
       <p>
-        Boards are about {Math.round(fit.boardMm)} mm wide but each column is
-        only {Math.round(fit.cellMm)} mm
-        {mode === 'snippet' ? ' in a standard article' : ''}, so they will
-        overlap.
+        {t(
+          'Boards are about {board} mm wide but each column is only {column} mm, so they will overlap.',
+          sizes
+        )}
+        {basis}{' '}
         {fit.maxColumns > 0
-          ? ` ${fit.maxColumns} per row fits.`
-          : ' Choose a smaller board size or smaller margins.'}
+          ? t('{count} per row fits.', { count: fit.maxColumns })
+          : t('Choose a smaller board size or smaller margins.')}
       </p>
       {fit.maxColumns > 0 && (
         <button
@@ -33,7 +43,7 @@ export function FitNotice({ fit, mode, onUseColumns }: Props) {
           onClick={() => onUseColumns(fit.maxColumns)}
           className={styles.fitAction}
         >
-          Use {fit.maxColumns} per row
+          {t('Use {count} per row', { count: fit.maxColumns })}
         </button>
       )}
     </div>

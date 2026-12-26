@@ -7,7 +7,7 @@
   padding-block: space(1);
   padding-inline: space(2);
   border-radius: radius(md);
-  font-size: fine-text(0.5714rem);
+  font-size: font-size('2xs');
   font-weight: 600;
 
   @include viewport-up($bp-sm) {

@@ -154,3 +154,34 @@
 .accountIcon {
   @include size(space(6));
 }
+
+.menuItemText {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.menuBack {
+  @include menu-item(color(text-primary), var(--color-surface));
+  min-height: 3rem;
+  border-radius: 0;
+  padding-inline: 1rem;
+  font-weight: 700;
+}
+
+.menuDirection {
+  @include size(space(4));
+  @include mirror-in-rtl;
+  color: color(text-secondary);
+}
+
+.menuCheck {
+  @include size(space(4));
+  color: var(--color-accent);
+}
+
+.menuError {
+  @include text(sm);
+  padding: space(2) space(4) space(3);
+  color: color(error);
+}

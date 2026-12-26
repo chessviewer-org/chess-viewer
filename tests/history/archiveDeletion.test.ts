@@ -50,7 +50,7 @@ const cardButton = (title: string, name: string) =>
 const question = () =>
   screen
     .queryByRole('dialog')
-    ?.textContent.match(/permanently delete .*? undone\./)?.[0] ?? null;
+    ?.textContent.match(/permanently delete .*? undone\./i)?.[0] ?? null;
 
 async function archive(...titles: string[]) {
   for (const title of titles) {
@@ -90,7 +90,7 @@ describe('deleting from the archive', () => {
     await settle();
     assert.equal(
       question(),
-      'permanently delete 2 positions? This action cannot be undone.'
+      'Permanently delete the selected positions (2)? This action cannot be undone.'
     );
   });
 });

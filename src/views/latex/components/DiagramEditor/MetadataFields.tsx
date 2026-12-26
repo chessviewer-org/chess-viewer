@@ -1,9 +1,10 @@
 import type { LatexCaptionStyle } from 'problemist/latex';
 
+import { t } from '@/lib/language/translate';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { TextField } from '@/ui/form/Fields';
 import {
-  captionStyleOptions,
+  captionStyleLabels,
   effectiveCaptionStyle
 } from '@/views/latex/utils/captionStyles';
 import type {
@@ -24,7 +25,7 @@ interface Props {
 
 export function MetadataFields({ position, settings, style, patch }: Props) {
   const { latexPackage } = settings;
-  const options = captionStyleOptions(latexPackage);
+  const options = captionStyleLabels(latexPackage);
   const labelOf = (value: LatexCaptionStyle) =>
     options.find((o) => o.value === effectiveCaptionStyle(latexPackage, value))
       ?.label ?? value;
@@ -47,7 +48,7 @@ export function MetadataFields({ position, settings, style, patch }: Props) {
     <>
       <CustomSelect
         compact
-        label="Caption style"
+        label={t('Caption style')}
         value={
           position.captionStyle
             ? effectiveCaptionStyle(latexPackage, position.captionStyle)
@@ -59,7 +60,9 @@ export function MetadataFields({ position, settings, style, patch }: Props) {
         options={[
           {
             value: DOCUMENT_DEFAULT,
-            label: `Document default (${labelOf(settings.captionStyle)})`
+            label: t('Document default ({name})', {
+              name: labelOf(settings.captionStyle)
+            })
           },
           ...options.map(({ value, label }) => ({ value, label }))
         ]}
@@ -68,26 +71,26 @@ export function MetadataFields({ position, settings, style, patch }: Props) {
       <div className={styles.fields}>
         {style === 'game' ? (
           <>
-            {field('white', 'White', 'Kasparov, Garry')}
-            {field('black', 'Black', 'Topalov, Veselin')}
-            {field('event', 'Event', 'Wijk aan Zee')}
-            {field('date', 'Date', '1999')}
+            {field('white', t('White'), 'Kasparov, Garry')}
+            {field('black', t('Black'), 'Topalov, Veselin')}
+            {field('event', t('Event'), 'Wijk aan Zee')}
+            {field('date', t('Date'), '1999')}
           </>
         ) : (
           <>
-            {field('stipulation', 'Stipulation', '#2, h#3, Win, Draw')}
+            {field('stipulation', t('Stipulation'), '#2, h#3, Win, Draw')}
             {style !== 'plain' && (
               <>
-                {field('award', 'Award', '1st Prize')}
+                {field('award', t('Award'), '1st Prize')}
                 {field(
                   'author',
-                  'Author',
+                  t('Author'),
                   'Loyd, Sam',
                   latexPackage === 'diagram'
-                    ? 'Surname, First name; ; between authors'
+                    ? t('Surname, First name; ; between authors')
                     : undefined
                 )}
-                {field('source', 'Source', 'Chess Monthly, 1903')}
+                {field('source', t('Source'), 'Chess Monthly, 1903')}
               </>
             )}
           </>

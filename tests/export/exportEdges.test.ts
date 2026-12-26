@@ -29,7 +29,7 @@ describe('batch export', () => {
     await settle(100);
     user.click(screen.getByRole('tab', { name: 'Export Settings' }));
     await settle(50);
-    user.click(screen.getByRole('button', { name: 'Download Active (1)' }));
+    user.click(screen.getByRole('button', { name: 'Download active (1)' }));
     const cancel = await waitFor(
       () => screen.queryByRole('button', { name: /^Cancel/ }),
       'the cancel button'

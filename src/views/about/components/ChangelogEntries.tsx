@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 
+import { tDate } from '@/lib/language/translate';
+import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/changelog.module.scss';
 import type {
   ChangelogCategory,
@@ -7,12 +9,12 @@ import type {
   ChangelogYear
 } from '@/views/about/utils/parseChangelog';
 
-const CATEGORY_LABELS: Record<ChangelogCategory, string> = {
-  Features: 'Features',
-  'Bug Fixes': 'Bug fixes',
-  'Performance Improvements': 'Performance',
-  Reverts: 'Reverts'
-};
+const CATEGORY_LABELS = {
+  Features: 'features',
+  'Bug Fixes': 'fixes',
+  'Performance Improvements': 'performance',
+  Reverts: 'reverts'
+} as const satisfies Record<ChangelogCategory, string>;
 
 function renderInlineMarkdown(text: string): ReactNode[] {
   const parts = text.split(/(`[^`]+`|_[^_]+_)/g).filter(Boolean);
@@ -55,7 +57,7 @@ function EntryRow({ entry }: { entry: ChangelogEntry }) {
         {entry.issueNumber && entry.issueUrl && (
           <>
             {' '}
-            (closes{' '}
+            ({aboutText.read().changelog.closes}{' '}
             <a
               href={entry.issueUrl}
               target="_blank"
@@ -73,23 +75,28 @@ function EntryRow({ entry }: { entry: ChangelogEntry }) {
 }
 
 export function MonthList({ year }: { year: ChangelogYear }) {
+  const text = aboutText.read().changelog;
   return (
     <ol>
       {year.months.map((month) => (
-        <li key={month.title} className={styles.month}>
-          <h3 className={styles.monthTitle}>{month.title}</h3>
+        <li key={month.date.getMonth()} className={styles.month}>
+          <h3 className={styles.monthTitle}>
+            {tDate(month.date, { month: 'long', year: 'numeric' })}
+          </h3>
           <hr className={styles.monthRule} />
 
           {month.note && (
-            <p className={styles.summary}>{renderInlineMarkdown(month.note)}</p>
+            <p className={styles.summary} lang="en" dir="ltr">
+              {renderInlineMarkdown(month.note)}
+            </p>
           )}
 
           {month.groups.map((group) => (
             <div key={group.category} className={styles.group}>
               <h4 className={styles.groupTitle}>
-                {CATEGORY_LABELS[group.category]}
+                {text[CATEGORY_LABELS[group.category]]}
               </h4>
-              <ul>
+              <ul lang="en" dir="ltr">
                 {group.entries.map((entry, i) => (
                   <EntryRow key={`${entry.hash ?? i}`} entry={entry} />
                 ))}

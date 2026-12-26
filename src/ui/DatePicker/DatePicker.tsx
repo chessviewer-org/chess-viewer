@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 
 import { Calendar, ChevronLeft, ChevronRight } from '@/assets/icons';
 import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 
-import { formatDate, MONTH_NAMES } from './calendar';
+import { formatDate, formatMonth } from './calendar';
 import { CalendarGrid } from './CalendarGrid';
 import { useCalendarState } from './hooks/useCalendarState';
 import { usePopoverCoords } from './hooks/usePopoverCoords';
@@ -21,7 +22,7 @@ interface DatePickerProps {
 const DatePicker = memo(function DatePicker({
   value,
   onChange,
-  placeholder = 'Select date',
+  placeholder = t('Select date'),
   label,
   align = 'left'
 }: DatePickerProps) {
@@ -100,7 +101,7 @@ const DatePicker = memo(function DatePicker({
               <button
                 type="button"
                 onClick={calendar.previousMonth}
-                aria-label="Previous month"
+                aria-label={t('Previous month')}
                 className={styles.dpHeaderBtn}
               >
                 <ChevronLeft
@@ -113,12 +114,12 @@ const DatePicker = memo(function DatePicker({
                 aria-live="polite"
                 className={styles.dpMonthTitle}
               >
-                {MONTH_NAMES[month]} {year}
+                {formatMonth(year, month)}
               </div>
               <button
                 type="button"
                 onClick={calendar.nextMonth}
-                aria-label="Next month"
+                aria-label={t('Next month')}
                 className={styles.dpHeaderBtn}
               >
                 <ChevronRight
@@ -148,14 +149,14 @@ const DatePicker = memo(function DatePicker({
               onClick={() => choose(undefined)}
               className={styles.dpFooterClear}
             >
-              Clear
+              {t('Clear')}
             </button>
             <button
               type="button"
               onClick={() => choose(Date.now())}
               className={styles.dpFooterToday}
             >
-              Today
+              {t('Today')}
             </button>
           </div>
         </div>,

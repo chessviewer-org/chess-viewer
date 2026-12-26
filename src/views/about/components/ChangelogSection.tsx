@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { History } from '@/assets/icons';
 import { REPO_URL } from '@/config/projectLinks';
-import { Lead, SectionHeading } from '@/ui/layout/Sidebar/SectionParts';
+import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/about.module.scss';
 import { REPO_CHANGELOG_URL } from '@/views/about/utils/aboutConstants';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/views/about/utils/parseChangelog';
 
 import { MonthList } from './ChangelogEntries';
+import { SectionIntro } from './SectionIntro';
 import { YearPager } from './YearPager';
 
 import changelogRaw from '/CHANGELOG.md?raw';
@@ -25,6 +26,7 @@ function totalEntriesInYear(year: ChangelogYear): number {
 }
 
 export function ChangelogSection() {
+  const text = aboutText.read();
   const [years] = useState<ChangelogYear[]>(() => parseChangelog(changelogRaw));
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -33,32 +35,16 @@ export function ChangelogSection() {
 
   return (
     <div className={styles.section}>
-      <div className={styles.intro}>
-        <SectionHeading icon={History} title="Changelog" />
-        <Lead>
-          Every notable change to ChessViewer, grouped by month, taken directly
-          from{' '}
-          <a
-            href={REPO_CHANGELOG_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.strongLink}
-          >
-            CHANGELOG.md
-          </a>{' '}
-          — {totalEntries} changes so far. There are no version tags; every
-          complete month is a rolling release. Browse every{' '}
-          <a
-            href={REPO_COMMITS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.strongLink}
-          >
-            commit on GitHub
-          </a>
-          .
-        </Lead>
-      </div>
+      <SectionIntro
+        icon={History}
+        title={text.page.tabs.changelog}
+        lead={text.changelog.lead}
+        values={{
+          changelog: REPO_CHANGELOG_URL,
+          commits: REPO_COMMITS_URL,
+          count: totalEntries
+        }}
+      />
 
       {page && (
         <>

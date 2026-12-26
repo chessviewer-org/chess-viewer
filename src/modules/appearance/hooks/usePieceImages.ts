@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import {
   type PieceImageRequest,
   requestedPieceMap
@@ -63,7 +64,7 @@ export function usePieceImages(
         setLoaded({
           key: cacheKey,
           images,
-          error: missing ? 'Some piece images failed to load' : null
+          error: missing ? t('Some piece images failed to load') : null
         });
       }
     );

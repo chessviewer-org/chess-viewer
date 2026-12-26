@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 
 import { Check, Copy, Download } from '@/assets/icons';
+import { t, tCount } from '@/lib/language/translate';
 import { Section } from '@/ui/form/Section';
 import type {
   BuildResult,
@@ -52,14 +53,14 @@ export const ExportCard = memo(function ExportCard({
   return (
     <div className={styles.exportCard}>
       <Section
-        title="Export"
-        description="Download the source or copy it into your editor."
+        title={t('Export')}
+        description={t('Download the source or copy it into your editor.')}
       >
         {stats && (
           <dl className={styles.stats}>
             {[
-              ['Diagrams', stats.diagrams],
-              ['Lines', stats.lines],
+              [t('Diagrams'), stats.diagrams],
+              [t('Lines'), stats.lines],
               ['KB', stats.kb]
             ].map(([label, value]) => (
               <div key={label} className={styles.stat}>
@@ -79,13 +80,21 @@ export const ExportCard = memo(function ExportCard({
         {build.skipped.length > 0 && (
           <div role="status" className={styles.skipped}>
             <p className={styles.skippedTitle}>
-              {build.skipped.length} diagram
-              {build.skipped.length === 1 ? ' is' : 's are'} left out
+              {t('Left out: {diagrams}', {
+                diagrams: tCount(
+                  '{count} diagram',
+                  '{count} diagrams',
+                  build.skipped.length
+                )
+              })}
             </p>
             <ul className={styles.skippedList}>
               {build.skipped.map((item) => (
                 <li key={item.id} className={styles.skippedItem}>
-                  No. {item.index + 1}: {item.reason}
+                  {t('No. {number}: {reason}', {
+                    number: item.index + 1,
+                    reason: item.reason
+                  })}
                 </li>
               ))}
             </ul>
@@ -93,7 +102,7 @@ export const ExportCard = memo(function ExportCard({
         )}
 
         <label className={styles.fileName}>
-          <span className={styles.label}>File name</span>
+          <span className={styles.label}>{t('File name')}</span>
           <span className={styles.fileNameField}>
             <input
               type="text"
@@ -116,7 +125,7 @@ export const ExportCard = memo(function ExportCard({
             className={styles.downloadButton}
           >
             <Download className={styles.icon} aria-hidden="true" />
-            Download
+            {t('Download')}
           </button>
           <button
             type="button"
@@ -129,25 +138,28 @@ export const ExportCard = memo(function ExportCard({
             ) : (
               <Copy className={styles.icon} aria-hidden="true" />
             )}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('Copied') : t('Copy')}
           </button>
         </div>
       </Section>
 
-      <Section title="Compile" description="Turn the source into a PDF.">
+      <Section
+        title={t('Compile')}
+        description={t('Turn the source into a PDF.')}
+      >
         <p className={styles.instructionsText}>
           {settings.mode === 'snippet'
-            ? 'Put package and setup lines before \\begin{document}, and the diagrams inside your document. Compile the enclosing document with pdfLaTeX. Needs '
-            : 'Compile with pdfLaTeX. Needs '}
+            ? `${t('Put the package and setup lines in the preamble, and the diagrams inside your document.')} ${t('Compile your document with pdfLaTeX.')}`
+            : t('Compile with pdfLaTeX.')}{' '}
+          {t('Packages from TeX Live or MiKTeX:')}{' '}
           <span className={styles.packageNames}>
             {requirements.packages.join(', ')}
-          </span>{' '}
-          from TeX Live or MiKTeX.
+          </span>
         </p>
-        <CommandLine label="Install" command={requirements.install} />
+        <CommandLine label={t('Install')} command={requirements.install} />
         {settings.mode !== 'snippet' && (
           <CommandLine
-            label="Compile"
+            label={t('Compile')}
             command={requirements.compile(downloadName)}
           />
         )}

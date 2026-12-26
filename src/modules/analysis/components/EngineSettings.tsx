@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 
+import { t, tCount } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
 interface RangeProps {
@@ -32,6 +33,7 @@ export function RangeSetting({
       <input
         id={inputId}
         type="range"
+        dir="ltr"
         min={min}
         max={max}
         value={value}
@@ -69,21 +71,21 @@ export function EngineSettings({
     <>
       {header}
       <RangeSetting
-        label="Time"
+        label={t('Time')}
         value={searchTimes.findIndex((n) => n === seconds)}
         min={0}
         max={searchTimes.length - 1}
         display={`${seconds} s`}
-        valueText={`${seconds} seconds`}
+        valueText={tCount('{count} second', '{count} seconds', seconds)}
         onChange={(index) => onSecondsChange(searchTimes[index]!)}
       />
       <RangeSetting
-        label="Hash"
+        label={t('Hash')}
         value={memorySizes.findIndex((n) => n === memoryMb)}
         min={0}
         max={memorySizes.length - 1}
         display={`${memoryMb} MB`}
-        valueText={`${memoryMb} megabytes`}
+        valueText={t('{count} megabytes', { count: memoryMb })}
         onChange={(index) => onMemoryChange(memorySizes[index]!)}
       />
       {children}

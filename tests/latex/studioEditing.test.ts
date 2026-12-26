@@ -183,7 +183,7 @@ describe('LaTeX Studio output', () => {
       'the warning'
     );
     await openTab(/^Export/);
-    await shown('1 diagram is left out');
+    await shown('Left out: 1 diagram');
     await shown(/^No\. \d+: /);
     user.type(screen.getByLabelText(/^File name/), 'my-book');
     await settle();

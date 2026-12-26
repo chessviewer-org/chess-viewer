@@ -1,4 +1,5 @@
 import { CalendarDays, Clock, Inbox, Star, Trash2 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/history/styles/history-card.module.scss';
 
 import type { FENHistoryEntry } from './historyCardTypes';
@@ -48,13 +49,13 @@ export function CardFooter({
             onClick={() => onReactivate(entry.id)}
             className={styles.primaryAction}
           >
-            Reactivate
+            {t('Reactivate')}
           </button>
           <button
             type="button"
             onClick={() => onDelete(entry.id)}
             className={styles.deleteAction}
-            aria-label="Delete"
+            aria-label={t('Delete')}
           >
             <Trash2 className={styles.actionIcon} aria-hidden="true" />
           </button>
@@ -66,7 +67,7 @@ export function CardFooter({
             onClick={() => onLoad(entry.fen)}
             className={`${styles.primaryAction} ${styles.loadAction}`}
           >
-            Load
+            {t('Load')}
           </button>
           <button
             type="button"
@@ -74,7 +75,9 @@ export function CardFooter({
             className={styles.favoriteAction}
             aria-pressed={entry.isFavorite}
             aria-label={
-              entry.isFavorite ? 'Remove from favorites' : 'Add to favorites'
+              entry.isFavorite
+                ? t('Remove from favorites')
+                : t('Add to favorites')
             }
           >
             <Star
@@ -87,7 +90,7 @@ export function CardFooter({
             type="button"
             onClick={() => onDelete(entry.id)}
             className={styles.archiveAction}
-            aria-label="Archive"
+            aria-label={t('Archive')}
           >
             <Inbox className={styles.actionIcon} aria-hidden="true" />
           </button>

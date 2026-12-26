@@ -15,7 +15,7 @@
   padding-inline: 0.75rem;
   color: var(--color-text-primary);
   background: alpha(bg, 0.4);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   &::placeholder {
     color: var(--color-text-muted);
   }
@@ -29,7 +29,7 @@
     border-color: var(--color-error);
   }
   @media (pointer: coarse) {
-    font-size: 1rem;
+    font-size: max(16px, #{font-size(base)});
   }
 }
 @mixin button {
@@ -43,7 +43,7 @@
   border-radius: radius(sm);
   padding-inline: 0.75rem;
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 500;
   cursor: pointer;
   &:hover:not(:disabled) {
@@ -68,7 +68,7 @@
   border-radius: radius(sm);
   padding-inline: 0.75rem;
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 500;
   cursor: pointer;
   &:hover {

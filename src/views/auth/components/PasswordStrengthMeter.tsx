@@ -1,18 +1,17 @@
-import { useMemo } from 'react';
-
+import { t } from '@/lib/language/translate';
 import styles from '@/views/auth/styles/password-strength-meter.module.scss';
 
 export const MIN_PASSWORD_LENGTH = 8;
 
-const RULES = [
+const passwordRules = () => [
   {
-    label: `At least ${MIN_PASSWORD_LENGTH} characters`,
+    label: t('At least {count} characters', { count: MIN_PASSWORD_LENGTH }),
     test: (v: string) => v.length >= MIN_PASSWORD_LENGTH
   },
-  { label: 'Uppercase letter (A–Z)', test: (v: string) => /[A-Z]/.test(v) },
-  { label: 'Number (0–9)', test: (v: string) => /[0-9]/.test(v) },
+  { label: t('Uppercase letter (A–Z)'), test: (v: string) => /[A-Z]/.test(v) },
+  { label: t('Number (0–9)'), test: (v: string) => /[0-9]/.test(v) },
   {
-    label: 'Special character (!@#…)',
+    label: t('Special character (!@#…)'),
     test: (v: string) => /[^A-Za-z0-9]/.test(v)
   }
 ];
@@ -25,13 +24,11 @@ const LEVELS = [
 ] as const;
 
 export function PasswordStrengthMeter({ value }: { value: string }) {
-  const failedRules = useMemo(
-    () => RULES.filter((rule) => !rule.test(value)),
-    [value]
-  );
   if (!value) return null;
 
-  const score = RULES.length - failedRules.length;
+  const rules = passwordRules();
+  const failedRules = rules.filter((rule) => !rule.test(value));
+  const score = rules.length - failedRules.length;
   const level = LEVELS[score - 1];
 
   return (
@@ -39,9 +36,9 @@ export function PasswordStrengthMeter({ value }: { value: string }) {
       <div
         className={styles.bars}
         role="meter"
-        aria-label="Password strength"
+        aria-label={t('Password strength')}
         aria-valuemin={0}
-        aria-valuemax={RULES.length}
+        aria-valuemax={rules.length}
         aria-valuenow={score}
       >
         {LEVELS.map(({ label }, i) => (
@@ -56,11 +53,15 @@ export function PasswordStrengthMeter({ value }: { value: string }) {
 
       <div className={styles.summary}>
         {level && (
-          <span className={`${styles.level} ${level.text}`}>{level.label}</span>
+          <span className={`${styles.level} ${level.text}`}>
+            {t(level.label)}
+          </span>
         )}
         {failedRules.length > 0 && (
           <span className={styles.missing}>
-            Missing: {failedRules.map((r) => r.label).join(' · ')}
+            {t('Missing: {rules}', {
+              rules: failedRules.map((rule) => rule.label).join(' · ')
+            })}
           </span>
         )}
       </div>

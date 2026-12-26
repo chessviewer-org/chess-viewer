@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { SlidersHorizontal } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
 import {
   availablePositionRights,
@@ -78,28 +79,32 @@ export function PositionDetails({
     <ModalShell
       isOpen
       onClose={onClose}
-      title="Position Details"
+      title={t('Position Details')}
       icon={SlidersHorizontal}
     >
       <div className={styles.root}>
         {current.composition && (
           <p className={styles.note}>
-            These fields are saved with the diagram. Popeye uses the stipulation
-            and options from the Problem tab.
+            {t(
+              'These fields are saved with the diagram. Popeye uses the stipulation and options from the Problem tab.'
+            )}
           </p>
         )}
         <Segmented
-          label="Side to move"
+          label={t('Side to move')}
           value={turn}
-          options={SIDES}
+          options={SIDES.map(({ value, label }) => ({
+            value,
+            label: t(label)
+          }))}
           onChange={setTurn}
         />
         <fieldset className={styles.rights}>
-          <legend>Castling rights</legend>
+          <legend>{t('Castling rights')}</legend>
           {CASTLING_RIGHTS.map(({ key, label }) => (
             <Checkbox
               key={key}
-              label={label}
+              label={t(label)}
               checked={
                 available.castling.includes(key) && castling.includes(key)
               }
@@ -115,10 +120,10 @@ export function PositionDetails({
           ))}
         </fieldset>
         <CustomSelect
-          label="En passant target"
+          label={t('En passant target')}
           value={available.enPassant.includes(enPassant) ? enPassant : '-'}
           options={[
-            { value: '-', label: 'None' },
+            { value: '-', label: t('None') },
             ...available.enPassant.map((square) => ({
               value: square,
               label: square
@@ -132,7 +137,7 @@ export function PositionDetails({
             className={`${uiStyles.btnSecondary} ${styles.cancel}`}
             onClick={onClose}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -140,7 +145,7 @@ export function PositionDetails({
             disabled={!changed}
             onClick={() => onApply(metadata)}
           >
-            Apply
+            {t('Apply')}
           </button>
         </div>
       </div>

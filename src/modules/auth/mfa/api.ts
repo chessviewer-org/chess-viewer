@@ -1,3 +1,4 @@
+import { t } from '@/lib/language/translate';
 import { supabase } from '@/modules/auth/core/Supabase';
 
 import { FACTOR_TYPE_TOTP, ISSUER_NAME } from './constants';
@@ -46,7 +47,7 @@ export const mfaApi = {
       throw new Error(msg);
     }
 
-    if (!data) throw new Error('Failed to start setup.');
+    if (!data) throw new Error(t('Failed to start setup.'));
     if (data.type !== FACTOR_TYPE_TOTP)
       throw new Error('Only TOTP is supported.');
 
@@ -61,7 +62,7 @@ export const mfaApi = {
   async challenge(factorId: string) {
     const { data, error } = await supabase.auth.mfa.challenge({ factorId });
     if (error) throw new Error(getMfaErrorMessage(error));
-    if (!data) throw new Error('Failed to create challenge.');
+    if (!data) throw new Error(t('Failed to create challenge.'));
     return data;
   },
 

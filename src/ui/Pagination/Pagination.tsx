@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { ChevronLeft, ChevronRight } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import { getSlots } from './getSlots';
 import styles from './styles/pagination.module.scss';
@@ -17,7 +18,7 @@ const Pagination = memo(function Pagination({
   page,
   pageCount,
   onChange,
-  label = 'Pagination',
+  label = t('Pagination'),
   className = ''
 }: PaginationProps) {
   if (pageCount <= 1) return null;
@@ -30,7 +31,7 @@ const Pagination = memo(function Pagination({
       <button
         type="button"
         onClick={goPrev}
-        aria-label="Previous page"
+        aria-label={t('Previous page')}
         className={styles.arrow}
       >
         <ChevronLeft aria-hidden="true" />
@@ -51,7 +52,10 @@ const Pagination = memo(function Pagination({
               key={slot.page}
               type="button"
               onClick={() => onChange(slot.page)}
-              aria-label={`Page ${slot.page + 1} of ${pageCount}`}
+              aria-label={t('Page {page} of {total}', {
+                page: slot.page + 1,
+                total: pageCount
+              })}
               aria-current={slot.page === page ? 'page' : undefined}
               className={styles.page}
             >
@@ -68,7 +72,7 @@ const Pagination = memo(function Pagination({
       <button
         type="button"
         onClick={goNext}
-        aria-label="Next page"
+        aria-label={t('Next page')}
         className={styles.arrow}
       >
         <ChevronRight aria-hidden="true" />

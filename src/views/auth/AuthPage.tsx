@@ -3,17 +3,18 @@ import { useLocation } from 'wouter';
 
 import { LogIn, UserPlus } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
+import { t } from '@/lib/language/translate';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
 
 import styles from './styles/auth-page.module.scss';
 
-const GROUPS: PageTabGroup[] = [
+const pageGroups = (): PageTabGroup[] => [
   {
     items: [
-      { id: 'sign-in', label: 'Sign In', icon: LogIn },
-      { id: 'sign-up', label: 'Sign Up', icon: UserPlus }
+      { id: 'sign-in', label: t('Sign In'), icon: LogIn },
+      { id: 'sign-up', label: t('Sign Up'), icon: UserPlus }
     ]
   }
 ];
@@ -29,13 +30,13 @@ export function AuthPage({ children }: AuthPageProps) {
     <div className={styles.page}>
       <Seo {...getRouteSeo(pathname)} />
       <PageSidebarLayout
-        contentLabel="Authentication"
+        contentLabel={t('Authentication')}
         sidebar={
           <PageTabs
-            groups={GROUPS}
+            groups={pageGroups()}
             activeId={pathname === '/auth/sign-up' ? 'sign-up' : 'sign-in'}
             onSelect={(id) => navigate(`/auth/${id}`)}
-            ariaLabel="Authentication sections"
+            ariaLabel={t('Authentication sections')}
           />
         }
       >

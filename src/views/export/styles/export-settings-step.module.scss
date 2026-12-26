@@ -104,9 +104,9 @@
 
 .outputListNested {
   margin-top: space(1.5);
-  margin-left: space(2);
-  padding-left: space(3);
-  border-left: 1px solid alpha(border, 60%);
+  margin-inline-start: space(2);
+  padding-inline-start: space(3);
+  border-inline-start: 1px solid alpha(border, 60%);
 }
 
 .downloads {

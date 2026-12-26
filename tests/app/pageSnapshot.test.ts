@@ -119,6 +119,18 @@ describe('reload snapshot', () => {
     assert.equal(saved(sessionStorage), null);
   });
 
+  test('never keeps a page written in the language left behind', () => {
+    add(root, 'p', {}, 'Text');
+    snapshotOnHide(root);
+    localStorage.setItem('cv_language', 'az');
+    hide();
+    assert.equal(saved(sessionStorage), null);
+    document.documentElement.lang = 'az';
+    hide();
+    document.documentElement.lang = '';
+    assert.equal(saved(sessionStorage)?.html, '<p>Text</p>');
+  });
+
   test('keeps a large page in its tab and refuses a huge one', () => {
     const text = add(root, 'p', {}, 'x'.repeat(600_000));
     snapshotOnHide(root);

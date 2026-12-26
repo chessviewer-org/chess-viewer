@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 
+import { t } from '@/lib/language/translate';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
 
 import { AuthPage } from './AuthPage';
@@ -34,7 +35,7 @@ function SignInPage() {
     }
 
     if (!password) {
-      setPasswordError('Password is required.');
+      setPasswordError(t('Password is required.'));
       valid = false;
     }
 
@@ -78,9 +79,9 @@ function SignInPage() {
   return (
     <AuthPage>
       <div className={styles.intro}>
-        <h1 className={styles.title}>Welcome back</h1>
+        <h1 className={styles.title}>{t('Welcome back')}</h1>
         <p className={styles.subtitle}>
-          Sign in to sync your boards across devices.
+          {t('Sign in to sync your boards across devices.')}
         </p>
       </div>
 
@@ -115,21 +116,21 @@ function SignInPage() {
             href="/auth/forgot-password"
             className={`${styles.link} ${styles.smallLink}`}
           >
-            Forgot password?
+            {t('Forgot password?')}
           </Link>
         </div>
 
         <SubmitButton
           pending={isSubmitting}
-          label="Sign In"
-          pendingLabel="Signing in…"
+          label={t('Sign In')}
+          pendingLabel={t('Signing in…')}
         />
       </form>
 
       <p className={styles.footer}>
-        New here?{' '}
+        {t('New here?')}{' '}
         <Link href="/auth/sign-up" className={styles.link}>
-          Create an account
+          {t('Create an account')}
         </Link>
       </p>
     </AuthPage>

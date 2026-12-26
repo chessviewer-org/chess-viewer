@@ -2,6 +2,8 @@ import { positionPieceCounts } from 'problemist/fairy';
 import { parseFEN, positionContext } from 'problemist/fairy';
 import { compositionCaption } from 'problemist/popeye';
 
+import type { Label } from '@/lib/language/translate';
+
 import {
   type StudioPosition,
   type StudioSettings,
@@ -21,13 +23,14 @@ interface CaptionLayout {
 
 export function captionContext(rawFen: string) {
   const fen = usableFen(rawFen);
+  const toMove: Label =
+    fen && positionContext(fen).fenMetadata.split(' ')[0] === 'b'
+      ? 'Black to move'
+      : 'White to move';
   return {
     valid: fen !== null,
     counts: fen ? positionPieceCounts(parseFEN(fen)) : null,
-    toMove:
-      fen && positionContext(fen).fenMetadata.split(' ')[0] === 'b'
-        ? 'Black to move'
-        : 'White to move',
+    toMove,
     composition: fen ? [...new Set(compositionCaption(fen))] : []
   };
 }

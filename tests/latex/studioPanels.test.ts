@@ -48,7 +48,7 @@ test('the fit notice offers the most columns that fit', () => {
   );
   assert.match(
     show({ fits: true }, 'snippet').text,
-    /column of a standard article\.$/
+    /column\. Widths are for a standard article\.$/
   );
   const none = show({}, 'document');
   assert.equal(
@@ -59,7 +59,7 @@ test('the fit notice offers the most columns that fit', () => {
   const one = show({ maxColumns: 1 }, 'snippet');
   assert.match(
     one.text,
-    /50 mm in a standard article, so they will overlap\. 1 per row fits\.Use 1 per row$/
+    /50 mm, so they will overlap\. Widths are for a standard article\. 1 per row fits\.Use 1 per row$/
   );
   assert.deepEqual(one.used, [1]);
 });

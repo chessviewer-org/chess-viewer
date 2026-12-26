@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 
+import { t } from '@/lib/language/translate';
+
 import { type PaletteTab, TABS } from './fairyPaletteModel';
 import palette from './styles/fairy-palette.module.scss';
 
@@ -11,7 +13,11 @@ interface Props {
 
 export function PaletteTabs({ id, active, onSelect }: Props) {
   return (
-    <div role="tablist" aria-label="Fairy pieces" className={palette.tablist}>
+    <div
+      role="tablist"
+      aria-label={t('Fairy pieces')}
+      className={palette.tablist}
+    >
       {TABS.map((item, index) => (
         <Fragment key={item.id}>
           {index > 0 && (
@@ -38,8 +44,8 @@ export function PaletteTabs({ id, active, onSelect }: Props) {
               document.getElementById(`${id}-${next.id}-tab`)?.focus();
             }}
           >
-            <span className={palette.tabLabelFull}>{item.label}</span>
-            <span className={palette.tabLabelShort}>{item.shortLabel}</span>
+            <span className={palette.tabLabelFull}>{t(item.label)}</span>
+            <span className={palette.tabLabelShort}>{t(item.shortLabel)}</span>
           </button>
         </Fragment>
       ))}

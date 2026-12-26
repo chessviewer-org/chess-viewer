@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 
 import { FileImage, Pause, Play, XCircle } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import {
   type FileSizeEstimates,
   formatFileSize
@@ -77,14 +78,14 @@ export const ExportProgress = memo(function ExportProgress({
     : '';
   const fileSizeText =
     actualBytes !== null && actualBytes !== undefined
-      ? `File size: ${formatFileSize(actualBytes)}`
-      : `File size estimate: ~${estimatedSize}`;
+      ? t('File size: {size}', { size: formatFileSize(actualBytes) })
+      : t('File size estimate: ~{size}', { size: estimatedSize });
 
   return (
     <ModalShell
       isOpen={isExporting}
       onClose={onClose || (() => {})}
-      title={`Exporting ${String(format).toUpperCase()}`}
+      title={t('Exporting {format}', { format: String(format).toUpperCase() })}
       icon={FileImage}
       iconTone="muted"
       size="md"
@@ -93,17 +94,20 @@ export const ExportProgress = memo(function ExportProgress({
     >
       <div className={styles.body}>
         <p className={styles.status}>
-          {isPaused ? 'Paused' : statusText || 'Creating image...'}
+          {isPaused ? t('Paused') : statusText || t('Creating image...')}
         </p>
 
         {exportInfo && (
           <div className={styles.details}>
-            <div>Resolution: {exportInfo.displaySize}</div>
+            <div>
+              {t('Resolution: {size}', { size: exportInfo.displaySize })}
+            </div>
             <div>{fileSizeText}</div>
             {exportInfo.isLargeExport && (
               <div className={styles.warning}>
-                Large export (RAM: {exportInfo.memoryEstimateMB} MB). May take
-                longer.
+                {t('Large export (RAM: {memory} MB). May take longer.', {
+                  memory: exportInfo.memoryEstimateMB
+                })}
               </div>
             )}
           </div>
@@ -125,7 +129,7 @@ export const ExportProgress = memo(function ExportProgress({
             ></div>
           </div>
           <p className={styles.percent}>
-            {Math.round(displayProgress)}% complete
+            {t('{percent}% complete', { percent: Math.round(displayProgress) })}
           </p>
         </div>
 
@@ -135,7 +139,7 @@ export const ExportProgress = memo(function ExportProgress({
               type="button"
               onClick={isPaused ? onResume : onPause}
               className={`${uiStyles.btnSecondary} ${styles.actionButton}`}
-              aria-label={isPaused ? 'Resume export' : 'Pause export'}
+              aria-label={isPaused ? t('Resume export') : t('Pause export')}
             >
               {isPaused ? (
                 <>
@@ -145,7 +149,7 @@ export const ExportProgress = memo(function ExportProgress({
                     fill="currentColor"
                     aria-hidden="true"
                   />
-                  <span>Resume</span>
+                  <span>{t('Resume')}</span>
                 </>
               ) : (
                 <>
@@ -154,7 +158,7 @@ export const ExportProgress = memo(function ExportProgress({
                     strokeWidth={2.5}
                     aria-hidden="true"
                   />
-                  <span>Pause</span>
+                  <span>{t('Pause')}</span>
                 </>
               )}
             </button>
@@ -165,14 +169,14 @@ export const ExportProgress = memo(function ExportProgress({
               type="button"
               onClick={onCancel}
               className={styles.cancelButton}
-              aria-label="Cancel export"
+              aria-label={t('Cancel export')}
             >
               <XCircle
                 className={styles.icon}
                 strokeWidth={2.5}
                 aria-hidden="true"
               />
-              <span>Cancel</span>
+              <span>{t('Cancel')}</span>
             </button>
           )}
         </div>

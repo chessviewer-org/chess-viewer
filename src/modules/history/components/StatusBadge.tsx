@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import { CircleCheck, Clock, Hourglass } from '@/assets/icons';
 import { calculateStatus } from '@/lib/history/entries';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/status-badge.module.scss';
 
 interface StatusBadgeProps {
@@ -16,15 +17,15 @@ export const StatusBadge = memo(function StatusBadge({
   const status = calculateStatus(lastActiveAt);
   const statusConfig = {
     green: {
-      label: 'Fresh',
+      label: t('Fresh'),
       icon: CircleCheck
     },
     yellow: {
-      label: 'Aging',
+      label: t('Aging'),
       icon: Clock
     },
     red: {
-      label: 'Stale',
+      label: t('Stale'),
       icon: Hourglass
     }
   };

@@ -3,10 +3,10 @@ import { describe, test } from 'node:test';
 
 import {
   formatDate,
+  formatMonth,
   getDaysInMonth,
   getFirstDayOfMonth,
-  MONTH_NAMES,
-  WEEK_DAYS
+  weekDays
 } from '@/ui/DatePicker/calendar';
 import { useCalendarState } from '@/ui/DatePicker/hooks/useCalendarState';
 
@@ -48,23 +48,22 @@ describe('calendar helpers', () => {
     );
   });
 
-  test('formats dates as zero padded day/month/year', () => {
-    assert.equal(formatDate(new Date(2024, 0, 5)), '05/01/2024');
-    assert.equal(formatDate(new Date(2024, 11, 31).getTime()), '31/12/2024');
-    assert.equal(formatDate('2024-03-09T12:00:00'), '09/03/2024');
+  test('formats dates as zero padded in the order of the region', () => {
+    assert.equal(formatDate(new Date(2024, 0, 5)), '01/05/2024');
+    assert.equal(formatDate(new Date(2024, 11, 31).getTime()), '12/31/2024');
+    assert.equal(formatDate('2024-03-09T12:00:00'), '03/09/2024');
   });
 
-  test('exposes twelve month names and seven weekday headings', () => {
-    assert.equal(MONTH_NAMES.length, 12);
-    assert.equal(MONTH_NAMES[1], 'February');
-    assert.deepStrictEqual(WEEK_DAYS, [
-      'Su',
-      'Mo',
-      'Tu',
-      'We',
-      'Th',
-      'Fr',
-      'Sa'
+  test('names the month and the seven weekdays from Sunday on', () => {
+    assert.equal(formatMonth(2026, 1), 'February 2026');
+    assert.deepStrictEqual(weekDays(), [
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat'
     ]);
   });
 });

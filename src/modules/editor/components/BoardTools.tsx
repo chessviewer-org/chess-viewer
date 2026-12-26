@@ -19,6 +19,7 @@ import {
   RotateCcw,
   Trash2
 } from '@/assets/icons';
+import { type Label, t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
 import type { BoardTool } from '@/modules/board/components/interactiveBoardTypes';
 import { ToolMenu } from '@/modules/editor/components/ToolMenu';
@@ -66,7 +67,7 @@ const EDITING_BLOCKED = 'Turn off Enforce chess rules to edit the position.';
 
 const SHIFTS: ReadonlyArray<{
   id: ShiftDirection;
-  label: string;
+  label: Label;
 }> = [
   { id: 'left', label: '← Left' },
   { id: 'right', label: '→ Right' },
@@ -105,26 +106,36 @@ export const BoardTools = memo(function BoardTools({
     >
       <div className={styles.header}>
         <h2 id={titleId} className={styles.title}>
-          Board tools
+          {t('Board tools')}
         </h2>
         {hasProblemSquareReferences && (
-          <p className={styles.warning} title={SQUARE_REFERENCE_NOTE}>
+          <p className={styles.warning} title={t(SQUARE_REFERENCE_NOTE)}>
             <AlertTriangle aria-hidden="true" />
-            <span className="sr-only">{SQUARE_REFERENCE_NOTE}</span>
+            <span className="sr-only">{t(SQUARE_REFERENCE_NOTE)}</span>
           </p>
         )}
         <p
           className={styles.count}
-          title="Piece count: white + black, then neutral when present."
+          title={t('Piece count: white + black, then neutral when present.')}
         >
           <span aria-hidden="true">{pieceCount(board)}</span>
           <span className="sr-only">
-            {`${white} white, ${black} black${neutral ? `, ${neutral} neutral` : ''} pieces`}
+            {neutral
+              ? t('{white} white, {black} black, {neutral} neutral pieces', {
+                  white,
+                  black,
+                  neutral
+                })
+              : t('{white} white, {black} black pieces', { white, black })}
           </span>
         </p>
       </div>
       <div className={styles.controls}>
-        <div role="group" aria-label="Drawing modes" className={styles.group}>
+        <div
+          role="group"
+          aria-label={t('Drawing modes')}
+          className={styles.group}
+        >
           {TOOLS.map(({ id, label, Icon, hint }) => (
             <button
               key={id}
@@ -133,139 +144,145 @@ export const BoardTools = memo(function BoardTools({
               data-tool={id}
               aria-pressed={tool === id}
               disabled={enforcing && id === 'erase'}
-              title={enforcing && id === 'erase' ? EDITING_BLOCKED : hint}
+              title={enforcing && id === 'erase' ? t(EDITING_BLOCKED) : t(hint)}
               onClick={() => onToggleTool(id)}
             >
               <Icon aria-hidden="true" />
-              <span className={styles.label}>{label}</span>
+              <span className={styles.label}>{t(label)}</span>
             </button>
           ))}
           <button
             type="button"
             className={styles.button}
             disabled={!hasMarks}
-            title="Remove every highlight and arrow from the board."
+            title={t('Remove every highlight and arrow from the board.')}
             onClick={onClearMarks}
           >
             <Trash2 aria-hidden="true" />
-            <span className={styles.label}>Clear marks</span>
+            <span className={styles.label}>{t('Clear marks')}</span>
           </button>
         </div>
         <div
           role="group"
-          aria-label="Position actions"
+          aria-label={t('Position actions')}
           className={styles.group}
         >
           <ToolMenu
-            label="Mirror"
+            label={t('Mirror')}
             boundaryRef={toolsRef}
             Icon={FlipHorizontal2}
             hint={
               enforcing
-                ? EDITING_BLOCKED
-                : 'Reflect the diagram across an axis.'
+                ? t(EDITING_BLOCKED)
+                : t('Reflect the diagram across an axis.')
             }
             disabled={enforcing}
             items={[
               {
                 id: 'left-right',
-                label: 'Left–right',
-                hint: 'Reflect across the line between files d and e.',
+                label: t('Left–right'),
+                hint: t('Reflect across the line between files d and e.'),
                 onSelect: () => onMirror('left-right')
               },
               {
                 id: 'up-down',
-                label: 'Up–down',
-                hint: 'Reflect across the line between ranks 4 and 5.',
+                label: t('Up–down'),
+                hint: t('Reflect across the line between ranks 4 and 5.'),
                 onSelect: () => onMirror('up-down')
               },
               {
                 id: 'a8-h1',
-                label: 'Diagonal a8–h1',
-                hint: 'Reflect across the diagonal from a8 to h1.',
+                label: t('Diagonal a8–h1'),
+                hint: t('Reflect across the diagonal from a8 to h1.'),
                 onSelect: () => onMirror('a8-h1')
               },
               {
                 id: 'a1-h8',
-                label: 'Diagonal a1–h8',
-                hint: 'Reflect across the diagonal from a1 to h8.',
+                label: t('Diagonal a1–h8'),
+                hint: t('Reflect across the diagonal from a1 to h8.'),
                 onSelect: () => onMirror('a1-h8')
               }
             ]}
           />
           <ToolMenu
-            label="Rotate"
+            label={t('Rotate')}
             boundaryRef={toolsRef}
             Icon={RotateCcw}
             hint={
               enforcing
-                ? EDITING_BLOCKED
-                : 'Rotate the diagram around the centre.'
+                ? t(EDITING_BLOCKED)
+                : t('Rotate the diagram around the centre.')
             }
             disabled={enforcing}
             items={[
               {
                 id: 'left',
-                label: '90° left',
-                hint: 'Turn the diagram 90° to the left.',
+                label: t('90° left'),
+                hint: t('Turn the diagram 90° to the left.'),
                 onSelect: () => onRotate('left')
               },
               {
                 id: 'half',
                 label: '180°',
-                hint: 'Turn the diagram upside down.',
+                hint: t('Turn the diagram upside down.'),
                 onSelect: () => onRotate('half')
               },
               {
                 id: 'right',
-                label: '90° right',
-                hint: 'Turn the diagram 90° to the right.',
+                label: t('90° right'),
+                hint: t('Turn the diagram 90° to the right.'),
                 onSelect: () => onRotate('right')
               }
             ]}
           />
           <ToolMenu
-            label="Shift"
+            label={t('Shift')}
             boundaryRef={toolsRef}
             Icon={Move}
             hint={
               enforcing
-                ? EDITING_BLOCKED
-                : 'Shift one square from White’s perspective.'
+                ? t(EDITING_BLOCKED)
+                : t('Shift one square from White’s perspective.')
             }
             disabled={enforcing}
             items={SHIFTS.map(({ id, label }) => {
               const fits = canShift(board, id);
               return {
                 id,
-                label,
+                label: t(label),
                 hint: fits
-                  ? `Shift the diagram one square ${id}.`
-                  : 'A piece or diagram symbol would leave the board.',
+                  ? t(`Shift the diagram one square ${id}.`)
+                  : t('A piece or diagram symbol would leave the board.'),
                 disabled: !fits,
                 onSelect: () => onShift(id)
               };
             })}
           />
           <ToolMenu
-            label="Colours"
+            label={t('Colours')}
             boundaryRef={toolsRef}
             Icon={Repeat2}
             hint={
-              enforcing ? EDITING_BLOCKED : 'Exchange white and black pieces.'
+              enforcing
+                ? t(EDITING_BLOCKED)
+                : t('Exchange white and black pieces.')
             }
             disabled={enforcing}
             items={[
               {
                 id: 'swap',
-                label: 'Swap in place',
-                hint: 'Swap white and black on the same squares. Neutral pieces keep their colour.',
+                label: t('Swap in place'),
+                hint: t(
+                  'Swap white and black on the same squares. Neutral pieces keep their colour.'
+                ),
                 onSelect: onSwap
               },
               {
                 id: 'reverse',
-                label: 'Reverse colours',
-                hint: 'Reflect ranks and swap colours so a white piece on a1 becomes a black piece on a8. The side to move changes too.',
+                label: t('Reverse colours'),
+                hint: t(
+                  'Reflect ranks and swap colours so a white piece on a1 becomes a black piece on a8. The side to move changes too.'
+                ),
                 onSelect: onReverse
               }
             ]}

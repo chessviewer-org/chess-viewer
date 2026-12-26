@@ -3,6 +3,7 @@ import { memo, useCallback, useRef, useState } from 'react';
 
 import { X } from '@/assets/icons';
 import { usePagination } from '@/lib/hooks/usePagination';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { useThemePresets } from '@/modules/appearance/hooks/useTheme';
@@ -72,7 +73,11 @@ export const BoardThemePicker = memo(function BoardThemePicker({
       if (editingId === undefined) {
         const duplicate = findDuplicatePair(light, dark, customPresets);
         if (duplicate) {
-          setSaveError(`This color pair already exists: "${duplicate.name}"`);
+          setSaveError(
+            t('This color pair already exists: "{name}"', {
+              name: duplicate.name
+            })
+          );
           return;
         }
       }
@@ -144,13 +149,13 @@ export const BoardThemePicker = memo(function BoardThemePicker({
           {saveTarget !== null && (
             <div className={styles.saveTargetHeader}>
               <span className={styles.saveTargetTitle}>
-                {saveTarget.id !== undefined ? 'Edit theme' : 'New theme'}
+                {saveTarget.id !== undefined ? t('Edit theme') : t('New theme')}
               </span>
               <button
                 type="button"
                 onClick={closeEditor}
                 className={styles.closeBtn}
-                aria-label="Close and return to presets"
+                aria-label={t('Close and return to presets')}
               >
                 <X className={styles.closeIcon} />
               </button>
@@ -175,15 +180,17 @@ export const BoardThemePicker = memo(function BoardThemePicker({
             page={page}
             pageCount={pageCount}
             onChange={goToPage}
-            label="Board theme pages"
+            label={t('Board theme pages')}
           />
         </div>
       )}
 
       <Switch
         className={styles.pager}
-        label="Hatched dark squares"
-        description="Draw dark squares as diagonal lines in the dark colour, the classic style of printed problem books."
+        label={t('Hatched dark squares')}
+        description={t(
+          'Draw dark squares as diagonal lines in the dark colour, the classic style of printed problem books.'
+        )}
         checked={squarePattern === 'hatched'}
         onChange={(on) => setSquarePattern(on ? 'hatched' : 'solid')}
       />

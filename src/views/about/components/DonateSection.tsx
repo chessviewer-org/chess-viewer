@@ -2,18 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { Check, Code2, Copy, Heart, Megaphone } from '@/assets/icons';
 import { REPO_URL } from '@/config/projectLinks';
+import { fillText } from '@/lib/utils/richText';
 import { useNotifications } from '@/ui/hooks/useNotifications';
-import {
-  ExternalLinkButton,
-  InfoCard,
-  Lead,
-  SectionHeading
-} from '@/ui/layout/Sidebar/SectionParts';
+import { ExternalLinkButton } from '@/ui/layout/Sidebar/SectionParts';
 import { NotificationContainer } from '@/ui/NotificationContainer';
+import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/about.module.scss';
 import { CRYPTO_WALLETS } from '@/views/about/utils/aboutConstants';
 
+import { SectionIntro } from './SectionIntro';
+import { TextCard } from './TextCard';
+
 export function DonateSection() {
+  const { page, donate } = aboutText.read();
   const { notifications, error, removeNotification } = useNotifications();
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
 
@@ -28,53 +29,36 @@ export function DonateSection() {
       void navigator.clipboard
         .writeText(address)
         .then(() => setCopiedAddress(address))
-        .catch(() => error('Could not copy address'));
+        .catch(() => error(donate.crypto.failed));
     },
-    [error]
+    [donate, error]
   );
 
   return (
     <div className={styles.section}>
-      <div className={styles.intro}>
-        <SectionHeading icon={Heart} title="Donate" />
-        <Lead>
-          First, the important part: ChessViewer is completely free and will
-          always stay that way. No ads on the site, no &quot;Premium&quot;
-          subscription, no hidden feature locked behind a paywall. If this tool
-          has saved you time and you would like to support the project, we would
-          genuinely appreciate it. But it is never required or expected.
-        </Lead>
-      </div>
+      <SectionIntro icon={Heart} title={page.tabs.donate} lead={donate.lead} />
 
-      <InfoCard title="Why do we take donations?">
-        <p>
-          To be upfront, right now we are only paying the domain cost out of
-          pocket, and running everything else on free tiers. But as the project
-          grows and more people use it, our database&apos;s free tier is bound
-          to fill up eventually and we will have to move to a paid plan. Any
-          small donation you make helps cover both our current domain cost and
-          those database and server costs that are coming down the road.
-        </p>
-      </InfoCard>
+      <TextCard title={donate.why.title} body={donate.why.body} />
 
-      <InfoCard title="Donate with crypto">
-        <p>Choose the matching network and check the address before sending.</p>
+      <TextCard title={donate.crypto.title} body={donate.crypto.body}>
         <div className={styles.wallets}>
           {CRYPTO_WALLETS.map(({ label, address }) => (
             <div key={address} className={styles.wallet}>
               <h4 className={styles.walletLabel}>{label}</h4>
               <div className={styles.walletBox}>
-                <code className={styles.walletAddress}>{address}</code>
+                <code className={styles.walletAddress} dir="ltr">
+                  {address}
+                </code>
                 <button
                   type="button"
                   onClick={() => copyWallet(address)}
                   className={`${styles.copyButton} focus-ring`}
                   aria-label={
                     copiedAddress === address
-                      ? `${label} wallet address copied`
-                      : `Copy ${label} wallet address to clipboard`
+                      ? fillText(donate.crypto.copied, { wallet: label })
+                      : fillText(donate.crypto.copyLabel, { wallet: label })
                   }
-                  title={`Copy ${label} wallet address`}
+                  title={fillText(donate.crypto.copy, { wallet: label })}
                 >
                   {copiedAddress === address ? (
                     <Check className={styles.copyIcon} aria-hidden="true" />
@@ -86,28 +70,23 @@ export function DonateSection() {
             </div>
           ))}
         </div>
-      </InfoCard>
+      </TextCard>
 
-      <InfoCard title="Other ways to support, for free">
-        <p>
-          Money is not the only way to help. Contributing code, writing good bug
-          reports, improving the documentation, and simply telling other chess
-          players about the tool all make a real difference.
-        </p>
+      <TextCard title={donate.other.title} body={donate.other.body}>
         <ul className={styles.noteListTight}>
           <li className={styles.note}>
             <Code2 className={styles.noteIcon} aria-hidden="true" />
-            <span>Contribute on GitHub.</span>
+            <span>{donate.other.code}</span>
           </li>
           <li className={styles.note}>
             <Megaphone className={styles.noteIcon} aria-hidden="true" />
-            <span>Share ChessViewer with people who make chess diagrams.</span>
+            <span>{donate.other.share}</span>
           </li>
         </ul>
         <ExternalLinkButton href={REPO_URL} icon={Code2} className={styles.cta}>
-          View the project on GitHub
+          {donate.other.action}
         </ExternalLinkButton>
-      </InfoCard>
+      </TextCard>
 
       <NotificationContainer
         notifications={notifications}

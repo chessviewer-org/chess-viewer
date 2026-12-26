@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import { X } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisNode } from '@/modules/analysis/tree/model';
 import {
@@ -25,20 +26,20 @@ function VariationDraft({
     <div
       className={styles.historyDraft}
       role="group"
-      aria-label="New variation"
+      aria-label={t('New variation')}
     >
       <span className={styles.historyDraftNumber}>
         {turn.number}
         {turn.side === 'black' ? '…' : '.'}
       </span>
       <span className={styles.historyDraftText} role="status">
-        Play a move to start this line
+        {t('Play a move to start this line')}
       </span>
       <button
         type="button"
         className={styles.historyDraftCancel}
-        aria-label="Cancel new variation"
-        title="Cancel new variation"
+        aria-label={t('Cancel new variation')}
+        title={t('Cancel new variation')}
         onClick={onCancel}
       >
         <X aria-hidden="true" />
@@ -106,7 +107,7 @@ function InlineHistoryLine({
                 key={branch}
                 className={styles.historyBranch}
                 role="group"
-                aria-label="Variation"
+                aria-label={t('Variation')}
               >
                 <InlineHistoryLine
                   tree={tree}
@@ -145,7 +146,7 @@ export function HistoryLine({
   onCancelDraft
 }: LineProps) {
   return (
-    <div className={styles.historyLine}>
+    <div dir="ltr" className={styles.historyLine}>
       {historyRows(tree, start, draftMove).map((row) =>
         row.kind === 'draft' ? (
           <VariationDraft
@@ -159,7 +160,7 @@ export function HistoryLine({
             key={`branch-${row.start}`}
             className={styles.historyBranch}
             role="group"
-            aria-label="Variation"
+            aria-label={t('Variation')}
           >
             <InlineHistoryLine
               evaluation={evaluation}

@@ -43,10 +43,10 @@ describe('LaTeX Studio PGN import', () => {
     await settle(400);
     counts.push(status());
     assert.deepEqual(counts, [
-      '1 position recognised',
-      '4 positions recognised',
-      '5 positions recognised',
-      '6 positions recognised'
+      'Recognised: 1 position',
+      'Recognised: 4 positions',
+      'Recognised: 5 positions',
+      'Recognised: 6 positions'
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('LaTeX Studio PGN import', () => {
     const box = await openAddDialog();
     user.type(box, `${LOYD}\nnot a fen\n${START}`);
     await settle(400);
-    assert.equal(status(), '2 positions recognised · 1 invalid line skipped');
+    assert.equal(status(), 'Recognised: 2 positions · Skipped: 1 invalid line');
   });
 
   test('Starting position adds the initial setup at once', async () => {

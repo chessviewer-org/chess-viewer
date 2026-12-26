@@ -1,4 +1,5 @@
 import { Clock, Inbox, Star } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import type { PageTabGroup } from '@/ui/layout/Sidebar/PageTabs';
 
 export const getHistoryGroups = (
@@ -10,17 +11,17 @@ export const getHistoryGroups = (
     items: [
       {
         id: 'active',
-        label: `Active (${activeCount})`,
+        label: t('Active ({count})', { count: activeCount }),
         icon: Clock
       },
       {
         id: 'favorites',
-        label: `Favorites (${favoritesCount})`,
+        label: t('Favorites ({count})', { count: favoritesCount }),
         icon: Star
       },
       {
         id: 'archive',
-        label: `Archive (${archiveCount})`,
+        label: t('Archive ({count})', { count: archiveCount }),
         icon: Inbox
       }
     ]

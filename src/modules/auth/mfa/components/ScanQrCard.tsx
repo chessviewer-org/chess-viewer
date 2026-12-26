@@ -1,5 +1,7 @@
 import { renderSVG } from 'uqr';
 
+import { t } from '@/lib/language/translate';
+
 import styles from './styles/scan-qr-card.module.scss';
 
 export function ScanQrCard({
@@ -19,10 +21,11 @@ export function ScanQrCard({
 }) {
   return (
     <div className={styles.card}>
-      <h3 className={styles.title}>Scan QR Code</h3>
+      <h3 className={styles.title}>{t('Scan QR Code')}</h3>
       <p className={styles.description}>
-        Scan this code with your authenticator app (Google Authenticator, Authy,
-        etc).
+        {t(
+          'Scan this code with your authenticator app (Google Authenticator, Authy, etc).'
+        )}
       </p>
       <div className={styles.qr}>
         <div
@@ -32,14 +35,16 @@ export function ScanQrCard({
       </div>
       {secret && (
         <div className={styles.secret}>
-          <p className={styles.secretHint}>Or enter this setup key manually:</p>
+          <p className={styles.secretHint}>
+            {t('Or enter this setup key manually:')}
+          </p>
           <code className={styles.secretKey}>{secret}</code>
         </div>
       )}
       <form onSubmit={onVerify} className={styles.form}>
         <div>
           <label htmlFor="mfa-verify-code" className={styles.label}>
-            Verification Code
+            {t('Verification Code')}
           </label>
           <input
             id="mfa-verify-code"
@@ -57,7 +62,7 @@ export function ScanQrCard({
           disabled={isSubmitting || verifyCode.length !== 6}
           className={styles.submitButton}
         >
-          {isSubmitting ? 'Verifying...' : 'Verify and Enable'}
+          {isSubmitting ? t('Verifying...') : t('Verify and Enable')}
         </button>
       </form>
     </div>

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { tokenizeLatexLine } from '@/views/latex/utils/latexSyntax';
 
 import styles from './styles/preview-panel.module.scss';
@@ -19,7 +20,7 @@ export const CodePage = memo(function CodePage({
   return (
     <pre
       tabIndex={0}
-      aria-label="Generated LaTeX source"
+      aria-label={t('Generated LaTeX source')}
       className={styles.codePage}
     >
       <code>

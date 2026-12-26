@@ -30,10 +30,10 @@ describe('changelog parsing', () => {
   test('groups months by year with the newest year first', () => {
     const years = parseChangelog(sample);
     assert.deepEqual(
-      years.map((y) => [y.year, y.months.map((m) => m.title)]),
+      years.map((y) => [y.year, y.months.map((m) => m.date.toDateString())]),
       [
-        [2026, ['November 2026', 'December 2026']],
-        [2025, ['January 2025']]
+        [2026, ['Sun Nov 01 2026', 'Tue Dec 01 2026']],
+        [2025, ['Wed Jan 01 2025']]
       ]
     );
   });
@@ -41,8 +41,7 @@ describe('changelog parsing', () => {
   test('parses scope, hash, commit link, closed issue and plain entries', () => {
     const [november] = parseChangelog(sample)[0]!.months;
     assert.deepEqual(november, {
-      title: 'November 2026',
-      year: 2026,
+      date: new Date(2026, 10),
       note: 'First note line second note line',
       groups: [
         {
@@ -107,8 +106,7 @@ describe('changelog parsing', () => {
         year: 2026,
         months: [
           {
-            title: 'March 2026',
-            year: 2026,
+            date: new Date(2026, 2),
             groups: [],
             note: '- entry before any category ### Chores - entry under an unknown category ### - ###'
           }
@@ -147,8 +145,8 @@ describe('changelog parsing', () => {
   test('merges repeated months of one year in document order', () => {
     const years = parseChangelog('## May 2026\n## May 2026\n## April 2026');
     assert.deepEqual(
-      years.map((y) => y.months.map((m) => m.title)),
-      [['May 2026', 'May 2026', 'April 2026']]
+      years.map((y) => y.months.map((m) => m.date.getMonth())),
+      [[4, 4, 3]]
     );
   });
 });

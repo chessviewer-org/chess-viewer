@@ -10,8 +10,8 @@
     }
 
     @each $step, $pair in v.$fluid-type-scale {
-      --text-#{$step}: #{list.nth($pair, 1)};
-      --text-#{$step}--line-height: #{list.nth($pair, 2)};
+      --text-#{$step}: #{f.fluid-font-size($step)};
+      --text-#{$step}--line-height: #{list.nth($pair, 4)};
     }
   }
 }

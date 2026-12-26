@@ -1,4 +1,5 @@
 import { ChevronDown } from '@/assets/icons';
+import { type Label, t, tKnown } from '@/lib/language/translate';
 import { TextField } from '@/ui/form/Fields';
 import type { StudioPosition } from '@/views/latex/utils/latexProject';
 
@@ -6,7 +7,7 @@ import styles from './styles/diagram-editor.module.scss';
 
 type ProblemField = 'twins' | 'condition' | 'dedication' | 'after' | 'version';
 
-const FIELDS: readonly [ProblemField, string, string][] = [
+const FIELDS: readonly [ProblemField, Label, string][] = [
   ['twins', 'Twins', 'b) bKe8→e7  c) +wPd2'],
   ['condition', 'Fairy condition', 'Circe, Madrasi'],
   ['dedication', 'Dedication', 'Dedicated to John Rice'],
@@ -27,17 +28,17 @@ export function ProblemSection({ position, open, patch }: Props) {
       className={styles.disclosure}
     >
       <summary className={styles.summary}>
-        Twins, conditions and dedication
+        {t('Twins, conditions and dedication')}
         <ChevronDown className={styles.disclosureIcon} aria-hidden="true" />
       </summary>
       <div className={styles.notes}>
         {FIELDS.map(([key, label, placeholder]) => (
           <TextField
             key={key}
-            label={label}
+            label={t(label)}
             value={position[key]}
             onChange={(value) => patch({ [key]: value })}
-            placeholder={placeholder}
+            placeholder={tKnown(placeholder)}
           />
         ))}
       </div>

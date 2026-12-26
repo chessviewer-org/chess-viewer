@@ -1,4 +1,5 @@
 import { Eye } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/advancedFen/styles/no-valid-positions.module.scss';
 
 interface NoValidPositionsProps {
@@ -11,12 +12,12 @@ export function NoValidPositions({ onGoToPositions }: NoValidPositionsProps) {
       <div className={styles.iconBadge}>
         <Eye className={styles.icon} aria-hidden="true" />
       </div>
-      <p className={styles.title}>No valid positions to preview</p>
+      <p className={styles.title}>{t('No valid positions to preview')}</p>
       <p className={styles.hint}>
-        Add valid FEN positions in the Positions tab
+        {t('Add valid FEN positions in the Positions tab')}
       </p>
       <button type="button" onClick={onGoToPositions} className={styles.action}>
-        Go to Positions
+        {t('Go to Positions')}
       </button>
     </div>
   );

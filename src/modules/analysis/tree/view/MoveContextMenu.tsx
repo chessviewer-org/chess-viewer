@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisNode, AnalysisTree } from '@/modules/analysis/tree/model';
 import { isMainlineNode } from '@/modules/analysis/tree/navigation';
@@ -70,7 +71,7 @@ export function MoveContextMenu({
       className={styles.moveMenu}
       role="menu"
       tabIndex={-1}
-      aria-label={`Actions for ${node.note.text}`}
+      aria-label={t('Actions for {move}', { move: node.note.text })}
       onKeyDown={keyboard}
       onContextMenu={(event) => event.preventDefault()}
     >
@@ -83,7 +84,7 @@ export function MoveContextMenu({
           close();
         }}
       >
-        New variation line
+        {t('New variation line')}
       </button>
       <button
         role="menuitem"
@@ -92,7 +93,7 @@ export function MoveContextMenu({
         disabled={!parent || isMainlineNode(tree, node.id)}
         onClick={() => run({ type: 'promote', id: node.id })}
       >
-        Promote to main line
+        {t('Promote to main line')}
       </button>
       <hr />
       <AnnotateSubmenu
@@ -114,7 +115,7 @@ export function MoveContextMenu({
         disabled={node.id === 0}
         onClick={() => run({ type: 'delete', id: node.id })}
       >
-        Delete move and continuation
+        {t('Delete move and continuation')}
       </button>
       <button
         role="menuitem"
@@ -123,7 +124,7 @@ export function MoveContextMenu({
         disabled={node.id === 0}
         onClick={() => run({ type: 'deleteBefore', id: node.id })}
       >
-        Delete moves before this
+        {t('Delete moves before this')}
       </button>
       <button
         role="menuitem"
@@ -132,7 +133,7 @@ export function MoveContextMenu({
         disabled={node.children.length === 0}
         onClick={() => run({ type: 'deleteAfter', id: node.id })}
       >
-        Delete moves after this
+        {t('Delete moves after this')}
       </button>
       <hr />
       <button
@@ -145,7 +146,7 @@ export function MoveContextMenu({
           close();
         }}
       >
-        Restore last edit
+        {t('Restore last edit')}
       </button>
     </div>,
     document.body

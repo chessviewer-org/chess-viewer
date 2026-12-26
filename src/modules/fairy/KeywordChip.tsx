@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { X } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/keyword-editor.module.scss';
 
@@ -82,7 +83,9 @@ export function KeywordChip({
     return (
       <li className={styles.chip} data-editing="">
         <ChipInput
-          label={`Parameters for ${item.keyword ?? item.text}`}
+          label={t('Parameters for {name}', {
+            name: item.keyword ?? item.text
+          })}
           value={editing}
           onChange={onEditChange}
           onLeave={onCommit}
@@ -97,7 +100,7 @@ export function KeywordChip({
       <button
         type="button"
         className={styles.chipText}
-        title={syntax || 'Edit parameters'}
+        title={syntax || t('Edit parameters')}
         onClick={onStartEdit}
       >
         {item.text}
@@ -105,7 +108,7 @@ export function KeywordChip({
       <button
         type="button"
         className={styles.chipRemove}
-        aria-label={`Remove ${item.text}`}
+        aria-label={t('Remove {name}', { name: item.text })}
         onClick={onRemove}
       >
         <X aria-hidden="true" />

@@ -6,11 +6,12 @@ import {
   type FairyRotation
 } from 'problemist/fairy';
 
+import { type Label, t } from '@/lib/language/translate';
 import type { PaletteGroup } from '@/modules/board/PiecePalette/PiecePalette';
 
 const PIECES: readonly FairyPieceType[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
 export const MARKERS: readonly FairyPieceType[] = COMPOSITION_SYMBOL_TYPES;
-const COLORS: readonly { color: FairyColor; label: string }[] = [
+const COLORS: readonly { color: FairyColor; label: Label }[] = [
   { color: 'w', label: 'White' },
   { color: 'b', label: 'Black' },
   { color: 'n', label: 'Neutral' }
@@ -39,7 +40,7 @@ export function entry(
 
 export function pieceGroups(rotation: FairyRotation): PaletteGroup[] {
   return COLORS.map(({ color, label }) => ({
-    label,
+    label: t(label),
     entries: PIECES.map((type) => entry(color, type, rotation))
   }));
 }

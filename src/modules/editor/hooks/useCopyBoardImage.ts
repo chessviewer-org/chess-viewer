@@ -1,6 +1,7 @@
 import { validateFEN } from 'problemist/fairy';
 import { useCallback } from 'react';
 
+import { t, tKnown } from '@/lib/language/translate';
 import { loadExportPieces } from '@/lib/pieces/pieceLoader';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { logger } from '@/lib/platform/logger';
@@ -22,7 +23,7 @@ export function useCopyBoardImage(
 ) {
   return useCallback(async (): Promise<boolean> => {
     if (!validateFEN(fen)) {
-      showError('Copy failed: the FEN is not a valid position');
+      showError(t('Copy failed: the FEN is not a valid position'));
       return false;
     }
     try {
@@ -44,7 +45,11 @@ export function useCopyBoardImage(
       return true;
     } catch (error) {
       logger.error('Copy failed:', error);
-      showError(`Copy failed: ${exportFailureReason(error)}`);
+      showError(
+        t('Copy failed: {reason}', {
+          reason: tKnown(exportFailureReason(error))
+        })
+      );
       return false;
     }
   }, [

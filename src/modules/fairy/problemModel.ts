@@ -1,6 +1,8 @@
 import type { MetadataKey } from 'problemist/popeye';
 
-export const METADATA_LABELS: Record<MetadataKey, string> = {
+import { type Label } from '@/lib/language/translate';
+
+export const METADATA_LABELS: Record<MetadataKey, Label> = {
   author: 'Author',
   title: 'Title',
   origin: 'Source',

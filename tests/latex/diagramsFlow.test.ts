@@ -255,8 +255,8 @@ describe('LaTeX Studio diagram editor', () => {
     user.type(screen.getByLabelText('Arrows colour'), '#00aa00');
     await settle();
     const main = document.querySelector('main')!.textContent;
-    assert.match(main, /Ignored squares: z9/);
-    assert.match(main, /Ignored arrows: e9-e1/);
+    assert.match(main, /Ignored: z9/);
+    assert.match(main, /Ignored: e9-e1/);
     assert.equal(
       screen.getByLabelText('Highlighted squares').getAttribute('aria-invalid'),
       'true'

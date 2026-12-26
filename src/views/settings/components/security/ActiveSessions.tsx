@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { LogOut } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 import { useModal } from '@/ui/Modal/hooks/useModal';
@@ -13,8 +14,10 @@ export function ActiveSessions() {
 
   const handleSignOutAll = async () => {
     const confirmed = await showConfirm(
-      'Sign out everywhere',
-      'This signs you out on every device and browser where you are logged in. You will need to sign in again. Continue?',
+      t('Sign out everywhere'),
+      t(
+        'This signs you out on every device and browser where you are logged in. You will need to sign in again. Continue?'
+      ),
       'warning'
     );
     if (!confirmed) return;
@@ -25,8 +28,8 @@ export function ActiveSessions() {
     } catch (error: unknown) {
       logger.warn('Global sign-out failed:', error);
       void showAlert(
-        'Could not sign out everywhere',
-        'Something went wrong. Please try again in a moment.',
+        t('Could not sign out everywhere'),
+        t('Something went wrong. Please try again in a moment.'),
         'danger'
       );
       setSigningOutAll(false);
@@ -36,8 +39,10 @@ export function ActiveSessions() {
   return (
     <SettingsCard
       icon={LogOut}
-      title="Active sessions"
-      description="Sign out of every device and browser at once if you see a sign-in you don't recognise."
+      title={t('Active sessions')}
+      description={t(
+        "Sign out of every device and browser at once if you see a sign-in you don't recognise."
+      )}
       action={
         <button
           type="button"
@@ -45,7 +50,7 @@ export function ActiveSessions() {
           disabled={signingOutAll}
           className={styles.signOutButton}
         >
-          {signingOutAll ? 'Signing out…' : 'Sign out everywhere'}
+          {signingOutAll ? t('Signing out…') : t('Sign out everywhere')}
         </button>
       }
     />

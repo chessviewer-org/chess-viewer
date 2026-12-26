@@ -2,6 +2,7 @@ import type { SquarePattern } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
 import { isPopeye } from 'problemist/popeye';
 
+import { t } from '@/lib/language/translate';
 import { shouldForceCoordinateBorder } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
@@ -111,9 +112,9 @@ export async function getSVGBlob(
   if (!config.pieceImages || Object.keys(config.pieceImages).length === 0) {
     throw new Error('pieceImages is empty or missing');
   }
-  onProgress?.(5, 'Preparing');
+  onProgress?.(5, t('Preparing'));
   const svgString = await generateBoardSVG(config);
-  onProgress?.(80, 'SVG ready');
+  onProgress?.(80, t('SVG ready'));
   return new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
 }
 
@@ -127,6 +128,6 @@ export function downloadSVG(
     await waitWhilePaused();
     checkCancellation();
     saveBlob(blob, fileName, 'svg');
-    onProgress?.(100, 'Done');
+    onProgress?.(100, t('Done'));
   });
 }

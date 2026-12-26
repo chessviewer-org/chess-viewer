@@ -2,6 +2,7 @@ import type React from 'react';
 import { memo } from 'react';
 
 import { AlertCircle, Info, X, XCircle } from '@/assets/icons';
+import { type Label, t } from '@/lib/language/translate';
 
 import styles from './styles/notification.module.scss';
 
@@ -18,8 +19,8 @@ const NOTIFICATION_STYLES: Record<
   NotificationType,
   {
     icon: React.ReactNode;
-    label: string;
-    title: string;
+    label: Label;
+    title: Label;
   }
 > = {
   error: {
@@ -54,7 +55,7 @@ function NotificationContainer({
     <div
       className={styles.region}
       role="region"
-      aria-label="Notifications"
+      aria-label={t('Notifications')}
       aria-live="polite"
     >
       {latestNotification && (
@@ -82,14 +83,14 @@ const Toast = memo(function Toast({
   return (
     <div
       role="alert"
-      aria-label={style.label}
+      aria-label={t(style.label)}
       className={styles.toast}
       data-tone={type}
     >
       <div className={styles.iconBadge}>{style.icon}</div>
 
       <div className={styles.content}>
-        <p className={styles.title}>{style.title}</p>
+        <p className={styles.title}>{t(style.title)}</p>
         <p className={styles.message}>{message}</p>
       </div>
 
@@ -97,7 +98,7 @@ const Toast = memo(function Toast({
         type="button"
         onClick={onRemove}
         className={styles.dismiss}
-        aria-label="Dismiss notification"
+        aria-label={t('Dismiss notification')}
       >
         <X className={styles.dismissIcon} aria-hidden="true" />
       </button>

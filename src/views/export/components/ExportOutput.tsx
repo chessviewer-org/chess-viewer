@@ -5,6 +5,7 @@ import {
   Folder,
   type LucideIcon
 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import controls from '@/modules/export/styles/export-controls.module.scss';
 import styles from '@/views/export/styles/export-settings-step.module.scss';
 
@@ -32,7 +33,7 @@ export function OutputSummary({
 }) {
   return (
     <div className={controls.group}>
-      <h3 className={controls.eyebrow}>Output</h3>
+      <h3 className={controls.eyebrow}>{t('Output')}</h3>
       <div className={styles.output}>
         {folderName !== null && (
           <OutputRow icon={Folder} name={`${folderName}/`} />
@@ -80,8 +81,8 @@ export function DownloadActions({
         <button
           type="button"
           onClick={() => onExport(true)}
-          title={`Download ${zipName}`}
-          aria-label={`Download as ZIP archive ${zipName}`}
+          title={t('Download {name}', { name: zipName })}
+          aria-label={t('Download as ZIP archive {name}', { name: zipName })}
           className={styles.downloadZip}
         >
           <Archive
@@ -89,7 +90,7 @@ export function DownloadActions({
             strokeWidth={2.25}
             aria-hidden="true"
           />
-          Download ZIP
+          {t('Download ZIP')}
         </button>
       )}
     </div>

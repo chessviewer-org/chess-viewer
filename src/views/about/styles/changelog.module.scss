@@ -42,7 +42,7 @@
 }
 
 .scope {
-  margin-right: space(1.5);
+  margin-inline-end: space(1.5);
   font-family: var(--font-mono);
   color: color(warning);
 }
@@ -176,6 +176,7 @@
 }
 
 .navIcon {
+  @include mirror-in-rtl;
   @include size(space(4));
 }
 

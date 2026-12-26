@@ -1,9 +1,10 @@
 import { memo, useMemo } from 'react';
 
+import { t, tLabels } from '@/lib/language/translate';
 import { Section } from '@/ui/form/Section';
 import { Segmented } from '@/ui/form/Segmented';
 import {
-  captionStyleOptions,
+  captionStyleLabels,
   effectiveCaptionStyle
 } from '@/views/latex/utils/captionStyles';
 import type { StudioSettings } from '@/views/latex/utils/latexProject';
@@ -31,8 +32,8 @@ export const SettingsPanel = memo(function SettingsPanel({
   return (
     <div className={styles.workspace}>
       <Section
-        title="Layout"
-        description="How the boards look and sit on the page."
+        title={t('Layout')}
+        description={t('How the boards look and sit on the page.')}
       >
         <PackagePicker
           value={settings.latexPackage}
@@ -41,24 +42,24 @@ export const SettingsPanel = memo(function SettingsPanel({
         />
 
         <Segmented
-          label="Caption style"
+          label={t('Caption style')}
           value={effectiveCaptionStyle(
             settings.latexPackage,
             settings.captionStyle
           )}
-          options={captionStyleOptions(settings.latexPackage)}
+          options={captionStyleLabels(settings.latexPackage)}
           onChange={(captionStyle) => onChange({ captionStyle })}
         />
 
         <div className={styles.optionColumns}>
           <Segmented
-            label="Board size"
+            label={t('Board size')}
             value={settings.boardSize}
-            options={SIZE_OPTIONS}
+            options={tLabels(SIZE_OPTIONS)}
             onChange={(boardSize) => onChange({ boardSize })}
           />
           <Segmented
-            label="Diagrams per row"
+            label={t('Diagrams per row')}
             value={settings.columns}
             options={COLUMN_OPTIONS}
             onChange={(columns) => onChange({ columns })}
@@ -74,13 +75,17 @@ export const SettingsPanel = memo(function SettingsPanel({
       </Section>
 
       <Section
-        title="Document"
-        description="What you download and the page around the diagrams."
+        title={t('Document')}
+        description={t('What you download and the page around the diagrams.')}
       >
         <Segmented
-          label="Output"
+          label={t('Output')}
           value={settings.mode}
-          options={MODE_OPTIONS}
+          options={MODE_OPTIONS.map(({ value, label, hint }) => ({
+            value,
+            label: t(label),
+            hint: t(hint)
+          }))}
           onChange={(mode) => onChange({ mode })}
         />
 

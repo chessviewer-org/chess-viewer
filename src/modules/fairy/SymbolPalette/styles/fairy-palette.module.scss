@@ -51,7 +51,7 @@ $marker-column: 5.5rem;
 
 .tabSeparator {
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: font-size(ui);
   line-height: 1rem;
   user-select: none;
 }
@@ -64,7 +64,7 @@ $marker-column: 5.5rem;
   padding-inline: 0.125rem;
   border: 1px solid transparent;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: font-size(ui);
   font-weight: 600;
   line-height: 1rem;
   text-transform: uppercase;
@@ -129,7 +129,7 @@ $marker-column: 5.5rem;
   border-radius: radius(sm);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: font-size(base);
 
   input {
     width: panel-rem(2.75);
@@ -199,7 +199,7 @@ $marker-column: 5.5rem;
 .error {
   margin-top: 0.5rem;
   color: var(--color-error);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   line-height: 1rem;
 }
 
@@ -221,7 +221,7 @@ $marker-column: 5.5rem;
   }
   .header .tab {
     height: panel-rem(1.5);
-    font-size: 0.75rem;
+    font-size: font-size(xs);
   }
   :is(.header, .footer) [role='radiogroup'] {
     gap: 0.125rem;

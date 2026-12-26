@@ -30,13 +30,13 @@
 .label,
 .commandLabel {
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: font-size(xs);
   font-weight: 600;
 }
 
 .statValue {
   color: var(--color-text-primary);
-  font-size: 0.875rem;
+  font-size: font-size(sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -46,7 +46,7 @@
   border: 1px solid;
   border-radius: radius(sm);
   padding: 0.75rem;
-  font-size: 0.75rem;
+  font-size: font-size(xs);
 }
 
 .error {

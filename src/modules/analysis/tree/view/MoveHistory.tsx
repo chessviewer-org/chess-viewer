@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { variationStartNode } from '@/modules/analysis/tree/navigation';
@@ -43,7 +44,7 @@ export function MoveHistory({
   return (
     <section
       className={styles.history}
-      aria-label="Moves and variations"
+      aria-label={t('Moves and variations')}
       data-analysis-history=""
     >
       <div

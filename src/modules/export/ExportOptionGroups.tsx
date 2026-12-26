@@ -1,4 +1,5 @@
 import { Check } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 
 import controls from './styles/export-controls.module.scss';
 
@@ -34,7 +35,7 @@ export function FormatGroup({
 }) {
   return (
     <div className={controls.group}>
-      <h3 className={controls.eyebrow}>Format</h3>
+      <h3 className={controls.eyebrow}>{t('Format')}</h3>
       <div className={controls.formats}>
         {FORMATS.map(({ value, label }) => {
           const active = selected.includes(value);
@@ -69,7 +70,7 @@ export function QualityGroup({
 }) {
   return (
     <div className={controls.group}>
-      <h3 className={controls.eyebrow}>Quality</h3>
+      <h3 className={controls.eyebrow}>{t('Quality')}</h3>
       <div className={classes.presets}>
         {RESOLUTIONS.map((r) => (
           <button
@@ -79,7 +80,7 @@ export function QualityGroup({
             className={join(controls.preset, classes.preset)}
             aria-pressed={value === r}
           >
-            {r}×
+            <bdi dir="ltr">{r}×</bdi>
           </button>
         ))}
       </div>
@@ -104,7 +105,7 @@ export function BoardSizeGroup({
 }) {
   return (
     <div className={controls.group}>
-      <h3 className={controls.eyebrow}>Board Size</h3>
+      <h3 className={controls.eyebrow}>{t('Board Size')}</h3>
       <div className={classes.sizePresets}>
         {BOARD_PRESETS.map((size) => (
           <button
@@ -114,7 +115,7 @@ export function BoardSizeGroup({
             className={join(controls.preset, classes.preset)}
             aria-pressed={preset === size}
           >
-            {size} cm
+            {t('{size} cm', { size })}
           </button>
         ))}
         <div className={controls.separator} />
@@ -138,7 +139,7 @@ export function BoardSizeGroup({
             if (preset) onSelectPreset(preset);
           }}
           placeholder="cm"
-          aria-label="Custom board size in centimetres (4 to 8)"
+          aria-label={t('Custom board size in centimetres (4 to 8)')}
           aria-invalid={error ? true : undefined}
           className={join(controls.sizeInput, classes.customSize)}
           data-active={preset === 'custom' || undefined}

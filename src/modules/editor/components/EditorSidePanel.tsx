@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
+import { t } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 import { PiecePalette } from '@/modules/board/PiecePalette';
 import { usePanelCloseMotion } from '@/modules/editor/hooks/usePanelCloseMotion';
@@ -87,7 +88,7 @@ export function EditorSidePanel({
             fallback={
               analysisOpen && (
                 <p role="status" className={styles.editorAnalysisLoading}>
-                  Loading analysis…
+                  {t('Loading analysis…')}
                 </p>
               )
             }
@@ -106,7 +107,9 @@ export function EditorSidePanel({
           <>
             <div className={styles.editorPalette}>
               {variant === 'standard' && (
-                <h2 className={styles.editorPaletteTitle}>Piece Palette</h2>
+                <h2 className={styles.editorPaletteTitle}>
+                  {t('Piece Palette')}
+                </h2>
               )}
               {FairyPalette ? (
                 <FairyPalette pieceStyle={pieceStyle} {...paletteProps} />
@@ -115,7 +118,9 @@ export function EditorSidePanel({
               )}
               {pieceError && (
                 <p role="alert" className={styles.editorPieceError}>
-                  {pieceError}. Reload to try again.
+                  {t('{problem}. Reload to try again.', {
+                    problem: pieceError
+                  })}
                 </p>
               )}
             </div>
@@ -126,7 +131,7 @@ export function EditorSidePanel({
                 onChange={(event) =>
                   analysisProps.onRulesChange(event.currentTarget.checked)
                 }
-                label="Enforce chess rules"
+                label={t('Enforce chess rules')}
                 className={styles.editorRules}
               />
               {positionDetails}

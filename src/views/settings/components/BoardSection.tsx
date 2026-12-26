@@ -3,6 +3,7 @@ import { memo } from 'react';
 
 import { LayoutGrid } from '@/assets/icons';
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
+import { t } from '@/lib/language/translate';
 import {
   BoardThemePicker,
   PieceGridShared as PieceGrid
@@ -26,11 +27,13 @@ export const BoardSection = memo(function BoardSection() {
     <div className={styles.section}>
       <SettingsHeading
         icon={LayoutGrid}
-        title="Board Style"
-        description="Colours and pieces for the board and your exports. Saved on this device, and synced when signed in."
+        title={t('Board Style')}
+        description={t(
+          'Colours and pieces for the board and your exports. Saved on this device, and synced when signed in.'
+        )}
       />
 
-      <SettingsBlock title="Square colours">
+      <SettingsBlock title={t('Square colours')}>
         <div className={styles.colours}>
           <div className={styles.preview}>
             <MiniPreview
@@ -53,14 +56,17 @@ export const BoardSection = memo(function BoardSection() {
       </SettingsBlock>
 
       <SettingsBlock
-        title="Piece set"
+        title={t('Piece set')}
         action={
           <div className={styles.sort}>
             <CustomSelect
               value={pieceSort}
               onChange={setPieceSort}
-              options={PIECE_SORT_OPTIONS}
-              ariaLabel="Sort piece sets"
+              options={PIECE_SORT_OPTIONS.map(({ value, label }) => ({
+                value,
+                label: t(label)
+              }))}
+              ariaLabel={t('Sort piece sets')}
             />
           </div>
         }

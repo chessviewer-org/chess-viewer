@@ -2,6 +2,7 @@ import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { isPopeye } from 'problemist/popeye';
 import { memo, useCallback } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
 import {
   type FavoriteStore,
@@ -86,13 +87,14 @@ export const FENInputField = memo(function FENInputField({
 
         <div className={styles.textareaWrapper} data-value={localFen}>
           <textarea
+            dir="ltr"
             value={localFen}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onBlur={handleBlur}
             onKeyDown={handleKeyDown}
             rows={1}
             wrap="soft"
-            aria-label="FEN notation input"
+            aria-label={t('FEN notation input')}
             aria-describedby={visibleError ? 'fen-error' : undefined}
             aria-invalid={visibleError ? 'true' : 'false'}
             className={`${styles.textareaField} ${visibleError ? styles.textareaFieldError : ''}`}

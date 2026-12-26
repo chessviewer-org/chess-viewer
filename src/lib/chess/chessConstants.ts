@@ -6,8 +6,8 @@ export const BOARD_COLOR_KEYS = {
 } as const;
 
 export const PIECE_SORT_OPTIONS = [
-  { value: 'popular' as const, label: 'Most popular' },
-  { value: 'name' as const, label: 'Name (A–Z)' }
+  { value: 'popular' as const, label: 'Most popular' as const },
+  { value: 'name' as const, label: 'Name (A–Z)' as const }
 ];
 
 export const ADVANCED_FEN_CONFIG: AdvancedFenConfig = {

@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import { Navbar } from '@/app/layout/Navbar/Navbar';
 import { AppRoutes as Routes } from '@/app/routes/Router';
+import { useLanguage } from '@/lib/language/currentLanguage';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
@@ -11,6 +12,7 @@ import { StorageWarning } from '@/ui/StorageWarning';
 
 export const AppShell = memo(function AppShell() {
   const { user } = useAuth();
+  const language = useLanguage();
 
   return (
     <FENBatchProvider>
@@ -18,10 +20,13 @@ export const AppShell = memo(function AppShell() {
         <BoardAppearanceProvider accountId={user?.id ?? null}>
           <div className={`isolate-root shell-safe-area ${styles.shell}`}>
             <Navbar />
-            <main className={`main-content-offset ${styles.main}`}>
+            <main
+              key={language}
+              className={`main-content-offset ${styles.main}`}
+            >
               <Routes />
             </main>
-            <StorageWarning />
+            <StorageWarning key={language} />
           </div>
         </BoardAppearanceProvider>
       </ModalProvider>

@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link } from 'wouter';
 
+import { t } from '@/lib/language/translate';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
 
 import { AuthPage } from './AuthPage';
@@ -46,7 +47,11 @@ function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthPage>
-        <CheckEmailNotice message="If an account exists for that address, we sent a reset link." />
+        <CheckEmailNotice
+          message={t(
+            'If an account exists for that address, we sent a reset link.'
+          )}
+        />
       </AuthPage>
     );
   }
@@ -54,9 +59,9 @@ function ForgotPasswordPage() {
   return (
     <AuthPage>
       <div className={styles.intro}>
-        <h1 className={styles.title}>Reset your password</h1>
+        <h1 className={styles.title}>{t('Reset your password')}</h1>
         <p className={styles.subtitle}>
-          Enter your email and we&apos;ll send you a reset link.
+          {t("Enter your email and we'll send you a reset link.")}
         </p>
       </div>
 
@@ -70,14 +75,14 @@ function ForgotPasswordPage() {
 
         <SubmitButton
           pending={isSubmitting}
-          label="Send reset link"
-          pendingLabel="Sending…"
+          label={t('Send reset link')}
+          pendingLabel={t('Sending…')}
         />
       </form>
 
       <p className={styles.footer}>
         <Link href="/auth/sign-in" className={styles.link}>
-          Back to Sign In
+          {t('Back to Sign In')}
         </Link>
       </p>
     </AuthPage>

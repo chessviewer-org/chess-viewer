@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Check, Pencil, User as UserIcon, X } from '@/assets/icons';
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { t } from '@/lib/language/translate';
 import { plainText } from '@/lib/utils/plainText';
 import styles from '@/views/settings/styles/identity-header.module.scss';
 
@@ -50,7 +51,9 @@ export function IdentityHeader({
       setEditing(false);
     } catch (err: unknown) {
       setSaveError(
-        err instanceof Error ? err.message : 'Failed to save. Please try again.'
+        err instanceof Error
+          ? err.message
+          : t('Failed to save. Please try again.')
       );
     } finally {
       setSaving(false);
@@ -72,7 +75,7 @@ export function IdentityHeader({
           <div className={styles.editor}>
             <div className={styles.editorRow}>
               <label htmlFor="account-display-name" className="sr-only">
-                Display name
+                {t('Display name')}
               </label>
               <input
                 ref={inputRef}
@@ -89,7 +92,7 @@ export function IdentityHeader({
                     cancel();
                   }
                 }}
-                placeholder="Your name"
+                placeholder={t('Your name')}
                 className={styles.nameInput}
               />
               <div className={styles.editorActions}>
@@ -97,17 +100,17 @@ export function IdentityHeader({
                   type="button"
                   onClick={() => void commit()}
                   disabled={!canSave || saving}
-                  aria-label="Save display name"
+                  aria-label={t('Save display name')}
                   className={`${styles.saveButton} focus-ring`}
                 >
                   <Check className={styles.buttonIcon} aria-hidden="true" />
-                  {saving ? 'Saving…' : 'Save'}
+                  {saving ? t('Saving…') : t('Save')}
                 </button>
                 <button
                   type="button"
                   onClick={cancel}
                   disabled={saving}
-                  aria-label="Cancel editing display name"
+                  aria-label={t('Cancel editing display name')}
                   className={styles.cancelButton}
                 >
                   <X className={styles.buttonIcon} aria-hidden="true" />
@@ -124,12 +127,12 @@ export function IdentityHeader({
           <>
             <p className={styles.name}>
               {displayName ||
-                (isAuthenticated ? 'ChessViewer user' : 'Local user')}
+                (isAuthenticated ? t('ChessViewer user') : t('Local user'))}
             </p>
             {isAuthenticated && email ? (
               <p className={styles.email}>{email}</p>
             ) : (
-              <span className={styles.badge}>Not synchronized</span>
+              <span className={styles.badge}>{t('Not synchronized')}</span>
             )}
           </>
         )}
@@ -138,7 +141,7 @@ export function IdentityHeader({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          aria-label="Edit display name"
+          aria-label={t('Edit display name')}
           className={styles.editButton}
         >
           <Pencil className={styles.buttonIcon} aria-hidden="true" />

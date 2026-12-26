@@ -3,7 +3,9 @@ import { expect, type Page, test as base } from '@playwright/test';
 const HARMLESS = [
   /Unrecognized feature: 'interest-cohort'/,
   /was preloaded using link preload but not used/,
-  /not cross-origin isolated because the Cross-Origin-Embedder-Policy/
+  /not cross-origin isolated because the Cross-Origin-Embedder-Policy/,
+  /Cross-Origin-Embedder-Policy header value 'credentialless' is not supported/,
+  /Layout was forced before the page was fully loaded.*debugger eval code/
 ];
 
 export const test = base.extend<{ problems: string[] }>({

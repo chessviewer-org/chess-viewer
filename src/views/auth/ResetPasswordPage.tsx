@@ -1,6 +1,7 @@
 import { type FormEvent, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 
+import { t } from '@/lib/language/translate';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
 
 import { AuthPage } from './AuthPage';
@@ -62,22 +63,26 @@ function ResetPasswordPage() {
     let valid = true;
 
     if (!password) {
-      setPasswordError('Password is required.');
+      setPasswordError(t('Password is required.'));
       valid = false;
     } else if (password.length < MIN_PASSWORD_LENGTH) {
       setPasswordError(
-        `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+        t('Password must be at least {count} characters.', {
+          count: MIN_PASSWORD_LENGTH
+        })
       );
       valid = false;
     } else if (password.length > MAX_PASSWORD_LENGTH) {
       setPasswordError(
-        `Password must be at most ${MAX_PASSWORD_LENGTH} characters.`
+        t('Password must be at most {count} characters.', {
+          count: MAX_PASSWORD_LENGTH
+        })
       );
       valid = false;
     }
 
     if (confirm !== password) {
-      setConfirmError('Passwords do not match.');
+      setConfirmError(t('Passwords do not match.'));
       valid = false;
     }
 
@@ -109,12 +114,12 @@ function ResetPasswordPage() {
     return (
       <AuthPage>
         <div className={styles.challenge}>
-          <h1 className={styles.statusTitle}>Link invalid or expired</h1>
+          <h1 className={styles.statusTitle}>{t('Link invalid or expired')}</h1>
           <p className={styles.bodyText}>
-            This password reset link can no longer be used.
+            {t('This password reset link can no longer be used.')}
           </p>
           <Link href="/auth/forgot-password" className={styles.link}>
-            Request a new reset link
+            {t('Request a new reset link')}
           </Link>
         </div>
       </AuthPage>
@@ -124,9 +129,9 @@ function ResetPasswordPage() {
   return (
     <AuthPage>
       <div className={styles.intro}>
-        <h1 className={styles.title}>Set a new password</h1>
+        <h1 className={styles.title}>{t('Set a new password')}</h1>
         <p className={styles.subtitle}>
-          Choose a new password for your account.
+          {t('Choose a new password for your account.')}
         </p>
       </div>
 
@@ -144,19 +149,19 @@ function ResetPasswordPage() {
 
         <PasswordField
           id="reset-password"
-          label="New Password"
+          label={t('New Password')}
           autoComplete="new-password"
-          toggleNoun="new password"
+          toggleNoun={t('new password')}
           value={password}
           onChange={setPassword}
           error={passwordError}
         />
         <PasswordField
           id="reset-confirm"
-          label="Confirm Password"
+          label={t('Confirm Password')}
           name="confirm-password"
           autoComplete="new-password"
-          toggleNoun="confirm password"
+          toggleNoun={t('confirm password')}
           value={confirm}
           onChange={setConfirm}
           error={confirmError}
@@ -164,8 +169,8 @@ function ResetPasswordPage() {
 
         <SubmitButton
           pending={isSubmitting}
-          label="Update Password"
-          pendingLabel="Updating…"
+          label={t('Update Password')}
+          pendingLabel={t('Updating…')}
         />
       </form>
     </AuthPage>

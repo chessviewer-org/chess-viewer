@@ -1,4 +1,5 @@
 import { Clock, ShieldCheck, ShieldX } from '@/assets/icons';
+import { type Label, t, tDate } from '@/lib/language/translate';
 import type { MfaStatus } from '@/modules/auth/mfa/types';
 import styles from '@/views/settings/styles/security-overview.module.scss';
 
@@ -6,7 +7,7 @@ function formatDateTime(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
-  return new Date(ms).toLocaleString(undefined, {
+  return tDate(ms, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -14,7 +15,7 @@ function formatDateTime(iso: string | null | undefined): string | null {
   });
 }
 
-const STATUS_LABELS: Record<MfaStatus, string> = {
+const STATUS_LABELS: Record<MfaStatus, Label> = {
   loading: 'Checking…',
   enabled: 'Enabled',
   disabled: 'Not enabled',
@@ -42,17 +43,17 @@ export function SecurityOverview({
           <ShieldX className={styles.icon} aria-hidden="true" />
         )}
         <div className={styles.text}>
-          <p className={styles.label}>Two-factor</p>
-          <p className={styles.value}>{STATUS_LABELS[status]}</p>
+          <p className={styles.label}>{t('Two-factor')}</p>
+          <p className={styles.value}>{t(STATUS_LABELS[status])}</p>
         </div>
       </div>
 
       <div className={styles.tile}>
         <Clock className={styles.icon} aria-hidden="true" />
         <div className={styles.text}>
-          <p className={styles.label}>Last sign-in</p>
+          <p className={styles.label}>{t('Last sign-in')}</p>
           <p className={`${styles.value} ${styles.valueTruncated}`}>
-            {lastSignIn ?? 'Unknown'}
+            {lastSignIn ?? t('Unknown')}
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';
 import { mfaApi } from '@/modules/auth/mfa/api';
@@ -38,7 +39,7 @@ export function useMfa() {
       setIsMfaUnavailable(isUnavailable);
       if (isUnavailable) return show(STATUS_DISABLED, []);
       if (!factors)
-        throw new Error('The sign-in methods were not returned.', {
+        throw new Error(t('The sign-in methods were not returned.'), {
           cause: error
         });
 
@@ -67,7 +68,7 @@ export function useMfa() {
     const {
       data: { user }
     } = await supabase.auth.getUser();
-    if (!user) throw new Error(ERR_SIGN_IN);
+    if (!user) throw new Error(t(ERR_SIGN_IN));
 
     const { data: factors } = await mfaApi.fetchFactors();
 
@@ -85,7 +86,7 @@ export function useMfa() {
   };
 
   const verifyAndEnable = async (code: string) => {
-    if (!/^\d{6}$/.test(code)) throw new Error(ERR_6_DIGITS);
+    if (!/^\d{6}$/.test(code)) throw new Error(t(ERR_6_DIGITS));
 
     const { data: factors } = await mfaApi.fetchFactors();
     const unverifiedFactor = mfaApi.findFactorByStatus(
@@ -93,7 +94,7 @@ export function useMfa() {
       STATUS_UNVERIFIED
     );
 
-    if (!unverifiedFactor) throw new Error(ERR_NO_SETUP);
+    if (!unverifiedFactor) throw new Error(t(ERR_NO_SETUP));
 
     const challenge = await mfaApi.challenge(unverifiedFactor.id);
     await mfaApi.verify(unverifiedFactor.id, challenge.id, code);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Library, RotateCcw, Trash2 } from '@/assets/icons';
+import { t, tCount, tDate } from '@/lib/language/translate';
 import {
   deleteProject,
   type LibraryEntry,
@@ -12,10 +13,7 @@ import type { LatexProject } from '@/views/latex/utils/latexProject';
 
 import styles from './styles/projects-dialog.module.scss';
 
-const EDITED = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short'
-});
+const EDITED = { dateStyle: 'medium', timeStyle: 'short' } as const;
 
 type LoadState = 'loading' | 'ready' | 'failed';
 
@@ -26,12 +24,15 @@ interface Props {
 }
 
 function projectName(project: LatexProject): string {
-  return project.settings.title.trim() || 'Untitled project';
+  return project.settings.title.trim() || t('Untitled project');
 }
 
 function diagramCount(project: LatexProject): string {
-  const count = project.positions.length;
-  return `${count} diagram${count === 1 ? '' : 's'}`;
+  return tCount(
+    '{count} diagram',
+    '{count} diagrams',
+    project.positions.length
+  );
 }
 
 export function ProjectsDialog({ current, onOpen, onClose }: Props) {
@@ -72,21 +73,22 @@ export function ProjectsDialog({ current, onOpen, onClose }: Props) {
     <ModalShell
       isOpen
       onClose={onClose}
-      title="Projects"
+      title={t('Projects')}
       icon={Library}
       size="md"
     >
       <p className={styles.intro}>
-        Every project is saved in this browser as you work. Open one to continue
-        where you left off.
+        {t(
+          'Every project is saved in this browser as you work. Open one to continue where you left off.'
+        )}
       </p>
-      <ul className={styles.list} aria-label="Saved projects">
+      <ul className={styles.list} aria-label={t('Saved projects')}>
         <li className={styles.row} data-current>
           <div className={styles.details}>
             <span className={styles.name}>{projectName(current)}</span>
             <span className={styles.meta}>{diagramCount(current)}</span>
           </div>
-          <span className={styles.badge}>Open now</span>
+          <span className={styles.badge}>{t('Open now')}</span>
         </li>
         {others.map((entry) => {
           const isDeleted = deleted.has(entry.id);
@@ -101,8 +103,8 @@ export function ProjectsDialog({ current, onOpen, onClose }: Props) {
                 <span className={styles.name}>{name}</span>
                 <span className={styles.meta}>
                   {isDeleted
-                    ? 'Deleted'
-                    : `${diagramCount(entry.project)} · Edited ${EDITED.format(entry.updatedAt)}`}
+                    ? t('Deleted')
+                    : `${diagramCount(entry.project)} · ${t('Edited {date}', { date: tDate(entry.updatedAt, EDITED) })}`}
                 </span>
               </div>
               {!isDeleted && (
@@ -111,14 +113,18 @@ export function ProjectsDialog({ current, onOpen, onClose }: Props) {
                   className={styles.open}
                   onClick={() => onOpen(entry.project)}
                 >
-                  Open
+                  {t('Open')}
                 </button>
               )}
               <button
                 type="button"
                 className={styles.iconButton}
-                aria-label={isDeleted ? `Restore ${name}` : `Delete ${name}`}
-                title={isDeleted ? 'Restore' : 'Delete'}
+                aria-label={
+                  isDeleted
+                    ? t('Restore {name}', { name })
+                    : t('Delete {name}', { name })
+                }
+                title={isDeleted ? t('Restore') : t('Delete')}
                 onClick={() => toggleDeleted(entry)}
               >
                 {isDeleted ? (
@@ -133,17 +139,19 @@ export function ProjectsDialog({ current, onOpen, onClose }: Props) {
       </ul>
       {state === 'ready' && others.length === 0 && (
         <p className={styles.status}>
-          No other projects yet. New starts one and keeps this project here.
+          {t(
+            'No other projects yet. New starts one and keeps this project here.'
+          )}
         </p>
       )}
       {state === 'loading' && (
         <p className={styles.status} role="status">
-          Loading projects…
+          {t('Loading projects…')}
         </p>
       )}
       {state === 'failed' && (
         <p className={styles.status} role="alert">
-          Saved projects could not be read in this browser.
+          {t('Saved projects could not be read in this browser.')}
         </p>
       )}
     </ModalShell>

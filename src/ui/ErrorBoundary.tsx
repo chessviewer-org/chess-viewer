@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Bug, Home, Mail, RefreshCw } from '@/assets/icons';
 import { CONTACT_EMAIL, REPO_ISSUES_URL } from '@/config/projectLinks';
+import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { Seo } from '@/ui/Seo';
 import { StatusPage } from '@/ui/StatusPage';
@@ -35,9 +36,11 @@ export function ErrorFallback({ error }: { error: unknown }) {
     <StatusPage
       fullscreen
       role="alert"
-      code="Unexpected error"
-      title="Something went wrong"
-      lead="We're sorry for the trouble. This page ran into an unexpected problem, but your saved positions and settings are safe on this device. Reloading the page usually fixes it."
+      code={t('Unexpected error')}
+      title={t('Something went wrong')}
+      lead={t(
+        "We're sorry for the trouble. This page ran into an unexpected problem, but your saved positions and settings are safe on this device. Reloading the page usually fixes it."
+      )}
     >
       <Seo name="Something went wrong" noindex />
       <div className={styles.actions}>
@@ -47,17 +50,17 @@ export function ErrorFallback({ error }: { error: unknown }) {
           className={`${styles.button} ${styles.primary}`}
         >
           <RefreshCw aria-hidden="true" />
-          Reload page
+          {t('Reload page')}
         </button>
         <a href="/" className={`${styles.button} ${styles.secondary}`}>
           <Home aria-hidden="true" />
-          Back to the editor
+          {t('Back to the editor')}
         </a>
       </div>
 
       <div className={styles.links}>
         <span className={styles.linksLabel}>
-          Still having trouble? Please let us know
+          {t('Still having trouble? Please let us know')}
         </span>
         <a
           href={issueUrl(error)}
@@ -66,11 +69,11 @@ export function ErrorFallback({ error }: { error: unknown }) {
           className={styles.support}
         >
           <Bug aria-hidden="true" />
-          Report on GitHub
+          {t('Report on GitHub')}
         </a>
         <a href={`mailto:${CONTACT_EMAIL}`} className={styles.support}>
           <Mail aria-hidden="true" />
-          Email support
+          {t('Email support')}
         </a>
       </div>
     </StatusPage>

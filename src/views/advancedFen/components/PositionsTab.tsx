@@ -2,6 +2,7 @@ import type React from 'react';
 import { memo, useMemo, useRef, useState } from 'react';
 
 import { Trash2, Upload } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { getPositionKey } from '@/modules/history/store/historySnapshot';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';
@@ -53,18 +54,18 @@ export const PositionsTab = memo(function PositionsTab({
   return (
     <>
       <PageHeader
-        title="Batch Export"
+        title={t('Batch Export')}
         actions={
           <>
             <PageAction
               icon={<Upload aria-hidden="true" />}
-              label="Import"
-              aria-label="Import a Popeye or FEN file"
+              label={t('Import')}
+              aria-label={t('Import a Popeye or FEN file')}
               onClick={() => fileRef.current?.click()}
             />
             <PageAction
               icon={<Trash2 aria-hidden="true" />}
-              label={clearArmed ? 'Confirm clear' : 'Clear all'}
+              label={clearArmed ? t('Confirm clear') : t('Clear all')}
               danger={clearArmed}
               disabled={filled === 0}
               onBlur={() => setClearArmed(false)}
@@ -78,7 +79,7 @@ export const PositionsTab = memo(function PositionsTab({
               type="file"
               accept=".inp,.txt,.fen"
               hidden
-              aria-label="Popeye or FEN file"
+              aria-label={t('Popeye or FEN file')}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
                 if (file) onImportFile(file);
@@ -89,9 +90,12 @@ export const PositionsTab = memo(function PositionsTab({
         }
       />
       <p className={styles.counts} role="status">
-        {filled - invalid} valid
+        {t('{count} valid', { count: filled - invalid })}
         {invalid > 0 && (
-          <span className={styles.countsInvalid}> · {invalid} invalid</span>
+          <span className={styles.countsInvalid}>
+            {' '}
+            · {t('{count} invalid', { count: invalid })}
+          </span>
         )}
       </p>
       <div className={styles.rows}>

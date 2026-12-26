@@ -2,6 +2,7 @@ import { indicesToSquare } from 'problemist';
 import { cellName } from 'problemist/fairy';
 import { memo } from 'react';
 
+import { t, tKnown } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 import { useDroppable } from '@/modules/board/hooks/useDragDrop';
 import styles from '@/modules/board/styles/board.module.scss';
@@ -33,8 +34,8 @@ export const DroppableSquare = memo(function DroppableSquare({
 }: DroppableSquareProps) {
   const squareName = indicesToSquare(row, col);
   const ariaLabel = piece
-    ? `${cellName(piece)}, ${squareName}`
-    : `${squareName}, empty`;
+    ? `${tKnown(cellName(piece))}, ${squareName}`
+    : t('{square}, empty', { square: squareName });
 
   const setNodeRef = useDroppable({
     id: `sq-${row}-${col}`,

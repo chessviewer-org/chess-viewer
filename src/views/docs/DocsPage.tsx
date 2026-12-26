@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Link, Redirect, useLocation, useSearch } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
 
@@ -13,6 +13,7 @@ import {
   History,
   Layers,
   List,
+  type LucideIcon,
   MousePointer,
   Settings,
   Sparkles,
@@ -23,121 +24,73 @@ import { docsBreadcrumbSchema } from '@/config/seo/seoSchemas';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { Lead } from '@/ui/layout/Sidebar/SectionParts';
 import sectionStyles from '@/ui/layout/Sidebar/styles/section-parts.module.scss';
+import { RichText } from '@/ui/RichText';
 import { Seo } from '@/ui/Seo';
 
-import { batchSection } from './components/BatchSection';
-import type { DocChapter } from './components/DocsParts';
+import { type DocBlock, DocBlocks } from './components/DocsBlocks';
 import { DocsSearch } from './components/DocsSearch';
-import { editorSection } from './components/EditorSection';
-import { enginesSection } from './components/EnginesSection';
-import { exportSection } from './components/ExportSection';
-import { fairyChessSection } from './components/FairyChessSection';
-import { historySection } from './components/HistorySection';
-import { latexSection } from './components/LatexSection';
-import { notationSection } from './components/NotationSection';
-import { overviewSection } from './components/OverviewSection';
-import { settingsSection } from './components/SettingsSection';
-import { shortcutsSection } from './components/ShortcutsSection';
-import { troubleshootingSection } from './components/TroubleshootingSection';
+import { type Handbook, handbook } from './handbook';
 import styles from './styles/docs.module.scss';
 import { docHref } from './utils/docHref';
+import type { DocChapter } from './utils/searchHandbook';
 
-const GROUPS: readonly { label: string; chapters: readonly DocChapter[] }[] = [
+type ChapterId = Exclude<keyof Handbook, 'page'>;
+
+const GROUPS = [
+  { label: 'start', chapters: ['overview', 'editor', 'engines'] },
+  { label: 'compose', chapters: ['fairy-chess', 'export', 'batch', 'latex'] },
+  { label: 'manage', chapters: ['history', 'settings'] },
   {
-    label: 'Start here',
-    chapters: [
-      { id: 'overview', title: 'Overview', icon: BookOpen, ...overviewSection },
-      {
-        id: 'editor',
-        title: 'Standard editor',
-        icon: MousePointer,
-        ...editorSection
-      },
-      {
-        id: 'engines',
-        title: 'Computer analysis',
-        icon: Cpu,
-        ...enginesSection
-      }
-    ]
-  },
-  {
-    label: 'Compose & publish',
-    chapters: [
-      {
-        id: 'fairy-chess',
-        title: 'Fairy Chess Studio',
-        icon: Sparkles,
-        ...fairyChessSection
-      },
-      { id: 'export', title: 'Image export', icon: Download, ...exportSection },
-      { id: 'batch', title: 'Batch export', icon: Layers, ...batchSection },
-      { id: 'latex', title: 'LaTeX Studio', icon: Code2, ...latexSection }
-    ]
-  },
-  {
-    label: 'Manage your work',
-    chapters: [
-      {
-        id: 'history',
-        title: 'History and favorites',
-        icon: History,
-        ...historySection
-      },
-      {
-        id: 'settings',
-        title: 'Settings and account',
-        icon: Settings,
-        ...settingsSection
-      }
-    ]
-  },
-  {
-    label: 'Reference',
-    chapters: [
-      {
-        id: 'notation',
-        title: 'Position notation',
-        icon: List,
-        ...notationSection
-      },
-      {
-        id: 'shortcuts',
-        title: 'Keyboard and touch',
-        icon: Zap,
-        ...shortcutsSection
-      },
-      {
-        id: 'troubleshooting',
-        title: 'Troubleshooting',
-        icon: HelpCircle,
-        ...troubleshootingSection
-      }
-    ]
+    label: 'reference',
+    chapters: ['notation', 'shortcuts', 'troubleshooting']
   }
-];
+] as const satisfies readonly {
+  label: keyof Handbook['page']['groups'];
+  chapters: readonly ChapterId[];
+}[];
 
-const CHAPTERS = GROUPS.flatMap(({ chapters }) => chapters);
+const CHAPTER_IDS: readonly ChapterId[] = GROUPS.flatMap(
+  ({ chapters }) => chapters
+);
 
-function ChapterLinks({ active }: { active: DocChapter }) {
+const ICONS: Record<ChapterId, LucideIcon> = {
+  overview: BookOpen,
+  editor: MousePointer,
+  engines: Cpu,
+  'fairy-chess': Sparkles,
+  export: Download,
+  batch: Layers,
+  latex: Code2,
+  history: History,
+  settings: Settings,
+  notation: List,
+  shortcuts: Zap,
+  troubleshooting: HelpCircle
+};
+
+function ChapterLinks({ active }: { active: ChapterId }) {
+  const text = handbook.read();
   return (
-    <nav aria-label="Documentation chapters">
+    <nav aria-label={text.page.chapters}>
       {GROUPS.map(({ label, chapters }) => (
         <div key={label} className={styles.chapterGroup}>
-          <p className={styles.groupLabel}>{label}</p>
+          <p className={styles.groupLabel}>{text.page.groups[label]}</p>
           <ul className={styles.chapterList}>
-            {chapters.map(({ id, title, icon: Icon }) => (
-              <li key={id}>
-                <Link
-                  href={docHref(id)}
-                  aria-current={active.id === id ? 'page' : undefined}
-                  className={styles.chapterLink}
-                >
-                  <Icon aria-hidden="true" />
-                  {title}
-                </Link>
-              </li>
-            ))}
+            {chapters.map((id) => {
+              const Icon = ICONS[id];
+              return (
+                <li key={id}>
+                  <Link
+                    href={docHref(id)}
+                    aria-current={active === id ? 'page' : undefined}
+                    className={styles.chapterLink}
+                  >
+                    <Icon aria-hidden="true" />
+                    {text[id].title}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
@@ -146,26 +99,27 @@ function ChapterLinks({ active }: { active: DocChapter }) {
 }
 
 function ChapterFooter({ index }: { index: number }) {
-  const previous = CHAPTERS[index - 1];
-  const next = CHAPTERS[index + 1];
+  const text = handbook.read();
+  const previous = CHAPTER_IDS[index - 1];
+  const next = CHAPTER_IDS[index + 1];
   return (
-    <nav aria-label="Page sequence" className={styles.chapterFooter}>
+    <nav aria-label={text.page.sequence} className={styles.chapterFooter}>
       {previous && (
-        <Link className={styles.sequenceLink} href={docHref(previous.id)}>
-          <ArrowLeft aria-hidden="true" />
+        <Link className={styles.sequenceLink} href={docHref(previous)}>
+          <ArrowLeft className={styles.directional} aria-hidden="true" />
           <span>
-            <small>Previous chapter</small>
-            {previous.title}
+            <small>{text.page.previous}</small>
+            {text[previous].title}
           </span>
         </Link>
       )}
       {next && (
-        <Link className={styles.sequenceLink} href={docHref(next.id)}>
+        <Link className={styles.sequenceLink} href={docHref(next)}>
           <span>
-            <small>Next chapter</small>
-            {next.title}
+            <small>{text.page.next}</small>
+            {text[next].title}
           </span>
-          <ChevronRight aria-hidden="true" />
+          <ChevronRight className={styles.directional} aria-hidden="true" />
         </Link>
       )}
     </nav>
@@ -179,7 +133,7 @@ function ChapterTopic({
 }: {
   id: string;
   title: string;
-  body: ReactNode;
+  body: readonly DocBlock[];
 }) {
   return (
     <section aria-labelledby={id} className={sectionStyles.infoCard}>
@@ -191,7 +145,7 @@ function ChapterTopic({
         {title}
       </h2>
       <div className={`${sectionStyles.infoCardBody} ${styles.topicBody}`}>
-        {body}
+        <DocBlocks blocks={body} />
       </div>
     </section>
   );
@@ -203,35 +157,43 @@ export default function DocsPage() {
   const requested = location.split('/')[2];
   const index = Math.max(
     0,
-    CHAPTERS.findIndex(({ id }) => id === requested)
+    CHAPTER_IDS.findIndex((id) => id === requested)
   );
-  const chapter = CHAPTERS[index]!;
-  const path = docHref(chapter.id);
-  const ChapterIcon = chapter.icon;
+  const legacyChapter = CHAPTER_IDS.find((known) => known === legacyTab);
+  const id = CHAPTER_IDS[index] ?? 'overview';
+  const text = handbook.read();
+  const chapters = useMemo<DocChapter[]>(
+    () =>
+      CHAPTER_IDS.map((chapterId) => ({ id: chapterId, ...text[chapterId] })),
+    [text]
+  );
+  const chapter = text[id];
+  const path = docHref(id);
+  const ChapterIcon = ICONS[id];
   const selection = useHistoryState<{ docsTopic?: string } | null>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const previous = useRef(chapter.id);
+  const previous = useRef(id);
 
   useLayoutEffect(() => {
     const topic = selection?.docsTopic;
     const target =
-      topic && chapter.topics.some(({ id }) => id === topic)
+      topic && Object.hasOwn(chapter.topics, topic)
         ? document.getElementById(topic)
         : null;
     if (target) {
       target.focus({ preventScroll: true });
       target.scrollIntoView();
-    } else if (topic === '' || previous.current !== chapter.id) {
+    } else if (topic === '' || previous.current !== id) {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-    previous.current = chapter.id;
-  }, [chapter, selection]);
+    previous.current = id;
+  }, [chapter, id, selection]);
 
   return (
     <div className={styles.page}>
-      {index === 0 && CHAPTERS.some(({ id }) => id === legacyTab) && (
-        <Redirect to={docHref(legacyTab!)} replace />
+      {index === 0 && legacyChapter && (
+        <Redirect to={docHref(legacyChapter)} replace />
       )}
       <Seo
         {...getRouteSeo(path)}
@@ -241,8 +203,8 @@ export default function DocsPage() {
       />
       <PageSidebarLayout
         stableSidebar
-        contentLabel="Documentation"
-        sidebar={<ChapterLinks active={chapter} />}
+        contentLabel={text.page.content}
+        sidebar={<ChapterLinks active={id} />}
       >
         <header className={styles.intro}>
           <h1 ref={heading} tabIndex={-1} className={sectionStyles.heading}>
@@ -250,24 +212,34 @@ export default function DocsPage() {
               className={sectionStyles.headingIcon}
               aria-hidden="true"
             />
-            {index === 0 ? 'ChessViewer handbook' : chapter.title}
+            {index === 0 ? text.page.title : chapter.title}
           </h1>
-          <Lead>{chapter.intro}</Lead>
+          <Lead>
+            <RichText text={chapter.intro} />
+          </Lead>
           {index === 0 && (
             <div className={styles.entryLinks}>
               <Link href="/docs/editor">
-                Read the editor guide <ChevronRight aria-hidden="true" />
+                {text.page.readGuide}
+                <ChevronRight
+                  className={styles.directional}
+                  aria-hidden="true"
+                />
               </Link>
               <Link href="/">
-                Open the editor <ChevronRight aria-hidden="true" />
+                {text.page.openEditor}
+                <ChevronRight
+                  className={styles.directional}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           )}
         </header>
-        <DocsSearch chapters={CHAPTERS} key={chapter.id} />
+        <DocsSearch chapters={chapters} key={id} />
         <article className={styles.section} aria-label={chapter.title}>
-          {chapter.topics.map((topic) => (
-            <ChapterTopic key={topic.id} {...topic} />
+          {Object.entries(chapter.topics).map(([topicId, topic]) => (
+            <ChapterTopic key={topicId} id={topicId} {...topic} />
           ))}
           <ChapterFooter index={index} />
         </article>

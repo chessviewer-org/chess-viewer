@@ -1,5 +1,6 @@
 import { changeDPI, type SquarePattern } from 'problemist';
 
+import { t } from '@/lib/language/translate';
 import { type FileSizeEstimates } from '@/lib/platform/imageOptimizer';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import type { BoardMarks } from '@/modules/board/boardMarks';
@@ -49,12 +50,12 @@ export async function getRasterBlob(
   onProgress?: ProgressCallback
 ): Promise<Blob> {
   validateExportConfig(config);
-  setProgress(onProgress, 5, 'Preparing');
+  setProgress(onProgress, 5, t('Preparing'));
   await waitWhilePaused();
   checkCancellation();
 
   const blob = await createRasterBlob(config, format, onProgress);
-  setProgress(onProgress, 85, 'Image encoded');
+  setProgress(onProgress, 85, t('Image encoded'));
   await waitWhilePaused();
   checkCancellation();
 
@@ -72,7 +73,7 @@ function downloadRaster(
   return runExport(`${format.toUpperCase()} export failed`, async () => {
     const blob = await getRasterBlob(config, format, onProgress);
     saveBlob(blob, fileName, extension);
-    setProgress(onProgress, 100, 'Done');
+    setProgress(onProgress, 100, t('Done'));
     return blob.size;
   });
 }

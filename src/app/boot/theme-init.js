@@ -54,6 +54,16 @@
   window.__INITIAL_THEME__ = theme;
 
   try {
+    const language = localStorage.getItem('cv_language');
+    if (['az', 'tr', 'ru', 'de', 'fr', 'ar'].includes(language)) {
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    }
+  } catch {
+    /* noop */
+  }
+
+  try {
     const rawContrast = localStorage.getItem('cv_contrast');
     if (rawContrast) {
       let contrast = rawContrast;

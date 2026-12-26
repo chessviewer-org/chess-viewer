@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
@@ -107,10 +108,12 @@ export function useBatchExport(opts: BatchExportOptions) {
       const summary = summariseExport(outcome);
       if (summary) opts.notify[summary.type](summary.message);
     } catch (err) {
-      if (isExportCancelled(err)) opts.notify.info('Export cancelled');
+      if (isExportCancelled(err)) opts.notify.info(t('Export cancelled'));
       else {
         logger.error('Export failed:', err);
-        opts.notify.error(`Export failed: ${exportFailureReason(err)}`);
+        opts.notify.error(
+          t('Export failed: {reason}', { reason: exportFailureReason(err) })
+        );
       }
     } finally {
       exporting.current = false;

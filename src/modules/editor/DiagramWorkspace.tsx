@@ -5,6 +5,7 @@ import { useLocation } from 'wouter';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
+import { t } from '@/lib/language/translate';
 import type { BoardMarks } from '@/modules/board/boardMarks';
 import { ChessEditor } from '@/modules/editor/components/ChessEditor';
 import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
@@ -82,8 +83,8 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
       {!header && (
         <h1 className={styles.pageTitle}>
           {isFairyPage
-            ? 'Fairy Chess Diagram Editor'
-            : 'Free Chess Diagram Generator — FEN to PNG, JPEG & SVG'}
+            ? t('Fairy Chess Diagram Editor')
+            : t('Free Chess Diagram Generator — FEN to PNG, JPEG & SVG')}
         </h1>
       )}
       <div

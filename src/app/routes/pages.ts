@@ -1,7 +1,9 @@
 import { DOC_CHAPTERS } from '@/config/docsChapters';
 import { pageModule } from '@/lib/platform/pageModule';
+import { aboutText } from '@/views/about/aboutText';
+import { handbook } from '@/views/docs/handbook';
 
-const docsPage = pageModule(() => import('@/views/docs/DocsPage'));
+const docsPage = pageModule(() => import('@/views/docs/DocsPage'), handbook);
 
 export const pages = {
   ...Object.fromEntries(
@@ -9,7 +11,7 @@ export const pages = {
   ),
   '/': pageModule(() => import('@/views/home/HomePage')),
   '/fairy-chess': pageModule(() => import('@/views/fairy/FairyChessPage')),
-  '/about': pageModule(() => import('@/views/about/AboutPage')),
+  '/about': pageModule(() => import('@/views/about/AboutPage'), aboutText),
   '/docs': docsPage,
   '/export': pageModule(() => import('@/views/export/ExportPage')),
   '/settings': pageModule(() => import('@/views/settings/SettingsPage')),

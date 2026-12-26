@@ -104,6 +104,7 @@ export const STORAGE_CATEGORIES = [
       'cv_theme_mode',
       'chess-theme',
       'cv_contrast',
+      'cv_language',
       'cv_color_vision',
       'cv_reduced_motion',
       'cv_drag_sensitivity',

@@ -10,6 +10,7 @@ import {
 import { Settings } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
   MoveHistory,
@@ -106,7 +107,7 @@ export function EnginePanel({
       id={id}
       hidden={!active}
       aria-busy={active && busy}
-      aria-label="Computer analysis"
+      aria-label={t('Computer analysis')}
       className={styles.panel}
       data-analysis-panel=""
       data-closing={closing}
@@ -132,7 +133,7 @@ export function EnginePanel({
           <div
             className={styles.progress}
             role="progressbar"
-            aria-label="Search time used"
+            aria-label={t('Search time used')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={
@@ -144,7 +145,7 @@ export function EnginePanel({
           <Switch
             checked={enabled}
             onChange={onEnabledChange}
-            aria-label="Enable analysis"
+            aria-label={t('Enable analysis')}
           />
           <span
             className={styles.score}
@@ -167,8 +168,8 @@ export function EnginePanel({
             ref={settingsButton}
             type="button"
             className={`${styles.iconButton} ${settingsOpen ? styles.active : ''}`}
-            aria-label="Engine settings"
-            title="Engine settings"
+            aria-label={t('Engine settings')}
+            title={t('Engine settings')}
             aria-expanded={settingsOpen}
             aria-controls={settingsId}
             onClick={() => setSettingsOpen((open) => !open)}
@@ -183,12 +184,12 @@ export function EnginePanel({
           aria-hidden={!settingsOpen}
           inert={!settingsOpen}
         >
-          <div className={styles.settings} aria-label="Engine settings">
+          <div className={styles.settings} aria-label={t('Engine settings')}>
             {settings}
             <Checkbox
               checked={rulesEnabled}
               onChange={(event) => onRulesChange(event.currentTarget.checked)}
-              label="Enforce chess rules"
+              label={t('Enforce chess rules')}
             />
           </div>
         </div>

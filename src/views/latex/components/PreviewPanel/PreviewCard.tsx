@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 
+import { t } from '@/lib/language/translate';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import {
   boardPreviewPosition,
@@ -50,7 +51,7 @@ export const PreviewCard = memo(function PreviewCard({
         {...boardPreviewPosition(position)}
         latexPackage={settings.latexPackage}
         showCoords={settings.showCoords}
-        alt={`Diagram ${number}`}
+        alt={t('Diagram {number}', { number })}
         className={styles.board}
       />
       {context.valid && (

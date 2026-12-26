@@ -39,7 +39,7 @@
 
 .checkboxText {
   @include transition;
-  @include text(sm);
+  @include text(ui);
   font-weight: 600;
   color: color(text-secondary);
   user-select: none;

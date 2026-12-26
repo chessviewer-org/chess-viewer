@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { History } from '@/assets/icons';
+import { type Label, t, tDate } from '@/lib/language/translate';
 import {
   type SecurityEvent,
   securityEventsService
@@ -9,7 +10,7 @@ import styles from '@/views/settings/styles/security-activity.module.scss';
 
 import { SettingsCard } from './SettingsParts';
 
-const EVENT_LABELS: Record<string, string> = {
+const EVENT_LABELS: Record<string, Label> = {
   SECURITY_REFRESH: 'Security re-verified',
   RECOVERY_CODES_GENERATED: 'Recovery codes generated',
   RECOVERY_CODE_SUCCESS: 'Recovery code used',
@@ -21,10 +22,15 @@ const EVENT_LABELS: Record<string, string> = {
   PASSWORD_CHANGE: 'Password changed'
 };
 
+function eventLabel(type: string): string {
+  const label = EVENT_LABELS[type];
+  return label ? t(label) : type;
+}
+
 function formatEventTime(iso: string): string {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return '';
-  return new Date(ms).toLocaleString(undefined, {
+  return tDate(ms, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -50,19 +56,19 @@ export function SecurityActivity({ refreshSignal }: { refreshSignal: object }) {
   return (
     <SettingsCard
       icon={History}
-      title="Recent activity"
-      description="The latest security events on your account."
+      title={t('Recent activity')}
+      description={t('The latest security events on your account.')}
     >
       {events === 'loading' ? (
         <p className={styles.empty} aria-busy="true">
-          Loading activity…
+          {t('Loading activity…')}
         </p>
       ) : events === 'failed' ? (
         <p className={styles.empty} role="alert">
-          Your recent activity could not be loaded.
+          {t('Your recent activity could not be loaded.')}
         </p>
       ) : events.length === 0 ? (
-        <p className={styles.empty}>No recent activity to show.</p>
+        <p className={styles.empty}>{t('No recent activity to show.')}</p>
       ) : (
         <ul className={styles.list}>
           {events.map((event) => (
@@ -73,7 +79,7 @@ export function SecurityActivity({ refreshSignal }: { refreshSignal: object }) {
                 aria-hidden="true"
               />
               <span className={styles.eventLabel}>
-                {EVENT_LABELS[event.eventType] ?? event.eventType}
+                {eventLabel(event.eventType)}
               </span>
               <span className={styles.eventTime}>
                 {formatEventTime(event.createdAt)}

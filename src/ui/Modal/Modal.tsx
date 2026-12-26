@@ -7,6 +7,7 @@ import {
   useFocusTrap,
   useScrollLock
 } from '@/lib/hooks/useDOM';
+import { t } from '@/lib/language/translate';
 
 import styles from './styles/modal.module.scss';
 
@@ -89,7 +90,7 @@ const Modal = memo(
                 type="button"
                 onClick={onCancel}
                 disabled={busy}
-                aria-label="Close dialog"
+                aria-label={t('Close dialog')}
                 className={styles.dismissButton}
               >
                 <X className={styles.closeIcon} aria-hidden="true" />
@@ -103,7 +104,7 @@ const Modal = memo(
                 disabled={busy}
                 className={styles.cancelButton}
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -111,7 +112,7 @@ const Modal = memo(
                 disabled={busy}
                 className={`${styles.confirmButton} ${buttonStyles[type]}`}
               >
-                Confirm
+                {t('Confirm')}
               </button>
             </div>
           </div>

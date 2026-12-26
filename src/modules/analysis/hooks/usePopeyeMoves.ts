@@ -9,6 +9,7 @@ import type {
   PopeyeMoveResolver,
   PreviousMove
 } from '@/lib/engines/popeye/moves';
+import { tKnown } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
 
 interface Props {
@@ -105,9 +106,11 @@ export function usePopeyeMoves({
           !(error instanceof DOMException && error.name === 'AbortError')
         )
           onNotify?.(
-            error instanceof Error
-              ? error.message
-              : 'Popeye could not check this move.',
+            tKnown(
+              error instanceof Error
+                ? error.message
+                : 'Popeye could not check this move.'
+            ),
             'error'
           );
       } finally {

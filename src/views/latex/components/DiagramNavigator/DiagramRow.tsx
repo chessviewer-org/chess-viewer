@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 
 import { AlertCircle } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import { Checkbox } from '@/ui/Checkbox';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import {
@@ -42,7 +43,7 @@ export const DiagramRow = memo(function DiagramRow({
   const credit = isGame
     ? joined([position.white, position.black], ' – ')
     : position.caption || position.author;
-  const title = credit || `Diagram ${index + 1}`;
+  const title = credit || t('Diagram {number}', { number: index + 1 });
   const counts = context.counts;
   const count = counts
     ? `(${joined([String(counts.white), String(counts.black), counts.neutral ? String(counts.neutral) : ''], '+')})`
@@ -65,7 +66,9 @@ export const DiagramRow = memo(function DiagramRow({
         checked={checked}
         onChange={() => onCheck(position.id)}
         label={
-          <span className={styles.srOnly}>Select diagram {index + 1}</span>
+          <span className={styles.srOnly}>
+            {t('Select diagram {number}', { number: index + 1 })}
+          </span>
         }
       />
       <button
@@ -100,10 +103,10 @@ export const DiagramRow = memo(function DiagramRow({
                   </span>
                 )}
                 {count && <span className={styles.pieceCount}>{count}</span>}
-                <span className={styles.toMove}>{context.toMove}</span>
+                <span className={styles.toMove}>{t(context.toMove)}</span>
               </span>
               <span className={styles.rowDetails} title={detail}>
-                <span>{detail ?? (credit ? '' : 'No credits yet')}</span>
+                <span>{detail ?? (credit ? '' : t('No credits yet'))}</span>
               </span>
             </>
           )}

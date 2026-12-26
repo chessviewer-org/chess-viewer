@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import { Palette, SlidersHorizontal } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 
 type ThemeTab = 'main' | 'custom';
@@ -20,7 +21,7 @@ export function ThemeTabs({ active, hidden, onSelect }: Props) {
   return (
     <div
       role="tablist"
-      aria-label="Theme source"
+      aria-label={t('Theme source')}
       className={`${styles.tabList} ${hidden ? styles.tabListHidden : ''}`}
     >
       {TABS.map(({ id, label, Icon }, i) => (
@@ -38,7 +39,7 @@ export function ThemeTabs({ active, hidden, onSelect }: Props) {
             }`}
           >
             <Icon className={styles.tabIcon} aria-hidden="true" />
-            {label}
+            {t(label)}
           </button>
         </Fragment>
       ))}

@@ -2,6 +2,7 @@ import { rgbToHex } from 'problemist';
 import { useCallback, useRef } from 'react';
 
 import { hsvToRgb } from '@/lib/color/hsv';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/saturation-field.module.scss';
 
 export function SaturationField({
@@ -40,11 +41,15 @@ export function SaturationField({
     <div
       ref={ref}
       role="slider"
-      aria-label="Saturation and brightness"
+      dir="ltr"
+      aria-label={t('Saturation and brightness')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(s * 100)}
-      aria-valuetext={`Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`}
+      aria-valuetext={t('Saturation {saturation}%, brightness {brightness}%', {
+        saturation: Math.round(s * 100),
+        brightness: Math.round(v * 100)
+      })}
       tabIndex={0}
       className={`${styles.field} ${className}`}
       style={{

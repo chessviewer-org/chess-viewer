@@ -41,7 +41,7 @@
   @include transition((all), $duration: 150ms, $easing: linear);
   position: absolute;
   inset-block: 0;
-  left: 0;
+  inset-inline-start: 0;
   overflow: hidden;
   border-radius: radius(sm);
   background-color: color(accent);

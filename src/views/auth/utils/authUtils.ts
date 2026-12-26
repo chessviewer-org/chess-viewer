@@ -1,9 +1,12 @@
+import { t } from '@/lib/language/translate';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function emailProblem(email: string): string {
   const value = email.trim();
-  if (!value) return 'Email is required.';
-  return EMAIL_PATTERN.test(value) ? '' : 'Please enter a valid email address.';
+  if (!value) return t('Email is required.');
+  return EMAIL_PATTERN.test(value)
+    ? ''
+    : t('Please enter a valid email address.');
 }
 
 const RECOVERY_KEY = 'chessviewer-password-recovery';

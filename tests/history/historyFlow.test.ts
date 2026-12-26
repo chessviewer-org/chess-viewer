@@ -63,7 +63,7 @@ describe('FEN History', () => {
   test('imports positions and lists them as cards', async () => {
     await historyWithTwoPositions();
     assert.deepEqual(tabs(), ['Active (2)', 'Favorites (0)', 'Archive (0)']);
-    assert.equal(screen.getByText('Imported 2 positions.').localName, 'p');
+    assert.equal(screen.getByText('Imported: 2 positions.').localName, 'p');
     assert.equal(screen.getByText('2 positions').localName, 'p');
     assert.deepEqual(cardTitles(), ['Loyd study', 'Untitled position']);
     assert.equal(screen.getByText(LOYD).textContent, LOYD);

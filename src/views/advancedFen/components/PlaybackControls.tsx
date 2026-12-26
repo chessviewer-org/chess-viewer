@@ -2,6 +2,7 @@ import type React from 'react';
 import { memo } from 'react';
 
 import { ChevronLeft, ChevronRight, Pause, Play } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/views/advancedFen/styles/playback-controls.module.scss';
 
 interface PlaybackControlsProps {
@@ -46,7 +47,7 @@ export const PlaybackControls = memo(function PlaybackControls({
           onClick={onPrevious}
           disabled={totalCount <= 1}
           className={styles.stepButton}
-          aria-label="Previous"
+          aria-label={t('Previous')}
         >
           <ChevronLeft className={styles.stepIcon} aria-hidden="true" />
         </button>
@@ -55,7 +56,7 @@ export const PlaybackControls = memo(function PlaybackControls({
           type="button"
           onClick={onTogglePlay}
           className={styles.playButton}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? t('Pause') : t('Play')}
         >
           {isPlaying ? (
             <Pause
@@ -73,7 +74,7 @@ export const PlaybackControls = memo(function PlaybackControls({
           onClick={onNext}
           disabled={totalCount <= 1}
           className={styles.stepButton}
-          aria-label="Next"
+          aria-label={t('Next')}
         >
           <ChevronRight className={styles.stepIcon} aria-hidden="true" />
         </button>
@@ -85,7 +86,9 @@ export const PlaybackControls = memo(function PlaybackControls({
           onClick={onToggleIntervalMenu}
           aria-haspopup="menu"
           aria-expanded={showIntervalMenu}
-          aria-label={`Playback interval: ${interval} seconds`}
+          aria-label={t('Playback interval: {seconds} seconds', {
+            seconds: interval
+          })}
           className={styles.intervalToggle}
         >
           {interval}s

@@ -1,5 +1,6 @@
 import { ChevronDown } from '@/assets/icons';
 import type { SolutionLine } from '@/lib/engines/core/types';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
 import { type LineContext, MoveLine } from './MoveLine';
@@ -55,7 +56,7 @@ export function SolutionRow({
   const header = (
     <>
       {twin && (
-        <span className={styles.twinLabel} title={`Twin ${twin}`}>
+        <span className={styles.twinLabel} title={t('Twin {twin}', { twin })}>
           {twin}
         </span>
       )}
@@ -63,7 +64,7 @@ export function SolutionRow({
         <span
           className={styles.lineScore}
           title={solution.score}
-          aria-label={`Evaluation ${solution.score}`}
+          aria-label={t('Evaluation {score}', { score: solution.score })}
         >
           {solution.score}
         </span>
@@ -78,7 +79,7 @@ export function SolutionRow({
         <button
           type="button"
           className={styles.wrapToggle}
-          aria-label={`Wrap analysis line ${index + 1}`}
+          aria-label={t('Wrap analysis line {number}', { number: index + 1 })}
           aria-pressed={expanded}
           onClick={(event) => {
             event.stopPropagation();
@@ -106,14 +107,18 @@ export function SolutionRow({
       <summary
         className={headerClass}
         data-solution-row=""
-        aria-label={`Solution ${index + 1}, show variations`}
+        aria-label={t('Solution {number}, show variations', {
+          number: index + 1
+        })}
       >
         {header}
         <ChevronDown className={styles.chevron} />
       </summary>
       <div
         className={styles.variations}
-        aria-label={`Variations for solution ${index + 1}`}
+        aria-label={t('Variations for solution {number}', {
+          number: index + 1
+        })}
       >
         {solution.variations.map((variation) => (
           <div

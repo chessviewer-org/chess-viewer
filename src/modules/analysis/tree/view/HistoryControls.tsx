@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from '@/assets/icons';
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import {
@@ -23,15 +24,16 @@ export function HistoryControls({ tree, onSelect }: Props) {
   const last = mainlineEndNode(tree);
   return (
     <nav
+      dir="ltr"
       className={styles.historyControls}
-      aria-label="Navigate analysis moves"
+      aria-label={t('Navigate analysis moves')}
     >
       <button
         type="button"
         disabled={node.parent === null}
         onClick={() => onSelect(0)}
-        aria-label="Go to starting position"
-        title="Starting position"
+        aria-label={t('Go to starting position')}
+        title={t('Starting position')}
       >
         <ChevronFirst />
       </button>
@@ -39,8 +41,8 @@ export function HistoryControls({ tree, onSelect }: Props) {
         type="button"
         disabled={node.parent === null}
         onClick={() => onSelect(node.parent!)}
-        aria-label="Previous move"
-        title="Previous move"
+        aria-label={t('Previous move')}
+        title={t('Previous move')}
       >
         <ChevronLeft />
       </button>
@@ -48,8 +50,8 @@ export function HistoryControls({ tree, onSelect }: Props) {
         type="button"
         disabled={next === undefined}
         onClick={() => onSelect(next!)}
-        aria-label="Next move"
-        title="Next move"
+        aria-label={t('Next move')}
+        title={t('Next move')}
       >
         <ChevronRight />
       </button>
@@ -57,8 +59,8 @@ export function HistoryControls({ tree, onSelect }: Props) {
         type="button"
         disabled={current === last}
         onClick={() => onSelect(last)}
-        aria-label="Go to end of main line"
-        title="End of main line"
+        aria-label={t('Go to end of main line')}
+        title={t('End of main line')}
       >
         <ChevronLast />
       </button>

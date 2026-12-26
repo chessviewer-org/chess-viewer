@@ -85,7 +85,7 @@ describe('the actions on selected diagrams', () => {
     const calls = show();
     user.click(button('Edit credits'));
     const dialog = screen.getByRole('dialog', {
-      name: 'Edit 2 selected diagrams'
+      name: 'Edit selected diagrams (2)'
     });
     assert.equal(dialog.classList.contains('dialogNarrow'), true);
     user.click(screen.getByRole('option', { name: 'Award' }));

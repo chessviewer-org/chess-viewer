@@ -1,3 +1,4 @@
+import { t, tCount } from '@/lib/language/translate';
 interface EngineState {
   status: string;
   download: number;
@@ -13,22 +14,24 @@ export function engineStatus(
   elapsedMs: number,
   enabled: boolean
 ): string {
-  const depth = state.depth ? `Depth ${state.depth}` : '';
+  const depth = state.depth ? t('Depth {depth}', { depth: state.depth }) : '';
   switch (state.status) {
     case 'loading':
       return state.download > 0 && state.download < 1
-        ? `Downloading engine · ${Math.round(state.download * 100)}%`
-        : 'Loading…';
+        ? t('Downloading engine · {percent}%', {
+            percent: Math.round(state.download * 100)
+          })
+        : t('Loading…');
     case 'running':
-      return `${depth || 'Searching'} · ${seconds(elapsedMs)}`;
+      return `${depth || t('Searching')} · ${seconds(elapsedMs)}`;
     case 'complete':
       return state.message
-        ? 'Game over'
+        ? t('Game over')
         : `${depth} · ${seconds(state.elapsedMs)}`;
     case 'error':
-      return 'Check position';
+      return t('Check position');
     default:
-      return enabled ? 'Ready' : 'Paused';
+      return enabled ? t('Ready') : t('Paused');
   }
 }
 
@@ -39,9 +42,9 @@ export interface SolutionCounts {
 }
 
 function countLabel({ solutions, tries, setPlay }: SolutionCounts): string {
-  const parts = [`${solutions} solution${solutions === 1 ? '' : 's'}`];
-  if (tries > 0) parts.push(`${tries} ${tries === 1 ? 'try' : 'tries'}`);
-  if (setPlay > 0) parts.push(`${setPlay} set play`);
+  const parts = [tCount('{count} solution', '{count} solutions', solutions)];
+  if (tries > 0) parts.push(tCount('{count} try', '{count} tries', tries));
+  if (setPlay > 0) parts.push(t('{count} set play', { count: setPlay }));
   return parts.join(' · ');
 }
 
@@ -53,16 +56,16 @@ export function popeyeStatus(
 ): string {
   switch (state.status) {
     case 'loading':
-      return 'Loading…';
+      return t('Loading…');
     case 'running':
-      return `Searching · ${seconds(elapsedMs)}`;
+      return t('Searching · {time}', { time: seconds(elapsedMs) });
     case 'complete':
       return `${countLabel(counts)} · ${seconds(state.elapsedMs)}`;
     case 'error':
-      return 'Check problem';
+      return t('Check problem');
     case 'timeout':
-      return 'Time limit reached';
+      return t('Time limit reached');
     default:
-      return enabled ? 'Ready' : 'Paused';
+      return enabled ? t('Ready') : t('Paused');
   }
 }

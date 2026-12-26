@@ -115,8 +115,10 @@ describe('the named pieces', () => {
     user.click(box);
     assert.equal(button().textContent, 'Attributes1');
     assert.equal(button().hasAttribute('data-selected'), true);
-    assert.equal(names()[0]!.length > plain.length, true);
-    assert.equal(names()[0]!.endsWith(plain.replace('Place white ', '')), true);
+    assert.equal(
+      names()[0],
+      plain.replace('Place ', `Place ${box.textContent} `)
+    );
     user.click(box);
     assert.equal(names()[0], plain);
   });

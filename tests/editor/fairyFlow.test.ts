@@ -116,11 +116,11 @@ describe('Named fairy piece catalogue', () => {
     user.type(search, 'grass');
     await settle();
     assert.deepEqual(tiles(section), [
-      'Place white Contra grasshopper (CG)',
-      'Place white Doublegrasshopper (DG)',
-      'Place white Grasshopper (G)',
-      'Place white Grasshopper-2 (G2)',
-      'Place white Grasshopper-3 (G3)'
+      'Place Contra grasshopper (CG), White',
+      'Place Doublegrasshopper (DG), White',
+      'Place Grasshopper (G), White',
+      'Place Grasshopper-2 (G2), White',
+      'Place Grasshopper-3 (G3), White'
     ]);
     user.type(search, 'zzz');
     await settle();
@@ -139,7 +139,7 @@ describe('Named fairy piece catalogue', () => {
     user.type(screen.getByLabelText('Search named pieces'), 'grass');
     await settle();
     user.click(
-      screen.getByRole('button', { name: 'Place white Grasshopper (G)' })
+      screen.getByRole('button', { name: 'Place Grasshopper (G), White' })
     );
     await settle();
     assert.deepEqual(
@@ -148,7 +148,7 @@ describe('Named fairy piece catalogue', () => {
           '[role="toolbar"] button[aria-pressed="true"]'
         )
       ].map((tile) => tile.getAttribute('aria-label')),
-      ['Place white Grasshopper (G)']
+      ['Place Grasshopper (G), White']
     );
   });
 
@@ -170,10 +170,10 @@ describe('Named fairy piece catalogue', () => {
       screen.getByRole('button', { name: /^Attributes/ }).textContent,
       'Attributes1'
     );
-    assert.deepEqual(tiles(section), ['Place white Royal Grasshopper-2 (G2)']);
+    assert.deepEqual(tiles(section), ['Place Royal Grasshopper-2 (G2), White']);
     user.click(screen.getByRole('button', { name: 'Clear' }));
     await settle();
-    assert.deepEqual(tiles(section), ['Place white Grasshopper-2 (G2)']);
+    assert.deepEqual(tiles(section), ['Place Grasshopper-2 (G2), White']);
   });
 
   test('arrow keys page through the catalogue', async () => {

@@ -3,23 +3,24 @@ import {
   validateFENDetailed
 } from 'problemist/fairy';
 
+import { t } from '@/lib/language/translate';
 import { memoizeString } from '@/lib/utils/memoize';
 
 const checkedFen = memoizeString(
   (fen): { readonly fen: string; readonly problem: string | null } => {
     const trimmed = fen.trim();
-    if (!trimmed) return { fen: '', problem: 'FEN is empty' };
+    if (!trimmed) return { fen: '', problem: t('FEN is empty') };
     try {
       const normalized = normalizeFEN(trimmed);
       const { isValid, errorMessage } = validateFENDetailed(normalized);
       return {
         fen: normalized,
-        problem: isValid ? null : (errorMessage ?? 'Invalid FEN')
+        problem: isValid ? null : (errorMessage ?? t('Invalid FEN'))
       };
     } catch (err: unknown) {
       return {
         fen: trimmed,
-        problem: err instanceof Error ? err.message : 'Invalid FEN'
+        problem: err instanceof Error ? err.message : t('Invalid FEN')
       };
     }
   }

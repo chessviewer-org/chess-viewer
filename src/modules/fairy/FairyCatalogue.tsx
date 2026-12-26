@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { SlidersHorizontal } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { usePagination } from '@/lib/hooks/usePagination';
+import { t, tKnown } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { ModalShell } from '@/ui/Modal/ModalShell';
@@ -34,16 +35,12 @@ const byCode = new Intl.Collator('en', { numeric: true }).compare;
 const WALKS = [...FAIRY_WALKS]
   .sort((a, b) => byCode(a.code, b.code))
   .map((walk) => ({ walk, search: `${walk.code} ${walk.name}`.toLowerCase() }));
-const COLOR_NAMES: Record<FairyColor, string> = {
-  w: 'white',
-  b: 'black',
-  n: 'neutral'
-};
-const FAMILY_OPTIONS = [
-  { value: '', label: 'All families' },
+const COLOR_NAMES = { w: 'White', b: 'Black', n: 'Neutral' } as const;
+const familyOptions = () => [
+  { value: '', label: t('All families') },
   ...FAIRY_FAMILIES.map(({ id, label, codes }) => ({
     value: id,
-    label: `${label} (${codes.length})`
+    label: `${tKnown(label)} (${codes.length})`
   }))
 ];
 
@@ -123,7 +120,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
   };
 
   return (
-    <section aria-label="Named pieces" className={styles.catalogue}>
+    <section aria-label={t('Named pieces')} className={styles.catalogue}>
       <div className={styles.attributes}>
         <button
           type="button"
@@ -134,7 +131,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
           data-selected={attributes.length > 0 || undefined}
         >
           <SlidersHorizontal className={styles.filterIcon} aria-hidden="true" />
-          <span className={styles.attributesLabel}>Attributes</span>
+          <span className={styles.attributesLabel}>{t('Attributes')}</span>
           {attributes.length > 0 && (
             <span className={styles.count}>{attributes.length}</span>
           )}
@@ -142,9 +139,9 @@ export const FairyCatalogue = memo(function FairyCatalogue({
       </div>
       <div className={styles.family}>
         <CustomSelect
-          ariaLabel="Piece family"
+          ariaLabel={t('Piece family')}
           value={familyId}
-          options={FAMILY_OPTIONS}
+          options={familyOptions()}
           compact
           onChange={(value) => {
             setFamilyId(value);
@@ -153,8 +150,8 @@ export const FairyCatalogue = memo(function FairyCatalogue({
         />
       </div>
       <SearchField
-        label="Search named pieces"
-        placeholder="Search name or code…"
+        label={t('Search named pieces')}
+        placeholder={t('Search name or code…')}
         value={query}
         onChange={searchPieces}
       />
@@ -162,7 +159,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
         <div
           ref={gridRef}
           role="toolbar"
-          aria-label="Named fairy pieces"
+          aria-label={t('Named fairy pieces')}
           tabIndex={0}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
@@ -179,7 +176,9 @@ export const FairyCatalogue = memo(function FairyCatalogue({
               key={walk.code}
               piece={piece}
               title={`${prefix}${walk.name} (${walk.code})`}
-              label={`Place ${COLOR_NAMES[color]} ${prefix}${walk.name} (${walk.code})`}
+              label={t('Place {piece}', {
+                piece: `${prefix}${walk.name} (${walk.code}), ${t(COLOR_NAMES[color])}`
+              })}
               selected={selectedPiece === piece}
               hasAttributes={attributes.length > 0}
               image={discs[walk.code] ?? null}
@@ -190,9 +189,9 @@ export const FairyCatalogue = memo(function FairyCatalogue({
         </div>
         {matches.length === 0 && (
           <div className={styles.noResults}>
-            <p>No pieces match “{query}”.</p>
+            <p>{t('No pieces match “{query}”.', { query })}</p>
             <p className={styles.searchHint}>
-              Try another name or code, or clear the search.
+              {t('Try another name or code, or clear the search.')}
             </p>
           </div>
         )}
@@ -200,7 +199,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
           page={page}
           pageCount={pageCount}
           onChange={goTo}
-          label="Named pieces pages"
+          label={t('Named pieces pages')}
           className={styles.pagination}
         />
       </div>
@@ -208,7 +207,7 @@ export const FairyCatalogue = memo(function FairyCatalogue({
         createPortal(
           <ModalShell
             isOpen
-            title="Named piece attributes"
+            title={t('Named piece attributes')}
             onClose={() => setMenuOpen(false)}
           >
             <AttributeFilter

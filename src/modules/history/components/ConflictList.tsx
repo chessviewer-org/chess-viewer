@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
 
+import { t } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/history-entry-editor.module.scss';
 
 import type {
@@ -30,25 +31,30 @@ export const ConflictList = memo(function ConflictList({
   if (conflicts.length === 0) return null;
   const visible = showAll ? conflicts : conflicts.slice(0, VISIBLE_CONFLICTS);
   return (
-    <section aria-label="Conflicting versions" className={styles.conflict}>
+    <section aria-label={t('Conflicting versions')} className={styles.conflict}>
       <p className={styles.conflictTitle}>
-        This card was changed on two devices at the same time. Nothing was
-        discarded: choose which version to keep.
+        {t(
+          'This card was changed on two devices at the same time. Nothing was discarded: choose which version to keep.'
+        )}
       </p>
       {visible.map((conflict) => (
         <div
           key={`${conflict.field}-${conflict.rev.a}-${conflict.rev.c}`}
           role="group"
-          aria-label={`Other ${CONFLICT_LABELS[conflict.field]}`}
+          aria-label={t('Other {field}', {
+            field: t(CONFLICT_LABELS[conflict.field])
+          })}
           className={styles.conflictVersion}
         >
           <p className={styles.conflictLabel}>
-            Other {CONFLICT_LABELS[conflict.field]}
+            {t('Other {field}', {
+              field: t(CONFLICT_LABELS[conflict.field])
+            })}
           </p>
           <p className={styles.conflictValue}>
             {Array.isArray(conflict.value)
-              ? conflict.value.join(', ') || '(no tags)'
-              : conflict.value || '(empty)'}
+              ? conflict.value.join(', ') || t('(no tags)')
+              : conflict.value || t('(empty)')}
           </p>
           <div className={styles.chips}>
             <button
@@ -56,7 +62,7 @@ export const ConflictList = memo(function ConflictList({
               onClick={() => onResolve(entry.id, conflict, 'use')}
               className={styles.conflictButton}
             >
-              Use this
+              {t('Use this')}
             </button>
             {conflict.field === 'composition' && (
               <button
@@ -64,7 +70,7 @@ export const ConflictList = memo(function ConflictList({
                 onClick={() => onResolve(entry.id, conflict, 'copy')}
                 className={styles.conflictButton}
               >
-                Keep as separate card
+                {t('Keep as separate card')}
               </button>
             )}
             <button
@@ -72,7 +78,7 @@ export const ConflictList = memo(function ConflictList({
               onClick={() => onResolve(entry.id, conflict, 'dismiss')}
               className={styles.conflictButton}
             >
-              Dismiss
+              {t('Dismiss')}
             </button>
           </div>
         </div>
@@ -83,7 +89,7 @@ export const ConflictList = memo(function ConflictList({
           onClick={() => setShowAll(true)}
           className={styles.conflictButton}
         >
-          Show all {conflicts.length} versions
+          {t('Show all {count} versions', { count: conflicts.length })}
         </button>
       )}
     </section>
