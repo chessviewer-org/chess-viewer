@@ -114,10 +114,11 @@ export const editorSection: DocSection = {
             right-drag to draw an arrow without switching tools.
           </li>
           <li>
-            <Term>Clear marks</Term> removes all highlights and arrows. These
-            marks are editor annotations; the position string, share link and
-            board image export do not carry them. For printable colored arrows
-            and marks, use the Annotated board layout in LaTeX Studio.
+            <Term>Clear marks</Term> removes all highlights and arrows. The
+            position string, the share link and <Term>Copy image</Term> do not
+            carry these marks. The Export page does: keep{' '}
+            <Term>Arrows and Highlights</Term> ticked to print them in PNG, JPEG
+            and SVG. For LaTeX, use the Annotated board layout in LaTeX Studio.
           </li>
           <li>
             The Board tools counter lists White + Black, then Neutral when

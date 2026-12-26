@@ -7,6 +7,7 @@ import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { EXPORT_BREADCRUMB_SCHEMA } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
+import { NO_MARKS } from '@/modules/board/boardMarks';
 import {
   editorExportFen,
   EXPORT_CONFIG_KEY,
@@ -50,7 +51,9 @@ const ExportPage = () => {
     showThinFrame: true,
     lightSquare,
     darkSquare,
-    flipped: false
+    flipped: false,
+    marks: NO_MARKS,
+    showMarks: true
   };
 
   return (
@@ -88,6 +91,7 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
     setPieceStyle: (v) => updateConfig('pieceStyle', v),
     setShowCoords: (v) => updateConfig('showCoords', v),
     setShowThinFrame: (v) => updateConfig('showThinFrame', v),
+    setShowMarks: (v) => updateConfig('showMarks', v),
     setLightSquare: (v) => updateConfig('lightSquare', v),
     setDarkSquare: (v) => updateConfig('darkSquare', v)
   };

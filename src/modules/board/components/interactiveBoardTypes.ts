@@ -2,6 +2,7 @@ import type { SquarePattern } from 'problemist';
 
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { BoardCell } from '@/lib/types';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 
 export type BoardTool = 'erase' | 'highlight' | 'arrow';
 
@@ -9,6 +10,7 @@ export interface BoardKeyboardApi {
   pickUpFromPalette: (piece: BoardCell) => void;
   clearHeld: () => void;
   clearMarks: () => void;
+  readMarks: () => BoardMarks;
   focus: () => void;
 }
 

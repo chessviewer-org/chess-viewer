@@ -1,3 +1,5 @@
+import type { BoardMarks } from '@/modules/board/boardMarks';
+
 export interface ExportSize {
   boardSize: number;
   exportQuality: number;
@@ -16,4 +18,7 @@ export interface HomeStateForExport {
   darkSquare: string;
   setDarkSquare: (color: string) => void;
   flipped: boolean;
+  marks: BoardMarks;
+  showMarks: boolean;
+  setShowMarks: (show: boolean) => void;
 }

@@ -2,6 +2,7 @@ import { STARTING_FEN } from 'problemist';
 import { validateFEN } from 'problemist/fairy';
 
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
+import { type BoardMarks, isBoardMarks } from '@/modules/board/boardMarks';
 
 export const EXPORT_CONFIG_KEY = 'cv_export_config';
 export const EXPORT_BOARD_SIZE_MIN_CM = 4;
@@ -15,6 +16,8 @@ export interface ExportPageConfig {
   lightSquare: string;
   darkSquare: string;
   flipped: boolean;
+  marks: BoardMarks;
+  showMarks: boolean;
 }
 
 const STRING_FIELDS = [
@@ -23,13 +26,19 @@ const STRING_FIELDS = [
   'lightSquare',
   'darkSquare'
 ] as const;
-const BOOLEAN_FIELDS = ['showCoords', 'showThinFrame', 'flipped'] as const;
+const BOOLEAN_FIELDS = [
+  'showCoords',
+  'showThinFrame',
+  'flipped',
+  'showMarks'
+] as const;
 
 function isExportPageConfig(value: unknown): value is ExportPageConfig {
   if (!isRecord(value)) return false;
   return (
     STRING_FIELDS.every((key) => typeof value[key] === 'string') &&
-    BOOLEAN_FIELDS.every((key) => typeof value[key] === 'boolean')
+    BOOLEAN_FIELDS.every((key) => typeof value[key] === 'boolean') &&
+    isBoardMarks(value['marks'])
   );
 }
 

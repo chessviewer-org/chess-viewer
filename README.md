@@ -63,7 +63,7 @@ infra/smoke-test.sh http://127.0.0.1:3000
 ## What it does
 
 - **Board editor** — drag pieces onto any square or pick one and click, with undo and redo, a live piece count and full keyboard editing
-- **Board tools** — highlight squares and draw arrows on screen; mirror, rotate or shift the position and swap its colours; set the side to move, castling rights and en passant square; optionally allow only legal moves
+- **Board tools** — highlight squares and draw arrows, on screen and in exported images; mirror, rotate or shift the position and swap its colours; set the side to move, castling rights and en passant square; optionally allow only legal moves
 - **FEN input** — paste any FEN string with real-time validation; [batch FEN export](https://chessvision.org/advanced-fen) supports up to 10 FEN, Fairy FEN or Popeye positions at once, with file import
 - **[Fairy Chess Studio](https://chessvision.org/fairy-chess)** — neutral and rotated symbols, 162 named Popeye walks grouped by family, all 242 Popeye conditions and 38 options, and Popeye `.inp` import/export in English, German or French, including multi-problem collections
 - **Computer analysis** — local Stockfish 18/19 Lite analysis in Standard Chess and Popeye 4.103 composition solving in Fairy Chess, with move previews, settings, browser-side WebAssembly workers and analysis download as PGN or text

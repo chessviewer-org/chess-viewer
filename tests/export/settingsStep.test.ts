@@ -3,6 +3,7 @@ import { beforeEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
+import { NO_MARKS } from '@/modules/board/boardMarks';
 import { BoardStyleStep } from '@/views/export/components/BoardStyleStep';
 import { ExportSettingsStep } from '@/views/export/components/ExportSettingsStep';
 import { useExportWizard } from '@/views/export/hooks/useExportWizard';
@@ -154,6 +155,7 @@ test('the style step names no options twice and changes the set of pieces', () =
           showCoords: true,
           showThinFrame: true,
           flipped: false,
+          marks: NO_MARKS,
           setLightSquare: (value: string) => void chosen.push(value),
           setDarkSquare: (value: string) => void chosen.push(value),
           setPieceStyle: (value: string) => void chosen.push(value),

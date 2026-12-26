@@ -15,7 +15,12 @@ const VALID: ExportPageConfig = {
   showThinFrame: false,
   lightSquare: '#f0d9b5',
   darkSquare: '#b58863',
-  flipped: false
+  flipped: false,
+  marks: {
+    shapes: [{ from: [6, 4], to: [4, 4], brush: 'green' }],
+    highlights: [{ square: [0, 7], brush: 'yellow' }]
+  },
+  showMarks: true
 };
 
 const without = (key: keyof ExportPageConfig) => {
@@ -59,6 +64,17 @@ describe('parseExportPageConfig', () => {
   test('returns null when a string field has the wrong type', () => {
     assert.equal(
       parseExportPageConfig(JSON.stringify({ ...VALID, fen: 5 })),
+      null
+    );
+  });
+
+  test('returns null when a mark is not on the board', () => {
+    const marks = {
+      shapes: [],
+      highlights: [{ square: [8, 0], brush: 'red' }]
+    };
+    assert.equal(
+      parseExportPageConfig(JSON.stringify({ ...VALID, marks })),
       null
     );
   });

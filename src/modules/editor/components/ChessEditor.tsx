@@ -5,6 +5,7 @@ import { SlidersHorizontal } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { Notify } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { BoardTools } from '@/modules/editor/components/BoardTools';
 import { useDatabasePanel } from '@/modules/editor/database/hooks/useDatabasePanel';
 import { buildAnalysisProps } from '@/modules/editor/hooks/analysisProps';
@@ -43,7 +44,7 @@ interface ChessEditorProps {
   darkSquare: string;
   flipped: boolean;
   onFlip: () => void;
-  onDownload: () => void;
+  onDownload: (marks: BoardMarks) => void;
   onCopyImage: () => Promise<boolean>;
   onNotify?: Notify;
 }
@@ -126,7 +127,7 @@ export const ChessEditor = memo(function ChessEditor({
       onFlip={onFlip}
       onCopyImage={onCopyImage}
       onShare={openShare}
-      onDownload={onDownload}
+      onDownload={() => onDownload(select.readMarks())}
       onToggleAnalysis={analysis.toggle}
       analysisOpen={analysis.open && !analysis.closing}
       analysisPanelId={analysis.panelId}

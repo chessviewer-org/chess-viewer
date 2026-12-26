@@ -7,6 +7,7 @@ import { saveBlob } from '@/lib/platform/saveBlob';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
 import { type ChessBoard, isChessBoard } from '@/lib/types';
 import { readSquarePattern } from '@/modules/appearance/boardPattern';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import {
   checkCancellation,
   runExport,
@@ -24,6 +25,7 @@ import {
   piecesSVG,
   squaresSVG
 } from './svgBoardParts';
+import { marksSVG } from './svgMarks';
 
 interface SVGExportConfig {
   boardSize: number;
@@ -37,6 +39,7 @@ interface SVGExportConfig {
   showThinFrame?: boolean;
   exportQuality?: number;
   squarePattern?: SquarePattern;
+  marks?: BoardMarks;
 }
 
 export async function generateBoardSVG(
@@ -53,7 +56,8 @@ export async function generateBoardSVG(
     showCoordinateBorder,
     showThinFrame,
     exportQuality = 1,
-    squarePattern = readSquarePattern()
+    squarePattern = readSquarePattern(),
+    marks
   } = config;
   const hatched = squarePattern === 'hatched';
   const withCoords = !!showCoords;
@@ -91,6 +95,7 @@ export async function generateBoardSVG(
     ...squaresSVG(g, flipped, hatched, lightSquare, darkSquare),
     ...piecesSVG(g, typedBoard, vectors, flipped, hatched),
     ...(hatched ? [outlineSVG(g)] : []),
+    ...(marks ? marksSVG(g, marks, flipped) : []),
     ...(withCoords ? coordinatesSVG(g, flipped) : []),
     ...captionSVG(g, caption),
     '</svg>'

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { EXPORT_CONFIG_KEY } from '@/modules/export/exportConfig';
+import {
+  EXPORT_CONFIG_KEY,
+  parseExportPageConfig
+} from '@/modules/export/exportConfig';
 
 import { resetBrowser, settle, visit } from '@tests/support/appHarness';
 import { actAsync } from '@tests/support/dom';
@@ -56,7 +59,34 @@ describe('the editor page', () => {
       showThinFrame: true,
       lightSquare: '#f0d9b5',
       darkSquare: '#b58863',
-      flipped: false
+      flipped: false,
+      marks: { shapes: [], highlights: [] },
+      showMarks: true
     });
+  });
+
+  test('downloading hands on the arrows and highlights of the board', async () => {
+    await visit('/');
+    const use = (tool: string, ...squares: string[]) => {
+      user.click(screen.getAllByRole('button', { name: tool })[0]!);
+      for (const square of squares)
+        user.click(
+          document.querySelector<HTMLElement>(
+            `[data-row="${square[0]}"][data-col="${square[1]}"]`
+          )!
+        );
+    };
+    use('Arrow', '64', '44');
+    use('Highlight', '07');
+    user.click(
+      screen.getAllByRole('link', { name: 'Download or export board' })[0]!
+    );
+    assert.deepEqual(
+      parseExportPageConfig(sessionStorage.getItem(EXPORT_CONFIG_KEY))?.marks,
+      {
+        shapes: [{ from: [6, 4], to: [4, 4], brush: 'green', pinned: true }],
+        highlights: [{ square: [0, 7], brush: 'yellow' }]
+      }
+    );
   });
 });

@@ -8,6 +8,7 @@ import {
   type ExportFile
 } from '@/lib/platform/saveToFolder';
 import { toSafeName } from '@/lib/utils/safeFileName';
+import type { BoardMarks } from '@/modules/board/boardMarks';
 import { deliverExportFiles } from '@/modules/export/delivery/exportDelivery';
 import {
   DEFAULT_EXPORT_FILE_NAME,
@@ -37,6 +38,8 @@ interface BatchExportOptions {
   lightSquare: string;
   darkSquare: string;
   flipped: boolean;
+  marks: BoardMarks;
+  showMarks: boolean;
   notify: {
     error: (msg: string) => void;
     info: (msg: string) => void;
@@ -77,6 +80,7 @@ export function useBatchExport(opts: BatchExportOptions) {
         darkSquare: opts.darkSquare,
         flipped: opts.flipped,
         exportQuality,
+        ...(opts.showMarks && { marks: opts.marks }),
         pieceImages: await loadExportPieces(
           opts.pieceStyle,
           requestedPieceMap({ positions: opts.fen })

@@ -13,6 +13,7 @@ import {
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { BoardCell } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
+import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
 
 import type {
   BoardKeyboardApi,
@@ -105,6 +106,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   useEffect(() => {
     if (!toolRef.current) clear();
   }, [board, clear]);
+  const marksRef = useRef<BoardMarks>(NO_MARKS);
+  useLayoutEffect(() => {
+    marksRef.current = { shapes, highlights };
+  }, [shapes, highlights]);
   const markCount = shapes.length + highlights.length + Number(anchor !== null);
   useEffect(() => {
     onMarksChange?.(markCount);
@@ -147,6 +152,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       },
       clearHeld,
       clearMarks,
+      readMarks: () => marksRef.current,
       focus: () => boardRef.current?.focus({ preventScroll: true })
     });
   }, [onKeyboardApi, pickUpFromPalette, clearHeld, clearMarks]);
