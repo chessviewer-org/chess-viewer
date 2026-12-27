@@ -218,14 +218,15 @@ export const aboutText: AboutText = {
         title: 'Was bleibt auf deinem Gerät (lokal)?',
         body: [
           'Deine Stellungen, Zugbäume, Favoriten, Brettfarben und Stileinstellungen liegen im lokalen Speicher deines Browsers. FEN-Verlauf und gespeicherte Engine-Ergebnisse liegen in seiner IndexedDB. Bearbeitung, Export und Computeranalyse laufen auf deinem Gerät; kein Bild, keine Stellung und kein Ergebnis wird zum Rendern oder Analysieren an einen fremden Server gesendet.',
-          'Kurz: Solange du kein Konto anlegst und keine Datenbanksuche startest, verlässt nichts deinen Browser.'
+          'Kurz: Solange du kein Konto anlegst und keine Datenbanksuche startest, bleiben deine Stellungen, Einstellungen und Ergebnisse in deinem Browser. Wir erhalten nur die unten beschriebene anonyme Besuchszählung.'
         ]
       },
       {
         title: 'Keine Tracking-Cookies, keine Werbung',
         body: [
           'Es gibt keine Werbe-Cookies und keine Tracking-Pixel im Hintergrund. ChessViewer nutzt den Browserspeicher nur für die Funktion: Es merkt sich deinen Verlauf, damit du nicht jedes Mal von vorn beginnst.',
-          'Um zu wissen, ob die Seite genutzt wird, zählen wir Besuche mit Cloudflare Web Analytics. Es setzt keine Cookies, nutzt deinen Browserspeicher nicht und erstellt keinen Fingerabdruck. Wir sehen nur Summen, etwa wie viele Besuche eine Seite hatte und aus welchen Ländern. Deine Stellungen und Exporte sieht es nie: Geteilte Links halten die Stellung hinter dem # in der Adresse, und diesen Teil sendet dein Browser an keinen Server.'
+          'Um zu wissen, ob die Seite genutzt wird, zählen wir Besuche mit Cloudflare Web Analytics. Es setzt keine Cookies, nutzt deinen Browserspeicher nicht und erstellt keinen Fingerabdruck. Wir sehen nur Summen, etwa wie viele Besuche eine Seite hatte und aus welchen Ländern. Deine Stellungen und Exporte sieht es nie: Geteilte Links halten die Stellung hinter dem # in der Adresse, und diesen Teil sendet dein Browser an keinen Server.',
+          'Zusätzlich führen wir eine eigene anonyme Tageszählung. Beim Öffnen der Seite sendet dein Browser eine einzige leere Anfrage. Unser Server wandelt deine Netzwerkadresse mit einem zufälligen Schlüssel, der täglich wechselt, in einen nicht umkehrbaren Code um – nur damit du nicht doppelt gezählt wirst. Die Adresse selbst speichert der Zähler nie. Kurz nach Mitternacht (UTC) werden die Codes und der Schlüssel des Tages gelöscht, und es bleiben nur drei Werte: Datum, Zahl der Besucher und Zahl der Besuche. Niemand lässt sich am nächsten Tag wiedererkennen.'
         ]
       },
       {
@@ -246,7 +247,7 @@ export const aboutText: AboutText = {
         title: 'Suche in externen Datenbanken',
         body: [
           'Drückst du **Suchen** unter dem Brett, wird die FEN dieser orthodoxen Stellung an den Suchdienst von ChessViewer gesendet, der für dich Lichess und ChessDB anfragt. Verlauf und Kontodaten sind nie dabei, Märchenschachstellungen werden nie gesendet. Von sich aus sucht die Seite nie im Hintergrund.',
-          'Zum Schutz vor Bots kann vor einer Suche eine Prüfung mit Cloudflare Turnstile verlangt werden. Der Dienst speichert deine IP-Adresse nur als Einweg-Hash, zusammen mit dem User-Agent deines Browsers, um die Prüfung 24 Stunden zu merken und die Zahl der Anfragen zu begrenzen; ungenutzte Einträge werden nach 180 Tagen gelöscht. Suchergebnisse werden 7 Tage nach Brettstellung zwischengespeichert, ohne Bezug zu dir. **Öffnen** bei PDB und YACPDB öffnet einfach deren Seite in einem neuen Tab.'
+          'Zum Schutz vor Bots kann vor einer Suche eine Prüfung mit Cloudflare Turnstile verlangt werden. Der Dienst speichert deine IP-Adresse nur als Einweg-Hash, zusammen mit dem User-Agent deines Browsers, um die Prüfung 24 Stunden zu merken und die Zahl der Anfragen zu begrenzen; ungenutzte Einträge werden nach 180 Tagen gelöscht. Eine Suche speichert außerdem eine zufällige Kennung in deinem Browser, die nur die Zahl der Anfragen begrenzt; der Dienst bewahrt ihren Einweg-Hash nach deiner letzten Suche etwa zwei Tage auf. Suchergebnisse werden 7 Tage nach Brettstellung zwischengespeichert, ohne Bezug zu dir. **Öffnen** bei PDB und YACPDB öffnet einfach deren Seite in einem neuen Tab.'
         ]
       },
       {

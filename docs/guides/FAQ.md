@@ -149,11 +149,13 @@ Up to 100. The project is saved in your browser and can be saved to or opened fr
 
 ### Where is my data stored?
 
-Settings, favourites and the current boards are stored in your browser's localStorage; FEN history and saved engine results are stored in IndexedDB. Nothing leaves your device unless you sign in, or press a database search button (which sends the position's FEN).
+Settings, favourites and the current boards are stored in your browser's localStorage; FEN history and saved engine results are stored in IndexedDB. Your positions, settings and results leave your device only when you sign in, or press a database search button (which sends the position's FEN).
 
 ### Do you track me?
 
 No. There are no ads, tracking cookies or advertising pixels. Visits are counted with Cloudflare Web Analytics, which sets no cookies and only shows totals such as page views per page and country.
+
+ChessViewer also keeps its own anonymous daily count. Your IP address is never stored: it becomes a one-way code with a random key that changes every day, and the codes and the key are deleted shortly after midnight UTC. Only the date, the number of visitors and the number of visits remain. See [Visitor count](DATABASE.md#visitor-count).
 
 ### What happens when I sign in?
 

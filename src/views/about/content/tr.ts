@@ -216,14 +216,15 @@ export const aboutText: AboutText = {
         title: 'Cihazınızda ne kalır (yerel)?',
         body: [
           'Kurduğunuz konumlar, hamle ağaçlarınız, favoriler, tahta renkleri ve stil ayarları tarayıcınızın yerel deposunda saklanır. FEN geçmişiniz ve kayıtlı motor sonuçları tarayıcınızın IndexedDB’sindedir. Düzenleme, dışa aktarma ve bilgisayar analizi kendi cihazınızda çalışır; hiçbir görsel, konum veya sonuç işlenmek ya da analiz edilmek üzere dış bir sunucuya gönderilmez.',
-          'Kısacası hesap açmadığınız ve veritabanı araması düğmesine basmadığınız sürece yaptığınız hiçbir şey tarayıcınızdan çıkmaz.'
+          'Kısacası hesap açmadığınız ve veritabanı araması düğmesine basmadığınız sürece konumlarınız, ayarlarınız ve sonuçlarınız tarayıcınızdan çıkmaz. Bize ulaşan tek şey, aşağıda anlatılan anonim ziyaret sayısıdır.'
         ]
       },
       {
         title: 'İzleme çerezi yok, reklam yok',
         body: [
           'Reklam çerezi ve arka planda çalışan izleme pikseli yoktur. ChessViewer’ın tarayıcınızda kullandığı tek depolama işlevseldir: her dönüşünüzde sıfırdan başlamayın diye geçmişinizi hatırlar.',
-          'Sitenin gerçekten kullanılıp kullanılmadığını bilmek için ziyaretleri Cloudflare Web Analytics ile sayarız. Çerez koymaz, tarayıcı deponuzu kullanmaz ve parmak izinizi çıkarmaz. Bize yalnızca bir sayfanın kaç ziyaret aldığı ve bunların hangi ülkelerden geldiği gibi toplamları gösterir. Kurduğunuz konumları ve dışa aktardıklarınızı asla görmez: paylaşılan bağlantılar konumu adreste # işaretinden sonra tutar ve tarayıcınız bu bölümü hiçbir sunucuya göndermez.'
+          'Sitenin gerçekten kullanılıp kullanılmadığını bilmek için ziyaretleri Cloudflare Web Analytics ile sayarız. Çerez koymaz, tarayıcı deponuzu kullanmaz ve parmak izinizi çıkarmaz. Bize yalnızca bir sayfanın kaç ziyaret aldığı ve bunların hangi ülkelerden geldiği gibi toplamları gösterir. Kurduğunuz konumları ve dışa aktardıklarınızı asla görmez: paylaşılan bağlantılar konumu adreste # işaretinden sonra tutar ve tarayıcınız bu bölümü hiçbir sunucuya göndermez.',
+          'Ayrıca kendi anonim günlük sayacımız var. Site açıldığında tarayıcınız tek bir boş istek gönderir. Sunucumuz ağ adresinizi her gün değişen rastgele bir anahtarla geri döndürülemeyen bir koda çevirir; bunun tek amacı sizi iki kez saymamaktır. Sayaç adresin kendisini asla saklamaz. UTC gece yarısından kısa süre sonra kodlar ve o günün anahtarı silinir, geriye yalnızca üç değer kalır: tarih, ziyaretçi sayısı ve ziyaret sayısı. Kimse bir günden ertesi güne tanınamaz.'
         ]
       },
       {
@@ -244,7 +245,7 @@ export const aboutText: AboutText = {
         title: 'Dış veritabanı aramaları',
         body: [
           'Tahtanın altındaki **Ara** düğmesine basarsanız o klasik konumun FEN’i ChessViewer’ın arama hizmetine gönderilir; hizmet sizin adınıza Lichess ve ChessDB’ye sorar. Geçmişiniz ve hesap bilgileriniz asla eklenmez, peri konumları asla gönderilmez. Site arka planda kendiliğinden arama yapmaz.',
-          'Botları uzak tutmak için aramadan önce Cloudflare Turnstile denetimi istenebilir. Hizmet, bu denetimi 24 saat hatırlamak ve istek sayısını sınırlamak için IP adresinizi yalnızca tek yönlü bir özet (hash) olarak, tarayıcınızın user agent bilgisiyle birlikte saklar; kullanılmayan kayıtlar 180 gün sonra silinir. Arama sonuçları tahta konumuna göre, sizinle hiçbir bağlantı kurulmadan 7 gün önbellekte tutulur. PDB ve YACPDB’deki **Aç** yalnızca onların sitesini yeni sekmede açar.'
+          'Botları uzak tutmak için aramadan önce Cloudflare Turnstile denetimi istenebilir. Hizmet, bu denetimi 24 saat hatırlamak ve istek sayısını sınırlamak için IP adresinizi yalnızca tek yönlü bir özet (hash) olarak, tarayıcınızın user agent bilgisiyle birlikte saklar; kullanılmayan kayıtlar 180 gün sonra silinir. Arama ayrıca tarayıcınıza rastgele bir kimlik kaydeder. Bu kimlik yalnızca istek sayısını sınırlamak içindir; hizmet onun tek yönlü özetini son aramanızdan sonra yaklaşık iki gün saklar. Arama sonuçları tahta konumuna göre, sizinle hiçbir bağlantı kurulmadan 7 gün önbellekte tutulur. PDB ve YACPDB’deki **Aç** yalnızca onların sitesini yeni sekmede açar.'
         ]
       },
       {

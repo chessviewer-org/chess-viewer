@@ -199,3 +199,65 @@ describe('API exposure', () => {
     assert.match(config, /^schemas = \["public"\]$/m);
   });
 });
+
+describe('recovery code functions', () => {
+  for (const name of ['generate_recovery_codes', 'verify_recovery_code'])
+    test(`${name} can reach pgcrypto in the extensions schema`, () => {
+      assert.match(
+        functionSource(name),
+        /SET search_path = public, extensions, pg_temp;/
+      );
+    });
+});
+
+describe('row policies', () => {
+  test('every policy reads the user id once per query', () => {
+    const policies = statements(/CREATE POLICY[^;]+;/g).filter((policy) =>
+      policy.includes('auth.uid()')
+    );
+    assert.equal(policies.length, 16);
+    for (const policy of policies)
+      assert.doesNotMatch(policy, /(?<!SELECT )auth\.uid\(\)/);
+  });
+});
+
+describe('visitor count', () => {
+  test('only the service role can record a visit', () => {
+    assert.equal(
+      statements(/(?:GRANT|REVOKE)[^;]*record_visit[^;]*;/g).join(' '),
+      'REVOKE EXECUTE ON FUNCTION public.record_visit(TEXT) FROM PUBLIC, anon, authenticated; ' +
+        'GRANT EXECUTE ON FUNCTION public.record_visit(TEXT) TO service_role;'
+    );
+  });
+
+  test('a closed day keeps nothing but its totals', () => {
+    const table = flat(
+      /CREATE TABLE IF NOT EXISTS analytics\.daily_visits \(([\s\S]*?)\n\);/.exec(
+        schema
+      )?.[1] ?? ''
+    );
+    assert.deepEqual(
+      table
+        .trim()
+        .split(', ')
+        .map((column) => column.split(' ')[0]),
+      ['day', 'visitors', 'visits']
+    );
+  });
+
+  for (const [job, call] of [
+    ['close-visit-days', 'analytics.close_days'],
+    ['prune-db-search-cache', 'public.prune_db_search_cache'],
+    ['prune-search-rate-limit', 'public.prune_search_rate_limit'],
+    ['prune-verified-ips', 'public.prune_verified_search_ips'],
+    ['prune-auth-audit-log', 'public.prune_auth_audit_log']
+  ] as const)
+    test(`${job} is scheduled every day`, () => {
+      assert.match(
+        schema,
+        new RegExp(
+          `cron\\.schedule\\('${job}',\\s+'\\d+ \\d+ \\* \\* \\*',\\s+'SELECT ${call}\\(\\)'\\)`
+        )
+      );
+    });
+});

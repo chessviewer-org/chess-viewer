@@ -30,3 +30,6 @@ verify_jwt = false
 
 [functions.verify-human]
 verify_jwt = false
+
+[functions.record-visit]
+verify_jwt = false
