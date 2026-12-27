@@ -139,11 +139,17 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 ## ADR-012: No Tracking, Aggregate Visit Counts Only
 
-**Date:** 2025-12-28 | **Updated:** 2026-10-25 | **Status:** Accepted
+**Date:** 2025-12-28 | **Updated:** 2026-12-27 | **Status:** Accepted
 
-**Decision:** No tracking cookies, advertising pixels, fingerprinting or telemetry. Visits are counted in aggregate with Cloudflare Web Analytics, which Cloudflare injects at the edge.
+**Decision:** No tracking cookies, advertising pixels, fingerprinting or usage telemetry. Visits are counted in aggregate in two ways: Cloudflare Web Analytics, which Cloudflare injects at the edge, and our own daily visitor count (`record-visit`), which keeps only a date, visitors and visits.
 
 **Rationale:** Privacy-first design with enough signal to know whether the site is used. Cloudflare Web Analytics sets no cookies, uses no client-side storage and reports only totals, so there is no GDPR/CCPA consent overhead. It counts browsers that run JavaScript, which leaves out most bots. Issues are still reported through GitHub, not discovered through analytics.
+
+**Why a second count:** Cloudflare rounds its 30-day numbers and reports visits, not people. Our count gives exact daily totals. It uses the network address only, not the user agent, so it is not a fingerprint.
+
+**Limits:** people behind one public address count as one visitor, and one person on two networks counts as two. Daily visitors cannot be added up to monthly people, because the key changes every day. That is the price of not being able to recognise anyone.
+
+**Rejected:** a flag in browser storage (it would break the promise that counting uses no storage) and a hash with a permanent key (it would recognise people across days).
 
 **Previously:** no analytics of any kind. Changed because server-side request counts include bots and cannot show real visitors.
 

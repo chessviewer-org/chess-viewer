@@ -12,7 +12,7 @@ ChessViewer is a web application — only the code running at [chessvision.org](
 
 Board rendering, image export and engine analysis run in the browser. Stockfish and Popeye run as WebAssembly workers; no position is sent to an analysis server.
 
-- No tracking cookies or telemetry; visits are counted in aggregate with cookieless Cloudflare Web Analytics
+- No tracking cookies and no usage telemetry; visits are counted in aggregate with cookieless Cloudflare Web Analytics and the anonymous [visitor count](#visitor-count)
 - Orthodox FEN is capped at 93 characters, Fairy FEN at 93 + 3 characters per square and Popeye compositions at 32,768 characters before parsing
 - localStorage and Supabase responses are parsed with `safeJSONParse` to prevent prototype pollution
 - Positions are validated before use, and hex colours pass `sanitizeHexColor`
@@ -26,9 +26,19 @@ Searching Lichess and ChessDB is the only feature that sends a position off the 
 
 - The browser requests a Cloudflare Turnstile token, then calls a Cloudflare Worker (`cloudflare/db-search-proxy.js`) that forwards to a Supabase Edge Function
 - The Edge Function stores the client IP only as an HMAC-SHA-256 hash (with the user agent) to remember verification for 24 hours and to rate-limit requests; unused entries are pruned after 180 days
+- The first search saves a random ID in localStorage (`cv_session_id`). It only limits requests; the Edge Function stores its HMAC-SHA-256 hash, which is deleted about two days after the last search
 - The hash keys come from the `IP_HASH_SECRET` and `SESSION_HASH_SECRET` function secrets. Without them the functions fail the request rather than hash with a public default key
 - Search results are cached by board placement for 7 days and are not linked to an account
 - Fairy and Popeye positions are never sent
+
+### Visitor Count
+
+Opening the site sends one empty request to the `record-visit` Edge Function through the same Cloudflare Worker. The code is in `src/lib/platform/visitReport.ts`, `supabase/functions/record-visit/` and the `analytics` schema of `supabase/schema.sql`.
+
+- No cookie, browser storage, user agent, page address, position or account is recorded. The user agent is read only to skip bots
+- The function hashes the network address (IPv6 shortened to its /64 network) with HMAC-SHA-256 and `IP_HASH_SECRET`; the database hashes the result again with a random key made for that day. The address and the first hash are never written to the database
+- At 00:10 UTC the previous day is reduced to a date, a number of visitors and a number of visits; its hashes and key are deleted. If the job misses a night, the next run closes every open day
+- The `analytics` schema is not exposed by the Data API, and browsers cannot call the counting function in the database
 
 ### Optional Cloud Sync
 

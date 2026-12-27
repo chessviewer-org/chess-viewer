@@ -101,7 +101,7 @@ Every PR must reference an open issue (`Closes #N`) and pass CI before it can be
 
 ## Security and privacy
 
-Board rendering, engine analysis and export run entirely client-side. Database searches and optional cloud sync send data only when used. There are no ads or tracking cookies; visits are counted in aggregate with cookieless Cloudflare Web Analytics.
+Board rendering, engine analysis and export run entirely client-side. Database searches and optional cloud sync send data only when used. There are no ads or tracking cookies. Visits are counted in aggregate with cookieless Cloudflare Web Analytics and with an anonymous daily visitor count of our own, which keeps no IP address: [how it works](docs/guides/DATABASE.md#visitor-count).
 
 Optional cloud sync stores data in Supabase with row-level security: only the authenticated user can read or write their own rows.
 
