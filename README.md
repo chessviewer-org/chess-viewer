@@ -34,6 +34,8 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-ChessViewer is licensed under the [GNU Affero General Public License, version 3 only](LICENSE). &copy; 2026 Khatai Huseynzada.
+ChessViewer is licensed under the [GNU Affero General Public License, version 3 only](LICENSE).
+
+&copy;&nbsp;2026&nbsp;Khatai&nbsp;Huseynzada
 
 Engines, fonts, icons and piece artwork keep their own licenses: see the [third-party notices](public/licenses/README.md) and the [piece-set attribution](public/piece/ATTRIBUTION.md) before publishing diagrams commercially.
