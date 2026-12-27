@@ -68,7 +68,7 @@ Keep this order inside a module:
 4. Private helpers
 5. Exports
 
-Components take one `interface XProps` argument. Code has no comments. These two points and the order above are conventions for review; the tools do not check them.
+Components take one `interface XProps` argument. Code has no comments, except the notices that explain the visitor count to anyone who reads its source. These two points and the order above are conventions for review; the tools do not check them.
 
 ---
 

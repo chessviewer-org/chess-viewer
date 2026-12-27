@@ -17,17 +17,12 @@ for work in progress.
 - 20 self-hosted piece sets with attribution, including generated fairy
   variants. Some artwork licenses restrict commercial use; see
   [piece-set attribution](public/piece/ATTRIBUTION.md).
-- Board arrows and square marks for on-screen analysis. Exporting these marks
-  is tracked separately in [#161](https://github.com/chessviewer-org/chess-viewer/issues/161).
+- Board arrows and square marks, on screen and in exported images.
 - Position search through Lichess, ChessDB, PDB and YACPDB; optional Supabase
   account and cloud sync.
 
 ## Open work
 
-- Exportable board annotations and their full interaction contract:
-  [#161](https://github.com/chessviewer-org/chess-viewer/issues/161),
-  [#188](https://github.com/chessviewer-org/chess-viewer/issues/188),
-  [#189](https://github.com/chessviewer-org/chess-viewer/issues/189).
 - Image-to-position import:
   [#163](https://github.com/chessviewer-org/chess-viewer/issues/163).
 - PGN import into the board editors (LaTeX Studio already imports PGN) and direct
