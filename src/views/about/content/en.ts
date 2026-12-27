@@ -216,14 +216,15 @@ export const aboutText = {
         title: 'What stays on your device (local)?',
         body: [
           "The positions you build, your move trees, favorites, board colors and style settings are stored in your browser's local storage. Your FEN history and saved engine results are stored in your browser's IndexedDB. Editing, exporting and computer analysis all run on your own device; no image, position or result is sent to an outside server to be rendered or analysed.",
-          'In short, as long as you do not create an account or press a database search button, nothing you do leaves your browser.'
+          'In short, as long as you do not create an account or press a database search button, your positions, settings and results never leave your browser. The only thing we receive is the anonymous visit count described below.'
         ]
       },
       {
         title: 'No tracking cookies, no ads',
         body: [
           'There are no advertising cookies and no tracking pixels running in the background. The only kind of storage ChessViewer uses in your browser is functional — it just remembers your history so you do not start from zero every time you come back.',
-          'To know whether people actually use the site, we count visits with Cloudflare Web Analytics. It sets no cookies, does not use your browser storage and does not fingerprint you. It only shows us totals, such as how many visits a page had and which countries they came from. It never sees the positions you build or what you export: shared links keep the position after the # in the address, which your browser never sends to any server.'
+          'To know whether people actually use the site, we count visits with Cloudflare Web Analytics. It sets no cookies, does not use your browser storage and does not fingerprint you. It only shows us totals, such as how many visits a page had and which countries they came from. It never sees the positions you build or what you export: shared links keep the position after the # in the address, which your browser never sends to any server.',
+          'We also keep our own anonymous daily count. When the site opens, your browser sends one empty request. Our server turns your network address into a one-way code with a random key that changes every day, only to avoid counting you twice. The counter never stores the address itself. Shortly after midnight UTC the codes and that day’s key are deleted, and only three values remain: the date, the number of visitors and the number of visits. Nobody can be recognised from one day to the next.'
         ]
       },
       {
@@ -244,7 +245,7 @@ export const aboutText = {
         title: 'External database searches',
         body: [
           "If you press **Search** under the board, the FEN of that standard position is sent to ChessViewer's search service, which asks Lichess and ChessDB on your behalf. Your history and account details are never included, and fairy positions are never sent. The site never searches on its own in the background.",
-          "To keep bots out, a search may first ask for a Cloudflare Turnstile check. The service stores your IP address only as a one-way hash, together with your browser's user agent, to remember that check for 24 hours and to limit the number of requests; unused entries are deleted after 180 days. Search results are cached for 7 days by board position, without any link to you. **Open** on PDB and YACPDB simply opens their site in a new tab."
+          "To keep bots out, a search may first ask for a Cloudflare Turnstile check. The service stores your IP address only as a one-way hash, together with your browser's user agent, to remember that check for 24 hours and to limit the number of requests; unused entries are deleted after 180 days. Searching also saves a random ID in your browser, used only to limit requests; the service keeps a one-way hash of it for about two days after your last search. Search results are cached for 7 days by board position, without any link to you. **Open** on PDB and YACPDB simply opens their site in a new tab."
         ]
       },
       {

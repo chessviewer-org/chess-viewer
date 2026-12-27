@@ -1,4 +1,8 @@
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+BEGIN;
+
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pg_cron;
 
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
 RETURNS TRIGGER AS $$
@@ -7,8 +11,10 @@ BEGIN
     RETURN new;
 END;
 $$ LANGUAGE plpgsql
-   SECURITY DEFINER
+   SECURITY INVOKER
    SET search_path = public, pg_temp;
+
+REVOKE EXECUTE ON FUNCTION public.handle_updated_at() FROM PUBLIC, anon, authenticated;
 
 DROP FUNCTION IF EXISTS public.constant_time_eq(TEXT, TEXT);
 
@@ -67,26 +73,26 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     UNIQUE (user_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
+DROP INDEX IF EXISTS public.idx_profiles_user_id;
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
 CREATE POLICY "Users can view own profile"
-    ON public.profiles FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.profiles FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 CREATE POLICY "Users can insert own profile"
-    ON public.profiles FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    ON public.profiles FOR INSERT TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
-    ON public.profiles FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    ON public.profiles FOR UPDATE TO authenticated
+    USING ((SELECT auth.uid()) = user_id)
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP TRIGGER IF EXISTS set_profiles_updated_at ON public.profiles;
 CREATE TRIGGER set_profiles_updated_at
@@ -112,24 +118,24 @@ ALTER TABLE public.fen_batches FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own fen_batches" ON public.fen_batches;
 CREATE POLICY "Users can view own fen_batches"
-    ON public.fen_batches FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.fen_batches FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can insert own fen_batches" ON public.fen_batches;
 CREATE POLICY "Users can insert own fen_batches"
-    ON public.fen_batches FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    ON public.fen_batches FOR INSERT TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can update own fen_batches" ON public.fen_batches;
 CREATE POLICY "Users can update own fen_batches"
-    ON public.fen_batches FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    ON public.fen_batches FOR UPDATE TO authenticated
+    USING ((SELECT auth.uid()) = user_id)
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can delete own fen_batches" ON public.fen_batches;
 CREATE POLICY "Users can delete own fen_batches"
-    ON public.fen_batches FOR DELETE
-    USING (auth.uid() = user_id);
+    ON public.fen_batches FOR DELETE TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP TRIGGER IF EXISTS set_fen_batches_updated_at ON public.fen_batches;
 CREATE TRIGGER set_fen_batches_updated_at
@@ -152,14 +158,19 @@ ALTER TABLE public.user_security DROP COLUMN IF EXISTS refresh_count;
 ALTER TABLE public.user_security DROP COLUMN IF EXISTS failed_backup_attempts;
 ALTER TABLE public.user_security DROP COLUMN IF EXISTS last_backup_attempt;
 
-CREATE INDEX IF NOT EXISTS idx_user_security_user_id ON public.user_security(user_id);
+DROP FUNCTION IF EXISTS public.enable_tfa(TEXT);
+DROP FUNCTION IF EXISTS public.handle_new_user_security();
+ALTER TABLE public.user_security DROP COLUMN IF EXISTS tfa_secret;
+ALTER TABLE public.user_security DROP COLUMN IF EXISTS tfa_enabled;
+
+DROP INDEX IF EXISTS public.idx_user_security_user_id;
 
 ALTER TABLE public.user_security ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own security data" ON public.user_security;
 CREATE POLICY "Users can view own security data"
-    ON public.user_security FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.user_security FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 REVOKE INSERT, UPDATE, DELETE ON public.user_security FROM anon, authenticated;
 
@@ -197,8 +208,8 @@ ALTER TABLE public.security_events ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own security events" ON public.security_events;
 CREATE POLICY "Users can view own security events"
-    ON public.security_events FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.security_events FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 REVOKE INSERT, UPDATE, DELETE ON public.security_events FROM anon, authenticated;
 
@@ -223,24 +234,24 @@ ALTER TABLE public.user_data FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own data" ON public.user_data;
 CREATE POLICY "Users can view own data"
-    ON public.user_data FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.user_data FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can insert own data" ON public.user_data;
 CREATE POLICY "Users can insert own data"
-    ON public.user_data FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    ON public.user_data FOR INSERT TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can update own data" ON public.user_data;
 CREATE POLICY "Users can update own data"
-    ON public.user_data FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    ON public.user_data FOR UPDATE TO authenticated
+    USING ((SELECT auth.uid()) = user_id)
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can delete own data" ON public.user_data;
 CREATE POLICY "Users can delete own data"
-    ON public.user_data FOR DELETE
-    USING (auth.uid() = user_id);
+    ON public.user_data FOR DELETE TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP TRIGGER IF EXISTS set_user_data_updated_at ON public.user_data;
 CREATE TRIGGER set_user_data_updated_at
@@ -269,8 +280,8 @@ ALTER TABLE public.history_cards FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own history cards" ON public.history_cards;
 CREATE POLICY "Users can view own history cards"
-    ON public.history_cards FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.history_cards FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 REVOKE INSERT, UPDATE, DELETE ON public.history_cards FROM anon, authenticated;
 
@@ -413,15 +424,14 @@ CREATE TABLE IF NOT EXISTS public.rate_limit_ledger (
     UNIQUE (user_id, action)
 );
 
-CREATE INDEX IF NOT EXISTS idx_rate_limit_user_action
-    ON public.rate_limit_ledger(user_id, action);
+DROP INDEX IF EXISTS public.idx_rate_limit_user_action;
 
 ALTER TABLE public.rate_limit_ledger ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own rate limits" ON public.rate_limit_ledger;
 CREATE POLICY "Users can view own rate limits"
-    ON public.rate_limit_ledger FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.rate_limit_ledger FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 REVOKE INSERT, UPDATE, DELETE ON public.rate_limit_ledger FROM anon, authenticated;
 
@@ -524,8 +534,8 @@ ALTER TABLE public.auth_audit_log ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can view own audit log" ON public.auth_audit_log;
 CREATE POLICY "Users can view own audit log"
-    ON public.auth_audit_log FOR SELECT
-    USING (auth.uid() = user_id);
+    ON public.auth_audit_log FOR SELECT TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 REVOKE INSERT, UPDATE, DELETE ON public.auth_audit_log FROM anon, authenticated;
 
@@ -746,7 +756,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql
    SECURITY DEFINER
-   SET search_path = public, pg_temp;
+   SET search_path = public, extensions, pg_temp;
 
 CREATE OR REPLACE FUNCTION public.verify_recovery_code(code TEXT)
 RETURNS BOOLEAN AS $$
@@ -843,7 +853,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql
    SECURITY DEFINER
-   SET search_path = public, pg_temp;
+   SET search_path = public, extensions, pg_temp;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -866,6 +876,16 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
+DO $$
+BEGIN
+    IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+        REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+    END IF;
+END;
+$$;
 
 -- Donation memberships are retired; archived in archive/membership/database.sql.
 DROP FUNCTION IF EXISTS public.set_supporter_status(INT);
@@ -1070,3 +1090,104 @@ ON CONFLICT (user_id) DO NOTHING;
 INSERT INTO public.user_security (user_id)
 SELECT id FROM auth.users
 ON CONFLICT (user_id) DO NOTHING;
+
+-- ANONYMOUS VISITOR COUNT. NO IP ADDRESS IS STORED. day_keys AND open_day_visitors
+-- HOLD ONLY THE CURRENT DAY AND ARE DELETED BY close_days() AFTER MIDNIGHT UTC.
+-- daily_visits KEEPS ONLY THE TOTALS OF EACH DAY. READ THEM IN analytics.visits.
+CREATE SCHEMA IF NOT EXISTS analytics;
+REVOKE ALL ON SCHEMA analytics FROM PUBLIC, anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS analytics.day_keys (
+    day DATE  PRIMARY KEY,
+    key BYTEA NOT NULL CHECK (octet_length(key) = 32)
+);
+
+CREATE TABLE IF NOT EXISTS analytics.open_day_visitors (
+    day     DATE  NOT NULL REFERENCES analytics.day_keys(day) ON DELETE CASCADE,
+    visitor BYTEA NOT NULL CHECK (octet_length(visitor) = 32),
+    visits  INT   NOT NULL DEFAULT 1 CHECK (visits BETWEEN 1 AND 100),
+    PRIMARY KEY (day, visitor)
+);
+
+CREATE TABLE IF NOT EXISTS analytics.daily_visits (
+    day      DATE PRIMARY KEY,
+    visitors INT  NOT NULL CHECK (visitors > 0),
+    visits   INT  NOT NULL CHECK (visits >= visitors)
+);
+
+CREATE OR REPLACE VIEW analytics.visits WITH (security_invoker = true) AS
+SELECT day, visitors, visits, TRUE AS complete
+FROM analytics.daily_visits
+UNION ALL
+SELECT day, COUNT(*)::INT, SUM(visits)::INT, FALSE
+FROM analytics.open_day_visitors
+GROUP BY day;
+
+ALTER TABLE analytics.day_keys          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics.open_day_visitors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics.daily_visits      ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON ALL TABLES IN SCHEMA analytics FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.record_visit(p_network_hash TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_day DATE := (NOW() AT TIME ZONE 'utc')::DATE;
+    v_key BYTEA;
+BEGIN
+    IF p_network_hash IS NULL OR p_network_hash !~ '^[0-9a-f]{64}$' THEN
+        RAISE EXCEPTION 'Invalid network hash' USING ERRCODE = '22023';
+    END IF;
+
+    INSERT INTO analytics.day_keys (day, key)
+    VALUES (v_day, extensions.gen_random_bytes(32))
+    ON CONFLICT (day) DO NOTHING;
+
+    SELECT k.key INTO STRICT v_key
+    FROM analytics.day_keys k
+    WHERE k.day = v_day;
+
+    INSERT INTO analytics.open_day_visitors AS o (day, visitor)
+    VALUES (v_day, extensions.hmac(decode(p_network_hash, 'hex'), v_key, 'sha256'))
+    ON CONFLICT (day, visitor) DO UPDATE
+    SET visits = LEAST(o.visits + 1, 100);
+END;
+$$ LANGUAGE plpgsql
+   SECURITY DEFINER
+   SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.record_visit(TEXT)
+    FROM PUBLIC, anon, authenticated;
+GRANT  EXECUTE ON FUNCTION public.record_visit(TEXT)
+    TO service_role;
+
+CREATE OR REPLACE FUNCTION analytics.close_days()
+RETURNS VOID AS $$
+DECLARE
+    v_today DATE := (NOW() AT TIME ZONE 'utc')::DATE;
+BEGIN
+    INSERT INTO analytics.daily_visits (day, visitors, visits)
+    SELECT o.day, COUNT(*), SUM(o.visits)
+    FROM analytics.open_day_visitors o
+    WHERE o.day < v_today
+    GROUP BY o.day
+    ON CONFLICT (day) DO NOTHING;
+
+    DELETE FROM analytics.day_keys k
+    WHERE k.day < v_today;
+END;
+$$ LANGUAGE plpgsql
+   SECURITY INVOKER
+   SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION analytics.close_days() FROM PUBLIC, anon, authenticated;
+
+SELECT cron.schedule('close-visit-days',        '10 0 * * *', 'SELECT analytics.close_days()');
+SELECT cron.schedule('prune-db-search-cache',   '20 3 * * *', 'SELECT public.prune_db_search_cache()');
+SELECT cron.schedule('prune-search-rate-limit', '25 3 * * *', 'SELECT public.prune_search_rate_limit()');
+SELECT cron.schedule('prune-verified-ips',      '30 3 * * *', 'SELECT public.prune_verified_search_ips()');
+SELECT cron.schedule('prune-auth-audit-log',    '35 3 * * *', 'SELECT public.prune_auth_audit_log()');
+SELECT cron.schedule('prune-cron-history',      '40 3 * * *',
+    $$DELETE FROM cron.job_run_details WHERE end_time < NOW() - INTERVAL '14 days'$$);
+
+COMMIT;
