@@ -28,6 +28,7 @@ Technical documentation for ChessViewer. ChessViewer is a rolling release: `mast
 
 - [FAQ](guides/FAQ.md) — common questions from users and contributors
 - [Database](guides/DATABASE.md) — applying the schema, Edge Functions, scheduled cleanup, backups, visitor count
+- [Self-Hosting](guides/SELF_HOSTING.md) — production container with Podman or Compose
 - [Code Structure](guides/CODE_STRUCTURE.md) — file layout, `pnpm new` templates, checked rules
 - [Code Quality Setup](guides/LINTING_SETUP.md) — oxlint, ESLint, Stylelint, oxfmt, Husky, commitlint, TypeScript
 - [Roadmap](../ROADMAP.md) — implemented features, priorities, known technical debt
