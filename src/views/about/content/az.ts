@@ -216,14 +216,15 @@ export const aboutText: AboutText = {
         title: 'Cihazınızda nə qalır (yerli məlumat)?',
         body: [
           'Qurduğunuz mövqelər, gediş ağacları, seçilmişlər, lövhə rəngləri və üslub parametrləri brauzerin yerli yaddaşında saxlanır. FEN tarixçəniz və saxlanmış mühərrik nəticələri brauzerin IndexedDB bazasındadır. Redaktə, export və kompüter təhlili cihazınızda işləyir: heç bir şəkil, mövqe və ya nəticə hazırlanmaq və ya təhlil olunmaq üçün kənar serverə göndərilmir.',
-          'Qısası, hesab yaratmasanız və baza axtarışı düyməsini basmasanız, etdiyiniz heç nə brauzerinizdən kənara çıxmır.'
+          'Qısası, hesab yaratmasanız və baza axtarışı düyməsini basmasanız, mövqeləriniz, parametrləriniz və nəticələriniz brauzerinizdən kənara çıxmır. Bizə çatan yeganə şey aşağıda izah olunan anonim ziyarət sayıdır.'
         ]
       },
       {
         title: 'İzləmə kukiləri və reklam yoxdur',
         body: [
           'Reklam kukiləri və arxa planda işləyən izləmə pikselləri yoxdur. ChessViewer brauzerinizdə yalnız işləmək üçün lazım olan yaddaşdan istifadə edir: hər dəfə qayıdanda sıfırdan başlamayasınız deyə tarixçənizi yadda saxlayır.',
-          'Saytdan istifadə olunub-olunmadığını bilmək üçün ziyarətləri Cloudflare Web Analytics ilə sayırıq. O, kuki qoymur, brauzer yaddaşından istifadə etmir və sizin rəqəmsal izinizi çıxarmır. Bizə yalnız ümumi rəqəmləri göstərir: məsələn, səhifənin neçə ziyarəti olub və hansı ölkələrdən gəliblər. Qurduğunuz mövqeləri və export etdiklərinizi heç vaxt görmür: paylaşılan linklərdə mövqe ünvanın # işarəsindən sonrakı hissəsindədir, brauzer isə bu hissəni heç bir serverə göndərmir.'
+          'Saytdan istifadə olunub-olunmadığını bilmək üçün ziyarətləri Cloudflare Web Analytics ilə sayırıq. O, kuki qoymur, brauzer yaddaşından istifadə etmir və sizin rəqəmsal izinizi çıxarmır. Bizə yalnız ümumi rəqəmləri göstərir: məsələn, səhifənin neçə ziyarəti olub və hansı ölkələrdən gəliblər. Qurduğunuz mövqeləri və export etdiklərinizi heç vaxt görmür: paylaşılan linklərdə mövqe ünvanın # işarəsindən sonrakı hissəsindədir, brauzer isə bu hissəni heç bir serverə göndərmir.',
+          'Bundan əlavə, öz anonim günlük sayğacımız var. Sayt açılanda brauzeriniz bir boş sorğu göndərir. Serverimiz şəbəkə ünvanınızı hər gün dəyişən təsadüfi açarla geri çevrilməyən koda çevirir. Bu, yalnız sizi iki dəfə saymamaq üçündür. Sayğac ünvanın özünü heç vaxt saxlamır. UTC ilə gecəyarısından az sonra kodlar və həmin günün açarı silinir, yalnız üç dəyər qalır: tarix, ziyarətçi sayı və ziyarət sayı. Heç kimi bir gündən o birinə tanımaq mümkün deyil.'
         ]
       },
       {
@@ -244,7 +245,7 @@ export const aboutText: AboutText = {
         title: 'Kənar bazalarda axtarış',
         body: [
           'Lövhənin altındakı **Axtar** düyməsini basdıqda həmin klassik mövqenin FEN-i ChessViewer-in axtarış xidmətinə göndərilir, o da sizin adınızdan Lichess və ChessDB-yə sorğu verir. Tarixçəniz və hesab məlumatlarınız heç vaxt əlavə olunmur, Fairy şahmat mövqeləri heç vaxt göndərilmir. Sayt arxa planda özbaşına axtarış etmir.',
-          'Botların qarşısını almaq üçün axtarışdan əvvəl Cloudflare Turnstile yoxlaması istənilə bilər. Yoxlamanı 24 saat yadda saxlamaq və sorğuların sayını məhdudlaşdırmaq üçün xidmət IP ünvanınızı yalnız birtərəfli heş kimi, brauzerin user agent məlumatı ilə birlikdə saxlayır. İstifadə olunmayan qeydlər 180 gündən sonra silinir. Axtarış nəticələri lövhə mövqeyinə görə, sizinlə heç bir əlaqə olmadan 7 gün saxlanır. PDB və YACPDB üçün **Aç** sadəcə onların saytını yeni vərəqdə açır.'
+          'Botların qarşısını almaq üçün axtarışdan əvvəl Cloudflare Turnstile yoxlaması istənilə bilər. Yoxlamanı 24 saat yadda saxlamaq və sorğuların sayını məhdudlaşdırmaq üçün xidmət IP ünvanınızı yalnız birtərəfli heş kimi, brauzerin user agent məlumatı ilə birlikdə saxlayır. İstifadə olunmayan qeydlər 180 gündən sonra silinir. Axtarış həm də brauzerinizdə təsadüfi ID saxlayır. O, yalnız sorğuların sayını məhdudlaşdırmaq üçündür, xidmət onun birtərəfli heşini son axtarışdan sonra təxminən iki gün saxlayır. Axtarış nəticələri lövhə mövqeyinə görə, sizinlə heç bir əlaqə olmadan 7 gün saxlanır. PDB və YACPDB üçün **Aç** sadəcə onların saytını yeni vərəqdə açır.'
         ]
       },
       {

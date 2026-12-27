@@ -220,14 +220,15 @@ export const aboutText: AboutText = {
         title: 'Que reste-t-il sur votre appareil (local) ?',
         body: [
           'Vos positions, arbres de coups, favoris, couleurs d’échiquier et réglages de style sont conservés dans le stockage local du navigateur. L’historique FEN et les résultats des moteurs sont dans son IndexedDB. L’édition, l’export et l’analyse s’exécutent sur votre appareil ; aucune image, position ni résultat n’est envoyé à un serveur extérieur pour être rendu ou analysé.',
-          'En bref, tant que vous ne créez pas de compte et ne lancez pas de recherche en base, rien de ce que vous faites ne quitte votre navigateur.'
+          'En bref, tant que vous ne créez pas de compte et ne lancez pas de recherche en base, vos positions, réglages et résultats ne quittent pas votre navigateur. Nous ne recevons que le comptage anonyme des visites décrit ci-dessous.'
         ]
       },
       {
         title: 'Ni cookies de suivi, ni publicité',
         body: [
           'Il n’y a ni cookies publicitaires ni pixels de suivi en arrière-plan. ChessViewer n’utilise le stockage du navigateur que pour fonctionner : il retient votre historique pour vous éviter de repartir de zéro à chaque visite.',
-          'Pour savoir si le site est utilisé, nous comptons les visites avec Cloudflare Web Analytics. Il ne pose pas de cookies, n’utilise pas le stockage du navigateur et ne relève pas votre empreinte numérique. Il ne nous montre que des totaux, comme le nombre de visites d’une page et leurs pays d’origine. Il ne voit jamais vos positions ni vos exports : les liens partagés placent la position après le # de l’adresse, une partie que le navigateur n’envoie à aucun serveur.'
+          'Pour savoir si le site est utilisé, nous comptons les visites avec Cloudflare Web Analytics. Il ne pose pas de cookies, n’utilise pas le stockage du navigateur et ne relève pas votre empreinte numérique. Il ne nous montre que des totaux, comme le nombre de visites d’une page et leurs pays d’origine. Il ne voit jamais vos positions ni vos exports : les liens partagés placent la position après le # de l’adresse, une partie que le navigateur n’envoie à aucun serveur.',
+          'Nous tenons aussi notre propre comptage quotidien anonyme. À l’ouverture du site, votre navigateur envoie une seule requête vide. Notre serveur transforme votre adresse réseau en un code irréversible à l’aide d’une clé aléatoire qui change chaque jour, uniquement pour ne pas vous compter deux fois. Le compteur ne conserve jamais l’adresse elle-même. Peu après minuit UTC, les codes et la clé du jour sont supprimés ; il ne reste que trois valeurs : la date, le nombre de visiteurs et le nombre de visites. Personne ne peut être reconnu d’un jour à l’autre.'
         ]
       },
       {
@@ -248,7 +249,7 @@ export const aboutText: AboutText = {
         title: 'Recherches dans des bases externes',
         body: [
           'Si vous appuyez sur **Rechercher** sous l’échiquier, la FEN de cette position orthodoxe est envoyée au service de recherche de ChessViewer, qui interroge Lichess et ChessDB pour vous. Votre historique et votre compte n’y figurent jamais, et les positions féeriques ne sont jamais envoyées. Le site ne lance jamais de recherche de lui-même en arrière-plan.',
-          'Pour écarter les robots, une vérification Cloudflare Turnstile peut être demandée avant une recherche. Le service ne conserve votre adresse IP que sous forme de hachage à sens unique, avec le user agent du navigateur, pour retenir cette vérification 24 heures et limiter le nombre de requêtes ; les entrées inutilisées sont supprimées après 180 jours. Les résultats sont gardés 7 jours en cache par position, sans aucun lien avec vous. **Ouvrir**, pour PDB et YACPDB, ouvre simplement leur site dans un nouvel onglet.'
+          'Pour écarter les robots, une vérification Cloudflare Turnstile peut être demandée avant une recherche. Le service ne conserve votre adresse IP que sous forme de hachage à sens unique, avec le user agent du navigateur, pour retenir cette vérification 24 heures et limiter le nombre de requêtes ; les entrées inutilisées sont supprimées après 180 jours. Une recherche enregistre aussi un identifiant aléatoire dans votre navigateur, qui sert uniquement à limiter les requêtes ; le service en garde un hachage à sens unique pendant environ deux jours après votre dernière recherche. Les résultats sont gardés 7 jours en cache par position, sans aucun lien avec vous. **Ouvrir**, pour PDB et YACPDB, ouvre simplement leur site dans un nouvel onglet.'
         ]
       },
       {

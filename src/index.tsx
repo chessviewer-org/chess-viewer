@@ -14,6 +14,7 @@ import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
 import { duringHydration } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
 import { suppressTransitionsUntilPainted } from '@/lib/platform/viewTransition';
+import { reportVisit } from '@/lib/platform/visitReport';
 import { AuthProvider } from '@/modules/auth/core/AuthProvider';
 import { supabase } from '@/modules/auth/core/Supabase';
 import { ErrorBoundary, ErrorFallback } from '@/ui/ErrorBoundary';
@@ -149,4 +150,5 @@ if (import.meta.env.PROD) {
   });
   snapshotOnHide(root);
   loadAnalyticsBeacon();
+  reportVisit();
 }

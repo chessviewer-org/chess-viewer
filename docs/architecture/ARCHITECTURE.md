@@ -201,7 +201,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 **Files for crawlers and agents** — `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt` and `public/.well-known/ai-catalog.json`.
 
-**Hosting** — The `deploy` job in `.github/workflows/ci.yml` deploys the `dist/` artifact of a push to `master` to Cloudflare Pages, only after the quality, build and dependency-audit jobs pass. `public/_headers` sets the security headers, CSP and cache lifetimes; hashed assets in `/static/*` and fonts are cached for a year. Cloudflare also injects its cookieless Web Analytics beacon at the edge. An `infra/Dockerfile` with `infra/nginx.conf` remains for self-hosting the same `dist/`.
+**Hosting** — The `deploy` job in `.github/workflows/ci.yml` deploys the `dist/` artifact of a push to `master` to Cloudflare Pages, only after the quality, build and dependency-audit jobs pass. `public/_headers` sets the security headers, CSP and cache lifetimes; hashed assets in `/static/*` and fonts are cached for a year. Cloudflare also injects its cookieless Web Analytics beacon at the edge. `reportVisit` sends one empty request per page load to the anonymous [visitor count](../guides/DATABASE.md#visitor-count). An `infra/Dockerfile` with `infra/nginx.conf` remains for self-hosting the same `dist/`.
 
 ---
 
