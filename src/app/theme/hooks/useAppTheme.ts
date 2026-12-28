@@ -11,7 +11,7 @@ import {
   THEME_MODE_CHANGE_EVENT,
   type ThemeMode
 } from '@/lib/preferences/themeMode';
-import { useThemeModeSync } from '@/modules/appearance/hooks/useTheme';
+import { useThemeModeSync } from '@/modules/appearance/hooks/useThemeMode';
 declare global {
   interface Window {
     __INITIAL_THEME__?: string;

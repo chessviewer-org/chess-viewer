@@ -1,8 +1,8 @@
 import { ChevronDown } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import { LATEX_SOLUTION_LIMIT } from '@/modules/latex/latexHandoff';
+import type { StudioPosition } from '@/modules/latex/project/projectModel';
 import { TextField } from '@/ui/form/Fields';
-import type { StudioPosition } from '@/views/latex/utils/latexProject';
 
 import styles from './styles/diagram-editor.module.scss';
 

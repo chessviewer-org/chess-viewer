@@ -7,12 +7,12 @@ import {
   type TestContext
 } from 'node:test';
 
-import { useProjectPersistence } from '@/views/latex/hooks/useProjectPersistence';
+import { createDefaultProject } from '@/modules/latex/project/positions';
 import {
   LATEX_STORAGE_KEY,
   type LatexProject
-} from '@/views/latex/utils/latexProject';
-import { createDefaultProject } from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { useProjectPersistence } from '@/views/latex/hooks/useProjectPersistence';
 
 import { renderHook } from '@tests/support/dom';
 import { installFakeIndexedDb } from '@tests/support/fakeIndexedDb';

@@ -2,17 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
-  addPositions,
-  buildLatex,
   createDefaultProject,
   createPosition,
-  DEFAULT_SETTINGS,
-  importIncoming,
-  parseBulkInput,
-  sanitizeProject
-} from '@/views/latex/utils/latexProject';
+  parseBulkInput
+} from '@/modules/latex/project/positions';
+import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
+import { sanitizeProject } from '@/modules/latex/project/projectStorage';
+import { buildLatex } from '@/views/latex/utils/latexBuild';
 import { latexRequirements } from '@/views/latex/utils/latexRequirements';
 import { tokenizeLatexLine } from '@/views/latex/utils/latexSyntax';
+import { addPositions, importIncoming } from '@/views/latex/utils/projectMerge';
 
 import { ENDGAME_FEN, START_FEN, startProject } from './latexFixtures';
 

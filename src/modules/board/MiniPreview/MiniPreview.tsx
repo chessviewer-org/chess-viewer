@@ -3,7 +3,7 @@ import { parseFEN } from 'problemist/fairy';
 import { type CSSProperties, memo, useMemo } from 'react';
 
 import { t } from '@/lib/language/translate';
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { ChessBoard } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { BoardBackdrop } from '@/modules/board/components/BoardBackdrop';

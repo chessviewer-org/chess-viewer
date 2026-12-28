@@ -1,17 +1,19 @@
 import { useEffect, useLayoutEffect } from 'react';
 
 import {
-  applyReducedMotion,
   DRAG_SENSITIVITY_CHANGE_EVENT,
   DRAG_SENSITIVITY_STORAGE_KEY,
   type DragSensitivity,
+  readDragSensitivity
+} from '@/lib/preferences/dragSensitivity';
+import {
+  applyReducedMotion,
   isReducedMotionPreference,
-  readDragSensitivity,
   readReducedMotionPreference,
   REDUCED_MOTION_CHANGE_EVENT,
   REDUCED_MOTION_STORAGE_KEY,
   type ReducedMotionPreference
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/reducedMotion';
 
 import { syncFromCloud, usePreferenceSetting } from './usePreferenceSetting';
 

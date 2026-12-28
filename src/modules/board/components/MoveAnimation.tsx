@@ -1,7 +1,7 @@
 import type { BoardAnimation } from 'problemist/rules';
 import { type CSSProperties, memo, useLayoutEffect, useRef } from 'react';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { BoardCell } from '@/lib/types';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import styles from '@/modules/board/styles/move-animation.module.scss';

@@ -5,9 +5,10 @@ import {
   accountOwner,
   subscribeAccountOwner
 } from '@/modules/auth/core/accountOwner';
+import { fingerprint } from '@/modules/history/sync/revisionVector';
 
 import { loadCards, writeCards } from './historyDb';
-import { fingerprint, mergeNewest } from './historyRevision';
+import { mergeNewest } from './historyRevision';
 
 const CHANNEL_NAME = 'chessviewer-history';
 const PRELOAD_TIMEOUT_MS = 2000;

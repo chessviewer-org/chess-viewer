@@ -6,7 +6,7 @@ import { CURSOR_PREFIX } from '@/modules/history/store/historyDbCore';
 import {
   sanitizeArchive,
   sanitizeEntries
-} from '@/modules/history/store/historyMeta';
+} from '@/modules/history/store/historySanitize';
 
 import { AccountChangedError, type SyncCursor } from './cloudSyncEngine';
 

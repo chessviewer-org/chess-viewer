@@ -120,6 +120,3 @@ export function useSyncedBoardColors(
     };
   }, [setLightSquare, setDarkSquare]);
 }
-
-export { useThemeMode, useThemeModeSync } from './useThemeMode';
-export * from './useThemePresets';

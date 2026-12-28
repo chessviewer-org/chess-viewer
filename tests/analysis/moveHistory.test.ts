@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { type ComponentProps, createElement as h } from 'react';
 
-import {
-  editAnalysisTree,
-  selectAnalysisNode
-} from '@/modules/analysis/tree/operations';
+import { selectAnalysisNode } from '@/modules/analysis/tree/operations';
+import { editAnalysisTree } from '@/modules/analysis/tree/treeEdits';
 import { MoveHistory } from '@/modules/analysis/tree/view/MoveHistory';
 
 import { actSync } from '@tests/support/dom';

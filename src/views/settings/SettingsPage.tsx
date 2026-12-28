@@ -15,15 +15,13 @@ import { usePageTab } from '@/ui/layout/Sidebar/hooks/usePageTab';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
+import { AccountSection } from '@/views/settings/components/AccountSection';
+import { AppearanceSection } from '@/views/settings/components/AppearanceSection';
+import { BoardSection } from '@/views/settings/components/BoardSection';
+import { DataManagement } from '@/views/settings/components/DataManagement';
+import { SecuritySection } from '@/views/settings/components/SecuritySection';
 import styles from '@/views/settings/styles/settings-page.module.scss';
 
-import {
-  AccountSection,
-  AppearanceSection,
-  BoardSection,
-  DataManagement,
-  SecuritySection
-} from './components';
 import { SettingsHeading } from './components/SettingsParts';
 
 const getSettingsGroups = (isAuthenticated: boolean): PageTabGroup[] => [

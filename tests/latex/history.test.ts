@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
-  addPositions,
   createDefaultProject,
   createPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/positions';
 import {
   patchPosition,
   patchSettings,
@@ -20,6 +19,7 @@ import {
   redoProjectHistory,
   undoProjectHistory
 } from '@/views/latex/utils/projectHistory';
+import { addPositions } from '@/views/latex/utils/projectMerge';
 
 const FEN = '8/8/8/3k4/8/4K3/3Q4/8 w - - 0 1';
 const projectWithBoard = () =>

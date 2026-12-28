@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 
 import { t } from '@/lib/language/translate';
+import { loadExportPieces } from '@/lib/pieces/pieceLoader';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
-import { loadExportPieces } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import {
   chooseFolderLocation,

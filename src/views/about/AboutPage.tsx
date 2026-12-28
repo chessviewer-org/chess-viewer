@@ -18,17 +18,15 @@ import { usePageTab } from '@/ui/layout/Sidebar/hooks/usePageTab';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
+import { AboutSection } from '@/views/about/components/AboutSection';
+import { ContactSection } from '@/views/about/components/ContactSection';
+import { ContributeSection } from '@/views/about/components/ContributeSection';
+import { DonateSection } from '@/views/about/components/DonateSection';
+import { FaqSection } from '@/views/about/components/FaqSection';
+import { PrivacySection } from '@/views/about/components/PrivacySection';
+import { ThanksSection } from '@/views/about/components/ThanksSection';
 
 import { type AboutText, aboutText } from './aboutText';
-import {
-  AboutMainSection,
-  ContactSection,
-  ContributeSection,
-  DonateSection,
-  FaqSection,
-  PrivacySection,
-  ThanksSection
-} from './components';
 import styles from './styles/about.module.scss';
 
 const { Component: ChangelogSection } = lazyPanel('changelog', () =>
@@ -91,7 +89,7 @@ const AboutPage = memo(function AboutPage() {
           />
         }
       >
-        {activeTab === 'about' && <AboutMainSection />}
+        {activeTab === 'about' && <AboutSection />}
         {activeTab === 'changelog' && (
           <Suspense
             fallback={

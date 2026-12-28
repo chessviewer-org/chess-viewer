@@ -1,7 +1,8 @@
 import { isLightSquare } from 'problemist';
 import type { CaptionLayout } from 'problemist/popeye';
 
-import { ensurePieceResolution, getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
+import { ensurePieceResolution } from '@/lib/pieces/pieceResolution';
 import type { ChessBoard } from '@/lib/types';
 import {
   drawBoardPiece,

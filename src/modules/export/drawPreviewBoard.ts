@@ -1,6 +1,6 @@
 import { isLightSquare, type SquarePattern } from 'problemist';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { ChessBoard } from '@/lib/types';
 import {
   drawBoardPiece,

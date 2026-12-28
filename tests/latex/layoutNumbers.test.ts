@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { LatexBoardSize, LatexPackage } from 'problemist/latex';
 
+import { createDefaultProject } from '@/modules/latex/project/positions';
 import {
-  createDefaultProject,
   DEFAULT_SETTINGS,
   type StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
 import {
   boardWidthMm,
   estimateFit,

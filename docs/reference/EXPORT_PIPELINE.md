@@ -222,7 +222,7 @@ Every browser on iPhone and iPad also has a total-area limit of 4,090 × 4,090 =
 | `imageOptimizer.ts`                   | `calculateRenderSurfaceSize`, `getMaxCanvasSize`, `getMaxCanvasArea`, `estimateFileSizes` |
 | `compositionCaption.ts`               | `calculatePositionSurfaceSize` — board plus printed caption, scaled to browser limits     |
 | `svgExporter.ts`                      | `generateBoardSVG`, `downloadSVG`                                                         |
-| `pieceUtils.ts`, `pieceSvg.ts`        | Piece-image loading, SVG source cache and vector extraction                               |
+| `pieceLoader.ts`, `pieceSvg.ts`       | Piece-image loading, SVG source cache and vector extraction                               |
 | `saveBlob.ts`                         | File download via `<a download>`                                                          |
 | `zipFiles.ts`                         | ZIP writer in `src/lib/zip/`                                                              |
 | `saveToFolder.ts`                     | `chooseFolderLocation`, `writeFolder` — File System Access API folder export              |

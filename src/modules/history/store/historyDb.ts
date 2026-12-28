@@ -1,6 +1,7 @@
 import { done, settle } from '@/lib/platform/objectStore';
 import { reportStorageFailure } from '@/lib/platform/storageHealth';
 import { accountOwner } from '@/modules/auth/core/accountOwner';
+import { fingerprint } from '@/modules/history/sync/revisionVector';
 
 import {
   type Card,
@@ -16,9 +17,7 @@ import {
   readLegacy,
   writeFallback
 } from './historyLegacy';
-import { fingerprint, mergeEntries, mergeNewest } from './historyRevision';
-
-export { hasIndexedDb } from './historyDbCore';
+import { mergeEntries, mergeNewest } from './historyRevision';
 
 export interface OutboxItem {
   card: Card;

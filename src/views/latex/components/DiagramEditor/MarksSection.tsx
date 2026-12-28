@@ -1,10 +1,10 @@
 import { ChevronDown } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
-import { MarkField } from '@/views/latex/components/controls/MarkField';
 import type {
   PositionWarnings,
   StudioPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { MarkField } from '@/views/latex/components/controls/MarkField';
 
 import styles from './styles/diagram-editor.module.scss';
 

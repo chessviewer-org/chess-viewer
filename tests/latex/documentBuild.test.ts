@@ -2,20 +2,23 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
+import { fenProblem, usableFen } from '@/modules/latex/project/fenCheck';
 import {
-  buildLatex,
   createDefaultProject,
   createPosition,
+  parseBulkInput
+} from '@/modules/latex/project/positions';
+import {
   DEFAULT_SETTINGS,
-  fenProblem,
-  LATEX_STORAGE_KEY,
+  LATEX_STORAGE_KEY
+} from '@/modules/latex/project/projectModel';
+import { saveProject } from '@/modules/latex/project/projectStorage';
+import {
   parseArrowList,
-  parseBulkInput,
   parseSquareList,
-  positionAnnotations,
-  saveProject,
-  usableFen
-} from '@/views/latex/utils/latexProject';
+  positionAnnotations
+} from '@/views/latex/utils/boardPreview';
+import { buildLatex } from '@/views/latex/utils/latexBuild';
 import { latexRequirements } from '@/views/latex/utils/latexRequirements';
 import {
   parseProjectFile,

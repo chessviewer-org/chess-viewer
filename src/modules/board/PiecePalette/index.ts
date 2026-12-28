@@ -1,1 +1,0 @@
-export { PiecePalette } from './PiecePalette';

@@ -15,6 +15,7 @@ const CAMEL_NAME = /^[a-z][A-Za-z0-9]*$/;
 const SCSS_NAME = /^_?[a-z0-9]+(-[a-z0-9]+)*(\.module)?\.scss$/;
 const HOOK_NAME = /^use[A-Z]/;
 const HOOK_EXPORT = /^export (async )?(function|const) use[A-Z]/m;
+const RE_EXPORT = /^export (?:\*|\{[^}]*\})[^;'"]*from ['"](?:@\/|\.)/m;
 const DEFAULT_EXPORT = /^export default\b/m;
 const ROUTE_PAGE =
   /^src\/views\/[a-z][A-Za-z0-9]*\/[A-Z][A-Za-z0-9]*Page\.tsx$/;
@@ -101,6 +102,11 @@ function checkCode({ path, source }: SourceFile): Violation[] {
     add(
       'named-export',
       'only route pages (src/views/<view>/*Page.tsx) use a default export'
+    );
+  if (RE_EXPORT.test(source))
+    add(
+      're-export',
+      'import from the file that defines the value; a pass-through file pulls unrelated code into the page'
     );
   return [...found, ...checkLayers({ path, source })];
 }

@@ -13,7 +13,7 @@ import {
 import {
   sanitizeArchive,
   sanitizeEntries
-} from '@/modules/history/store/historyMeta';
+} from '@/modules/history/store/historySanitize';
 import {
   isActive,
   mergeImported

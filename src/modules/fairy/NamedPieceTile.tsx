@@ -1,5 +1,5 @@
 import type { BoardCell } from '@/lib/types';
-import { DraggablePiece } from '@/modules/board';
+import { DraggablePiece } from '@/modules/board/components/DraggablePiece';
 
 import styles from './styles/fairy-catalogue.module.scss';
 

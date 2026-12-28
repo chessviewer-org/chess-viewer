@@ -8,7 +8,7 @@ import {
 } from 'problemist';
 import type { CaptionLayout } from 'problemist/popeye';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import {
   fitPiece,
   namespacePieceIds,

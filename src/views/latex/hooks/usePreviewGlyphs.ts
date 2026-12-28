@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { piecePath } from '@/lib/pieces/pieceUtils';
+import { piecePath } from '@/lib/pieces/pieceLoader';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import {

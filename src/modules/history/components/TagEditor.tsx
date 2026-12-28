@@ -2,7 +2,7 @@ import { t } from '@/lib/language/translate';
 import {
   MAX_TAG_LENGTH,
   normalizeTags
-} from '@/modules/history/store/historyMeta';
+} from '@/modules/history/store/historyMetaCore';
 import styles from '@/modules/history/styles/history-entry-editor.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
 

@@ -3,7 +3,7 @@ import { isFairyFEN, parseFEN } from 'problemist/fairy';
 
 import type { BoardCell } from '@/lib/types';
 
-import { getPieceKey } from './pieceUtils';
+import { getPieceKey } from './pieceArtwork';
 import { standInCell, standInGlyphs } from './standInGlyphs';
 
 export interface PieceImageRequest {

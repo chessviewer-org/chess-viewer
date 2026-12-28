@@ -139,8 +139,10 @@ export default defineConfig({
           groups: [
             {
               name: 'preact',
-              test: /[\\/]node_modules[\\/]preact[\\/]/
-            }
+              test: /[\\/]node_modules[\\/]preact[\\/]/,
+              priority: 2
+            },
+            { name: 'app', tags: ['$initial'], priority: 1 }
           ]
         },
 

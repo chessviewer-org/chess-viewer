@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { BoardCell } from '@/lib/types';
 import styles from '@/modules/board/styles/board.module.scss';
 

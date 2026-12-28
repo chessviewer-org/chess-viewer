@@ -5,9 +5,9 @@ import {
   acknowledgePushed,
   adoptGuestCards,
   applyRemoteCards,
-  hasIndexedDb,
   readOutbox
 } from '@/modules/history/store/historyDb';
+import { hasIndexedDb } from '@/modules/history/store/historyDbCore';
 import { announceHistoryChange } from '@/modules/history/store/historyUtils';
 
 import {

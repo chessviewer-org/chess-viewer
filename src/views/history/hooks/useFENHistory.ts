@@ -9,7 +9,7 @@ import type {
 } from '@/lib/types';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import { changeLifecycle } from '@/modules/history/store/historyLifecycle';
-import { withMeta } from '@/modules/history/store/historyMeta';
+import { withMeta } from '@/modules/history/store/historyMetaCore';
 import { filterHistory } from '@/modules/history/store/historyQuery';
 import { revise } from '@/modules/history/store/historyRevision';
 import {

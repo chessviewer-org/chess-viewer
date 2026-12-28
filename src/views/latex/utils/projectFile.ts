@@ -1,6 +1,6 @@
 import { safeJSONParse } from '@/lib/utils/json';
-
-import { type LatexProject, sanitizeProject } from './latexProject';
+import { type LatexProject } from '@/modules/latex/project/projectModel';
+import { sanitizeProject } from '@/modules/latex/project/projectStorage';
 
 export const PROJECT_FILE_MAX_BYTES = 16 * 1024 * 1024;
 

@@ -3,7 +3,7 @@ import { flushSync } from 'preact/compat';
 import {
   readReducedMotionPreference,
   resolveReducedMotion
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/reducedMotion';
 
 export function canAnimateViewTransition(): boolean {
   return (

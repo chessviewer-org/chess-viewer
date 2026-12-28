@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
 import { t } from '@/lib/language/translate';
-import { focusOnMount } from '@/lib/preferences/a11yUtils';
+import { focusOnMount } from '@/lib/utils/focusOnMount';
 import { plainText } from '@/lib/utils/plainText';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 

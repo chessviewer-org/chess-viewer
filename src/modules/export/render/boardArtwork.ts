@@ -2,7 +2,7 @@ import {
   assertBoardArtwork,
   getPieceKey,
   waitForPieceImage
-} from '@/lib/pieces/pieceUtils';
+} from '@/lib/pieces/pieceArtwork';
 import type { ChessBoard } from '@/lib/types';
 
 const ARTWORK_TIMEOUT_MS = 10_000;

@@ -36,7 +36,13 @@ export const pages = {
   '/advanced-fen': page(
     () => import('@/views/advancedFen/AdvancedFENInputPage')
   ),
-  '/latex': page(() => import('@/views/latex/LatexPage')),
+  '/latex': page(
+    () => import('@/views/latex/LatexPage'),
+    () =>
+      import('@/views/latex/studioPanels').then(({ prepareStudio }) =>
+        prepareStudio()
+      )
+  ),
   '/auth/sign-in': page(() => import('@/views/auth/SignInPage')),
   '/auth/sign-up': page(() => import('@/views/auth/SignUpPage')),
   '/auth/forgot-password': page(
@@ -45,7 +51,7 @@ export const pages = {
   '/auth/reset-password': page(() => import('@/views/auth/ResetPasswordPage')),
   '/auth/mfa': page(() => import('@/views/auth/MfaChallengePage'))
 };
-export const notFound = page(() => import('@/views/notFound'));
+export const notFound = page(() => import('@/views/notFound/NotFoundPage'));
 
 export function pageFor(path: string) {
   const address = path.replace(/(.)\/+$/, '$1');

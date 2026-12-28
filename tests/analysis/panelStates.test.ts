@@ -126,6 +126,7 @@ describe('Stockfish panel', () => {
     t.mock.method(performance, 'now', () => now);
     const worker = await open(StockfishAnalysisPanel);
     assert.deepEqual([status(), progress()], ['Loading…', null]);
+    now += 1000;
     worker.port!.postMessage({ percent: 0.5 });
     await waitFor(() => progress() === '50', 'the download');
     assert.equal(status(), 'Downloading engine · 50%');

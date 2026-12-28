@@ -1,7 +1,7 @@
 import { describeBoardPosition } from 'problemist/fairy';
 
 import type { PreviewMove } from '@/lib/engines/core/types';
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';

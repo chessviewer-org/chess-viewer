@@ -1,10 +1,10 @@
 import { LATEX_MARGIN_RANGE_MM } from 'problemist/latex';
 
 import { t } from '@/lib/language/translate';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 import { TextField } from '@/ui/form/Fields';
 import { Segmented } from '@/ui/form/Segmented';
 import { RangeField } from '@/views/latex/components/controls/RangeField';
-import type { StudioSettings } from '@/views/latex/utils/latexProject';
 
 import { CLASS_OPTIONS, FONT_OPTIONS, PAPER_OPTIONS } from './options';
 import styles from './styles/settings-panel.module.scss';

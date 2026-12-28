@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { boardOutlineWidth } from 'problemist';
 
-import { resizePieceSvg } from '@/lib/pieces/pieceUtils';
+import { resizePieceSvg } from '@/lib/pieces/pieceResolution';
 import {
   calculateRenderSurfaceSize,
   estimateFileSizes,

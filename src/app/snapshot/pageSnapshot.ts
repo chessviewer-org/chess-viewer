@@ -7,8 +7,6 @@ import { serialize } from './snapshotDom';
 import { cachePieceSvg } from './snapshotPieces';
 import { snapshotStylesheets } from './snapshotStyles';
 
-export { inlineDocumentPieces } from './snapshotPieces';
-
 const SNAPSHOT_ID = 'root-snapshot';
 const MAX_SNAPSHOT_LENGTH = 2_000_000;
 const MAX_SHARED_SNAPSHOT_LENGTH = 512_000;

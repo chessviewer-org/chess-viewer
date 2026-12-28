@@ -1,5 +1,5 @@
 import { supabase } from '@/modules/auth/core/Supabase';
-import { sanitizeCard } from '@/modules/history/store/historyMeta';
+import { sanitizeCard } from '@/modules/history/store/historySanitize';
 
 import type { SyncServer } from './cloudSyncEngine';
 

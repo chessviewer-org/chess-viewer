@@ -1,6 +1,6 @@
 import { type LatexPackage } from 'problemist/latex';
 
-import type { StudioSettings } from './latexProject';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 
 const CTAN_PACKAGE: Record<LatexPackage, string> = {
   skak: 'skak',

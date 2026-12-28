@@ -1,17 +1,17 @@
 import { type CSSProperties, memo, useMemo } from 'react';
 
 import { type Label, t } from '@/lib/language/translate';
+import { usableFen } from '@/modules/latex/project/fenCheck';
+import {
+  type BuildResult,
+  type StudioPosition,
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
 import { Pager } from '@/views/latex/components/controls/Pager';
 import type {
   PreviewMode,
   PreviewView
 } from '@/views/latex/hooks/useStudioView';
-import {
-  type BuildResult,
-  type StudioPosition,
-  type StudioSettings,
-  usableFen
-} from '@/views/latex/utils/latexProject';
 import { previewSheet } from '@/views/latex/utils/layoutFit';
 
 import { type CodeLine, CodePage } from './CodePage';

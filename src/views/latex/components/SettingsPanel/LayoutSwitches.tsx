@@ -1,6 +1,6 @@
 import { t } from '@/lib/language/translate';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 import { Switch } from '@/ui/Switch';
-import type { StudioSettings } from '@/views/latex/utils/latexProject';
 
 import styles from './styles/settings-panel.module.scss';
 

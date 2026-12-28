@@ -1,12 +1,12 @@
 import { memo, useMemo } from 'react';
 
 import { t } from '@/lib/language/translate';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import {
-  boardPreviewPosition,
   type StudioPosition,
   type StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { boardPreviewPosition } from '@/views/latex/utils/boardPreview';
 import {
   captionContext,
   captionLayout

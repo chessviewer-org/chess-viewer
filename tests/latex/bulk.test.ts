@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
-import { editSelected } from '@/views/latex/utils/bulkEdits';
 import {
   createDefaultProject,
   createPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/positions';
+import { editSelected } from '@/views/latex/utils/bulkEdits';
 import {
   createProjectHistory,
   editProjectHistory,

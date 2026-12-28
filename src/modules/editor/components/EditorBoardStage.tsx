@@ -4,7 +4,7 @@ import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
-import { InteractiveBoard } from '@/modules/board';
+import { InteractiveBoard } from '@/modules/board/components/InteractiveBoard';
 import { MoveAnimation } from '@/modules/board/components/MoveAnimation';
 import styles from '@/modules/editor/styles/chess-editor.module.scss';
 

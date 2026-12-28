@@ -1,13 +1,13 @@
 import { memo, useMemo } from 'react';
 
 import { t, tLabels } from '@/lib/language/translate';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 import { Section } from '@/ui/form/Section';
 import { Segmented } from '@/ui/form/Segmented';
 import {
   captionStyleLabels,
   effectiveCaptionStyle
 } from '@/views/latex/utils/captionStyles';
-import type { StudioSettings } from '@/views/latex/utils/latexProject';
 import { estimateFit } from '@/views/latex/utils/layoutFit';
 
 import { DocumentOptions } from './DocumentOptions';

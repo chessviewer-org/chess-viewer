@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import type { LatexProject } from '@/views/latex/utils/latexProject';
+import type { LatexProject } from '@/modules/latex/project/projectModel';
 
 export const PAGE_SIZE = 8;
 

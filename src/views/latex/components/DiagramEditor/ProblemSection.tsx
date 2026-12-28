@@ -1,7 +1,7 @@
 import { ChevronDown } from '@/assets/icons';
 import { type Label, t, tKnown } from '@/lib/language/translate';
+import type { StudioPosition } from '@/modules/latex/project/projectModel';
 import { TextField } from '@/ui/form/Fields';
-import type { StudioPosition } from '@/views/latex/utils/latexProject';
 
 import styles from './styles/diagram-editor.module.scss';
 

@@ -3,11 +3,11 @@ import { memo, useId, useRef, useState } from 'react';
 
 import { Plus, Search, X } from '@/assets/icons';
 import { t, tCount } from '@/lib/language/translate';
+import type { LatexProject } from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
 import { BulkActions } from '@/views/latex/components/BulkActions';
 import { Pager } from '@/views/latex/components/controls/Pager';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
-import type { LatexProject } from '@/views/latex/utils/latexProject';
 
 import { DiagramRow } from './DiagramRow';
 import { PAGE_SIZE, useDiagramList } from './hooks/useDiagramList';

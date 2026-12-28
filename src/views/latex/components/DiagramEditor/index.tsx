@@ -7,21 +7,23 @@ import { useViewState } from '@/lib/hooks/useViewState';
 import { t } from '@/lib/language/translate';
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
+import { usableFen } from '@/modules/latex/project/fenCheck';
+import { splitPopeyeCredits } from '@/modules/latex/project/positions';
+import {
+  type StudioPosition,
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
 import { Switch } from '@/ui/Switch';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import { StudioBoard } from '@/views/latex/components/StudioBoard';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
 import { boardViewOf } from '@/views/latex/hooks/useStudioView';
-import { effectiveCaptionStyle } from '@/views/latex/utils/captionStyles';
-import { readFenFromClipboard } from '@/views/latex/utils/clipboardFen';
 import {
   boardPreviewPosition,
-  positionWarnings,
-  splitPopeyeCredits,
-  type StudioPosition,
-  type StudioSettings,
-  usableFen
-} from '@/views/latex/utils/latexProject';
+  positionWarnings
+} from '@/views/latex/utils/boardPreview';
+import { effectiveCaptionStyle } from '@/views/latex/utils/captionStyles';
+import { readFenFromClipboard } from '@/views/latex/utils/clipboardFen';
 
 import { ApplyToAllButton } from './ApplyToAllButton';
 import { EditorToolbar } from './EditorToolbar';

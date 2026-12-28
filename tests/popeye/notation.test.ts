@@ -17,15 +17,16 @@ import {
   serializePopeye
 } from 'problemist/popeye';
 
-import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
+import { piecePath } from '@/lib/pieces/pieceLoader';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
 import { generatePositionLatex } from '@/modules/latex/fairyLatex';
-import { generatePositionPreview } from '@/views/latex/utils/fairyPreview';
 import {
   createPosition,
-  parseBulkInput,
-  sanitizeProject
-} from '@/views/latex/utils/latexProject';
+  parseBulkInput
+} from '@/modules/latex/project/positions';
+import { sanitizeProject } from '@/modules/latex/project/projectStorage';
+import { generatePositionPreview } from '@/views/latex/utils/fairyPreview';
 
 import { diagramPieces } from '@tests/support/diagramPieces';
 import { pieceSetGlyphs } from '@tests/support/previewGlyphs';

@@ -10,6 +10,7 @@ import type {
   HistoryState,
   Revision
 } from '@/lib/types';
+import { REVISION_GROUPS } from '@/modules/history/sync/revisionVector';
 
 import {
   MAX_NOTE_LENGTH,
@@ -17,7 +18,6 @@ import {
   normalizeTags,
   sanitizeMeta
 } from './historyMetaCore';
-import { REVISION_GROUPS } from './historyRevision';
 
 const SOURCES: readonly HistorySource[] = ['manual', 'export', 'drag'];
 

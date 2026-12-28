@@ -41,8 +41,11 @@ describe('Stockfish loading and timing', () => {
     assert.deepEqual([last().status, last().elapsedMs], ['loading', 0]);
   });
 
-  test('the download is shown in steps of one percent and at its end', async () => {
+  test('the download is shown in steps of one percent and at its end', async (t) => {
+    let now = 0;
+    t.mock.method(performance, 'now', () => now);
     const { states, download } = loading();
+    now = 400;
     assert.equal(await download(0.5), 0.5);
     const shown = states.length;
     assert.equal(await download(0.505), 0.5);
@@ -50,6 +53,19 @@ describe('Stockfish loading and timing', () => {
     assert.equal(await download(0.75), 0.75);
     assert.equal(await download(0.995), 0.995);
     assert.equal(await download(1), 1);
+  });
+
+  test('an engine read from the cache shows no download', async (t) => {
+    let now = 100;
+    t.mock.method(performance, 'now', () => now);
+    const { states, download } = loading();
+    const shown = states.length;
+    now = 499;
+    assert.equal(await download(0.6), 0);
+    assert.equal(await download(1), 0);
+    assert.equal(states.length, shown);
+    now = 500;
+    assert.equal(await download(0.7), 0.7);
   });
 
   test('a moving download keeps the engine from being given up', async (t) => {
@@ -132,8 +148,11 @@ describe('Stockfish loading and timing', () => {
     );
   });
 
-  test('the first percent of a download is already shown', async () => {
+  test('the first percent of a download is already shown', async (t) => {
+    let now = 0;
+    t.mock.method(performance, 'now', () => now);
     const { download } = loading();
+    now = 1000;
     assert.equal(await download(0.009), 0);
     assert.equal(await download(0.01), 0.01);
   });

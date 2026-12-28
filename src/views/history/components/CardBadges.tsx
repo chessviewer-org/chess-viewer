@@ -1,6 +1,6 @@
 import { t } from '@/lib/language/translate';
-import { StatusBadge } from '@/modules/history';
-import type { PositionInfo } from '@/modules/history/store/historyMeta';
+import { StatusBadge } from '@/modules/history/components/StatusBadge';
+import type { PositionInfo } from '@/modules/history/store/historyMetaCore';
 import styles from '@/views/history/styles/history-card.module.scss';
 
 import type { FENHistoryEntry } from './historyCardTypes';

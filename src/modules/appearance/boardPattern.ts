@@ -7,7 +7,7 @@ import {
   type SquarePattern
 } from 'problemist';
 
-import { readPreference } from '@/lib/preferences/a11yUtils';
+import { readPreference } from '@/lib/preferences/preferenceStorage';
 
 interface SquareFill {
   light: string;

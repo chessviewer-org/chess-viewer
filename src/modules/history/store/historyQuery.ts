@@ -6,7 +6,7 @@ import type {
   HistorySort
 } from '@/lib/types';
 
-import { describePosition, displayTitle } from './historyMeta';
+import { describePosition, displayTitle } from './historyMetaCore';
 
 type QueryEntry = BaseHistoryEntry &
   HistoryEntryMeta & { archivedAt?: number | undefined };

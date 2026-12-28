@@ -237,7 +237,9 @@ describe('Stockfish analysis', () => {
   test(
     'engine download progress reaches the state while loading',
     { timeout: 5000 },
-    async () => {
+    async (t) => {
+      let now = 0;
+      t.mock.method(performance, 'now', () => now);
       let resolveProgress: (state: AnalysisState) => void = () => {};
       const progress = new Promise<AnalysisState>((resolve) => {
         resolveProgress = resolve;
@@ -247,6 +249,7 @@ describe('Stockfish analysis', () => {
       });
       client.start(STARTING_FEN, DEFAULT_ANALYSIS_SETTINGS);
       const port = workers[0]!.progressPort!;
+      now = 1000;
       port.postMessage({ percent: 0.4 });
       const state = await progress;
       assert.equal(state.status, 'loading');

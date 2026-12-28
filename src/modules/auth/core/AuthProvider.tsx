@@ -12,7 +12,8 @@ import {
 
 import { verifiedSession } from './authUtils';
 import { AuthContext, type AuthContextValue } from './context';
-import { type Session, supabase, type User } from './Supabase';
+import { supabase } from './Supabase';
+import { type Session, type User } from './types';
 
 interface AuthProviderProps {
   children: React.ReactNode;

@@ -4,10 +4,8 @@ import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { trackPendingWrite } from '@/lib/platform/pendingWrites';
 import { reportStorageFailure } from '@/lib/platform/storageHealth';
 import { storeProject } from '@/modules/latex/project/projectLibrary';
-import {
-  type LatexProject,
-  saveProject
-} from '@/views/latex/utils/latexProject';
+import { type LatexProject } from '@/modules/latex/project/projectModel';
+import { saveProject } from '@/modules/latex/project/projectStorage';
 
 const SAVE_DELAY_MS = 300;
 

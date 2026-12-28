@@ -3,12 +3,11 @@ import { parseFEN, positionContext } from 'problemist/fairy';
 import { compositionCaption } from 'problemist/popeye';
 
 import type { Label } from '@/lib/language/translate';
-
+import { usableFen } from '@/modules/latex/project/fenCheck';
 import {
   type StudioPosition,
-  type StudioSettings,
-  usableFen
-} from './latexProject';
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
 
 type Line = [key: string, text: string];
 

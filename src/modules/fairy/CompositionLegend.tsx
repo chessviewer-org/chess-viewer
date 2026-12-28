@@ -2,7 +2,7 @@ import { compositionPieces, compositionSummary } from 'problemist/popeye';
 import { memo } from 'react';
 
 import { t } from '@/lib/language/translate';
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import { invisibleCount } from '@/lib/popeye/invisible';
 
 import styles from './styles/composition-legend.module.scss';

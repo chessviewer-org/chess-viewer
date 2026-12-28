@@ -79,5 +79,3 @@ export function useEditorKeyboard(
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [enabled]);
 }
-
-export * from './useListboxKeyboard';

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 
 import { t, tCount } from '@/lib/language/translate';
+import { loadExportPieces } from '@/lib/pieces/pieceLoader';
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
-import { loadExportPieces } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { zipFiles } from '@/lib/zip/zipFiles';

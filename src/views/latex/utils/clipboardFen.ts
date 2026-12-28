@@ -1,6 +1,5 @@
 import { t } from '@/lib/language/translate';
-
-import { usableFen } from './latexProject';
+import { usableFen } from '@/modules/latex/project/fenCheck';
 
 type ClipboardFenResult =
   | { ok: true; fen: string }

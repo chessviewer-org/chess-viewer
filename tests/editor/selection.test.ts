@@ -6,8 +6,8 @@ import { parseFEN } from 'problemist/fairy';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
 import type { MoveNote } from '@/modules/analysis/tree/model';
-import type { BoardKeyboardApi } from '@/modules/board';
 import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
+import type { BoardKeyboardApi } from '@/modules/board/components/InteractiveBoard';
 import { useDisplayedDrop } from '@/modules/editor/hooks/useDisplayedDrop';
 import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
 

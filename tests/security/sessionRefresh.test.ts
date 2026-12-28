@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 
-import type { Session } from '@/modules/auth/core/Supabase';
+import type { Session } from '@/modules/auth/core/types';
 
 import {
   emitStorage,

@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import {
   COLOR_VISION_CHANGE_EVENT,
-  COLOR_VISION_STORAGE_KEY,
+  COLOR_VISION_STORAGE_KEY
+} from '@/lib/preferences/colorVision';
+import {
   CONTRAST_CHANGE_EVENT,
   CONTRAST_STORAGE_KEY
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/contrastPreference';
 import {
   useColorVision,
   useContrast

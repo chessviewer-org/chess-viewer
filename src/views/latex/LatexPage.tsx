@@ -1,10 +1,10 @@
-import { isFairyFEN } from 'problemist/fairy';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
-import { useCallback, useId, useState } from 'react';
+import { Suspense, useCallback, useId, useState } from 'react';
 
 import { Plus } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { t } from '@/lib/language/translate';
+import type { LatexProject } from '@/modules/latex/project/projectModel';
 import { useNotifications } from '@/ui/hooks/useNotifications';
 import { NotificationContainer } from '@/ui/NotificationContainer';
 import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';
@@ -15,19 +15,24 @@ import {
 } from '@/ui/SectionTabs/SectionTabs';
 import { Seo } from '@/ui/Seo';
 
-import { DiagramEditor } from './components/DiagramEditor';
 import { DiagramNavigator } from './components/DiagramNavigator';
-import { AddDiagramDialog } from './components/DiagramNavigator/AddDiagramDialog';
-import { ExportCard } from './components/ExportCard';
-import { PreviewPanel } from './components/PreviewPanel';
 import { ProjectBar } from './components/ProjectBar';
-import { SettingsPanel } from './components/SettingsPanel';
 import { useLatexProject } from './hooks/useLatexProject';
 import { useStudioFiles } from './hooks/useStudioFiles';
 import { useStudioHistoryKeys } from './hooks/useStudioHistoryKeys';
-import { useStudioView } from './hooks/useStudioView';
+import { type PreviewView, useStudioView } from './hooks/useStudioView';
+import {
+  addDiagramDialog,
+  diagramEditor,
+  documentWorkspace,
+  exportWorkspace
+} from './studioPanels';
 import styles from './styles/latex-page.module.scss';
-import type { LatexProject } from './utils/latexProject';
+
+const { Component: AddDiagramDialog } = addDiagramDialog;
+const { Component: DiagramEditor } = diagramEditor;
+const { Component: DocumentWorkspace } = documentWorkspace;
+const { Component: ExportWorkspace } = exportWorkspace;
 
 const LatexPage = () => {
   const { view, updateView, resetView } = useStudioView();
@@ -44,6 +49,11 @@ const LatexPage = () => {
       updateView({ editing: true });
     },
     [actions, updateView]
+  );
+
+  const showPreview = useCallback(
+    (preview: PreviewView) => updateView({ preview }),
+    [updateView]
   );
 
   const [adding, setAdding] = useState(false);
@@ -134,18 +144,20 @@ const LatexPage = () => {
                 hiddenOnMobile={editing && !!selected}
               />
               {selected ? (
-                <DiagramEditor
-                  position={selected}
-                  index={index}
-                  total={project.positions.length}
-                  previousId={project.positions[index - 1]?.id ?? null}
-                  nextId={project.positions[index + 1]?.id ?? null}
-                  settings={project.settings}
-                  actions={actions}
-                  onNotify={error}
-                  onBack={() => updateView({ editing: false })}
-                  hiddenOnMobile={!editing}
-                />
+                <Suspense fallback={null}>
+                  <DiagramEditor
+                    position={selected}
+                    index={index}
+                    total={project.positions.length}
+                    previousId={project.positions[index - 1]?.id ?? null}
+                    nextId={project.positions[index + 1]?.id ?? null}
+                    settings={project.settings}
+                    actions={actions}
+                    onNotify={error}
+                    onBack={() => updateView({ editing: false })}
+                    hiddenOnMobile={!editing}
+                  />
+                </Suspense>
               ) : (
                 <section
                   className={styles.emptyEditor}
@@ -166,59 +178,38 @@ const LatexPage = () => {
             </div>
           )}
 
-          {tab === 'document' && (
-            <div className={styles.documentWorkspace}>
-              <SettingsPanel
-                fairyPosition={project.positions.some((position) =>
-                  isFairyFEN(position.fen)
-                )}
-                settings={project.settings}
-                onChange={actions.updateSettings}
-              />
-              {build && (
-                <PreviewPanel
-                  build={build}
-                  positions={project.positions}
-                  settings={project.settings}
-                  view={view.preview}
-                  onViewChange={(preview) => updateView({ preview })}
-                />
-              )}
-            </div>
-          )}
-
-          {tab === 'export' && build && (
-            <div className={styles.exportWorkspace}>
-              <ExportCard
+          <Suspense fallback={null}>
+            {tab === 'document' && build && (
+              <DocumentWorkspace
+                project={project}
                 build={build}
-                total={project.positions.length}
-                settings={project.settings}
-                fileName={files.fileName}
-                downloadName={files.downloadName}
-                onFileNameChange={files.setFileName}
-                copied={files.copied}
-                onCopy={files.handleCopy}
-                onDownload={files.handleDownload}
-              />
-              <PreviewPanel
-                build={build}
-                positions={project.positions}
-                settings={project.settings}
+                actions={actions}
                 view={view.preview}
-                onViewChange={(preview) => updateView({ preview })}
+                onViewChange={showPreview}
               />
-            </div>
-          )}
+            )}
+            {tab === 'export' && build && (
+              <ExportWorkspace
+                project={project}
+                build={build}
+                files={files}
+                view={view.preview}
+                onViewChange={showPreview}
+              />
+            )}
+          </Suspense>
         </div>
       </div>
       {adding && (
-        <AddDiagramDialog
-          room={LATEX_MAX_POSITIONS - project.positions.length}
-          settings={project.settings}
-          actions={actions}
-          onAdded={() => updateView({ editing: true })}
-          onClose={() => setAdding(false)}
-        />
+        <Suspense fallback={null}>
+          <AddDiagramDialog
+            room={LATEX_MAX_POSITIONS - project.positions.length}
+            settings={project.settings}
+            actions={actions}
+            onAdded={() => updateView({ editing: true })}
+            onClose={() => setAdding(false)}
+          />
+        </Suspense>
       )}
       <NotificationContainer
         notifications={notifications}

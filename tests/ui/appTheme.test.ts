@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 
 import { useAppTheme } from '@/app/theme/hooks/useAppTheme';
-import { REDUCED_MOTION_STORAGE_KEY } from '@/lib/preferences/a11yUtils';
+import { REDUCED_MOTION_STORAGE_KEY } from '@/lib/preferences/reducedMotion';
 import {
   THEME_MODE_CHANGE_EVENT,
   THEME_MODE_STORAGE_KEY
