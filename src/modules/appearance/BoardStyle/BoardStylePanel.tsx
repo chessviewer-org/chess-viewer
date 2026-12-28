@@ -2,10 +2,8 @@ import { memo } from 'react';
 
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
 import { t } from '@/lib/language/translate';
-import {
-  BoardThemePicker,
-  PieceGridShared
-} from '@/modules/appearance/ColorPicker';
+import { BoardThemePicker } from '@/modules/appearance/ColorPicker/components/BoardThemePicker';
+import { PieceGridShared } from '@/modules/appearance/ColorPicker/components/PieceGridShared';
 import { usePieceSort } from '@/modules/appearance/hooks/usePiece';
 import { CustomSelect } from '@/ui/CustomSelect';
 

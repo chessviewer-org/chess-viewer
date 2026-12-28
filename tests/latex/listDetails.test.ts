@@ -5,19 +5,19 @@ import { createElement as h, type ReactElement } from 'react';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
   listProjects,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
 import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
+import { type LatexProject } from '@/modules/latex/project/projectModel';
 import { DiagramRow } from '@/views/latex/components/DiagramNavigator/DiagramRow';
 import { HistoryPicker } from '@/views/latex/components/DiagramNavigator/HistoryPicker';
 import { PreviewCard } from '@/views/latex/components/PreviewPanel/PreviewCard';
 import { ProjectsDialog } from '@/views/latex/components/ProjectBar/ProjectsDialog';
-import {
-  createDefaultProject,
-  createPosition,
-  type LatexProject
-} from '@/views/latex/utils/latexProject';
 
 import { resetBrowser, settle } from '@tests/support/appHarness';
 import { actAsync, actSync } from '@tests/support/dom';

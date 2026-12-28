@@ -2,14 +2,14 @@ import { memo, useMemo } from 'react';
 
 import { AlertCircle } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
-import { Checkbox } from '@/ui/Checkbox';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { fenProblem } from '@/modules/latex/project/fenCheck';
 import {
-  boardPreviewPosition,
-  fenProblem,
   type StudioPosition,
   type StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { Checkbox } from '@/ui/Checkbox';
+import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { boardPreviewPosition } from '@/views/latex/utils/boardPreview';
 import { captionContext } from '@/views/latex/utils/previewCaption';
 
 import styles from './styles/diagram-navigator.module.scss';

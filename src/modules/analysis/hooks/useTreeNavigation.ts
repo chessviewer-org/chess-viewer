@@ -4,12 +4,14 @@ import type { PreviewMove } from '@/lib/engines/core/types';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { currentNode } from '@/modules/analysis/tree/nodes';
 import {
-  editAnalysisTree,
-  type HistoryAction,
   nextAnalysisNode,
   playAnalysisLine,
   selectAnalysisNode
 } from '@/modules/analysis/tree/operations';
+import {
+  editAnalysisTree,
+  type HistoryAction
+} from '@/modules/analysis/tree/treeEdits';
 
 interface Params {
   tree: AnalysisTree;

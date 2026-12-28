@@ -126,6 +126,10 @@ async function prerender() {
       });
       await page.evaluate(() => {
         document.documentElement.classList.remove('app-ready', 'instant');
+        for (const script of document.querySelectorAll(
+          'link[rel="modulepreload"]'
+        ))
+          script.fetchPriority = 'low';
         document.head.append(
           document.querySelector('script[data-boot="route-guard"]')
         );

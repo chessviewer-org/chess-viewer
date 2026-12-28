@@ -100,7 +100,7 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
   page instead of dragging it. The dragged piece is drawn 1.4× larger so it stays
   visible under the finger.
 - The movement threshold depends on the pointer type and the drag sensitivity
-  setting in Settings → Appearance & Accessibility (`dragThreshold` in `a11yUtils.ts`).
+  setting in Settings → Appearance & Accessibility (`dragThreshold` in `dragSensitivity.ts`).
 - The grey/blue mobile **tap-highlight flash is suppressed everywhere**: the reset
   sets `-webkit-tap-highlight-color: transparent` on `html` and it is inherited, and
   `src/styles/base/_interaction.scss` repeats it for the board grid cells. Touch

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
+import { createPosition } from '@/modules/latex/project/positions';
 import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
 import { BulkActions } from '@/views/latex/components/BulkActions';
 import { MarkField } from '@/views/latex/components/controls/MarkField';
@@ -9,7 +10,6 @@ import { MetadataFields } from '@/views/latex/components/DiagramEditor/MetadataF
 import { ProblemSection } from '@/views/latex/components/DiagramEditor/ProblemSection';
 import { DocumentOptions } from '@/views/latex/components/SettingsPanel/DocumentOptions';
 import { PackagePicker } from '@/views/latex/components/SettingsPanel/PackagePicker';
-import { createPosition } from '@/views/latex/utils/latexProject';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 

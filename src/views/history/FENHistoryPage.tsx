@@ -4,12 +4,10 @@ import { memo, useMemo, useRef } from 'react';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA } from '@/config/seo/seoSchemas';
 import { t } from '@/lib/language/translate';
-import {
-  ConfirmationModal,
-  HistoryEntryEditor,
-  HistoryFilters,
-  HistoryToolbar
-} from '@/modules/history';
+import { ConfirmationModal } from '@/modules/history/components/ConfirmationModal';
+import { HistoryEntryEditor } from '@/modules/history/components/HistoryEntryEditor';
+import { HistoryFilters } from '@/modules/history/components/HistoryFilters';
+import { HistoryToolbar } from '@/modules/history/components/HistoryToolbar';
 import pageStyles from '@/styles/layout/styles/page.module.scss';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { PageTabs } from '@/ui/layout/Sidebar/PageTabs';

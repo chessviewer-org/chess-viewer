@@ -1,7 +1,7 @@
 import type { LatexBoardSize, LatexPackage } from 'problemist/latex';
 import { LATEX_COLUMN_RANGE } from 'problemist/latex';
 
-import type { StudioSettings } from './latexProject';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 
 const PT_TO_MM = 25.4 / 72;
 const COLUMN_GAP_RATIO = 0.02;

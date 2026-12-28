@@ -12,7 +12,7 @@ import { t } from '@/lib/language/translate';
 import { lazyPanel } from '@/lib/platform/lazyPanel';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
-import { InteractiveBoard } from '@/modules/board';
+import { InteractiveBoard } from '@/modules/board/components/InteractiveBoard';
 import { PiecePalette } from '@/modules/board/PiecePalette/PiecePalette';
 import { useDragState } from '@/modules/editor/hooks/useDragState';
 import { useStudioBoard } from '@/views/latex/hooks/useStudioBoard';

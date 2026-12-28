@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
-import {
-  ensurePieceResolution,
-  waitForPieceImage
-} from '@/lib/pieces/pieceUtils';
+import { waitForPieceImage } from '@/lib/pieces/pieceArtwork';
+import { ensurePieceResolution } from '@/lib/pieces/pieceResolution';
 import { resetExportState } from '@/modules/export/delivery/exportState';
 import { createUltraQualityCanvas } from '@/modules/export/render/canvasRenderer';
 import { createRasterBlob } from '@/modules/export/render/exportRaster';

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { createPosition } from '@/modules/latex/project/positions';
+import { type BoardPreviewPosition } from '@/modules/latex/project/projectModel';
 import {
-  type BoardPreviewPosition,
   boardPreviewPosition,
-  createPosition,
   previewDataUri
-} from '@/views/latex/utils/latexProject';
+} from '@/views/latex/utils/boardPreview';
 
 import { pieceSetGlyphs } from '@tests/support/previewGlyphs';
 

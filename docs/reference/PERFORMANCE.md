@@ -8,11 +8,11 @@ How fast ChessViewer is today, which limits it must stay within, and how the cod
 
 ## Budgets
 
-| Budget              |       Limit | Largest page today          | Enforced by               |
-| ------------------- | ----------: | --------------------------- | ------------------------- |
-| JavaScript per page | 165 KB gzip | LaTeX Studio, 149.6 KB      | `scripts/check-bundle.ts` |
-| CSS per page        |  31 KB gzip | Fairy Chess Studio, 28.2 KB | `scripts/check-bundle.ts` |
-| Runtime packages    |           2 | `preact`, `problemist`      | Review                    |
+| Budget              |       Limit | Largest page today           | Enforced by               |
+| ------------------- | ----------: | ---------------------------- | ------------------------- |
+| JavaScript per page | 145 KB gzip | Fairy Chess Studio, 135.8 KB | `scripts/check-bundle.ts` |
+| CSS per page        |  30 KB gzip | Fairy Chess Studio, 28.7 KB  | `scripts/check-bundle.ts` |
+| Runtime packages    |           2 | `preact`, `problemist`       | Review                    |
 
 The bundle check runs at the end of `pnpm build`, so a page over its limit fails CI. Load new code on demand instead of raising a limit.
 
@@ -24,11 +24,11 @@ Median of five cold loads in Chromium against a local server with gzip.
 
 | Page               | Mobile LCP | Mobile blocking time | Desktop LCP | Layout shift | Transferred |
 | ------------------ | ---------: | -------------------: | ----------: | -----------: | ----------: |
-| Home               |      1.0 s |               112 ms |      0.28 s |            0 |      237 KB |
-| Fairy Chess Studio |      1.3 s |               324 ms |      0.30 s |            0 |      260 KB |
-| LaTeX Studio       |      1.6 s |                40 ms |      0.40 s |            0 |      243 KB |
-| Export             |      1.2 s |               124 ms |      0.27 s |        0.008 |      266 KB |
-| Docs               |      0.9 s |                27 ms |      0.21 s |            0 |      162 KB |
+| Home               |      0.9 s |                96 ms |      0.25 s |            0 |      228 KB |
+| Fairy Chess Studio |      1.0 s |               148 ms |      0.31 s |            0 |      255 KB |
+| LaTeX Studio       |      0.7 s |                 0 ms |      0.26 s |            0 |      250 KB |
+| Export             |      1.0 s |                99 ms |      0.31 s |        0.008 |      256 KB |
+| Docs               |      0.7 s |                13 ms |      0.22 s |            0 |      146 KB |
 
 - **Mobile:** 412 × 823 viewport, 1.6 Mbit/s, 150 ms latency, CPU slowed 4 times
 - **Desktop:** 1350 × 940 viewport, 10 Mbit/s, 40 ms latency
@@ -44,30 +44,33 @@ JavaScript and CSS needed for the first render, gzip. Code loaded after an actio
 
 | Page               |    JavaScript |     CSS |
 | ------------------ | ------------: | ------: |
-| LaTeX Studio       |      149.6 KB | 26.0 KB |
-| Fairy Chess Studio |      142.5 KB | 28.2 KB |
-| Home               |      130.9 KB | 22.9 KB |
-| Batch Export       |      126.3 KB | 25.7 KB |
-| Settings           |      119.1 KB | 21.8 KB |
-| Export             |      104.3 KB | 21.5 KB |
-| History            |      101.8 KB | 19.1 KB |
-| About              |       68.4 KB | 14.5 KB |
-| Docs               |       63.1 KB | 12.8 KB |
-| Account pages      | up to 63.4 KB | 13.1 KB |
+| Fairy Chess Studio |      135.8 KB | 28.7 KB |
+| Home               |      125.0 KB | 23.4 KB |
+| Batch Export       |      121.2 KB | 25.7 KB |
+| Settings           |      114.0 KB | 21.8 KB |
+| LaTeX Studio       |      101.9 KB | 17.9 KB |
+| Export             |       98.4 KB | 21.5 KB |
+| History            |       96.2 KB | 19.0 KB |
+| About              |       56.8 KB | 14.5 KB |
+| Docs               |       52.4 KB | 12.8 KB |
+| Account pages      | up to 52.6 KB | 13.1 KB |
 
 ---
 
 ## Loading
 
-| Technique             | What it does                                                                       | Where                              |
-| --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
-| Prerendered HTML      | A public page is readable before any script runs                                   | `scripts/prerender.mjs`            |
-| One chunk per page    | A visitor downloads only the page they open                                        | `src/app/routes/pages.ts`          |
-| Load before switching | The current page stays visible until the next page's code has arrived              | `src/app/routes/loadedLocation.ts` |
-| Load on intent        | Pointing at an internal link starts loading its page                               | `prefetchOnIntent`                 |
-| Engines on demand     | Stockfish is downloaded when an analysis starts; Popeye is prepared with its panel | `src/lib/engines/`                 |
-| Export on demand      | The ZIP writer is imported when files are packed on the export page                | `src/modules/export/delivery/`     |
-| Long-lived cache      | Hashed scripts, styles and fonts are cached for a year, piece images for a day     | `public/_headers`                  |
+| Technique                | What it does                                                                              | Where                              |
+| ------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------- |
+| Prerendered HTML         | A public page is readable before any script runs                                          | `scripts/prerender.mjs`            |
+| One chunk per page       | A visitor downloads only the page they open                                               | `src/app/routes/pages.ts`          |
+| One start-up file        | Code that every page needs is one file instead of many small ones                         | `vite.config.js`                   |
+| Styles first             | Scripts are requested at low priority, so the styles arrive and the page is painted first | `scripts/prerender.mjs`            |
+| Panels in the background | LaTeX Studio loads its editor, dialogs and tabs while the visitor reads the page          | `src/views/latex/studioPanels.ts`  |
+| Load before switching    | The current page stays visible until the next page's code has arrived                     | `src/app/routes/loadedLocation.ts` |
+| Load on intent           | Pointing at an internal link starts loading its page                                      | `prefetchOnIntent`                 |
+| Engines on demand        | Stockfish is downloaded when an analysis starts; Popeye is prepared with its panel        | `src/lib/engines/`                 |
+| Export on demand         | The ZIP writer is imported when files are packed on the export page                       | `src/modules/export/delivery/`     |
+| Long-lived cache         | Hashed scripts, styles and fonts are cached for a year, piece images for a day            | `public/_headers`                  |
 
 Engine downloads, before compression:
 

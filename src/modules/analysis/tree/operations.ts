@@ -134,5 +134,3 @@ export function playAnalysisLine(
 
 export const analysisNodeFen = (node: AnalysisNode): string =>
   serializePosition(node.position.board, node.position.metadata);
-
-export { editAnalysisTree, type HistoryAction } from './treeEdits';

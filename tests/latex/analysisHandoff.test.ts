@@ -13,17 +13,17 @@ import {
   stageLatexPositions
 } from '@/modules/latex/latexHandoff';
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
   readProject,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
+import { LATEX_STORAGE_KEY } from '@/modules/latex/project/projectModel';
 import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 import { useStudioView } from '@/views/latex/hooks/useStudioView';
 import { buildLatex } from '@/views/latex/utils/latexBuild';
-import {
-  createDefaultProject,
-  createPosition,
-  LATEX_STORAGE_KEY
-} from '@/views/latex/utils/latexProject';
 import { importIncoming } from '@/views/latex/utils/projectMerge';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';

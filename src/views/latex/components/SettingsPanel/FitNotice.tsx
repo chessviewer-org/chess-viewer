@@ -1,5 +1,5 @@
 import { t } from '@/lib/language/translate';
-import type { StudioSettings } from '@/views/latex/utils/latexProject';
+import type { StudioSettings } from '@/modules/latex/project/projectModel';
 import type { estimateFit } from '@/views/latex/utils/layoutFit';
 
 import styles from './styles/settings-panel.module.scss';

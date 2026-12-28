@@ -4,7 +4,7 @@ import { describe, test, type TestContext } from 'node:test';
 import {
   REDUCED_MOTION_CHANGE_EVENT,
   REDUCED_MOTION_STORAGE_KEY
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/reducedMotion';
 import {
   isFollowingSystem,
   readThemeModePreference,

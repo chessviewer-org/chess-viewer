@@ -8,7 +8,8 @@ import {
   toAuthError
 } from '@/modules/auth/core/authUtils';
 import { FetchClient } from '@/modules/auth/core/FetchClient';
-import { type Session, supabase } from '@/modules/auth/core/Supabase';
+import { supabase } from '@/modules/auth/core/Supabase';
+import { type Session } from '@/modules/auth/core/types';
 import {
   DEFAULT_PROFILE,
   GUEST_PROFILE_KEY,

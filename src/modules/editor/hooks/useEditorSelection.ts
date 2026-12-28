@@ -2,9 +2,9 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import type { BoardCell } from '@/lib/types';
-import type { BoardKeyboardApi } from '@/modules/board';
 import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
 import type { PieceSelection } from '@/modules/board/clickSelection';
+import type { BoardKeyboardApi } from '@/modules/board/components/InteractiveBoard';
 import type { BoardTool } from '@/modules/board/components/interactiveBoardTypes';
 
 export function useEditorSelection(fen: string) {

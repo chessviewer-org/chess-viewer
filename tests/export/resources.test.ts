@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
+import {
+  ensurePieceResolution,
+  resizePieceSvg
+} from '@/lib/pieces/pieceResolution';
 import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
-import { ensurePieceResolution, resizePieceSvg } from '@/lib/pieces/pieceUtils';
 import { resetExportState } from '@/modules/export/delivery/exportState';
 
 import {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { sanitizeEntries } from '@/modules/history/store/historyMeta';
+import { sanitizeEntries } from '@/modules/history/store/historySanitize';
 
 import { A, B, entry } from './historyFixtures';
 

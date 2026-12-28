@@ -3,6 +3,7 @@ import { afterEach, before, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { Check, Copy } from '@/assets/icons';
+import { createPosition } from '@/modules/latex/project/positions';
 import { aboutText } from '@/views/about/aboutText';
 import { MonthList } from '@/views/about/components/ChangelogEntries';
 import { DonateSection } from '@/views/about/components/DonateSection';
@@ -10,7 +11,6 @@ import { CRYPTO_WALLETS } from '@/views/about/utils/aboutConstants';
 import type { ChangelogYear } from '@/views/about/utils/parseChangelog';
 import { FENHistoryGridItem } from '@/views/history/components/FENHistoryGridItem';
 import { NotesSection } from '@/views/latex/components/DiagramEditor/NotesSection';
-import { createPosition } from '@/views/latex/utils/latexProject';
 import { EmailCard } from '@/views/settings/components/account/EmailCard';
 import { IdentityHeader } from '@/views/settings/components/account/IdentityHeader';
 

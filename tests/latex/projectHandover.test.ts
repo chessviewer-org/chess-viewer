@@ -5,17 +5,19 @@ import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { logger } from '@/lib/platform/logger';
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
   listProjects,
   readProject,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
-import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 import {
-  createDefaultProject,
-  createPosition,
   LATEX_STORAGE_KEY,
   type LatexProject
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';
 import {

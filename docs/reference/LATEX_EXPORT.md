@@ -329,7 +329,7 @@ The Batch Export page stores the positions in `sessionStorage` (`cv_latex_incomi
 | `problemist/latex`                                            | Markup generation, escaping and validation |
 | `src/views/latex/LatexPage.tsx`                               | Page shell, project file and download      |
 | `src/views/latex/hooks/useLatexProject.ts`                    | Project state, persistence and actions     |
-| `src/views/latex/utils/latexProject.ts`                       | Project model, parsing, sanitising, build  |
+| `src/modules/latex/project/`                                  | Project model, parsing, sanitising, build  |
 | `src/views/latex/components/`                                 | Diagram list, editor, settings and output  |
 | `src/modules/latex/latexHandoff.ts`                           | sessionStorage hand-off from other pages   |
 | `src/views/advancedFen/components/InteractiveBoardColumn.tsx` | Batch Export entry point                   |

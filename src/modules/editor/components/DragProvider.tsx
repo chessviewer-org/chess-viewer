@@ -7,14 +7,14 @@ import {
 } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
-import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import {
   DRAG_OVER_ATTR,
   type DragApi,
   DragApiCtx,
   type DragSession,
   DROP_ID_ATTR
-} from '@/modules/board/hooks/useDragDrop';
+} from '@/modules/board/drag/dragContext';
+import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 
 const CLICK_SUPPRESS_MS = 50;
 

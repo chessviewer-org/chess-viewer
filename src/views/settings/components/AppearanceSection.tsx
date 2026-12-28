@@ -2,13 +2,13 @@ import { memo } from 'react';
 
 import { Contrast, Monitor, Moon, Palette, Sun } from '@/assets/icons';
 import { type Label, t, tLabels } from '@/lib/language/translate';
-import { type ContrastPreference } from '@/lib/preferences/a11yUtils';
+import { type ContrastPreference } from '@/lib/preferences/contrastPreference';
 import { type ThemeModePreference } from '@/lib/preferences/themeMode';
 import {
   useDragSensitivitySetting,
   useReducedMotionSetting
 } from '@/modules/appearance/hooks/useMotionPreferences';
-import { useThemeMode } from '@/modules/appearance/hooks/useTheme';
+import { useThemeMode } from '@/modules/appearance/hooks/useThemeMode';
 import {
   useColorVisionSetting,
   useContrastSetting

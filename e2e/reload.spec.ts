@@ -107,3 +107,17 @@ test('an open list is drawn without moving what it holds', async ({ page }) => {
   await expect(list).toHaveCSS('transform', 'none');
   await expect(list).toHaveCSS('transition-property', 'opacity');
 });
+
+test('LaTeX Studio brings its export page back after a reload', async ({
+  page
+}) => {
+  await page.goto('/latex');
+  await page.getByRole('tab', { name: 'Export' }).click();
+  const output = '[class*="exportWorkspace"]';
+  await expect(page.locator(output)).toBeVisible();
+  await page.waitForTimeout(SAVED);
+  const { states, shift } = await reloadAndWatch(page, output);
+  expect(states).toHaveLength(1);
+  expect(states).not.toContain('missing');
+  expect(shift).toBe(0);
+});

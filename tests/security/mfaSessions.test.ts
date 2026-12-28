@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { isMfaPending, verifiedSession } from '@/modules/auth/core/authUtils';
-import { type Session } from '@/modules/auth/core/Supabase';
+import { type Session } from '@/modules/auth/core/types';
 
 import { deferred } from '@tests/support/globals';
 

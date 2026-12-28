@@ -3,23 +3,23 @@ import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { logger } from '@/lib/platform/logger';
-import { readProject } from '@/modules/latex/project/projectLibrary';
-import { type BulkEdit, editSelected } from '@/views/latex/utils/bulkEdits';
+import { usableFen } from '@/modules/latex/project/fenCheck';
 import {
-  addPositions,
-  buildLatex,
-  type BuildResult,
   createDefaultProject,
   createPosition,
-  importIncoming,
-  type LatexProject,
-  loadProject,
   parseBulkInput,
+  takeStagedPositions
+} from '@/modules/latex/project/positions';
+import { readProject } from '@/modules/latex/project/projectLibrary';
+import {
+  type BuildResult,
+  type LatexProject,
   type StudioPosition,
-  type StudioSettings,
-  takeStagedPositions,
-  usableFen
-} from '@/views/latex/utils/latexProject';
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
+import { loadProject } from '@/modules/latex/project/projectStorage';
+import { type BulkEdit, editSelected } from '@/views/latex/utils/bulkEdits';
+import { buildLatex } from '@/views/latex/utils/latexBuild';
 import {
   applySharedFields,
   duplicatePosition,
@@ -38,6 +38,7 @@ import {
   redoProjectHistory,
   undoProjectHistory
 } from '@/views/latex/utils/projectHistory';
+import { addPositions, importIncoming } from '@/views/latex/utils/projectMerge';
 import { freshIncoming } from '@/views/latex/utils/projectMerge';
 
 import { useProjectPersistence } from './useProjectPersistence';

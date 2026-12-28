@@ -10,12 +10,12 @@ import {
 } from 'react';
 
 import { t } from '@/lib/language/translate';
-import { usePreviewGlyphs } from '@/views/latex/hooks/usePreviewGlyphs';
 import {
   type BoardPreviewPosition,
-  previewDataUri,
   type StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { usePreviewGlyphs } from '@/views/latex/hooks/usePreviewGlyphs';
+import { previewDataUri } from '@/views/latex/utils/boardPreview';
 
 import styles from './styles/paper-board.module.scss';
 

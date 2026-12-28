@@ -4,14 +4,12 @@ import { memo } from 'react';
 import { LayoutGrid } from '@/assets/icons';
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
 import { t } from '@/lib/language/translate';
-import {
-  BoardThemePicker,
-  PieceGridShared as PieceGrid
-} from '@/modules/appearance/ColorPicker';
+import { BoardThemePicker } from '@/modules/appearance/ColorPicker/components/BoardThemePicker';
+import { PieceGridShared as PieceGrid } from '@/modules/appearance/ColorPicker/components/PieceGridShared';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceSort } from '@/modules/appearance/hooks/usePiece';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
-import { MiniPreview } from '@/modules/board/MiniPreview';
+import { MiniPreview } from '@/modules/board/MiniPreview/MiniPreview';
 import { CustomSelect } from '@/ui/CustomSelect';
 import styles from '@/views/settings/styles/board-section.module.scss';
 

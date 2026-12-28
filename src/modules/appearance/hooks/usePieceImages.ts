@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { t } from '@/lib/language/translate';
 import {
-  type PieceImageRequest,
-  requestedPieceMap
-} from '@/lib/pieces/pieceRequest';
-import {
   getCachedPieceStyle,
   getDisplayablePieceStyle,
   preloadPieceStyle
-} from '@/lib/pieces/pieceUtils';
+} from '@/lib/pieces/pieceLoader';
+import {
+  type PieceImageRequest,
+  requestedPieceMap
+} from '@/lib/pieces/pieceRequest';
 import { logger } from '@/lib/platform/logger';
 
 export function usePieceImages(

@@ -3,11 +3,11 @@ import { afterEach, describe, test } from 'node:test';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { createElement as h } from 'react';
 
+import { createPosition } from '@/modules/latex/project/positions';
 import { ApplyToAllButton } from '@/views/latex/components/DiagramEditor/ApplyToAllButton';
 import { EditorToolbar } from '@/views/latex/components/DiagramEditor/EditorToolbar';
 import { NotesSection } from '@/views/latex/components/DiagramEditor/NotesSection';
 import { FitNotice } from '@/views/latex/components/SettingsPanel/FitNotice';
-import { createPosition } from '@/views/latex/utils/latexProject';
 import { addPositions, importIncoming } from '@/views/latex/utils/projectMerge';
 
 import { actSync } from '@tests/support/dom';

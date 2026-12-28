@@ -1,9 +1,9 @@
 import { memo, useCallback } from 'react';
 
 import { t, tKnown } from '@/lib/language/translate';
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { BoardCell } from '@/lib/types';
-import { DraggablePiece } from '@/modules/board';
+import { DraggablePiece } from '@/modules/board/components/DraggablePiece';
 import { PALETTE_PIECES } from '@/modules/board/drag/dragDropConstants';
 
 import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';

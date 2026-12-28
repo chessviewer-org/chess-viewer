@@ -5,15 +5,17 @@ import { calculateStatus } from '@/lib/history/entries';
 import { type ActiveHistoryEntry } from '@/lib/types';
 import {
   describePosition,
-  sanitizeArchive,
-  sanitizeEntries,
   sanitizeMeta,
   withMeta
-} from '@/modules/history/store/historyMeta';
+} from '@/modules/history/store/historyMetaCore';
 import {
   collectTags,
   filterHistory
 } from '@/modules/history/store/historyQuery';
+import {
+  sanitizeArchive,
+  sanitizeEntries
+} from '@/modules/history/store/historySanitize';
 import {
   getPositionKey,
   mergeImported,

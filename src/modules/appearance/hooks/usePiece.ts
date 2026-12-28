@@ -5,7 +5,7 @@ import {
   AVAILABLE_PIECE_SETS,
   type PieceSort,
   sortPieceSets
-} from '@/lib/pieces/pieceUtils';
+} from '@/lib/pieces/pieceSets';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
 import { hydrateFromSync } from '@/modules/auth/storage/syncHydration';

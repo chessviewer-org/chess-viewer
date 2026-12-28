@@ -4,7 +4,7 @@ import { Search } from '@/assets/icons';
 import { t, tLabels } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/history-filters.module.scss';
 import { CustomSelect } from '@/ui/CustomSelect';
-import { DatePicker } from '@/ui/DatePicker';
+import { DatePicker } from '@/ui/DatePicker/DatePicker';
 import uiStyles from '@/ui/styles/ui.module.scss';
 
 import {

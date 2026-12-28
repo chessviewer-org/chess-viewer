@@ -12,10 +12,10 @@ import {
   analysisNodeFen,
   appendAnalysisPosition,
   createAnalysisTree,
-  type HistoryAction,
   syncAnalysisPosition
 } from '@/modules/analysis/tree/operations';
 import { restoreAnalysisTree } from '@/modules/analysis/tree/storage';
+import { type HistoryAction } from '@/modules/analysis/tree/treeEdits';
 import {
   EMPTY_METADATA,
   positionOf,

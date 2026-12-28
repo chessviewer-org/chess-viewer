@@ -8,8 +8,8 @@ import {
   listProjects,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
+import type { LatexProject } from '@/modules/latex/project/projectModel';
 import { ModalShell } from '@/ui/Modal/ModalShell';
-import type { LatexProject } from '@/views/latex/utils/latexProject';
 
 import styles from './styles/projects-dialog.module.scss';
 

@@ -2,11 +2,11 @@ import { memo, useMemo } from 'react';
 
 import { Check, Copy, Download } from '@/assets/icons';
 import { t, tCount } from '@/lib/language/translate';
-import { Section } from '@/ui/form/Section';
 import type {
   BuildResult,
   StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { Section } from '@/ui/form/Section';
 import { latexRequirements } from '@/views/latex/utils/latexRequirements';
 
 const BYTES_PER_KB = 1024;

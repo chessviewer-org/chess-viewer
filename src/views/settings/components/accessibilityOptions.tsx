@@ -10,11 +10,9 @@ import {
   Zap
 } from '@/assets/icons';
 import { type Label } from '@/lib/language/translate';
-import type {
-  ColorVisionPreference,
-  DragSensitivity,
-  ReducedMotionPreference
-} from '@/lib/preferences/a11yUtils';
+import type { ColorVisionPreference } from '@/lib/preferences/colorVision';
+import type { DragSensitivity } from '@/lib/preferences/dragSensitivity';
+import type { ReducedMotionPreference } from '@/lib/preferences/reducedMotion';
 import styles from '@/views/settings/styles/select-option.module.scss';
 
 export const COLOR_VISION_OPTIONS: Array<{

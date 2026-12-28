@@ -11,7 +11,7 @@ import {
 
 import { useElementWidth } from '@/lib/hooks/useElementWidth';
 import { t } from '@/lib/language/translate';
-import { boardImagesReady } from '@/lib/pieces/pieceUtils';
+import { boardImagesReady } from '@/lib/pieces/pieceArtwork';
 import { logger } from '@/lib/platform/logger';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import type { BoardMarks } from '@/modules/board/boardMarks';

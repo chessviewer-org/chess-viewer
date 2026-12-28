@@ -11,10 +11,12 @@ import { createElement as h } from 'react';
 import { pages, preloadPage } from '@/app/routes/pages';
 import {
   COLOR_VISION_CHANGE_EVENT,
-  COLOR_VISION_STORAGE_KEY,
+  COLOR_VISION_STORAGE_KEY
+} from '@/lib/preferences/colorVision';
+import {
   CONTRAST_CHANGE_EVENT,
   CONTRAST_STORAGE_KEY
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/contrastPreference';
 import { changeAddress } from '@/lib/routing/address';
 import { AuthContext } from '@/modules/auth/core/context';
 

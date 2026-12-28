@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import type { StudioPosition } from '@/views/latex/utils/latexProject';
+import type { StudioPosition } from '@/modules/latex/project/projectModel';
 
 import { settle, visit, waitFor } from '@tests/support/appHarness';
 import {

@@ -1,7 +1,7 @@
 import { useCallback, useContext, useRef } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
-import { dragThreshold } from '@/lib/preferences/a11yUtils';
+import { dragThreshold } from '@/lib/preferences/dragSensitivity';
 import {
   DragApiCtx,
   TOUCH_GHOST_SCALE,
@@ -10,8 +10,6 @@ import {
 } from '@/modules/board/drag/dragContext';
 import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { createGhost } from '@/modules/board/drag/dragGhost';
-
-export * from '@/modules/board/drag/dragContext';
 
 interface UseDraggableOptions {
   data: ChessDragData;

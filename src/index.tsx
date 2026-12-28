@@ -5,11 +5,11 @@ import { syncAccountHistory } from '@/app/accountSync';
 import { prefetchOnIntent } from '@/app/routes/loadedLocation';
 import { preloadPage } from '@/app/routes/pages';
 import {
-  inlineDocumentPieces,
   restoreSnapshot,
   snapshotOnHide,
   snapshotPanels
 } from '@/app/snapshot/pageSnapshot';
+import { inlineDocumentPieces } from '@/app/snapshot/snapshotPieces';
 import { loadLanguage } from '@/lib/language/currentLanguage';
 import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
 import { duringHydration } from '@/lib/platform/hydration';

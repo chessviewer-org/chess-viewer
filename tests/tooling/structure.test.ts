@@ -43,9 +43,24 @@ describe('structure rules', () => {
 
   test('a hook file that exports no hook is reported', () => {
     assert.deepStrictEqual(
-      check('src/views/foo/hooks/useFoo.ts', "export * from './other';"),
+      check('src/views/foo/hooks/useFoo.ts', 'export const foo = 1;'),
       ['hook-export']
     );
+  });
+
+  test('a file that passes on values from another project file is reported', () => {
+    for (const source of [
+      "export * from './other';",
+      "export { a } from '@/lib/a';",
+      "export {\n  a,\n  b\n} from '../b';"
+    ])
+      assert.deepStrictEqual(check('src/lib/x.ts', source), ['re-export']);
+    for (const source of [
+      "export type { A } from './other';",
+      "export { a } from 'problemist';",
+      "export { a };\nimport { a } from './other';"
+    ])
+      assert.deepStrictEqual(check('src/lib/x.ts', source), []);
   });
 
   test('default exports are limited to route pages', () => {

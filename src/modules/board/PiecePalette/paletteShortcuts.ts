@@ -2,7 +2,7 @@ import type { FairyColor, FairyRotation } from 'problemist/fairy';
 import { parseCellCode, symbolCell } from 'problemist/fairy';
 import { namedCell, parseNamedCell } from 'problemist/fairy';
 
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { BoardCell } from '@/lib/types';
 
 const TYPES = ['K', 'Q', 'R', 'B', 'N', 'P', 'C', 'X', 'S', 'T'] as const;

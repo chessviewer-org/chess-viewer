@@ -5,7 +5,7 @@ import { useEscapeKey } from '@/lib/hooks/useKeyboard';
 import { oneOf, recordOf, useViewState } from '@/lib/hooks/useViewState';
 import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { HistoryFilters } from '@/lib/types';
-import type { HistoryFilterState } from '@/modules/history';
+import type { HistoryFilterState } from '@/modules/history/components/HistoryFilters';
 import { formatDate, formatTime } from '@/views/history/utils/formatTimestamp';
 
 import { useArchiveDeletion } from './useArchiveDeletion';

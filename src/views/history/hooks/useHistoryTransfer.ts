@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { t, tCount } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
-import { sanitizeEntries } from '@/modules/history/store/historyMeta';
+import { sanitizeEntries } from '@/modules/history/store/historySanitize';
 
 const MAX_IMPORT_BYTES = 64 * 1024 * 1024;
 

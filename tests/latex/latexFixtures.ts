@@ -1,8 +1,8 @@
 import {
-  addPositions,
   createDefaultProject,
   createPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/positions';
+import { addPositions } from '@/views/latex/utils/projectMerge';
 
 export const START_FEN =
   'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

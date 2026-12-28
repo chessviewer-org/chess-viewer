@@ -1,16 +1,16 @@
 import type { LatexCaptionStyle } from 'problemist/latex';
 
 import { t } from '@/lib/language/translate';
+import type {
+  StudioPosition,
+  StudioSettings
+} from '@/modules/latex/project/projectModel';
 import { CustomSelect } from '@/ui/CustomSelect';
 import { TextField } from '@/ui/form/Fields';
 import {
   captionStyleLabels,
   effectiveCaptionStyle
 } from '@/views/latex/utils/captionStyles';
-import type {
-  StudioPosition,
-  StudioSettings
-} from '@/views/latex/utils/latexProject';
 
 import styles from './styles/diagram-editor.module.scss';
 

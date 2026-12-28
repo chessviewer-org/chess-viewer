@@ -23,11 +23,6 @@ import {
   VALUE_GROUPS
 } from '@/modules/history/sync/revisionVector';
 
-export {
-  fingerprint,
-  REVISION_GROUPS
-} from '@/modules/history/sync/revisionVector';
-
 type Card = ActiveHistoryEntry;
 
 export function conflictKey(conflict: HistoryConflict): string {

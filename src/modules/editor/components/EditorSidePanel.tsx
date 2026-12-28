@@ -9,7 +9,7 @@ import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import { t } from '@/lib/language/translate';
 import { lazyPanel } from '@/lib/platform/lazyPanel';
 import type { BoardCell } from '@/lib/types';
-import { PiecePalette } from '@/modules/board/PiecePalette';
+import { PiecePalette } from '@/modules/board/PiecePalette/PiecePalette';
 import { usePanelCloseMotion } from '@/modules/editor/hooks/usePanelCloseMotion';
 import { usePanelFit } from '@/modules/editor/hooks/usePanelFit';
 import styles from '@/modules/editor/styles/chess-editor.module.scss';

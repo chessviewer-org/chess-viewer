@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { moveBoardCell } from '@/lib/chess/boardUpdates';
 import { PopeyeMoveResolver } from '@/lib/engines/popeye/moves';
-import type { BoardKeyboardApi } from '@/modules/board';
+import type { BoardKeyboardApi } from '@/modules/board/components/InteractiveBoard';
 import { useEditorBoard } from '@/modules/editor/hooks/useEditorBoard';
 import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
 import { useMoveAnimation } from '@/modules/editor/hooks/useMoveAnimation';

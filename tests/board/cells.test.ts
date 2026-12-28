@@ -20,7 +20,8 @@ import {
 import { parseFEN } from 'problemist/fairy';
 
 import { moveBoardCell, setBoardCell } from '@/lib/chess/boardUpdates';
-import { getPieceKey, piecePath } from '@/lib/pieces/pieceUtils';
+import { getPieceKey } from '@/lib/pieces/pieceArtwork';
+import { piecePath } from '@/lib/pieces/pieceLoader';
 import { type ChessBoard, type PieceSymbol } from '@/lib/types';
 import {
   type PieceSelection,

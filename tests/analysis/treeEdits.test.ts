@@ -9,12 +9,12 @@ import {
   analysisNodeFen,
   appendAnalysisPosition,
   createAnalysisTree,
-  editAnalysisTree,
   nextAnalysisNode,
   selectAnalysisNode,
   syncAnalysisPosition
 } from '@/modules/analysis/tree/operations';
 import { historyRows } from '@/modules/analysis/tree/presentation';
+import { editAnalysisTree } from '@/modules/analysis/tree/treeEdits';
 
 import {
   assertNavigable,

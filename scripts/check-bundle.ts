@@ -4,8 +4,8 @@ import { gzipSync } from 'node:zlib';
 
 import { type Manifest, pageSizes } from './bundle-budget.ts';
 
-const MAX_PAGE_JS_KB = 165;
-const MAX_PAGE_CSS_KB = 31;
+const MAX_PAGE_JS_KB = 145;
+const MAX_PAGE_CSS_KB = 30;
 
 const outDir = process.argv[2] ?? 'dist';
 const manifest = JSON.parse(

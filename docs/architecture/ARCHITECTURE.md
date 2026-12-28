@@ -95,6 +95,8 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 Code shared by two views moves down into a module. Code shared by two modules that has no feature knowledge moves down into `lib/`.
 
+A file does not pass on values from another project file (`export … from '@/…'`): `pnpm lint` reports a `re-export`. Import from the file that defines the value, so a page loads only the code it uses.
+
 Modules may import each other, but never in a circle: `pnpm lint` reports a `module-cycle` for every import that leads back to its own module, lazy imports included. When two modules need each other, move the shared code down, or connect them from `app/`, as `app/accountSync.ts` does for sign-in and history sync.
 
 ```
@@ -202,7 +204,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 1. **`vite build`** — bundles the app. The `inline-boot-scripts` plugin in `vite.config.js` compiles each `src/app/boot/*.js` file with esbuild and inlines it into `index.html`.
 2. **`scripts/update-csp-hash.mjs`** — hashes every inline script and writes the hashes into the `script-src` directive of `dist/_headers`. No inline script runs without a matching hash.
 3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache.
-4. **`scripts/check-bundle.ts`** — fails the build when any page loads more than 165 KB of JavaScript or 31 KB of CSS (gzip).
+4. **`scripts/check-bundle.ts`** — fails the build when any page loads more than 145 KB of JavaScript or 30 KB of CSS (gzip).
 
 **SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.
 

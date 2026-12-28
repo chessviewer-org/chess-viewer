@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { parseFEN, STARTING_FEN } from 'problemist';
 import { createElement as h } from 'react';
 
-import { getCachedPieceStyle } from '@/lib/pieces/pieceUtils';
+import { getCachedPieceStyle } from '@/lib/pieces/pieceLoader';
 import { SendToLatexButton } from '@/modules/analysis/components/SendToLatexButton';
 import { MiniBoard } from '@/modules/analysis/preview/MiniBoard';
 import {

@@ -7,14 +7,14 @@ import {
   type TestContext
 } from 'node:test';
 
-import { inlinePieceSources } from '@/lib/pieces/pieceSources';
-import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
 import {
   getCachedPieceStyle,
   getDisplayablePieceStyle,
   loadExportPieces,
   preloadPieceStyle
-} from '@/lib/pieces/pieceUtils';
+} from '@/lib/pieces/pieceLoader';
+import { inlinePieceSources } from '@/lib/pieces/pieceSources';
+import { fetchPieceSvgText } from '@/lib/pieces/pieceSvg';
 import { getSVGBlob } from '@/modules/export/render/svgExporter';
 
 import {

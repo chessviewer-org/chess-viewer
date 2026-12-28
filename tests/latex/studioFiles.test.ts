@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
+  type BuildResult,
+  type LatexProject
+} from '@/modules/latex/project/projectModel';
+import {
   PAGE_SIZE,
   useDiagramList
 } from '@/views/latex/components/DiagramNavigator/hooks/useDiagramList';
 import { useStudioFiles } from '@/views/latex/hooks/useStudioFiles';
-import {
-  type BuildResult,
-  type LatexProject
-} from '@/views/latex/utils/latexProject';
-import {
-  createDefaultProject,
-  createPosition
-} from '@/views/latex/utils/latexProject';
 import {
   parseProjectFile,
   PROJECT_FILE_MAX_BYTES,

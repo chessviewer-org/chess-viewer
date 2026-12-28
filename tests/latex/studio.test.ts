@@ -4,23 +4,25 @@ import { STARTING_FEN } from 'problemist';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
   deleteProject,
   listProjects,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
+import {
+  DEFAULT_SETTINGS,
+  LONG_TEXT_LIMIT,
+  TEXT_LIMIT
+} from '@/modules/latex/project/projectModel';
 import {
   BULK_FILE_MAX_BYTES,
   BULK_INPUT_LIMIT,
   readBulkFile
 } from '@/views/latex/utils/bulkImport';
 import { historyCandidates } from '@/views/latex/utils/historyCandidates';
-import {
-  createDefaultProject,
-  createPosition,
-  DEFAULT_SETTINGS,
-  LONG_TEXT_LIMIT,
-  TEXT_LIMIT
-} from '@/views/latex/utils/latexProject';
 import { boardWidthMm, estimateFit } from '@/views/latex/utils/layoutFit';
 import {
   parseProjectFile,

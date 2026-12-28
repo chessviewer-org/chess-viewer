@@ -1,11 +1,12 @@
-import { type ChangeEvent, memo, useRef, useState } from 'react';
+import { type ChangeEvent, memo, Suspense, useRef, useState } from 'react';
 
 import { Download, Library, Plus, Redo2, Undo2, Upload } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import type { LatexProject } from '@/modules/latex/project/projectModel';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
-import type { LatexProject } from '@/views/latex/utils/latexProject';
+import { projectsDialog } from '@/views/latex/studioPanels';
 
-import { ProjectsDialog } from './ProjectsDialog';
+const { Component: ProjectsDialog } = projectsDialog;
 
 interface ProjectBarProps {
   project: LatexProject;
@@ -93,14 +94,17 @@ export const ProjectBar = memo(function ProjectBar({
             onChange={handleFile}
           />
           {libraryOpen && (
-            <ProjectsDialog
-              current={project}
-              onOpen={(next) => {
-                setLibraryOpen(false);
-                onOpenProject(next);
-              }}
-              onClose={() => setLibraryOpen(false)}
-            />
+            <Suspense fallback={null}>
+              {' '}
+              <ProjectsDialog
+                current={project}
+                onOpen={(next) => {
+                  setLibraryOpen(false);
+                  onOpenProject(next);
+                }}
+                onClose={() => setLibraryOpen(false)}
+              />
+            </Suspense>
           )}
         </>
       }

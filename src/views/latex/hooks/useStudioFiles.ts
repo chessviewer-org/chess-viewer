@@ -4,11 +4,11 @@ import { useCopyToClipboard } from '@/lib/hooks/useDOM';
 import { t } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { toSafeName } from '@/lib/utils/safeFileName';
+import { newProjectId } from '@/modules/latex/project/positions';
 import {
   type BuildResult,
-  type LatexProject,
-  newProjectId
-} from '@/views/latex/utils/latexProject';
+  type LatexProject
+} from '@/modules/latex/project/projectModel';
 import {
   parseProjectFile,
   PROJECT_FILE_MAX_BYTES,
@@ -28,6 +28,8 @@ interface Params {
   onOpened: () => void;
   onNew: () => void;
 }
+
+export type StudioFiles = ReturnType<typeof useStudioFiles>;
 
 export function useStudioFiles({
   project,

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  createPosition,
+  splitPopeyeCredits
+} from '@/modules/latex/project/positions';
+import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
+import {
   captionStyleOptions,
   effectiveCaptionStyle
 } from '@/views/latex/utils/captionStyles';
-import {
-  createPosition,
-  DEFAULT_SETTINGS,
-  splitPopeyeCredits
-} from '@/views/latex/utils/latexProject';
 import {
   captionContext,
   captionLayout

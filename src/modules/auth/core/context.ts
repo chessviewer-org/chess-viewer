@@ -2,7 +2,7 @@ import { createContext } from 'react';
 
 import type { Profile } from '@/modules/auth/profile/profile';
 
-import type { Session, User } from './Supabase';
+import type { Session, User } from './types';
 
 export interface AuthContextValue {
   session: Session | null;

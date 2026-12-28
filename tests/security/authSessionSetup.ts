@@ -2,7 +2,7 @@ import { afterEach, mock } from 'node:test';
 
 import { AuthClient } from '@/modules/auth/core/AuthClient';
 import { FetchClient } from '@/modules/auth/core/FetchClient';
-import { type Session } from '@/modules/auth/core/Supabase';
+import { type Session } from '@/modules/auth/core/types';
 
 import {
   memoryStorage,

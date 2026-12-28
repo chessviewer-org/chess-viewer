@@ -1,7 +1,7 @@
 import {
   createDefaultProject,
   createPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/positions';
 
 import { stubGlobal, stubProperty } from './globals';
 import { browserWindow } from './pagesEnv';

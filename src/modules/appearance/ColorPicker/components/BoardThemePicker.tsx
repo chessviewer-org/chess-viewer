@@ -6,7 +6,7 @@ import { usePagination } from '@/lib/hooks/usePagination';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
-import { useThemePresets } from '@/modules/appearance/hooks/useTheme';
+import { useThemePresets } from '@/modules/appearance/hooks/useThemePresets';
 import { Pagination } from '@/ui/Pagination/Pagination';
 import { Switch } from '@/ui/Switch';
 

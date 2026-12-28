@@ -3,12 +3,12 @@ import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
-import { PreviewPanel } from '@/views/latex/components/PreviewPanel';
+import { createPosition } from '@/modules/latex/project/positions';
 import {
-  createPosition,
   DEFAULT_SETTINGS,
   type StudioSettings
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { PreviewPanel } from '@/views/latex/components/PreviewPanel';
 import { previewSheet } from '@/views/latex/utils/layoutFit';
 
 import { cleanup, render, screen } from '@tests/support/domEnvironment';

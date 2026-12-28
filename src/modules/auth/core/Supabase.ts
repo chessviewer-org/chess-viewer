@@ -8,8 +8,6 @@ import { FunctionsClient, RpcClient } from './edgeClients';
 import { FetchClient } from './FetchClient';
 import { PostgrestQueryBuilder } from './postgrest';
 
-export * from './types';
-
 let supabaseUrl: string = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey: string =
   import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder';

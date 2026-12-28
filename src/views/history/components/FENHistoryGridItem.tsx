@@ -4,8 +4,8 @@ import { memo } from 'react';
 import { Check, Copy, Pencil } from '@/assets/icons';
 import { useCopyToClipboard } from '@/lib/hooks/useDOM';
 import { t, tCount } from '@/lib/language/translate';
-import { MiniPreview } from '@/modules/board/MiniPreview';
-import { describePosition } from '@/modules/history/store/historyMeta';
+import { MiniPreview } from '@/modules/board/MiniPreview/MiniPreview';
+import { describePosition } from '@/modules/history/store/historyMetaCore';
 import { type TabType } from '@/views/history/hooks/useFENHistoryPage';
 import styles from '@/views/history/styles/history-card.module.scss';
 

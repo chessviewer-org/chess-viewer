@@ -2,18 +2,20 @@ import { useEffect, useLayoutEffect } from 'react';
 
 import {
   applyColorVision,
-  applyContrast,
   COLOR_VISION_CHANGE_EVENT,
   COLOR_VISION_STORAGE_KEY,
   type ColorVisionPreference,
+  isColorVisionPreference,
+  readColorVisionPreference
+} from '@/lib/preferences/colorVision';
+import {
+  applyContrast,
   CONTRAST_CHANGE_EVENT,
   CONTRAST_STORAGE_KEY,
   type ContrastPreference,
-  isColorVisionPreference,
   isContrastPreference,
-  readColorVisionPreference,
   readContrastPreference
-} from '@/lib/preferences/a11yUtils';
+} from '@/lib/preferences/contrastPreference';
 
 import { syncFromCloud, usePreferenceSetting } from './usePreferenceSetting';
 

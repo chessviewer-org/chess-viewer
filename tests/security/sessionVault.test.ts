@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 import { AuthClient } from '@/modules/auth/core/AuthClient';
 import { FetchClient } from '@/modules/auth/core/FetchClient';
 import { isSealed, seal, unseal } from '@/modules/auth/core/sessionVault';
-import { type Session } from '@/modules/auth/core/Supabase';
+import { type Session } from '@/modules/auth/core/types';
 
 import {
   type FakeIndexedDb,

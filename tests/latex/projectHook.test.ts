@@ -10,19 +10,19 @@ import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 import {
+  createDefaultProject,
+  createPosition
+} from '@/modules/latex/project/positions';
+import {
   listProjects,
   readProject
 } from '@/modules/latex/project/projectLibrary';
-import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 import {
   DEFAULT_SETTINGS,
   LATEX_STORAGE_KEY,
   type LatexProject
-} from '@/views/latex/utils/latexProject';
-import {
-  createDefaultProject,
-  createPosition
-} from '@/views/latex/utils/latexProject';
+} from '@/modules/latex/project/projectModel';
+import { useLatexProject } from '@/views/latex/hooks/useLatexProject';
 
 import { actAsync, actSync, renderHook } from '@tests/support/dom';
 import { installFakeIndexedDb } from '@tests/support/fakeIndexedDb';

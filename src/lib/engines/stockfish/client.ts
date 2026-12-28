@@ -12,6 +12,7 @@ const LOAD_TIMEOUT_MS = 30_000;
 const GRACE_MS = 5_000;
 const FLUSH_MS = 100;
 const DOWNLOAD_STEP = 0.01;
+const CACHED_READ_MS = 400;
 
 export class StockfishClient {
   private worker: Worker | null = null;
@@ -117,9 +118,11 @@ export class StockfishClient {
   }
 
   private watchDownload(worker: Worker) {
+    const startedAt = performance.now();
     this.progressPort = watchDownload(worker, (download) => {
       if (this.worker !== worker) return;
       if (this.pending) this.armLoadTimer();
+      if (performance.now() - startedAt < CACHED_READ_MS) return;
       if (download - this.state.download >= DOWNLOAD_STEP || download === 1)
         this.publish({ download });
     });

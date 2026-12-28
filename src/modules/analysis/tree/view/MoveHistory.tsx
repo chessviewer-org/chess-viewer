@@ -5,7 +5,7 @@ import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { variationStartNode } from '@/modules/analysis/tree/navigation';
 import { nodeAt } from '@/modules/analysis/tree/nodes';
-import type { HistoryAction } from '@/modules/analysis/tree/operations';
+import type { HistoryAction } from '@/modules/analysis/tree/treeEdits';
 
 import { HistoryControls } from './HistoryControls';
 import { HistoryLine } from './HistoryLines';

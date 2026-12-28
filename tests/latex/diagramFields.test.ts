@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
+import { createPosition } from '@/modules/latex/project/positions';
+import { type StudioPosition } from '@/modules/latex/project/projectModel';
 import { MarksSection } from '@/views/latex/components/DiagramEditor/MarksSection';
 import { NotesSection } from '@/views/latex/components/DiagramEditor/NotesSection';
-import {
-  createPosition,
-  type StudioPosition
-} from '@/views/latex/utils/latexProject';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 

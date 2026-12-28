@@ -12,7 +12,13 @@ import {
 import { Clipboard, Eraser, History, Plus, Upload } from '@/assets/icons';
 import { t, tCount } from '@/lib/language/translate';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
+import { fenProblem } from '@/modules/latex/project/fenCheck';
+import {
+  invalidBulkEntries,
+  parseBulkInput
+} from '@/modules/latex/project/positions';
 import type { StudioPosition } from '@/modules/latex/project/projectModel';
+import { type StudioSettings } from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
 import { Segmented } from '@/ui/form/Segmented';
 import { ModalShell } from '@/ui/Modal/ModalShell';
@@ -23,12 +29,6 @@ import {
   readBulkFile
 } from '@/views/latex/utils/bulkImport';
 import { historyCandidates } from '@/views/latex/utils/historyCandidates';
-import {
-  fenProblem,
-  invalidBulkEntries,
-  parseBulkInput,
-  type StudioSettings
-} from '@/views/latex/utils/latexProject';
 import { importPgn, type PgnPositionMode } from '@/views/latex/utils/pgnImport';
 
 import { HistoryPicker } from './HistoryPicker';
