@@ -94,6 +94,18 @@
 - name: 'area: settings'
   color: 59d683
   description: Settings pages
+- name: 'area: analysis'
+  color: 59d683
+  description: Stockfish and Popeye analysis
+- name: 'area: fairy'
+  color: 59d683
+  description: Fairy Chess Studio, Popeye and Olive files
+- name: 'area: latex'
+  color: 59d683
+  description: LaTeX Studio and generated markup
+- name: 'area: i18n'
+  color: 59d683
+  description: Interface languages and translations
 - name: 'area: ci'
   color: 59d683
   description: CI pipelines, hooks, and tooling

@@ -3,16 +3,43 @@
       - any-glob-to-any-file:
           - 'src/modules/board/**'
           - 'src/modules/appearance/**'
+          - 'tests/board/**'
 
 'area: fen':
   - changed-files:
       - any-glob-to-any-file:
           - 'src/lib/chess/**'
-          - 'src/lib/popeye/**'
           - 'src/modules/editor/Fen/**'
+
+'area: analysis':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/lib/engines/**'
+          - 'src/modules/analysis/**'
+          - 'tests/analysis/**'
+
+'area: fairy':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/lib/olive/**'
+          - 'src/lib/popeye/**'
           - 'src/modules/fairy/**'
-          - 'tests/board/**'
+          - 'src/views/fairy/**'
+          - 'tests/olive/**'
           - 'tests/popeye/**'
+
+'area: latex':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/modules/latex/**'
+          - 'src/views/latex/**'
+          - 'tests/latex/**'
+
+'area: i18n':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/lib/language/**'
+          - 'tests/language/**'
 
 'area: export':
   - changed-files:

@@ -1,7 +1,7 @@
 name: Bug Report
 description: Something is broken or not working as expected
 title: '[Bug]: '
-labels: ['bug', 'needs-triage']
+labels: ['Bug']
 
 body:
   - type: textarea
@@ -32,8 +32,11 @@ body:
       description: Which part of the app? Leave blank if unsure.
       options:
         - Board editor / drag & drop
+        - Fairy Chess Studio
+        - Computer analysis
         - FEN input or history
         - Image export (PNG / JPEG / SVG)
+        - LaTeX Studio
         - Database search
         - Accounts / cloud sync
         - Theme / appearance
