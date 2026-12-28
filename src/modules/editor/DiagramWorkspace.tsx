@@ -96,6 +96,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
             <FenToolbar
               fen={home.fen}
               setFen={handleFenInput}
+              replaceFen={home.replaceFen}
               saveManualFen={home.saveManualFen}
               cards={home.cards}
               setCards={home.setCards}
@@ -109,6 +110,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
                 variant={variant}
                 workspaceActive={active}
                 fen={home.fen}
+                replacement={home.replacement}
                 onFenChange={home.handleEditorFenChange}
                 pieceStyle={home.pieceStyle}
                 lightSquare={home.lightSquare}

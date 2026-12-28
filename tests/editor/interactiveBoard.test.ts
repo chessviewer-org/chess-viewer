@@ -179,6 +179,42 @@ describe('useInteractiveBoard', () => {
     assert.equal(handle.current.tree.nextId, 3);
   });
 
+  test('replacing an untouched position can be undone and redone', () => {
+    const { handle, fens } = mount();
+    actSync(() =>
+      handle.current.replacePosition({ before: KINGS, after: STARTING_FEN })
+    );
+    assert.equal(handle.current.canUndo, true);
+    actSync(() => handle.current.undo());
+    actSync(() => handle.current.redo());
+    assert.deepStrictEqual(fens, [STARTING_FEN, KINGS, STARTING_FEN]);
+  });
+
+  test('replacing an edited position keeps the earlier steps', () => {
+    const { handle } = mount();
+    actSync(() =>
+      handle.current.handlePieceDrop('Q', undefined, undefined, 0, 0, true)
+    );
+    actSync(() =>
+      handle.current.replacePosition({
+        before: KINGS_AND_QUEEN,
+        after: STARTING_FEN
+      })
+    );
+    actSync(() => handle.current.undo());
+    assert.deepStrictEqual(handle.current.board, parseFEN(KINGS_AND_QUEEN));
+    actSync(() => handle.current.undo());
+    assert.deepStrictEqual(handle.current.board, parseFEN(KINGS));
+  });
+
+  test('replacing a position with itself or an invalid one changes nothing', () => {
+    const { handle, fens } = mount();
+    for (const after of [KINGS, 'not a fen'])
+      actSync(() => handle.current.replacePosition({ before: KINGS, after }));
+    assert.deepStrictEqual(fens, []);
+    assert.equal(handle.current.canUndo, false);
+  });
+
   test('jumpTo selects a node and reports its FEN', () => {
     const { handle, fens } = mount();
     actSync(() =>

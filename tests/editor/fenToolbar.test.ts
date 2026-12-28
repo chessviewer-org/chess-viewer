@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
+import { EMPTY_FEN, STARTING_FEN } from 'problemist';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { createElement as h } from 'react';
 
@@ -30,6 +31,7 @@ function mount(fen = FEN) {
         cards: [],
         setCards: () => {},
         setFen: (next: string) => calls.push(['set', next]),
+        replaceFen: (next: string) => calls.push(['replace', next]),
         saveManualFen: (next: string) => calls.push(['save', next]),
         onNotification: (message: string, type: string) =>
           calls.push([type, message])
@@ -52,6 +54,18 @@ describe('FEN toolbar', () => {
     visitPath('/');
   });
   afterEach(cleanup);
+
+  test('clearing and resetting replace the position as a whole', () => {
+    mount();
+    user.click(screen.getByRole('button', { name: 'Clear board' }));
+    user.click(
+      screen.getByRole('button', { name: 'Reset to starting position' })
+    );
+    assert.deepEqual(calls, [
+      ['replace', EMPTY_FEN],
+      ['replace', STARTING_FEN]
+    ]);
+  });
 
   test('typing edits the position and leaving the field saves it trimmed', () => {
     mount(` ${FEN} `);

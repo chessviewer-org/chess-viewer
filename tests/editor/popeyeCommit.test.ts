@@ -35,6 +35,7 @@ function useEditor(variant: 'standard' | 'fairy') {
     variant,
     pieceStyle: 'cburnett',
     enforcing: true,
+    replacement: null,
     onFenChange: setFen,
     onNotify: undefined,
     select,

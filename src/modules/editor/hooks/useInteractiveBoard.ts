@@ -22,6 +22,11 @@ import {
   resolveDrop
 } from '@/modules/editor/interactiveBoardModel';
 
+export interface PositionReplacement {
+  before: string;
+  after: string;
+}
+
 interface UseInteractiveBoardResult {
   board: ChessBoard;
   handlePieceDrop: (
@@ -39,6 +44,7 @@ interface UseInteractiveBoardResult {
     note?: MoveNote
   ) => void;
   syncFromFen: (fen: string, note?: MoveNote) => void;
+  replacePosition: (replacement: PositionReplacement) => void;
   undo: () => void;
   redo: () => void;
   canUndo: boolean;
@@ -166,6 +172,20 @@ export function useInteractiveBoard(
     [currentFen, applyTree, tree, setHistoryBackup]
   );
 
+  const replacePosition = useCallback(
+    ({ before, after }: PositionReplacement) => {
+      const next = positionOf(after);
+      if (!next) return;
+      const previous = tree.nextId === 1 ? positionOf(before) : null;
+      const base = previous ? createAnalysisTree(previous) : tree;
+      const replaced = appendAnalysisPosition(base, next);
+      if (replaced === base) return;
+      setHistoryBackup(null);
+      applyTree(replaced);
+    },
+    [applyTree, tree, setHistoryBackup]
+  );
+
   const navigation = useTreeNavigation({
     tree,
     applyTree,
@@ -179,6 +199,7 @@ export function useInteractiveBoard(
     handlePieceRemove,
     commitPosition,
     syncFromFen,
+    replacePosition,
     tree,
     ...navigation
   };

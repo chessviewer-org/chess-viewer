@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useDraftAutosave } from '@/modules/editor/hooks/useDraftAutosave';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
@@ -6,6 +6,7 @@ import { useNotifications } from '@/ui/hooks/useNotifications';
 
 import { useCopyBoardImage } from './useCopyBoardImage';
 import { useHomeBoardState } from './useHomeBoardState';
+import type { PositionReplacement } from './useInteractiveBoard';
 
 export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
   const board = useHomeBoardState(variant);
@@ -24,7 +25,17 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
 
   const handleCopyImage = useCopyBoardImage(board, error);
 
-  const { setFlipped, setFen } = board;
+  const { fen, setFlipped, setFen } = board;
+  const [replacement, setReplacement] = useState<PositionReplacement | null>(
+    null
+  );
+  const replaceFen = useCallback(
+    (after: string) => {
+      setReplacement({ before: fen, after });
+      setFen(after);
+    },
+    [fen, setFen]
+  );
   const handleFlip = useCallback(() => {
     setFlipped((prev) => !prev);
   }, [setFlipped]);
@@ -48,6 +59,8 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
 
   return {
     ...board,
+    replacement,
+    replaceFen,
     notifications,
     removeNotification,
 

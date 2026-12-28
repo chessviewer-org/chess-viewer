@@ -317,7 +317,7 @@ export const handbook = {
             bullets: [
               'On first use, the engine downloads before searching. The switch or closing the panel stops computation and keeps the latest results. Reopen it to resume an interrupted analysis with the previous result visible.',
               'Results belong to the position and settings that produced them. Changing either can trigger a new search. Returning to a completed request can reuse the result; a different position never borrows the previous position’s score.',
-              'Up to 80 positions per engine are saved on this device. The move tree is saved separately per editor; it is distinct from FEN History. Clear cached evaluations under [Settings → Data Management](/settings?tab=data).'
+              'Up to 80 positions per engine are saved on this device. The move tree is saved separately per editor; it is distinct from FEN History. It keeps up to 1000 positions, then drops the oldest side lines first. Clear cached evaluations under [Settings → Data Management](/settings?tab=data).'
             ]
           }
         ]

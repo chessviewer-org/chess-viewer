@@ -13,6 +13,7 @@ import { FENInputField, type NotificationType } from './FENInputField';
 interface FenToolbarProps extends FavoriteStore {
   fen: string;
   setFen: (fen: string) => void;
+  replaceFen: (fen: string) => void;
   onNotification?: (message: string, type: NotificationType) => void;
   saveManualFen: (fen: string) => void;
 }
@@ -20,6 +21,7 @@ interface FenToolbarProps extends FavoriteStore {
 export const FenToolbar = memo(function FenToolbar({
   fen,
   setFen,
+  replaceFen,
   cards,
   setCards,
   onNotification,
@@ -97,6 +99,7 @@ export const FenToolbar = memo(function FenToolbar({
           cards={cards}
           setCards={setCards}
           onChange={handleFenChange}
+          onReplace={replaceFen}
           onBlur={handleFenBlur}
           onPaste={handlePasteFEN}
           onNotification={onNotification}

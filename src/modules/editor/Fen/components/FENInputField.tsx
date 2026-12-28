@@ -19,6 +19,7 @@ export type NotificationType = 'error' | 'warning' | 'info';
 interface FENInputFieldProps extends FavoriteStore {
   fen: string;
   onChange: (fen: string) => void;
+  onReplace?: (fen: string) => void;
   onBlur?: () => void;
   onPaste?: () => void;
   onNotification:
@@ -32,6 +33,7 @@ export const FENInputField = memo(function FENInputField({
   cards,
   setCards,
   onChange,
+  onReplace = onChange,
   onBlur,
   onPaste,
   onNotification,
@@ -44,7 +46,7 @@ export const FENInputField = memo(function FENInputField({
     handleBlur,
     handleStartPosition,
     handleClearBoard
-  } = useFenDraft(fen, onChange, onBlur);
+  } = useFenDraft(fen, onChange, onBlur, onReplace);
   const visibleError = fenError ?? '';
 
   const { isFavorite, toggleFavorite } = useFavoriteFen({
