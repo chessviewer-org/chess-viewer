@@ -1,6 +1,7 @@
 import type { SolutionLine } from '@/lib/engines/core/types';
 
 import type { AnalysisNode, AnalysisTree, MoveAnnotation } from './model';
+import { branchesBeside, lineFrom, nodeAt } from './nodes';
 import { analysisNodeFen } from './operations';
 import { turnBefore } from './presentation';
 
@@ -56,9 +57,7 @@ function lineTokens(
 ): string[] {
   const tokens: string[] = [];
   let needsNumber = true;
-  let id: number | undefined = start;
-  while (id !== undefined) {
-    const node: AnalysisNode = tree.nodes[id]!;
+  for (const node of lineFrom(tree, start)) {
     if (node.note.kind === 'move') {
       tokens.push(...moveTokens(tree, node, needsNumber));
       needsNumber = false;
@@ -66,17 +65,14 @@ function lineTokens(
       tokens.push(comment(`Position edit: ${node.note.description}`));
       needsNumber = true;
     }
-    if (engine && id === engineAt) {
+    if (engine && node.id === engineAt) {
       tokens.push(engine);
       needsNumber = true;
     }
-    const siblings = tree.nodes[node.parent!]!.children;
-    if (siblings[0] === id && siblings.length > 1) {
-      for (const sibling of siblings.slice(1))
-        tokens.push('(', ...lineTokens(tree, sibling, engineAt, engine), ')');
+    for (const branch of branchesBeside(tree, node)) {
+      tokens.push('(', ...lineTokens(tree, branch, engineAt, engine), ')');
       needsNumber = true;
     }
-    id = node.children[0];
   }
   return tokens;
 }
@@ -98,7 +94,7 @@ export function analysisPgn(
   tree: AnalysisTree,
   engine?: PgnEngineResult
 ): string {
-  const root = tree.nodes[0]!;
+  const root = nodeAt(tree, 0);
   const engineText = engine && engineComment(engine);
   const first = root.children[0];
   const headers = [

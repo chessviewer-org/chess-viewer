@@ -1,9 +1,10 @@
 import {
-  contrastRatio,
   CVD_KINDS,
   distance,
   fromOklch,
   hueChroma,
+  lightContrast,
+  luminance,
   parseColor,
   type Rgb,
   simulate,
@@ -52,6 +53,8 @@ const MIN_DISTINCT = 0.15;
 const LIGHTNESS = [0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.8, 0.9];
 const CHROMA = [0.1, 0.14, 0.18];
 const HUE_STEP = 10;
+const VISIBILITY_SHARE = 0.351;
+const COLOUR_BLIND_SHARE = 0.051;
 
 const angle = (a: number, b: number) => {
   const d = Math.abs(a - b) % 360;
@@ -66,44 +69,54 @@ function mood(palette: Palette, hue: number) {
   );
 }
 
-interface Backdrop {
-  rgb: Rgb;
-  lab: ReturnType<typeof toLab>;
-  seen: ReturnType<typeof toLab>[];
+const seenBy = (color: Rgb) => ({
+  protan: toLab(simulate(color, 'protan')),
+  deutan: toLab(simulate(color, 'deutan')),
+  tritan: toLab(simulate(color, 'tritan'))
+});
+
+const backdropOf = (rgb: Rgb) => ({
+  light: luminance(rgb),
+  lab: toLab(rgb),
+  seen: seenBy(rgb)
+});
+
+type Backdrop = ReturnType<typeof backdropOf>;
+
+function contrastWith(color: Rgb, backdrops: readonly Backdrop[]): number {
+  const light = luminance(color);
+  return Math.min(...backdrops.map((b) => lightContrast(light, b.light)));
 }
 
-function measure(color: Rgb, backdrops: readonly Backdrop[]) {
-  const labs = toLab(color);
-  const contrast = Math.min(
-    ...backdrops.map((b) => contrastRatio(color, b.rgb))
+function distanceFrom(color: Rgb, backdrops: readonly Backdrop[]): number {
+  const lab = toLab(color);
+  return Math.min(...backdrops.map((b) => distance(lab, b.lab)));
+}
+
+function colourBlindDistance(
+  color: Rgb,
+  backdrops: readonly Backdrop[]
+): number {
+  const seen = seenBy(color);
+  return Math.min(
+    ...CVD_KINDS.flatMap((kind) =>
+      backdrops.map((b) => distance(seen[kind], b.seen[kind]))
+    )
   );
-  const apart = Math.min(...backdrops.map((b) => distance(labs, b.lab)));
-  const colourBlind = Math.min(
-    ...CVD_KINDS.flatMap((kind, i) => {
-      const seen = toLab(simulate(color, kind));
-      return backdrops.map((b) => distance(seen, b.seen[i]!));
-    })
-  );
-  return { labs, contrast, apart, colourBlind };
 }
 
 function choose(palette: Palette, squares: readonly string[]): string {
   const backdrops = squares
     .map(parseColor)
     .filter((rgb): rgb is Rgb => !!rgb)
-    .map((rgb) => ({
-      rgb,
-      lab: toLab(rgb),
-      seen: CVD_KINDS.map((kind) => toLab(simulate(rgb, kind)))
-    }));
-  if (backdrops.length === 0) return palette.fallback;
+    .map(backdropOf);
+  const preferred = parseColor(palette.fallback);
+  if (!preferred || backdrops.length === 0) return palette.fallback;
 
-  const preferred = parseColor(palette.fallback)!;
-  const known = measure(preferred, backdrops);
   if (
-    known.contrast >= DEFAULT_CONTRAST &&
-    known.apart >= MIN_DISTINCT &&
-    known.colourBlind >= MIN_DISTINCT / 2
+    contrastWith(preferred, backdrops) >= DEFAULT_CONTRAST &&
+    distanceFrom(preferred, backdrops) >= MIN_DISTINCT &&
+    colourBlindDistance(preferred, backdrops) >= MIN_DISTINCT / 2
   )
     return palette.fallback;
 
@@ -122,34 +135,45 @@ function choose(palette: Palette, squares: readonly string[]): string {
   const harmonyShare = Math.min(1, boardTone.chroma / 0.08);
 
   let best = { score: -Infinity, rgb: preferred, strict: false };
-  for (let hue = 0; hue < 360; hue += HUE_STEP)
+  for (let hue = 0; hue < 360; hue += HUE_STEP) {
+    const harmony = Math.max(
+      ...HARMONY.map(
+        ([offset, weight]) =>
+          weight * Math.max(0, 1 - Math.abs(angle(hue, boardHue) - offset) / 25)
+      )
+    );
+    const hueScore =
+      0.3 * mood(palette, hue) +
+      0.1 * (harmonyShare * harmony + (1 - harmonyShare) * 0.5);
     for (const L of LIGHTNESS)
       for (const C of CHROMA) {
-        const rgb = fromOklch(L, C, hue);
-        if (!rgb) continue;
-        const { contrast, apart, colourBlind } = measure(rgb, backdrops);
-        const strict = contrast >= MIN_CONTRAST && apart >= MIN_DISTINCT;
-        const harmony = Math.max(
-          ...HARMONY.map(
-            ([offset, weight]) =>
-              weight *
-              Math.max(0, 1 - Math.abs(angle(hue, boardHue) - offset) / 25)
-          )
-        );
-        const score =
-          0.15 * Math.min(1, (contrast - 1) / 4) +
-          0.15 * Math.min(1, apart / 0.35) +
-          0.05 * Math.min(1, colourBlind / 0.2) +
-          0.3 * mood(palette, hue) +
-          0.1 * (harmonyShare * harmony + (1 - harmonyShare) * 0.5) +
+        const toneScore =
+          hueScore +
           0.1 * Math.max(0, 1 - Math.abs(C - 0.16) / 0.1) +
           0.15 * Math.max(0, 1 - Math.max(0, 0.55 - L, L - 0.78) / 0.15);
+        if (best.strict && toneScore + VISIBILITY_SHARE < best.score) continue;
+        const rgb = fromOklch(L, C, hue);
+        if (!rgb) continue;
+        const contrast = contrastWith(rgb, backdrops);
+        const apart = distanceFrom(rgb, backdrops);
+        const strict = contrast >= MIN_CONTRAST && apart >= MIN_DISTINCT;
+        if (best.strict && !strict) continue;
+        const visibleScore =
+          toneScore +
+          0.15 * Math.min(1, (contrast - 1) / 4) +
+          0.15 * Math.min(1, apart / 0.35);
+        if (best.strict && visibleScore + COLOUR_BLIND_SHARE < best.score)
+          continue;
+        const score =
+          visibleScore +
+          0.05 * Math.min(1, colourBlindDistance(rgb, backdrops) / 0.2);
         if (
           (strict && !best.strict) ||
           (strict === best.strict && score > best.score)
         )
           best = { score, rgb, strict };
       }
+  }
   return toHex(best.rgb);
 }
 

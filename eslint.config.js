@@ -210,6 +210,11 @@ export default tseslint.config(
   },
 
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'error' }
+  },
+
+  {
     files: ['tests/**/*.ts', 'e2e/**/*.ts'],
     rules: {
       ...importBoundaries(PARENT_IMPORT, SRC_FROM_TESTS, LEGACY_ALIAS),

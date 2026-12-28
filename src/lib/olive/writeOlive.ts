@@ -15,6 +15,7 @@ import {
   serializePopeye
 } from 'problemist/popeye';
 
+import { cellAt } from '@/lib/chess/boardUpdates';
 import { invisibleCount } from '@/lib/popeye/invisible';
 import { markRemark } from '@/lib/popeye/markRemark';
 import type { BoardCell, ChessBoard } from '@/lib/types';
@@ -82,9 +83,11 @@ const symbolRemarks = (board: ChessBoard): string[] =>
   serializePopeye(board).match(SYMBOL_REMARK) ?? [];
 
 function castlingApplies(board: ChessBoard, square: string): boolean {
-  const [row, col] = CASTLING_ROOKS[square]!;
+  const corner = CASTLING_ROOKS[square];
+  if (!corner) return false;
+  const [row, col] = corner;
   const [king, rook] = row === 7 ? ['K', 'R'] : ['k', 'r'];
-  return board[row]![4] === king && board[row]![col] === rook;
+  return cellAt(board, row, 4) === king && cellAt(board, row, col) === rook;
 }
 
 function fenOptions(fen: string, board: ChessBoard): string[] {

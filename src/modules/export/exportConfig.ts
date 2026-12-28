@@ -5,6 +5,7 @@ import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { type BoardMarks, isBoardMarks } from '@/modules/board/boardMarks';
 
 export const EXPORT_CONFIG_KEY = 'cv_export_config';
+export const EXPORT_FORM_KEY = 'cv_export_form';
 export const EXPORT_BOARD_SIZE_MIN_CM = 4;
 export const EXPORT_BOARD_SIZE_MAX_CM = 8;
 
@@ -43,6 +44,7 @@ function isExportPageConfig(value: unknown): value is ExportPageConfig {
 }
 
 export function saveExportPageConfig(config: ExportPageConfig) {
+  sessionStorage.removeItem(EXPORT_FORM_KEY);
   sessionStorage.setItem(EXPORT_CONFIG_KEY, JSON.stringify(config));
 }
 

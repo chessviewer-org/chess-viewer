@@ -146,6 +146,7 @@ describe('Export Studio styling and names', () => {
     const withCoordinates = await svgAfter(async () => {});
     assert.match(withCoordinates, />a<\/text>/);
     cleanup();
+    sessionStorage.clear();
     downloads.splice(0);
     const without = await svgAfter(async () => {
       user.click(screen.getByLabelText('Show Coordinates'));

@@ -1,13 +1,13 @@
 import {
   type ComponentProps,
   type ComponentType,
-  lazy,
   type ReactNode,
   Suspense
 } from 'react';
 
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import { t } from '@/lib/language/translate';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
 import type { BoardCell } from '@/lib/types';
 import { PiecePalette } from '@/modules/board/PiecePalette';
 import { usePanelCloseMotion } from '@/modules/editor/hooks/usePanelCloseMotion';
@@ -16,15 +16,27 @@ import styles from '@/modules/editor/styles/chess-editor.module.scss';
 import type { FairySymbolPaletteProps } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 import { Checkbox } from '@/ui/Checkbox';
 
-const PopeyeAnalysisPanel = lazy(() =>
-  import('@/modules/analysis/components/PopeyeAnalysisPanel').then(
-    ({ PopeyeAnalysisPanel: component }) => ({ default: component })
-  )
+const { Component: PopeyeAnalysisPanel } = lazyPanel(
+  'popeye',
+  () =>
+    import('@/modules/analysis/components/PopeyeAnalysisPanel').then(
+      (module) => module.PopeyeAnalysisPanel
+    ),
+  () =>
+    import('@/modules/analysis/session/popeye').then(({ popeyeEvaluations }) =>
+      popeyeEvaluations.prefetch()
+    )
 );
-const StockfishAnalysisPanel = lazy(() =>
-  import('@/modules/analysis/components/StockfishAnalysisPanel').then(
-    ({ StockfishAnalysisPanel: component }) => ({ default: component })
-  )
+const { Component: StockfishAnalysisPanel } = lazyPanel(
+  'stockfish',
+  () =>
+    import('@/modules/analysis/components/StockfishAnalysisPanel').then(
+      (module) => module.StockfishAnalysisPanel
+    ),
+  () =>
+    import('@/modules/analysis/session/stockfish').then(
+      ({ stockfishEvaluations }) => stockfishEvaluations.prefetch()
+    )
 );
 
 export type AnalysisProps = ComponentProps<typeof StockfishAnalysisPanel>;

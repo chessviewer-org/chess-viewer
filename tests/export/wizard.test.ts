@@ -1,15 +1,24 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, test } from 'node:test';
+import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import {
   DEFAULT_EXPORT_FILE_NAME,
   DEFAULT_EXPORT_FOLDER_NAME
 } from '@/modules/export/delivery/exportJobs';
+import {
+  type ExportPageConfig,
+  saveExportPageConfig
+} from '@/modules/export/exportConfig';
 import { useExportTab } from '@/views/export/hooks/useExportTab';
 import { useExportWizard } from '@/views/export/hooks/useExportWizard';
 
 import { actSync, renderHook } from '@tests/support/dom';
-import { restoreStubs, stubGlobal, stubProperty } from '@tests/support/globals';
+import {
+  memoryStorage,
+  restoreStubs,
+  stubGlobal,
+  stubProperty
+} from '@tests/support/globals';
 import { browserWindow, historyCalls, location } from '@tests/support/pagesEnv';
 
 import '@tests/support/pageFixtures';
@@ -154,6 +163,77 @@ describe('export wizard', () => {
     assert.equal(h.current.resolution, 4);
     assert.equal(h.current.folderEnabled, true);
     h.unmount();
+  });
+});
+
+describe('the export form after a reload', () => {
+  beforeEach(() => stubGlobal('sessionStorage', memoryStorage()));
+  afterEach(restoreStubs);
+  const stored = (form: unknown) => {
+    sessionStorage.setItem('cv_export_form', JSON.stringify(form));
+    const h = renderHook(useExportWizard);
+    const w = h.current;
+    h.unmount();
+    return w;
+  };
+
+  test('keeps every choice', () => {
+    const h = renderHook(useExportWizard);
+    actSync(() => h.current.toggleFormat('svg'));
+    actSync(() => h.current.toggleFormat('jpeg'));
+    actSync(() => h.current.setResolutionValue(4));
+    actSync(() => h.current.selectBoardSizePreset('custom'));
+    actSync(() => h.current.updateCustomBoardSize('5.5'));
+    actSync(() => h.current.updateFileNames('one, two'));
+    actSync(() => h.current.setFolderEnabled(true));
+    actSync(() => h.current.updateFolderName('album'));
+    h.unmount();
+    const again = renderHook(useExportWizard);
+    const w = again.current;
+    assert.deepEqual(w.selectedFormats, ['png', 'svg']);
+    assert.deepEqual(
+      [w.resolution, w.boardSizePreset, w.activeBoardSize],
+      [4, 'custom', 5.5]
+    );
+    assert.deepEqual(
+      [w.customBoardSizeInput, w.fileNamesInput, w.folderNameInput],
+      ['5.5', 'one, two', 'album']
+    );
+    assert.equal(w.folderEnabled, true);
+    again.unmount();
+  });
+
+  test('starts afresh for the next position', () => {
+    sessionStorage.setItem('cv_export_form', '{"formats":["svg"]}');
+    saveExportPageConfig({} as ExportPageConfig);
+    assert.equal(sessionStorage.getItem('cv_export_form'), null);
+  });
+
+  test('ignores values it cannot use', () => {
+    assert.deepEqual(stored([]).selectedFormats, ['jpeg', 'png']);
+    assert.deepEqual(stored({ formats: ['gif'] }).selectedFormats, [
+      'jpeg',
+      'png'
+    ]);
+    const w = stored({
+      formats: ['svg', 'png', 'gif'],
+      resolution: 9,
+      boardSize: 'custom',
+      customSize: 90,
+      fileNames: 'a/b',
+      folderEnabled: 'yes',
+      folderName: 7
+    });
+    assert.deepEqual(w.selectedFormats, ['png', 'svg']);
+    assert.deepEqual([w.resolution, w.activeBoardSize], [2, 8]);
+    assert.deepEqual(
+      [w.fileNamesInput, w.folderEnabled, w.folderNameInput],
+      ['ab', false, '']
+    );
+    assert.equal(
+      stored({ formats: ['svg'], boardSize: 'custom' }).activeBoardSize,
+      8
+    );
   });
 });
 

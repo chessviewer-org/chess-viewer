@@ -10,6 +10,24 @@ const __dirname = import.meta.dirname;
 
 const BOOT_SCRIPT = /<script src="\/src\/app\/boot\/([a-z-]+)\.js"><\/script>/g;
 
+const ROUTE_GUARD = /<script data-boot="route-guard">[\s\S]*?<\/script>/;
+
+function routeGuardAfterStyles() {
+  return {
+    name: 'route-guard-after-styles',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const [guard] = html.match(ROUTE_GUARD) ?? [];
+        if (!guard) throw new Error('index.html has no route guard');
+        return html
+          .replace(guard, () => '')
+          .replace('</head>', () => `${guard}</head>`);
+      }
+    }
+  };
+}
+
 function inlineBootScripts() {
   return {
     name: 'inline-boot-scripts',
@@ -27,7 +45,7 @@ function inlineBootScripts() {
             target: 'es2020',
             write: false
           }).outputFiles;
-          return `<script>${bundle.text.trim()}</script>`;
+          return `<script data-boot="${name}">${bundle.text.trim()}</script>`;
         })
     }
   };
@@ -76,7 +94,12 @@ function notFoundPreview() {
 }
 
 export default defineConfig({
-  plugins: [inlineBootScripts(), notFoundPreview(), preact()],
+  plugins: [
+    inlineBootScripts(),
+    routeGuardAfterStyles(),
+    notFoundPreview(),
+    preact()
+  ],
 
   resolve: {
     alias: pathAliases,

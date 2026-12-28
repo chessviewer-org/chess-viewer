@@ -1,4 +1,5 @@
 import type { AnalysisNode, AnalysisTree } from './model';
+import { branchesBeside, lineFrom, parentNode } from './nodes';
 
 type HistoryRow =
   | {
@@ -12,20 +13,20 @@ type HistoryRow =
   | { kind: 'draft'; move: number };
 
 export function turnBefore(tree: AnalysisTree, node: AnalysisNode) {
-  let parent = tree.nodes[node.parent!]!;
+  let origin = parentNode(tree, node) ?? node;
   let nativePlies = 0;
   if (!node.note.move?.fen) {
-    while (
-      parent.parent !== null &&
-      parent.note.kind !== 'position' &&
-      !parent.note.move?.fen
+    for (
+      let parent = parentNode(tree, origin);
+      parent && origin.note.kind !== 'position' && !origin.note.move?.fen;
+      parent = parentNode(tree, origin)
     ) {
-      if (parent.note.kind === 'move') nativePlies++;
-      parent = tree.nodes[parent.parent]!;
+      if (origin.note.kind === 'move') nativePlies++;
+      origin = parent;
     }
   }
   const [side, , , , fullmove] =
-    parent.position.metadata.fenMetadata.split(' ');
+    origin.position.metadata.fenMetadata.split(' ');
   const ply = (side === 'b' ? 1 : 0) + nativePlies;
   return {
     side: ply % 2 ? ('black' as const) : ('white' as const),
@@ -38,11 +39,8 @@ export function draftAnchor(
   tree: AnalysisTree,
   move: number | undefined
 ): number | undefined {
-  if (move === undefined) return undefined;
-  const parent = tree.nodes[move]?.parent;
-  return parent === null || parent === undefined
-    ? undefined
-    : tree.nodes[parent]!.children[0];
+  const node = move === undefined ? undefined : tree.nodes[move];
+  return node && parentNode(tree, node)?.children[0];
 }
 
 export function historyRows(
@@ -52,11 +50,8 @@ export function historyRows(
 ): HistoryRow[] {
   const anchor = draftAnchor(tree, draftMove);
   const rows: HistoryRow[] = [];
-  let id: number | undefined = start;
   let canPair = false;
-  while (id !== undefined) {
-    const node: AnalysisNode = tree.nodes[id]!;
-    const parent = tree.nodes[node.parent!]!;
+  for (const node of lineFrom(tree, start)) {
     if (node.note.kind !== 'move') canPair = false;
     if (node.note.kind === 'edit') rows.push({ kind: 'edit', node });
     else if (node.note.kind === 'move') {
@@ -74,16 +69,14 @@ export function historyRows(
       else rows.push({ kind: 'moves', number, [side]: node });
       canPair = side === 'white';
     }
-    if (parent.children[0] === id)
-      for (const branch of parent.children.slice(1)) {
-        rows.push({ kind: 'branch', start: branch });
-        canPair = false;
-      }
-    if (id === anchor && draftMove !== undefined) {
+    for (const branch of branchesBeside(tree, node)) {
+      rows.push({ kind: 'branch', start: branch });
+      canPair = false;
+    }
+    if (node.id === anchor && draftMove !== undefined) {
       rows.push({ kind: 'draft', move: draftMove });
       canPair = false;
     }
-    id = node.children[0];
   }
   return rows;
 }

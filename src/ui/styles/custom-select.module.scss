@@ -48,14 +48,14 @@
 }
 
 .selectIcon {
-  @include transition((transform, translate, scale, rotate), $duration: 200ms);
+  @include turning-icon;
   width: space(4);
   height: space(4);
   color: color(text-muted);
 }
 
 .selectIconOpen {
-  rotate: 180deg;
+  @include turned-icon;
 }
 
 .selectDropdown {
@@ -73,29 +73,13 @@
   border-bottom-left-radius: radius(lg);
   background-color: color(surface-elevated);
   box-shadow: shadow(2xl);
-  transform-origin: top center;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.97) translate3d(0, -6px, 0);
-  transition:
-    opacity 0.16s $ease-in-out,
-    transform 0.16s $ease-in-out;
+  @include popover-reveal;
 }
 
 .selectDropdown[data-side='above'] {
   inset-block: auto 100%;
   border-top-width: 1px;
   border-bottom-width: 0;
-  transform-origin: bottom center;
-}
-
-.selectDropdown[data-state='open'] {
-  pointer-events: auto;
-  opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
-  transition:
-    opacity 0.15s ease-out,
-    transform 0.22s $spring-enter;
 }
 
 .selectList {

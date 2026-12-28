@@ -98,7 +98,8 @@ export function useFenExport({
   function start(
     work: (report: (state: ExportState) => void) => Promise<void>
   ) {
-    if (formats.length === 0) return Promise.resolve();
+    const [firstFormat] = formats;
+    if (!firstFormat) return Promise.resolve();
     const previous = latestRun.current.finished;
     const run: ExportRun = { cancelled: false, finished: previous };
     const isShown = () => latestRun.current === run && !run.cancelled;
@@ -107,7 +108,7 @@ export function useFenExport({
     setExportState({
       isExporting: true,
       progress: 0,
-      currentFormat: formats[0]!,
+      currentFormat: firstFormat,
       status: t('Preparing')
     });
     run.finished = (async () => {

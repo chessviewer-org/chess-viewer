@@ -7,8 +7,6 @@ import {
 
 (function () {
   const root = document.documentElement;
-  if (/^\/latex\/?$/.test(window.location.pathname) && document.fonts)
-    root.classList.add('latex-font-pending');
   const prerenderedRoute = root.getAttribute('data-prerendered-route');
   if (!prerenderedRoute) return;
   const hasSharedPosition = new URLSearchParams(
@@ -21,7 +19,6 @@ import {
 
   const NOT_FOUND_ROUTE = '/404';
   const IGNORED_KEYS = new Set(['cv_sw_purged', 'cv_session_id', SNAPSHOT_KEY]);
-  const BLOCKS_RENDER = 'blocking' in HTMLLinkElement.prototype;
   const EMPTY_VALUES = new Set(['', '[]', '{}', 'null']);
 
   function hasStoredState(storage) {
@@ -81,42 +78,26 @@ import {
     }
   }
 
+  function loadStylesheets(paths) {
+    if (!Array.isArray(paths)) return;
+    const loaded = new Set(
+      Array.from(
+        document.head.querySelectorAll('link[rel="stylesheet"]'),
+        (link) => new URL(link.href).pathname
+      )
+    );
+    const missing = new Set(
+      paths.filter((path) => isSnapshotStylesheet(path) && !loaded.has(path))
+    );
+    for (const path of missing)
+      document.write(`<link rel="stylesheet" crossorigin href="${path}">`);
+  }
+
+  const snapshot = readSnapshot();
+  if (snapshot) loadStylesheets(snapshot.stylesheets);
+
   function guard() {
-    const snapshot = readSnapshot();
     if (snapshot) {
-      if (Array.isArray(snapshot.stylesheets)) {
-        const pending = [];
-        const loaded = new Set(
-          Array.from(
-            document.head.querySelectorAll('link[rel="stylesheet"]'),
-            (link) => link.href
-          )
-        );
-        for (const path of snapshot.stylesheets) {
-          if (!isSnapshotStylesheet(path)) continue;
-          const href = new URL(path, window.location.origin).href;
-          if (loaded.has(href)) continue;
-          loaded.add(href);
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = href;
-          link.crossOrigin = '';
-          if (BLOCKS_RENDER) link.setAttribute('blocking', 'render');
-          pending.push(
-            new Promise((resolve) => {
-              link.onload = resolve;
-              link.onerror = resolve;
-            })
-          );
-          document.head.append(link);
-        }
-        if (pending.length > 0 && !BLOCKS_RENDER) {
-          root.classList.add('prerender-pending-styles');
-          void Promise.all(pending).then(() =>
-            root.classList.remove('prerender-pending-styles')
-          );
-        }
-      }
       const sources = document.createElement('script');
       sources.type = 'application/json';
       sources.id = 'cv-piece-sources';
@@ -124,6 +105,7 @@ import {
       document.head.append(sources);
       const shell = document.createElement('div');
       shell.id = 'root-snapshot';
+      shell.dataset.panels = String(snapshot.panels ?? '');
       shell.innerHTML = snapshot.html;
       document.body.prepend(shell);
       root.classList.add('prerender-restored');
@@ -139,14 +121,10 @@ import {
     }
   }
 
-  if (document.body) {
+  const observer = new MutationObserver(() => {
+    if (!document.body) return;
+    observer.disconnect();
     guard();
-  } else {
-    const observer = new MutationObserver(() => {
-      if (!document.body) return;
-      observer.disconnect();
-      guard();
-    });
-    observer.observe(root, { childList: true });
-  }
+  });
+  observer.observe(root, { childList: true });
 })();

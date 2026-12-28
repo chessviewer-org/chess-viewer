@@ -18,7 +18,7 @@ interface Props {
   showAdd: boolean;
   swipeHandlers: HTMLAttributes<HTMLUListElement>;
   onApply: (light: string, dark: string) => void;
-  onEdit: (tile: Tile) => void;
+  onEdit: (id: number, tile: Tile) => void;
   onDelete: (id: number) => void;
   onAdd: () => void;
 }
@@ -42,40 +42,43 @@ export function ThemeTileGrid({
       aria-label={t('Board themes')}
       {...swipeHandlers}
     >
-      {tiles.map((tile) => (
-        <li key={tile.key} className={styles.gridItem}>
-          <Swatch
-            light={tile.light}
-            dark={tile.dark}
-            name={tileName(tile)}
-            isSelected={isSameColors(tile, lightSquare, darkSquare)}
-            onClick={() => onApply(tile.light, tile.dark)}
-          />
+      {tiles.map((tile) => {
+        const { custom } = tile;
+        return (
+          <li key={tile.key} className={styles.gridItem}>
+            <Swatch
+              light={tile.light}
+              dark={tile.dark}
+              name={tileName(tile)}
+              isSelected={isSameColors(tile, lightSquare, darkSquare)}
+              onClick={() => onApply(tile.light, tile.dark)}
+            />
 
-          {tile.custom !== undefined && (
-            <div className={styles.customActions}>
-              <button
-                type="button"
-                onClick={() => onEdit(tile)}
-                className={`${styles.actionBtn} ${styles.actionBtnEdit}`}
-                aria-label={t('Edit {name}', { name: tile.name })}
-              >
-                <Pencil className={styles.actionIcon} />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(tile.custom!)}
-                className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
-                aria-label={t('Delete {name}', { name: tile.name })}
-              >
-                <Trash2 className={styles.actionIcon} />
-              </button>
-            </div>
-          )}
+            {custom !== undefined && (
+              <div className={styles.customActions}>
+                <button
+                  type="button"
+                  onClick={() => onEdit(custom, tile)}
+                  className={`${styles.actionBtn} ${styles.actionBtnEdit}`}
+                  aria-label={t('Edit {name}', { name: tile.name })}
+                >
+                  <Pencil className={styles.actionIcon} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(custom)}
+                  className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
+                  aria-label={t('Delete {name}', { name: tile.name })}
+                >
+                  <Trash2 className={styles.actionIcon} />
+                </button>
+              </div>
+            )}
 
-          <span className={styles.itemLabel}>{tileName(tile)}</span>
-        </li>
-      ))}
+            <span className={styles.itemLabel}>{tileName(tile)}</span>
+          </li>
+        );
+      })}
 
       {showAdd && (
         <li className={styles.addBtnWrapper}>

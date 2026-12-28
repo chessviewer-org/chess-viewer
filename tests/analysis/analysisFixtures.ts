@@ -8,7 +8,13 @@ import {
   positionFromFen
 } from 'problemist/rules';
 
-import { contrastRatio, hueChroma, parseColor, toLab } from '@/lib/color/space';
+import {
+  hueChroma,
+  lightContrast,
+  luminance,
+  parseColor,
+  toLab
+} from '@/lib/color/space';
 import {
   type AnalysisState,
   StockfishClient
@@ -80,7 +86,7 @@ export function harness(onUpdate?: (state: AnalysisState) => void) {
 }
 
 export const ratio = (a: string, b: string) =>
-  contrastRatio(parseColor(a)!, parseColor(b)!);
+  lightContrast(luminance(parseColor(a)!), luminance(parseColor(b)!));
 
 export const hueOf = (color: string) =>
   hueChroma(toLab(parseColor(color)!)).hue;

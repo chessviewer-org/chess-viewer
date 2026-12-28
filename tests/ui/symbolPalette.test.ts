@@ -5,11 +5,12 @@ import { createElement as h } from 'react';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { FairySymbolPalette } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
 
-import { render, screen, user } from '@tests/support/domEnvironment';
+import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
+import { restoreStubs, stubGlobal } from '@tests/support/globals';
 
 import './componentSetup';
 
-function show(selectedPiece: string | null = null) {
+function show(selectedPiece: string | null = null, pieceStyle = 'cburnett') {
   const picked: string[] = [];
   const styled: string[] = [];
   render(
@@ -17,7 +18,7 @@ function show(selectedPiece: string | null = null) {
       BoardAppearanceProvider,
       null,
       h(FairySymbolPalette, {
-        pieceStyle: 'cburnett',
+        pieceStyle,
         selectedPiece,
         onSelect: (piece: string) => void styled.push(piece),
         onKeyboardPick: (piece: string) => void picked.push(piece)
@@ -35,7 +36,10 @@ const FIRST = 'White and black pieces';
 const SECOND = 'Neutral pieces and markers';
 
 describe('the symbol palette', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   test('starts with the upright pieces of both colours', () => {
     show();
@@ -63,6 +67,51 @@ describe('the symbol palette', () => {
     press('c');
     assert.equal(pages(), SECOND);
     assert.deepEqual(picked, ['K', 'wC', 'Q', 'q', 'nQ']);
+  });
+
+  test('comes back on the page that was open', () => {
+    const groups = () =>
+      ['White', 'Black', 'Neutral', 'Markers'].filter((name) =>
+        screen.queryByRole('group', { name })
+      );
+    show();
+    assert.deepEqual(groups(), ['White', 'Black']);
+    user.keyDown(screen.getByRole('toolbar'), 'ArrowRight');
+    assert.deepEqual(groups(), ['Neutral', 'Markers']);
+    cleanup();
+    show();
+    assert.deepEqual(groups(), ['Neutral', 'Markers']);
+  });
+
+  test('asks at first only for the pieces it shows', (t) => {
+    const waiting: (() => void)[] = [];
+    stubGlobal('requestIdleCallback', (run: () => void) => waiting.push(run));
+    stubGlobal('cancelIdleCallback', () => {});
+    const asked = t.mock.method(
+      globalThis,
+      'fetch',
+      () => new Promise(() => {})
+    );
+    const files = () =>
+      asked.mock.calls
+        .map(({ arguments: [file] }) => new URL(String(file)).pathname)
+        .sort();
+    const pieces = (color: string) =>
+      ['B', 'K', 'N', 'P', 'Q', 'R'].map(
+        (type) => `/fairypiece/unseen/${color}${type}.svg`
+      );
+    show(null, 'unseen');
+    assert.deepEqual(
+      files(),
+      [...pieces('b'), ...pieces('w')].map((path) =>
+        path.replace('/fairypiece/', '/piece/')
+      )
+    );
+    asked.mock.resetCalls();
+    for (const run of waiting) run();
+    assert.deepEqual(files(), pieces('n'));
+    cleanup();
+    restoreStubs();
   });
 
   test('takes over the turn and the colour of a piece picked with the keyboard', () => {

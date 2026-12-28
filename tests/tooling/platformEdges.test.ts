@@ -37,7 +37,7 @@ describe('platform edges', () => {
   });
 
   test('a page is loaded only after its module arrived', async () => {
-    const page = pageModule(async () => ({ default: () => null }));
+    const page = pageModule(async () => () => null);
     assert.equal(page.isLoaded(), false);
     await page.load();
     assert.equal(page.isLoaded(), true);

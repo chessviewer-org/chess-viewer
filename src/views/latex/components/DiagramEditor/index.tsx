@@ -3,6 +3,7 @@ import { parseFEN } from 'problemist/fairy';
 import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
+import { useViewState } from '@/lib/hooks/useViewState';
 import { t } from '@/lib/language/translate';
 import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
@@ -10,6 +11,7 @@ import { Switch } from '@/ui/Switch';
 import { PaperBoard } from '@/views/latex/components/PaperBoard';
 import { StudioBoard } from '@/views/latex/components/StudioBoard';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
+import { boardViewOf } from '@/views/latex/hooks/useStudioView';
 import { effectiveCaptionStyle } from '@/views/latex/utils/captionStyles';
 import { readFenFromClipboard } from '@/views/latex/utils/clipboardFen';
 import {
@@ -22,7 +24,7 @@ import {
 } from '@/views/latex/utils/latexProject';
 
 import { ApplyToAllButton } from './ApplyToAllButton';
-import { type BoardView, EditorToolbar } from './EditorToolbar';
+import { EditorToolbar } from './EditorToolbar';
 import { MarksSection } from './MarksSection';
 import { MetadataFields } from './MetadataFields';
 import { NotesSection } from './NotesSection';
@@ -64,7 +66,11 @@ export const DiagramEditor = memo(function DiagramEditor({
   const meta = LATEX_PACKAGE_META[settings.latexPackage];
   const isDiagram = settings.latexPackage === 'diagram';
   const [wide] = useState(isWide);
-  const [boardView, setBoardView] = useState<BoardView>('edit');
+  const [boardView, setBoardView] = useViewState(
+    'cv_latex_board',
+    'edit',
+    boardViewOf
+  );
   const style = effectiveCaptionStyle(
     settings.latexPackage,
     position.captionStyle ?? settings.captionStyle

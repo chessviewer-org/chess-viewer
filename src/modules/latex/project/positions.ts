@@ -101,7 +101,7 @@ export function splitPopeyeCredits(fen: string): {
   for (const [field, list] of values) {
     const text =
       field === 'stipulation'
-        ? list.at(-1)!
+        ? (list.at(-1) ?? '')
         : list.join(field === 'remark' ? ' ' : '; ');
     if (text.length <= TEXT_LIMIT) credits[field] = text;
   }
@@ -138,19 +138,22 @@ export function textField<K extends string>(
 
 const LANGUAGES = Object.values(POPEYE_FOREIGN_TABLES);
 const PROBLEM_BEGIN = ['BeginProblem', ...LANGUAGES.map((t) => t.begin)];
-const PROBLEM_END = ['EndProblem', ...LANGUAGES.map((t) => t.problemEnd[0]!)];
+const PROBLEM_END = [
+  'EndProblem',
+  ...LANGUAGES.flatMap((t) => t.problemEnd.slice(0, 1))
+];
 const ENTRY_BEGIN = new RegExp(`^\\s*(?:${PROBLEM_BEGIN.join('|')})\\b`, 'i');
 const ENTRY_END = new RegExp(`\\b(?:${PROBLEM_END.join('|')})\\b`, 'i');
 
 function bulkEntries(text: string): string[] {
   const lines = text.split(/\r?\n/);
+  const opens = lines.map((line) => ENTRY_BEGIN.test(line));
   const closes = lines.map((line) => ENTRY_END.test(line));
   const entries: string[] = [];
   let close = 0;
   for (let index = 0; index < lines.length; index++) {
     close = Math.max(close, index);
-    if (ENTRY_BEGIN.test(lines[index]!))
-      while (close < lines.length && !closes[close]) close++;
+    if (opens[index]) while (close < lines.length && !closes[close]) close++;
     const end = close < lines.length ? close : index;
     entries.push(lines.slice(index, end + 1).join('\n'));
     index = end;

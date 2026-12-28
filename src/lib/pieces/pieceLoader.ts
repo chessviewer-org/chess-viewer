@@ -10,7 +10,9 @@ import { fetchPieceSvgText } from './pieceSvg';
 import { buildPieceVector } from './pieceVector';
 
 function evictOldest(cache: Map<string, unknown>, maxSize: number): void {
-  if (cache.size > maxSize) cache.delete(cache.keys().next().value!);
+  if (cache.size <= maxSize) return;
+  const [oldest] = cache.keys();
+  if (oldest !== undefined) cache.delete(oldest);
 }
 
 const MAX_CACHED_IMAGES = 216;

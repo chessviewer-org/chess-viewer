@@ -205,9 +205,10 @@ class Reader {
 
   private readTextTag() {
     const { cursor } = this;
-    const [tag = ''] = /^[^\s,[\]{}]*/.exec(
-      cursor.text.slice(cursor.index, cursor.index + MAX_TAG)
-    )!;
+    const tag =
+      /^[^\s,[\]{}]*/.exec(
+        cursor.text.slice(cursor.index, cursor.index + MAX_TAG)
+      )?.[0] ?? '';
     if (!TEXT_TAGS.has(tag)) cursor.fail();
     cursor.index += tag.length;
     cursor.skipBlanks();

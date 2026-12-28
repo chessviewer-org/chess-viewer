@@ -98,7 +98,7 @@ export function summariseExport(
 
 export const DEFAULT_EXPORT_FILE_NAME = 'chessboard';
 export const DEFAULT_EXPORT_FOLDER_NAME = 'chessboard-export';
-export const FORMAT_EXTENSIONS: Record<string, string> = {
+export const FORMAT_EXTENSIONS: Record<'jpeg' | 'png' | 'svg', string> = {
   jpeg: 'jpg',
   png: 'png',
   svg: 'svg'

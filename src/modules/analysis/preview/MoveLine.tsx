@@ -41,12 +41,12 @@ export const MoveLine = memo(function MoveLine({
       data-native={!!moves[0] && !moves[0].fen}
     >
       {parts.map((part) => {
-        const move = part.move;
-        if (!move) return <span key={part.key}>{part.text}</span>;
+        if (!part.move) return <span key={part.key}>{part.text}</span>;
+        const { move, moveIndex } = part;
         const location = {
           solutionId,
           ...(variationId !== undefined ? { variationId } : {}),
-          moveIndex: part.moveIndex!
+          moveIndex
         };
         return (
           <button

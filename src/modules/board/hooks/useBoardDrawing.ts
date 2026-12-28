@@ -27,7 +27,7 @@ function brushOf(event: ReactPointerEvent): Brush | null {
     event.altKey || event.metaKey || event.getModifierState?.('AltGraph');
   if (event.button === 2) {
     const red = event.shiftKey || event.ctrlKey;
-    return BRUSHES[Number(!!red) + 2 * Number(!!blue)]!;
+    return BRUSHES[Number(!!red) + 2 * Number(!!blue)] ?? null;
   }
   if (event.button === 0 && (event.shiftKey || event.altKey))
     return blue ? 'blue' : 'green';

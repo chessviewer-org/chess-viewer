@@ -202,7 +202,7 @@ describe('the pages of symbols', () => {
           prev: () => void steps.push('prev'),
           swipeHandlers: {}
         } as never,
-        groups,
+        groups: groups.slice(page * 2, page * 2 + 2),
         markerControls: h('i', null, 'markers'),
         error: null,
         pieceImages: {}
@@ -216,7 +216,7 @@ describe('the pages of symbols', () => {
       .map((group) => group.getAttribute('aria-label'))
       .filter((label) => groups.some((group) => group.label === label));
 
-  test('hold two groups each', () => {
+  test('offer the marker colours beside the markers', () => {
     show(0);
     assert.deepEqual(shown(), ['White', 'Black']);
     assert.equal(document.querySelector('i') === null, true);

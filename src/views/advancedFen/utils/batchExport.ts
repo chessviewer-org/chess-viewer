@@ -65,8 +65,7 @@ export async function collectBatchEntries({
   const usedNames = new Set<string>();
   let done = 0;
 
-  for (let i = 0; i < validFens.length; i++) {
-    const fen = validFens[i]!;
+  for (const [i, fen] of validFens.entries()) {
     const settings = positionSettings[fen] ?? {};
     const config = buildFenConfig(
       fen,

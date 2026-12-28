@@ -213,8 +213,12 @@ describe('QR code', () => {
       [...(lines[y % lines.length] ?? '')].map(Number)
     );
     const across = Uint8Array.from(rows.flat());
-    const down = across.map((_, i) => rows[i % size]![Math.floor(i / size)]!);
-    const planes = across.map((module, i) => module * 0x0f + down[i]! * 0xf0);
+    const down = across.map(
+      (_, i) => rows[i % size]?.[Math.floor(i / size)] ?? 0
+    );
+    const planes = across.map(
+      (module, i) => module * 0x0f + (down[i] ?? 0) * 0xf0
+    );
     const expected = MASKS.map((mask) =>
       referencePenalty(mask < 4 ? across : down, size)
     );

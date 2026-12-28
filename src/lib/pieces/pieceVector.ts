@@ -16,9 +16,8 @@ const PX_PER_UNIT: Record<string, number> = {
 function dimToPx(value = ''): number {
   const match = /^([0-9.]+)\s*(mm|cm|pt|in)?/i.exec(value.trim());
   if (!match) return 0;
-  return (
-    parseFloat(match[1]!) * (PX_PER_UNIT[match[2]?.toLowerCase() ?? ''] ?? 1)
-  );
+  const [, amount = '', unit = ''] = match;
+  return parseFloat(amount) * (PX_PER_UNIT[unit.toLowerCase()] ?? 1);
 }
 
 export function buildPieceVector(svgText: string): PieceVector | null {

@@ -1,18 +1,16 @@
 import { type ComponentType, createElement } from 'react';
 
-import type { PageText } from '@/lib/language/pageText';
-
-export function pageModule(
-  loader: () => Promise<{ default: ComponentType }>,
-  text?: Pick<PageText, 'load'>
+export function pageModule<Props extends object = object>(
+  loader: () => Promise<ComponentType<Props>>,
+  prepare?: () => Promise<unknown>
 ) {
-  let Page: ComponentType | undefined;
+  let Page: ComponentType<Props> | undefined;
   let pending: Promise<void> | undefined;
   let failure: unknown;
   const load = () =>
-    (pending ??= Promise.all([loader(), text?.load()]).then(
-      ([module]) => {
-        Page = module.default;
+    (pending ??= Promise.all([loader(), prepare?.()]).then(
+      ([component]) => {
+        Page = component;
         failure = undefined;
       },
       (error: unknown) => {
@@ -21,14 +19,14 @@ export function pageModule(
         throw error;
       }
     ));
-  const Component = () => {
+  const Component = (props: Props) => {
     if (failure) {
       const error = failure;
       failure = undefined;
       throw error;
     }
     if (!Page) throw load();
-    return createElement(Page, {});
+    return createElement(Page, props);
   };
   return { Component, load, isLoaded: () => Page !== undefined };
 }

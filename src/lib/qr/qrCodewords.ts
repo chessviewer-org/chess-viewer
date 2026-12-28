@@ -2,7 +2,8 @@ import type { QrVersion } from './qrVersion';
 import { errorCorrection } from './reedSolomon';
 
 const BYTE_MODE = 0b0100;
-const PADDING = [0xec, 0x11] as const;
+const PADDING = 0xec;
+const ALTERNATE_PADDING = 0x11;
 
 function dataCodewords(
   bytes: Uint8Array,
@@ -18,7 +19,7 @@ function dataCodewords(
     high = byte & 0xf;
   });
   for (let i = content.length; i < dataLength; i++)
-    codewords[i] = PADDING[(i - content.length) & 1]!;
+    codewords[i] = (i - content.length) % 2 === 0 ? PADDING : ALTERNATE_PADDING;
   return codewords;
 }
 
@@ -33,11 +34,10 @@ export function qrCodewords(bytes: Uint8Array, version: QrVersion): Uint8Array {
     const isLong = block >= shortBlocks;
     const end = start + shortLength + (isLong ? 1 : 0);
     const part = data.subarray(start, end);
-    for (let i = 0; i < shortLength; i++)
-      codewords[i * blocks + block] = part[i]!;
-    if (isLong)
-      codewords[shortLength * blocks + block - shortBlocks] =
-        part[shortLength]!;
+    part.forEach((codeword, i) => {
+      const skipped = i === shortLength ? shortBlocks : 0;
+      codewords[i * blocks + block - skipped] = codeword;
+    });
     errorCorrection(part, correctionLength).forEach((codeword, i) => {
       codewords[dataLength + i * blocks + block] = codeword;
     });

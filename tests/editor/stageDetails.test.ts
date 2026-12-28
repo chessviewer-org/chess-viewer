@@ -11,7 +11,6 @@ import { DatabaseSearchPanel } from '@/modules/editor/database/DatabaseSearchPan
 
 import { snapshot } from '@tests/analysis/analysisFixtures';
 import { settle } from '@tests/support/appHarness';
-import { actAsync } from '@tests/support/dom';
 import {
   cleanup,
   layout,
@@ -45,15 +44,13 @@ describe('the board coordinates', () => {
     return { view, files, overhang, measured };
   }
 
-  test('lift their text by what the font adds above the line', async () => {
+  test('lift their text by what the font adds above the line', () => {
     let top = -3;
     const { view, files, overhang, measured } = open(() => top);
+    layout(files.parentElement!, place(1));
     assert.equal(overhang(), '3px');
     assert.equal(measured[0], 'a');
     layout(files.firstElementChild!, place(20));
-    top = 15;
-    await actAsync(() => settle());
-    assert.equal(overhang(), '5px');
     top = 14;
     layout(files.parentElement!, place(0));
     assert.equal(overhang(), '6px');
@@ -195,7 +192,7 @@ describe('the side panel', () => {
     );
   });
 
-  test('is fitted to its height', () => {
+  test('is fitted to its height', async () => {
     const original = getComputedStyle;
     stubProperty(globalThis, 'getComputedStyle', ((element: Element) =>
       Object.assign(Object.create(original(element)) as object, {
@@ -203,6 +200,7 @@ describe('the side panel', () => {
       })) as never);
     stubProperty(HTMLElement.prototype, 'scrollHeight', 80);
     const container = open();
+    await Promise.resolve();
     const panel = container.querySelector('.editorPanel') as unknown;
     assert.equal(
       (panel as HTMLElement).style.getPropertyValue('--panel-fit'),

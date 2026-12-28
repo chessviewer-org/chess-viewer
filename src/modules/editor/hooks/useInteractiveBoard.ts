@@ -7,6 +7,7 @@ import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import type { BoardCell, ChessBoard } from '@/lib/types';
 import { useTreeNavigation } from '@/modules/analysis/hooks/useTreeNavigation';
 import type { AnalysisTree, MoveNote } from '@/modules/analysis/tree/model';
+import { currentNode } from '@/modules/analysis/tree/nodes';
 import {
   analysisNodeFen,
   appendAnalysisPosition,
@@ -77,7 +78,7 @@ export function useInteractiveBoard(
       ),
     [storedTree, initialFen]
   );
-  const { board, metadata } = tree.nodes[tree.current]!.position;
+  const { board, metadata } = currentNode(tree).position;
   const [storedBackup, setHistoryBackup] = useLocalStorage<unknown>(
     `analysis-backup-${variant}`,
     null
@@ -95,7 +96,7 @@ export function useInteractiveBoard(
     (next: AnalysisTree) => {
       if (next === tree) return;
       setTree(next);
-      onFenChange?.(analysisNodeFen(next.nodes[next.current]!));
+      onFenChange?.(analysisNodeFen(currentNode(next)));
     },
     [tree, onFenChange, setTree]
   );

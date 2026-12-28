@@ -10,8 +10,8 @@ How fast ChessViewer is today, which limits it must stay within, and how the cod
 
 | Budget              |       Limit | Largest page today          | Enforced by               |
 | ------------------- | ----------: | --------------------------- | ------------------------- |
-| JavaScript per page | 165 KB gzip | LaTeX Studio, 150.8 KB      | `scripts/check-bundle.ts` |
-| CSS per page        |  31 KB gzip | Fairy Chess Studio, 28.7 KB | `scripts/check-bundle.ts` |
+| JavaScript per page | 165 KB gzip | LaTeX Studio, 149.6 KB      | `scripts/check-bundle.ts` |
+| CSS per page        |  31 KB gzip | Fairy Chess Studio, 28.2 KB | `scripts/check-bundle.ts` |
 | Runtime packages    |           2 | `preact`, `problemist`      | Review                    |
 
 The bundle check runs at the end of `pnpm build`, so a page over its limit fails CI. Load new code on demand instead of raising a limit.
@@ -25,10 +25,10 @@ Median of five cold loads in Chromium against a local server with gzip.
 | Page               | Mobile LCP | Mobile blocking time | Desktop LCP | Layout shift | Transferred |
 | ------------------ | ---------: | -------------------: | ----------: | -----------: | ----------: |
 | Home               |      1.0 s |               112 ms |      0.28 s |            0 |      237 KB |
-| Fairy Chess Studio |      1.3 s |               324 ms |      0.30 s |            0 |      261 KB |
-| LaTeX Studio       |      1.6 s |                40 ms |      0.40 s |            0 |      244 KB |
-| Export             |      1.2 s |               124 ms |      0.27 s |        0.008 |      267 KB |
-| Docs               |      0.9 s |                27 ms |      0.21 s |            0 |      164 KB |
+| Fairy Chess Studio |      1.3 s |               324 ms |      0.30 s |            0 |      260 KB |
+| LaTeX Studio       |      1.6 s |                40 ms |      0.40 s |            0 |      243 KB |
+| Export             |      1.2 s |               124 ms |      0.27 s |        0.008 |      266 KB |
+| Docs               |      0.9 s |                27 ms |      0.21 s |            0 |      162 KB |
 
 - **Mobile:** 412 × 823 viewport, 1.6 Mbit/s, 150 ms latency, CPU slowed 4 times
 - **Desktop:** 1350 × 940 viewport, 10 Mbit/s, 40 ms latency
@@ -44,16 +44,16 @@ JavaScript and CSS needed for the first render, gzip. Code loaded after an actio
 
 | Page               |    JavaScript |     CSS |
 | ------------------ | ------------: | ------: |
-| LaTeX Studio       |      150.8 KB | 25.9 KB |
-| Fairy Chess Studio |      144.9 KB | 28.7 KB |
-| Home               |      131.9 KB | 23.0 KB |
-| Batch Export       |      127.7 KB | 25.8 KB |
-| Settings           |      120.6 KB | 21.9 KB |
-| Export             |      105.5 KB | 21.6 KB |
-| History            |      103.2 KB | 19.2 KB |
-| About              |       70.4 KB | 14.4 KB |
-| Docs               |       65.0 KB | 12.8 KB |
-| Account pages      | up to 65.4 KB | 13.1 KB |
+| LaTeX Studio       |      149.6 KB | 26.0 KB |
+| Fairy Chess Studio |      142.5 KB | 28.2 KB |
+| Home               |      130.9 KB | 22.9 KB |
+| Batch Export       |      126.3 KB | 25.7 KB |
+| Settings           |      119.1 KB | 21.8 KB |
+| Export             |      104.3 KB | 21.5 KB |
+| History            |      101.8 KB | 19.1 KB |
+| About              |       68.4 KB | 14.5 KB |
+| Docs               |       63.1 KB | 12.8 KB |
+| Account pages      | up to 63.4 KB | 13.1 KB |
 
 ---
 

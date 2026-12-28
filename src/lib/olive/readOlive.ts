@@ -53,13 +53,10 @@ function placePiece(board: ChessBoard, colour: 'w' | 'b' | 'n', text: string) {
   if (!match) throw new Error(t('Invalid piece: {piece}.', { piece: text }));
   const [, attributes = '', walk = '', square = ''] = match;
   const [row, col] = squareIndices(square);
-  if (board[row]![col])
+  const rank = board[row];
+  if (!rank || rank[col])
     throw new Error(t('More than one piece on {square}.', { square }));
-  board[row]![col] = namedCell(
-    colour,
-    walk,
-    attributes.split(' ').filter(Boolean)
-  );
+  rank[col] = namedCell(colour, walk, attributes.split(' ').filter(Boolean));
 }
 
 function readBoard(algebraic: YamlValue | undefined): ChessBoard {

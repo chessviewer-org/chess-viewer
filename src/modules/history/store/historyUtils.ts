@@ -10,7 +10,7 @@ import { loadCards, writeCards } from './historyDb';
 import { fingerprint, mergeNewest } from './historyRevision';
 
 const CHANNEL_NAME = 'chessviewer-history';
-const PRELOAD_TIMEOUT_MS = 250;
+const PRELOAD_TIMEOUT_MS = 2000;
 const CHANGE_EVENT = 'changed';
 const persisted = new Map<number, string>();
 const localChanges = new EventTarget();

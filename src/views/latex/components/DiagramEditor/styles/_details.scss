@@ -38,9 +38,10 @@
   width: 1rem;
   height: 1rem;
   color: var(--color-text-muted);
+  @include turning-icon;
 
   .disclosure[open] & {
-    rotate: 180deg;
+    @include turned-icon;
   }
 }
 

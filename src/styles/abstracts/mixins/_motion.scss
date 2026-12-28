@@ -9,3 +9,28 @@
   transition-duration: $duration;
   transition-timing-function: $easing;
 }
+
+@mixin turning-icon {
+  > * {
+    @include transition(rotate, 200ms);
+    transform-origin: center;
+  }
+}
+
+@mixin turned-icon {
+  > * {
+    transform-origin: center;
+    rotate: 180deg;
+  }
+}
+
+@mixin popover-reveal {
+  pointer-events: none;
+  opacity: 0;
+  @include transition(opacity, 160ms);
+
+  &[data-state='open'] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+}

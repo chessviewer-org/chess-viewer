@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
+import { currentNode } from '@/modules/analysis/tree/nodes';
 import {
   editAnalysisTree,
   type HistoryAction,
@@ -27,7 +28,7 @@ export function useTreeNavigation({
     (id: number) => applyTree(selectAnalysisNode(tree, id)),
     [tree, applyTree]
   );
-  const parent = tree.nodes[tree.current]!.parent;
+  const parent = currentNode(tree).parent;
   const next = nextAnalysisNode(tree);
   const undo = useCallback(() => {
     if (parent !== null) jumpTo(parent);

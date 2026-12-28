@@ -11,6 +11,7 @@ import {
 } from '@/assets/icons';
 import { type Label, t } from '@/lib/language/translate';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
+import type { BoardView } from '@/views/latex/hooks/useStudioView';
 
 import styles from './styles/diagram-editor.module.scss';
 
@@ -25,8 +26,6 @@ interface EditorToolbarProps {
   view: BoardView;
   onViewChange: (view: BoardView) => void;
 }
-
-export type BoardView = 'edit' | 'print';
 
 const VIEWS: readonly [BoardView, Label][] = [
   ['edit', 'Edit'],

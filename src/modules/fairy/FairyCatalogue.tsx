@@ -10,7 +10,8 @@ import { createPortal } from 'react-dom';
 
 import { SlidersHorizontal } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
-import { usePagination } from '@/lib/hooks/usePagination';
+import { useStoredPagination } from '@/lib/hooks/usePagination';
+import { oneOf, textValue, useViewState } from '@/lib/hooks/useViewState';
 import { t, tKnown } from '@/lib/language/translate';
 import type { BoardCell } from '@/lib/types';
 import { CustomSelect } from '@/ui/CustomSelect';
@@ -31,11 +32,17 @@ interface FairyCatalogueProps {
 }
 
 const SINGLE_ROW_COLUMNS = 12;
-const byCode = new Intl.Collator('en', { numeric: true }).compare;
-const WALKS = [...FAIRY_WALKS]
-  .sort((a, b) => byCode(a.code, b.code))
-  .map((walk) => ({ walk, search: `${walk.code} ${walk.name}`.toLowerCase() }));
+const searchableWalks = () => {
+  const { compare } = new Intl.Collator('en', { numeric: true });
+  return [...FAIRY_WALKS]
+    .sort((a, b) => compare(a.code, b.code))
+    .map((walk) => ({
+      walk,
+      search: `${walk.code} ${walk.name}`.toLowerCase()
+    }));
+};
 const COLOR_NAMES = { w: 'White', b: 'Black', n: 'Neutral' } as const;
+const familyOf = oneOf(['', ...FAIRY_FAMILIES.map(({ id }) => id)], '');
 const familyOptions = () => [
   { value: '', label: t('All families') },
   ...FAIRY_FAMILIES.map(({ id, label, codes }) => ({
@@ -68,23 +75,22 @@ export const FairyCatalogue = memo(function FairyCatalogue({
     [storedAttributes]
   );
   const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [familyId, setFamilyId] = useState('');
+  const [query, setQuery] = useViewState('cv_fairy_query', '', textValue);
+  const [familyId, setFamilyId] = useViewState('cv_fairy_family', '', familyOf);
   const gridRef = useRef<HTMLDivElement>(null);
   const columns = useGridColumns(gridRef);
   const pageSize = columns >= SINGLE_ROW_COLUMNS ? columns : columns * 2;
+  const walks = useMemo(() => searchableWalks(), []);
   const matches = useMemo(() => {
     const term = query.trim().toLowerCase();
     const family = FAIRY_FAMILIES.find(({ id }) => id === familyId);
-    return WALKS.filter(
+    return walks.filter(
       ({ walk, search }) =>
         search.includes(term) && (!family || family.codes.includes(walk.code))
     );
-  }, [query, familyId]);
-  const { page, pageCount, goTo, next, prev, swipeHandlers } = usePagination(
-    matches.length,
-    pageSize
-  );
+  }, [walks, query, familyId]);
+  const { page, pageCount, goTo, next, prev, swipeHandlers } =
+    useStoredPagination('cv_fairy_catalogue_page', matches.length, pageSize);
   const start = Math.min(page, pageCount - 1) * pageSize;
   const visibleWalks = useMemo(
     () => matches.slice(start, start + pageSize),

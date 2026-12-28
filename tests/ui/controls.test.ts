@@ -215,11 +215,12 @@ describe('usePanelFit', () => {
     assert.equal(fitPanel(panel('0px', 380, 0.6).element), 0);
   });
 
-  test('removes its correction when the panel unmounts', () => {
+  test('removes its correction when the panel unmounts', async () => {
     const { element, fit } = panel('400px', 410, 1);
     const hook = renderHook(() =>
       usePanelFit({ current: element }, 'standard')
     );
+    await Promise.resolve();
     assert.equal(fit(), 10);
     hook.unmount();
     assert.equal(element.style.getPropertyValue('--panel-fit'), '');

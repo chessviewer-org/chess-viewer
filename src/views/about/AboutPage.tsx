@@ -13,7 +13,7 @@ import {
 } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
-import { pageModule } from '@/lib/platform/pageModule';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
 import { usePageTab } from '@/ui/layout/Sidebar/hooks/usePageTab';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
@@ -31,11 +31,11 @@ import {
 } from './components';
 import styles from './styles/about.module.scss';
 
-const ChangelogSection = pageModule(() =>
+const { Component: ChangelogSection } = lazyPanel('changelog', () =>
   import('./components/ChangelogSection').then(
-    ({ ChangelogSection: component }) => ({ default: component })
+    (module) => module.ChangelogSection
   )
-).Component;
+);
 
 type AboutTab = keyof AboutText['page']['tabs'];
 

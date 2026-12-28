@@ -135,5 +135,5 @@
 }
 
 .moveEarlier {
-  rotate: 180deg;
+  @include turned-icon;
 }

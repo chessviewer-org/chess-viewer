@@ -87,6 +87,9 @@ async function prerender() {
     for (const route of PRERENDERED_ROUTES) {
       const page = await browser.newPage();
       await page.setViewport({ width: 1280, height: 800 });
+      await page.evaluateOnNewDocument(() => {
+        window.requestIdleCallback = () => 0;
+      });
       await page.goto(`http://localhost:${PORT}${route}`, {
         waitUntil: 'domcontentloaded',
         timeout: 30_000
@@ -123,6 +126,9 @@ async function prerender() {
       });
       await page.evaluate(() => {
         document.documentElement.classList.remove('app-ready', 'instant');
+        document.head.append(
+          document.querySelector('script[data-boot="route-guard"]')
+        );
       });
       let html = await page.content();
       html = html.replaceAll(`http://localhost:${PORT}`, '');

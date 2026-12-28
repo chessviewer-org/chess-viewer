@@ -39,7 +39,7 @@ export function hsvToRgb(h: number, s: number, v: number): RgbChannels {
     [t, p, v],
     [v, p, q]
   ];
-  const [r, g, b] = sectors.at(i % 6)!;
+  const [r, g, b] = sectors.at(i % 6) ?? [v, t, p];
   return {
     r: Math.round(r * 255),
     g: Math.round(g * 255),

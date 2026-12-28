@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
+import { pageIndex, useViewState } from '@/lib/hooks/useViewState';
 import { isTextEntryTarget } from '@/lib/platform/pageScroll';
 
 const { DEFAULT_INTERVAL } = ADVANCED_FEN_CONFIG;
 
 export function useFenCarousel(count: number, onEscape: () => void) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useViewState(
+    'cv_carousel_index',
+    0,
+    pageIndex
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [intervalTime, setIntervalTime] = useState(DEFAULT_INTERVAL);
   const [showIntervalMenu, setShowIntervalMenu] = useState(false);
@@ -15,7 +20,7 @@ export function useFenCarousel(count: number, onEscape: () => void) {
     (delta: number) => {
       if (count) setCurrentIndex((p) => (p + delta + count) % count);
     },
-    [count]
+    [count, setCurrentIndex]
   );
 
   useEffect(() => {

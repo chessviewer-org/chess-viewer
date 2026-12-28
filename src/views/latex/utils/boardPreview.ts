@@ -1,9 +1,4 @@
-import {
-  type Arrow,
-  BOARD_THEMES,
-  type SquareHighlight,
-  squareToIndices
-} from 'problemist';
+import { type Arrow, type SquareHighlight, squareToIndices } from 'problemist';
 
 import { usableFen } from '@/modules/latex/project/fenCheck';
 import {
@@ -107,7 +102,7 @@ export function positionAnnotations(position: BoardPreviewPosition): {
 }
 
 const THUMB_DARK = '#d9d9d9';
-const PRINT_THEME = BOARD_THEMES['print']!;
+export const PRINT_THEME = { light: '#ffffff', dark: '#000000' };
 
 export function previewDataUri(
   position: BoardPreviewPosition,

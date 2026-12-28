@@ -1,4 +1,5 @@
 import { readLanguage } from '@/lib/language/languages';
+import { shownPanels } from '@/lib/platform/lazyPanel';
 import { flushPendingWrites } from '@/lib/platform/pendingWrites';
 import { SNAPSHOT_KEY, stateFingerprint } from '@/lib/utils/stateFingerprint';
 
@@ -8,6 +9,7 @@ import { snapshotStylesheets } from './snapshotStyles';
 
 export { inlineDocumentPieces } from './snapshotPieces';
 
+const SNAPSHOT_ID = 'root-snapshot';
 const MAX_SNAPSHOT_LENGTH = 2_000_000;
 const MAX_SHARED_SNAPSHOT_LENGTH = 512_000;
 
@@ -15,12 +17,6 @@ function currentBuild(): string | null {
   return (
     document.querySelector('script[type="module"][src]')?.getAttribute('src') ??
     null
-  );
-}
-
-function hasOpenModal(): boolean {
-  return [document.documentElement, document.body].some((el) =>
-    el.classList.contains('modal-open')
   );
 }
 
@@ -51,12 +47,13 @@ function saveSnapshot(root: HTMLElement, current: boolean) {
   const build = currentBuild();
   const state = currentState();
   const snapshot =
-    current && build && state && isShownLanguageCurrent() && !hasOpenModal()
+    current && build && state && isShownLanguageCurrent()
       ? JSON.stringify({
           build,
           state,
           path: window.location.pathname + window.location.search,
           stylesheets: snapshotStylesheets(),
+          panels: shownPanels(),
           ...serialize(root)
         })
       : '';
@@ -73,8 +70,13 @@ function saveSnapshot(root: HTMLElement, current: boolean) {
   if (!shared) writeSnapshot(localStorage, null);
 }
 
+export function snapshotPanels(): string[] {
+  const { panels = '' } = document.getElementById(SNAPSHOT_ID)?.dataset ?? {};
+  return panels.split(',');
+}
+
 export function restoreSnapshot(root: HTMLElement): boolean {
-  const snapshot = document.getElementById('root-snapshot');
+  const snapshot = document.getElementById(SNAPSHOT_ID);
   if (!snapshot) return false;
   root.replaceChildren(...snapshot.childNodes);
   snapshot.remove();

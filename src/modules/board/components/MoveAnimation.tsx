@@ -70,47 +70,47 @@ export const MoveAnimation = memo(function MoveAnimation({
       data-square-pattern={pattern}
       style={{ '--board-light': lightSquare } as CSSProperties}
     >
-      {Array.from({ length: 64 }, (_, square) => ({
-        square,
-        piece: board[Math.floor(square / 8)]![square % 8]!
-      })).map(({ piece, square }) => {
-        const src = source(piece);
-        if (!src || covered.has(square)) return null;
-        const position = point(square, flipped);
-        return (
-          <span
-            key={`static-${square}`}
-            className={styles.still}
-            data-shade={
-              (Math.floor(square / 8) + (square % 8)) % 2 === 1
-                ? 'dark'
-                : 'light'
-            }
-            style={
-              {
-                '--x': `${position.x}%`,
-                '--y': `${position.y}%`
-              } as CSSProperties
-            }
-          >
-            <img src={src} alt="" draggable={false} />
-          </span>
-        );
-      })}
-      {animation.motions.flatMap((motion) => {
-        const src = source(motion.piece);
-        if (!src || motion.path.length === 0) return [];
-        const count = Math.max(1, motion.path.length - 1);
-        return Array.from({ length: count }, (_, index) => {
-          const from = point(motion.path[index]!, flipped);
-          const to = point(
-            motion.path[Math.min(index + 1, motion.path.length - 1)]!,
-            flipped
-          );
-          const last = index === count - 1;
+      {board
+        .flatMap((rank, row) =>
+          rank.map((piece, col) => ({ piece, square: row * 8 + col }))
+        )
+        .map(({ piece, square }) => {
+          const src = source(piece);
+          if (!src || covered.has(square)) return null;
+          const position = point(square, flipped);
           return (
             <span
-              key={`${motion.id}-${index}-${motion.path[index]}`}
+              key={`static-${square}`}
+              className={styles.still}
+              data-shade={
+                (Math.floor(square / 8) + (square % 8)) % 2 === 1
+                  ? 'dark'
+                  : 'light'
+              }
+              style={
+                {
+                  '--x': `${position.x}%`,
+                  '--y': `${position.y}%`
+                } as CSSProperties
+              }
+            >
+              <img src={src} alt="" draggable={false} />
+            </span>
+          );
+        })}
+      {animation.motions.flatMap((motion) => {
+        const src = source(motion.piece);
+        const [start, ...stops] = motion.path;
+        if (!src || start === undefined) return [];
+        const targets = stops.length > 0 ? stops : [start];
+        return Array.from(targets, (target, index) => {
+          const origin = motion.path[index] ?? start;
+          const from = point(origin, flipped);
+          const to = point(target, flipped);
+          const last = index === targets.length - 1;
+          return (
+            <span
+              key={`${motion.id}-${index}-${origin}`}
               className={styles.segment}
               data-last={last}
               data-removed={motion.removed}
@@ -122,7 +122,7 @@ export const MoveAnimation = memo(function MoveAnimation({
                   '--from-y': `${from.y}%`,
                   '--to-x': `${to.x}%`,
                   '--to-y': `${to.y}%`,
-                  '--segments': count,
+                  '--segments': targets.length,
                   '--segment-index': index
                 } as CSSProperties
               }

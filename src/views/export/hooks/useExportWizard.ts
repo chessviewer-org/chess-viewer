@@ -1,5 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import {
+  oneOf,
+  recordOf,
+  textValue,
+  useViewState
+} from '@/lib/hooks/useViewState';
 import { t } from '@/lib/language/translate';
 import { stripForbiddenNameChars, toSafeName } from '@/lib/utils/safeFileName';
 import {
@@ -8,18 +14,63 @@ import {
 } from '@/modules/export/delivery/exportJobs';
 import {
   EXPORT_BOARD_SIZE_MAX_CM as BOARD_SIZE_MAX,
-  EXPORT_BOARD_SIZE_MIN_CM as BOARD_SIZE_MIN
+  EXPORT_BOARD_SIZE_MIN_CM as BOARD_SIZE_MIN,
+  EXPORT_FORM_KEY
 } from '@/modules/export/exportConfig';
 
 export type ExportFormat = 'jpeg' | 'png' | 'svg';
-type ExportResolution = 1 | 2 | 3 | 4;
-type BoardSizePreset = 4 | 6 | 8 | 'custom';
 type NameField = 'file' | 'folder';
 
 const FORMAT_ORDER: ExportFormat[] = ['jpeg', 'png', 'svg'];
+const resolutionOf = oneOf([1, 2, 3, 4], 2);
+const boardSizeOf = oneOf([4, 6, 8, 'custom'], BOARD_SIZE_MAX);
+
+interface ExportForm {
+  formats: ExportFormat[];
+  resolution: ReturnType<typeof resolutionOf>;
+  boardSize: ReturnType<typeof boardSizeOf>;
+  customSizeInput: string;
+  customSize: number;
+  fileNames: string;
+  folderEnabled: boolean;
+  folderName: string;
+}
+
+const DEFAULT_FORM: ExportForm = {
+  formats: ['jpeg', 'png'],
+  resolution: 2,
+  boardSize: BOARD_SIZE_MAX,
+  customSizeInput: String(BOARD_SIZE_MAX),
+  customSize: BOARD_SIZE_MAX,
+  fileNames: '',
+  folderEnabled: false,
+  folderName: ''
+};
 
 function clampBoardSize(value: number): number {
   return Math.min(Math.max(value, BOARD_SIZE_MIN), BOARD_SIZE_MAX);
+}
+
+function restoreForm(stored: unknown): ExportForm {
+  const form = recordOf(stored);
+  const { formats, customSize } = form;
+  const known = Array.isArray(formats)
+    ? FORMAT_ORDER.filter((format) => formats.includes(format))
+    : [];
+  if (known.length === 0) return DEFAULT_FORM;
+  return {
+    formats: known,
+    resolution: resolutionOf(form['resolution']),
+    boardSize: boardSizeOf(form['boardSize']),
+    customSizeInput: textValue(form['customSizeInput']),
+    customSize:
+      typeof customSize === 'number'
+        ? clampBoardSize(customSize)
+        : BOARD_SIZE_MAX,
+    fileNames: stripForbiddenNameChars(textValue(form['fileNames'])),
+    folderEnabled: form['folderEnabled'] === true,
+    folderName: stripForbiddenNameChars(textValue(form['folderName']))
+  };
 }
 
 function parseNames(value: string): string[] {
@@ -45,26 +96,33 @@ function getBoardSizeError(input: string): string | null {
 }
 
 export function useExportWizard() {
-  const [selectedFormats, setSelectedFormats] = useState<ExportFormat[]>([
-    'jpeg',
-    'png'
-  ]);
-  const [resolution, setResolutionValue] = useState<ExportResolution>(2);
-  const [boardSizePreset, selectBoardSizePreset] =
-    useState<BoardSizePreset>(BOARD_SIZE_MAX);
-  const [customBoardSizeInput, setCustomBoardSizeInput] = useState(
-    String(BOARD_SIZE_MAX)
+  const [form, setForm] = useViewState(
+    EXPORT_FORM_KEY,
+    DEFAULT_FORM,
+    restoreForm
   );
-  const [customBoardSizeValue, setCustomBoardSizeValue] =
-    useState(BOARD_SIZE_MAX);
-  const [fileNamesInput, setFileNamesInput] = useState('');
-  const [fileNameError, setFileNameError] = useState<string | null>(null);
-  const [folderEnabled, setFolderEnabled] = useState(false);
-  const [folderNameInput, setFolderNameInput] = useState('');
+  const patch = useCallback(
+    (changes: Partial<ExportForm>) =>
+      setForm((current) => ({ ...current, ...changes })),
+    [setForm]
+  );
   const [blockedCharsIn, setBlockedCharsIn] = useState<NameField | null>(null);
+  const {
+    formats: selectedFormats,
+    boardSize: boardSizePreset,
+    customSizeInput: customBoardSizeInput,
+    fileNames: fileNamesInput,
+    folderName: folderNameInput
+  } = form;
 
   const activeBoardSize =
-    boardSizePreset === 'custom' ? customBoardSizeValue : boardSizePreset;
+    boardSizePreset === 'custom' ? form.customSize : boardSizePreset;
+  const fileNameError =
+    parseNames(fileNamesInput).length > selectedFormats.length
+      ? t(
+          'Too many names for selected formats. Remove extra names or select more formats.'
+        )
+      : null;
 
   const resolvedFileNames = useMemo<Record<ExportFormat, string>>(() => {
     const names = parseNames(fileNamesInput);
@@ -90,37 +148,43 @@ export function useExportWizard() {
     [customBoardSizeInput]
   );
 
-  const toggleFormat = useCallback((format: ExportFormat) => {
-    setSelectedFormats((prev) => {
-      if (prev.includes(format) && prev.length === 1) return prev;
-      const next = prev.includes(format)
-        ? prev.filter((f) => f !== format)
-        : [...prev, format];
-      const ordered = FORMAT_ORDER.filter((f) => next.includes(f));
-
-      setFileNamesInput((curr) => {
-        const names = parseNames(curr);
-        return names.length <= ordered.length
-          ? curr
-          : names.slice(0, ordered.length).join(', ');
+  const toggleFormat = useCallback(
+    (format: ExportFormat) => {
+      setForm((current) => {
+        const { formats, fileNames } = current;
+        const wasSelected = formats.includes(format);
+        if (wasSelected && formats.length === 1) return current;
+        const next = FORMAT_ORDER.filter((other) =>
+          other === format ? !wasSelected : formats.includes(other)
+        );
+        const names = parseNames(fileNames);
+        return {
+          ...current,
+          formats: next,
+          fileNames:
+            names.length <= next.length
+              ? fileNames
+              : names.slice(0, next.length).join(', ')
+        };
       });
-      setFileNameError(null);
-      return ordered;
-    });
-  }, []);
+    },
+    [setForm]
+  );
 
-  const updateCustomBoardSize = useCallback((value: string) => {
-    const nextValue = value.trim();
-    if (nextValue === '') {
-      setCustomBoardSizeInput('');
-      return;
-    }
-    if (!/^\d*\.?\d*$/.test(nextValue)) return;
-    const parsed = Number(nextValue);
-    if (!Number.isFinite(parsed)) return;
-    setCustomBoardSizeInput(value);
-    setCustomBoardSizeValue(clampBoardSize(parsed));
-  }, []);
+  const updateCustomBoardSize = useCallback(
+    (value: string) => {
+      const nextValue = value.trim();
+      if (nextValue === '') {
+        patch({ customSizeInput: '' });
+        return;
+      }
+      if (!/^\d*\.?\d*$/.test(nextValue)) return;
+      const parsed = Number(nextValue);
+      if (!Number.isFinite(parsed)) return;
+      patch({ customSizeInput: value, customSize: clampBoardSize(parsed) });
+    },
+    [patch]
+  );
 
   const acceptName = useCallback((field: NameField, value: string) => {
     const allowed = stripForbiddenNameChars(value);
@@ -128,32 +192,9 @@ export function useExportWizard() {
     return allowed;
   }, []);
 
-  const updateFileNames = useCallback(
-    (value: string) => {
-      const allowed = acceptName('file', value);
-      const parsedNames = parseNames(allowed);
-      if (parsedNames.length > selectedFormats.length) {
-        setFileNameError(
-          t(
-            'Too many names for selected formats. Remove extra names or select more formats.'
-          )
-        );
-      } else {
-        setFileNameError(null);
-      }
-      setFileNamesInput(allowed);
-    },
-    [acceptName, selectedFormats.length]
-  );
-
-  const updateFolderName = useCallback(
-    (value: string) => setFolderNameInput(acceptName('folder', value)),
-    [acceptName]
-  );
-
   return {
     selectedFormats,
-    resolution,
+    resolution: form.resolution,
     boardSizePreset,
     customBoardSizeInput,
     activeBoardSize,
@@ -162,16 +203,20 @@ export function useExportWizard() {
     customBoardSizeError,
     resolvedFileNames,
     multipleFormats,
-    folderEnabled,
-    setFolderEnabled,
+    folderEnabled: form.folderEnabled,
+    setFolderEnabled: (folderEnabled: boolean) => patch({ folderEnabled }),
     folderNameInput,
     resolvedFolderName,
     blockedCharsIn,
     toggleFormat,
-    setResolutionValue,
-    selectBoardSizePreset,
+    setResolutionValue: (resolution: ExportForm['resolution']) =>
+      patch({ resolution }),
+    selectBoardSizePreset: (boardSize: ExportForm['boardSize']) =>
+      patch({ boardSize }),
     updateCustomBoardSize,
-    updateFileNames,
-    updateFolderName
+    updateFileNames: (value: string) =>
+      patch({ fileNames: acceptName('file', value) }),
+    updateFolderName: (value: string) =>
+      patch({ folderName: acceptName('folder', value) })
   };
 }

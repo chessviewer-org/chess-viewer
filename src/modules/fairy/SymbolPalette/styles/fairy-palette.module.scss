@@ -176,7 +176,7 @@ $marker-column: 5.5rem;
   }
 
   button:first-child svg {
-    transform: rotate(180deg);
+    @include m.turned-icon;
   }
 }
 

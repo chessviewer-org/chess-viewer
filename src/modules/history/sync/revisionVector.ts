@@ -99,10 +99,8 @@ export function nextRevision(
 
 export function groupValue(card: Card, group: RevisionGroup): unknown {
   if (group === 'conflicts') return card.conflicts ?? [];
-  const keys = GROUPS[group];
-  return keys.length === 1
-    ? card[keys[0]!]
-    : keys.map((key) => card[key] ?? null);
+  const values = GROUPS[group].map((key) => card[key]);
+  return values.length === 1 ? values[0] : values.map((value) => value ?? null);
 }
 
 export function fingerprint(entry: object): string {

@@ -73,7 +73,7 @@ export function removePosition(
   if (positions.length === 0) return { ...project, positions, selectedId: '' };
   const selectedId =
     project.selectedId === id
-      ? positions[Math.min(index, positions.length - 1)]!.id
+      ? (positions[Math.min(index, positions.length - 1)]?.id ?? '')
       : project.selectedId;
   return { ...project, positions, selectedId };
 }
@@ -88,8 +88,7 @@ export function movePosition(
   if (index === -1 || target < 0 || target >= project.positions.length)
     return project;
   const positions = [...project.positions];
-  const [item] = positions.splice(index, 1);
-  positions.splice(target, 0, item!);
+  positions.splice(target, 0, ...positions.splice(index, 1));
   return { ...project, positions };
 }
 

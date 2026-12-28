@@ -17,8 +17,8 @@ export function usePanelCloseMotion(analysisOpen: boolean, closing: boolean) {
     }
     const from = closingHeight.current;
     closingHeight.current = 0;
-    const to = panel.getBoundingClientRect().height;
     if (!from) return;
+    const to = panel.getBoundingClientRect().height;
 
     const timing = { duration: 180, easing: 'ease-out' };
     const search = panel.querySelector<HTMLElement>(

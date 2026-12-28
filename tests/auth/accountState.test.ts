@@ -71,14 +71,14 @@ describe('the QR card', () => {
 
   test('shows a square code and takes six digits', () => {
     const typed = open('123456');
-    const code = document.querySelector('.qr svg')!;
+    const code = document.querySelector('.qr svg');
     const { size, modules } = qrGrid(TOTP_URI);
     assert.equal(
-      code.getAttribute('viewBox'),
+      code?.getAttribute('viewBox'),
       `-4 -4.5 ${size + 8} ${size + 8}`
     );
     assert.equal(
-      code.querySelector('path')!.getAttribute('d'),
+      code?.querySelector('path')?.getAttribute('d'),
       qrPath({ size, modules })
     );
     const input = screen.getByRole('textbox', { name: 'Verification Code' });

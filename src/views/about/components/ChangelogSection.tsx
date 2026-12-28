@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { History } from '@/assets/icons';
 import { REPO_URL } from '@/config/projectLinks';
+import { pageIndex, useViewState } from '@/lib/hooks/useViewState';
 import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/about.module.scss';
 import { REPO_CHANGELOG_URL } from '@/views/about/utils/aboutConstants';
@@ -28,10 +29,14 @@ function totalEntriesInYear(year: ChangelogYear): number {
 export function ChangelogSection() {
   const text = aboutText.read();
   const [years] = useState<ChangelogYear[]>(() => parseChangelog(changelogRaw));
-  const [pageIndex, setPageIndex] = useState(0);
+  const [shownPage, setShownPage] = useViewState(
+    'cv_changelog_page',
+    0,
+    pageIndex
+  );
 
   const totalEntries = years.reduce((n, y) => n + totalEntriesInYear(y), 0);
-  const page = years[pageIndex];
+  const page = years[shownPage] ?? years[0];
 
   return (
     <div className={styles.section}>
@@ -49,7 +54,7 @@ export function ChangelogSection() {
       {page && (
         <>
           <MonthList year={page} />
-          <YearPager years={years} index={pageIndex} onChange={setPageIndex} />
+          <YearPager years={years} index={shownPage} onChange={setShownPage} />
         </>
       )}
     </div>

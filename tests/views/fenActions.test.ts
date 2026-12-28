@@ -143,8 +143,8 @@ describe('favorite fen', () => {
 
   test('a starred position in the archive or the bin does not count', () => {
     const h = mount([
-      card(1, START, { isFavorite: true, state: 'archived' }),
-      card(2, START, { isFavorite: true, state: 'deleted' })
+      card(1, START, { isFavorite: true, state: 'archived', lastActiveAt: 2 }),
+      card(2, START, { isFavorite: true, state: 'deleted', lastActiveAt: 1 })
     ]);
     assert.equal(h.current.isFavorite, false);
     actSync(() => h.current.toggleFavorite());

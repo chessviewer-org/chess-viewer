@@ -1,7 +1,5 @@
-import { BOARD_THEMES } from 'problemist';
 import { isFairyFEN } from 'problemist/fairy';
 import {
-  lazy,
   type ReactNode,
   Suspense,
   useLayoutEffect,
@@ -11,21 +9,22 @@ import {
 
 import { Eraser } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { InteractiveBoard } from '@/modules/board';
 import { PiecePalette } from '@/modules/board/PiecePalette/PiecePalette';
 import { useDragState } from '@/modules/editor/hooks/useDragState';
 import { useStudioBoard } from '@/views/latex/hooks/useStudioBoard';
+import { PRINT_THEME } from '@/views/latex/utils/boardPreview';
 
 import styles from './styles/studio-board.module.scss';
 
-const FairyPalette = lazy(() =>
+const { Component: FairyPalette } = lazyPanel('fairy-palette', () =>
   import('@/modules/fairy/SymbolPalette/FairySymbolPalette').then(
-    ({ FairySymbolPalette }) => ({ default: FairySymbolPalette })
+    (module) => module.FairySymbolPalette
   )
 );
-const PRINT = BOARD_THEMES['print']!;
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
@@ -114,8 +113,8 @@ export function StudioBoard({
               drawingEnabled={false}
               squarePattern="hatched"
               board={snapshot.board}
-              lightSquare={PRINT.light}
-              darkSquare={PRINT.dark}
+              lightSquare={PRINT_THEME.light}
+              darkSquare={PRINT_THEME.dark}
               pieceImages={pieceImages}
               flipped={flipped}
               onPieceDrop={drop}

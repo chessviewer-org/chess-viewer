@@ -4,8 +4,9 @@ import { createPortal } from 'react-dom';
 import { t } from '@/lib/language/translate';
 import { moveFocus } from '@/lib/platform/menuNavigation';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
-import type { AnalysisNode, AnalysisTree } from '@/modules/analysis/tree/model';
+import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { isMainlineNode } from '@/modules/analysis/tree/navigation';
+import { nodeAt } from '@/modules/analysis/tree/nodes';
 import type { HistoryAction } from '@/modules/analysis/tree/operations';
 
 import { AnnotateSubmenu } from './AnnotateSubmenu';
@@ -35,7 +36,7 @@ export function MoveContextMenu({
   onRestore: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const node: AnalysisNode = tree.nodes[anchor.id]!;
+  const node = nodeAt(tree, anchor.id);
   const close = () => {
     onClose();
     requestAnimationFrame(() => {

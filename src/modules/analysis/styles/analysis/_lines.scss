@@ -1,4 +1,5 @@
 @use '@/styles/abstracts/functions' as *;
+@use '@/styles/abstracts/mixins' as *;
 
 .solutions {
   min-width: 0;
@@ -58,9 +59,10 @@
   svg {
     width: 0.75rem;
     height: 0.75rem;
+    @include turning-icon;
   }
   &[aria-pressed='true'] svg {
-    transform: rotate(180deg);
+    @include turned-icon;
   }
   &:hover {
     background: var(--analysis-hover);
@@ -98,11 +100,11 @@ summary.solutionHeader {
   height: 0.875rem;
   justify-self: end;
   color: var(--analysis-muted);
-  transition: transform 120ms ease;
+  @include turning-icon;
 }
 
 .solution[open] > .solutionHeader > .chevron {
-  transform: rotate(180deg);
+  @include turned-icon;
 }
 
 .variations {

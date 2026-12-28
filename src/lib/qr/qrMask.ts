@@ -27,9 +27,8 @@ const invertedMasks = Uint8Array.from(
 );
 
 export function masksInvertingAt(x: number, y: number): number {
-  return invertedMasks[
-    (y % PATTERN_PERIOD) * PATTERN_PERIOD + (x % PATTERN_PERIOD)
-  ]!;
+  const at = (y % PATTERN_PERIOD) * PATTERN_PERIOD + (x % PATTERN_PERIOD);
+  return invertedMasks[at] ?? 0;
 }
 
 export function planesOf(valueOf: (mask: number) => number): number[] {
@@ -43,32 +42,35 @@ export function planesOf(valueOf: (mask: number) => number): number[] {
 }
 
 function totals(countsByPlane: Uint32Array): number[] {
-  const sums = Array.from({ length: MASK_COUNT }, () => 0);
-  countsByPlane.forEach((count, plane) => {
-    if (count === 0) return;
-    for (let mask = 0; mask < MASK_COUNT; mask++)
-      sums[mask]! += ((plane >> mask) & 1) * count;
+  return Array.from({ length: MASK_COUNT }, (_, mask) => {
+    let total = 0;
+    for (let plane = 1 << mask; plane <= ALL_MASKS; plane++)
+      if (((plane >> mask) & 1) === 1) total += countsByPlane[plane] ?? 0;
+    return total;
   });
-  return sums;
 }
 
 export function maskPenalties(planes: Uint8Array, size: number): number[] {
   const dark = new Uint32Array(ALL_MASKS + 1);
   const penalties = new Uint32Array(ALL_MASKS + 1);
+  const planeAt = (at: number) => planes[at] ?? 0;
+  const add = (counts: Uint32Array, plane: number, amount: number) => {
+    counts[plane] = (counts[plane] ?? 0) + amount;
+  };
 
   const scanLine = (start: number, stride: number) => {
-    let previous = planes[start]!;
+    let previous = planeAt(start);
     let same1 = 0;
     let same2 = 0;
     let same3 = 0;
     let previousRun = 0;
     for (let i = 1, at = start + stride; i < size; i++, at += stride) {
-      const plane = planes[at]!;
+      const plane = planeAt(at);
       const same = ~(plane ^ previous) & ALL_MASKS;
       const run = same & same1 & same2 & same3;
       if (run !== 0) {
-        penalties[run]! += RUN_PENALTY;
-        penalties[run & ~previousRun]! += RUN_START_PENALTY;
+        add(penalties, run, RUN_PENALTY);
+        add(penalties, run & ~previousRun, RUN_START_PENALTY);
       }
       previous = plane;
       previousRun = run;
@@ -78,27 +80,30 @@ export function maskPenalties(planes: Uint8Array, size: number): number[] {
       if (i < 6) continue;
       const finder =
         plane &
-        ~planes[at - stride]! &
-        planes[at - stride * 2]! &
-        planes[at - stride * 3]! &
-        planes[at - stride * 4]! &
-        ~planes[at - stride * 5]! &
-        planes[at - stride * 6]!;
+        ~planeAt(at - stride) &
+        planeAt(at - stride * 2) &
+        planeAt(at - stride * 3) &
+        planeAt(at - stride * 4) &
+        ~planeAt(at - stride * 5) &
+        planeAt(at - stride * 6);
       if (finder === 0) continue;
       if (i >= 10)
-        penalties[finder & lightFrom(at - stride * 10, stride)]! +=
-          FINDER_PENALTY;
+        add(
+          penalties,
+          finder & lightFrom(at - stride * 10, stride),
+          FINDER_PENALTY
+        );
       if (i + 4 < size)
-        penalties[finder & lightFrom(at + stride, stride)]! += FINDER_PENALTY;
+        add(penalties, finder & lightFrom(at + stride, stride), FINDER_PENALTY);
     }
   };
 
   const lightFrom = (at: number, stride: number) =>
     ~(
-      planes[at]! |
-      planes[at + stride]! |
-      planes[at + stride * 2]! |
-      planes[at + stride * 3]!
+      planeAt(at) |
+      planeAt(at + stride) |
+      planeAt(at + stride * 2) |
+      planeAt(at + stride * 3)
     );
 
   for (let i = 0; i < size; i++) {
@@ -107,22 +112,24 @@ export function maskPenalties(planes: Uint8Array, size: number): number[] {
   }
   for (let y = 0, at = 0; y < size; y++)
     for (let x = 0; x < size; x++, at++) {
-      const plane = planes[at]!;
-      dark[plane]!++;
+      const plane = planeAt(at);
+      add(dark, plane, 1);
       if (x === 0 || y === 0) continue;
-      const left = planes[at - 1]!;
-      const above = planes[at - size]!;
-      const corner = planes[at - size - 1]!;
-      penalties[
+      const left = planeAt(at - 1);
+      const above = planeAt(at - size);
+      const corner = planeAt(at - size - 1);
+      add(
+        penalties,
         (plane & left & above & corner) |
-          (~(plane | left | above | corner) & ALL_MASKS)
-      ]! += SQUARE_PENALTY;
+          (~(plane | left | above | corner) & ALL_MASKS),
+        SQUARE_PENALTY
+      );
     }
 
   const total = size * size;
   const darkTotals = totals(dark);
   return totals(penalties).map((penalty, mask) => {
-    const imbalance = Math.abs(darkTotals[mask]! * 20 - total * 10);
+    const imbalance = Math.abs((darkTotals[mask] ?? 0) * 20 - total * 10);
     return penalty + Math.floor(imbalance / total) * BALANCE_PENALTY;
   });
 }

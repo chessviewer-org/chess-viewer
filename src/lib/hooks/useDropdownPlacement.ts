@@ -13,8 +13,8 @@ export function useDropdownPlacement(
 ) {
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!open || !element) return undefined;
-    const anchor = element.parentElement!;
+    const anchor = element?.parentElement;
+    if (!open || !element || !anchor) return undefined;
     const place = () => {
       const anchorRect = anchor.getBoundingClientRect();
       const viewport = document.documentElement;

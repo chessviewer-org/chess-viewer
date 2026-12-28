@@ -40,7 +40,7 @@ export function searchLimit(source: string, solutions: number): number {
 
 function withSetPlayAsLines(output: string): string {
   const lines = output.replaceAll('\r', '').split('\n');
-  const depths = lines.flatMap((line) => MOVE.exec(line)?.[1]!.length ?? []);
+  const depths = lines.flatMap((line) => MOVE.exec(line)?.[1]?.length ?? []);
   const base = ' '.repeat(Math.min(...depths, 80));
   let beforeKeys = true;
   return lines

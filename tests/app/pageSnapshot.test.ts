@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { restoreSnapshot, snapshotOnHide } from '@/app/snapshot/pageSnapshot';
+import {
+  restoreSnapshot,
+  snapshotOnHide,
+  snapshotPanels
+} from '@/app/snapshot/pageSnapshot';
 import { serialize } from '@/app/snapshot/snapshotDom';
 import { inlineDocumentPieces } from '@/app/snapshot/snapshotPieces';
 import { inlinedPieceSources } from '@/lib/pieces/pieceSources';
@@ -69,7 +73,6 @@ describe('reload snapshot', () => {
     restoreStubs();
     root.remove();
     for (const child of [...document.head.childNodes]) child.remove();
-    document.body.classList.remove('modal-open');
   });
 
   test('stores the page, its build and its state when the page is hidden', () => {
@@ -91,6 +94,7 @@ describe('reload snapshot', () => {
       state,
       path: '/docs?section=fen',
       stylesheets: ['/static/css/app-1.css'],
+      panels: [],
       html: '<p>Tom &amp; Ann</p>',
       pieces: {}
     };
@@ -103,7 +107,7 @@ describe('reload snapshot', () => {
     snapshotOnHide(root);
     hide();
     assert.equal(saved(sessionStorage)?.html, '<p>Text</p>');
-    document.body.classList.add('modal-open');
+    document.head.querySelector('script')!.remove();
     hide();
     assert.equal(saved(sessionStorage), null);
     assert.equal(saved(localStorage), null);
@@ -183,7 +187,12 @@ describe('reload snapshot', () => {
   test('restores the server-provided markup once', () => {
     add(root, 'p', {}, 'Old');
     assert.equal(restoreSnapshot(root), false);
-    const stored = add(document.body, 'div', { id: 'root-snapshot' });
+    assert.deepEqual(snapshotPanels(), ['']);
+    const stored = add(document.body, 'div', {
+      id: 'root-snapshot',
+      'data-panels': 'stockfish,changelog'
+    });
+    assert.deepEqual(snapshotPanels(), ['stockfish', 'changelog']);
     add(stored, 'p', {}, 'Restored');
     assert.equal(restoreSnapshot(root), true);
     assert.equal(root.textContent, 'Restored');
@@ -220,6 +229,7 @@ describe('snapshot markup', () => {
 
   test('drops movement overlays and transient regions', () => {
     add(root, 'i', { 'data-move-animation': '' });
+    add(add(root, 'section', { 'data-overlay': '' }), 'p', {}, 'Dialog');
     add(root, 'b', { 'data-animating': 'true' });
     add(root, 'u', { 'data-analysis-entering': '' });
     add(root, 'em', {
@@ -232,7 +242,7 @@ describe('snapshot markup', () => {
       '<b data-animating="false"></b><u></u><em></em>' +
         '<div role="region" aria-live="polite"></div>'
     );
-    assert.equal(root.children.length, 5);
+    assert.equal(root.children.length, 6);
   });
 
   test('separates neighbouring text nodes so hydration finds both', () => {

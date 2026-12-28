@@ -1,12 +1,23 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback } from 'react';
 
+import {
+  oneOf,
+  pageIndex,
+  recordOf,
+  useViewState
+} from '@/lib/hooks/useViewState';
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 
 const STUDIO_VIEW_KEY = 'cv_latex_view';
 
-type StudioTab = 'diagrams' | 'document' | 'export';
-export type PreviewMode = 'preview' | 'code';
+const studioTab = oneOf(['diagrams', 'document', 'export'], 'diagrams');
+const previewMode = oneOf(['preview', 'code'], 'preview');
+export const boardViewOf = oneOf(['edit', 'print'], 'edit');
+
+type StudioTab = ReturnType<typeof studioTab>;
+export type PreviewMode = ReturnType<typeof previewMode>;
+export type BoardView = ReturnType<typeof boardViewOf>;
 
 export interface PreviewView {
   mode: PreviewMode;
@@ -30,64 +41,47 @@ const DEFAULT_STUDIO_VIEW: StudioView = {
   preview: DEFAULT_PREVIEW
 };
 
-function pageIndex(value: unknown): number {
-  return typeof value === 'number' && Number.isSafeInteger(value)
-    ? Math.max(0, value)
-    : 0;
-}
-
-function readView(): StudioView {
+function hasIncomingDiagrams(): boolean {
   try {
     const incoming = safeJSONParse<unknown>(
       sessionStorage.getItem(LATEX_HANDOFF_KEY),
       null
     );
-    if (Array.isArray(incoming) && incoming.length > 0) {
-      return { ...DEFAULT_STUDIO_VIEW, editing: true };
-    }
-    const stored = safeJSONParse<unknown>(
-      sessionStorage.getItem(STUDIO_VIEW_KEY),
-      null
-    );
-    if (!isRecord(stored)) return DEFAULT_STUDIO_VIEW;
-
-    const tab = stored['tab'];
-    const preview = stored['preview'];
-    const pages = isRecord(preview) ? preview['pages'] : null;
-    return {
-      tab: tab === 'document' || tab === 'export' ? tab : 'diagrams',
-      editing: stored['editing'] === true,
-      preview: {
-        mode:
-          isRecord(preview) && preview['mode'] === 'code' ? 'code' : 'preview',
-        pages: {
-          preview: isRecord(pages) ? pageIndex(pages['preview']) : 0,
-          code: isRecord(pages) ? pageIndex(pages['code']) : 0
-        }
-      }
-    };
+    return Array.isArray(incoming) && incoming.length > 0;
   } catch {
-    return DEFAULT_STUDIO_VIEW;
+    return false;
   }
 }
 
-export function useStudioView() {
-  const [view, setView] = useState(readView);
-  useLayoutEffect(() => {
-    try {
-      if (view === DEFAULT_STUDIO_VIEW)
-        sessionStorage.removeItem(STUDIO_VIEW_KEY);
-      else sessionStorage.setItem(STUDIO_VIEW_KEY, JSON.stringify(view));
-    } catch {
-      // The studio remains usable when storage is unavailable.
+function restoreStudioView(stored: unknown): StudioView {
+  if (hasIncomingDiagrams()) return { ...DEFAULT_STUDIO_VIEW, editing: true };
+  if (!isRecord(stored)) return DEFAULT_STUDIO_VIEW;
+  const preview = recordOf(stored['preview']);
+  const pages = recordOf(preview['pages']);
+  return {
+    tab: studioTab(stored['tab']),
+    editing: stored['editing'] === true,
+    preview: {
+      mode: previewMode(preview['mode']),
+      pages: {
+        preview: pageIndex(pages['preview']),
+        code: pageIndex(pages['code'])
+      }
     }
-  }, [view]);
+  };
+}
 
+export function useStudioView() {
+  const [view, setView] = useViewState(
+    STUDIO_VIEW_KEY,
+    DEFAULT_STUDIO_VIEW,
+    restoreStudioView
+  );
   const updateView = useCallback(
     (patch: Partial<StudioView>) =>
       setView((current) => ({ ...current, ...patch })),
-    []
+    [setView]
   );
-  const resetView = useCallback(() => setView(DEFAULT_STUDIO_VIEW), []);
+  const resetView = useCallback(() => setView(DEFAULT_STUDIO_VIEW), [setView]);
   return { view, updateView, resetView };
 }

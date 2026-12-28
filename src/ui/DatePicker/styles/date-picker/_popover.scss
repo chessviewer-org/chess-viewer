@@ -8,22 +8,7 @@
   border-radius: radius(xl);
   background-color: color(surface-elevated);
   box-shadow: shadow(2xl);
-  transform-origin: center center;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.97) translate3d(0, -6px, 0);
-  transition:
-    opacity 0.16s $ease-in-out,
-    transform 0.16s $ease-in-out;
-}
-
-.dpDropdown[data-state='open'] {
-  pointer-events: auto;
-  opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
-  transition:
-    opacity 0.15s ease-out,
-    transform 0.22s $spring-enter;
+  @include popover-reveal;
 }
 
 .dpHeader {

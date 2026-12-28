@@ -39,7 +39,7 @@
     animation: none;
   }
   .progress span,
-  .chevron {
+  .chevron > * {
     transition: none;
   }
   html:not([data-reduced-motion='full']) .settingsPopover {
