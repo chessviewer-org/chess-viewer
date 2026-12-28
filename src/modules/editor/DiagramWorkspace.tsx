@@ -7,7 +7,10 @@ import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
 import { t } from '@/lib/language/translate';
 import type { BoardMarks } from '@/modules/board/boardMarks';
-import { ChessEditor } from '@/modules/editor/components/ChessEditor';
+import {
+  type BoardMarksHandle,
+  ChessEditor
+} from '@/modules/editor/components/ChessEditor';
 import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
 import type { useHome } from '@/modules/editor/hooks/useHome';
 import { saveExportPageConfig } from '@/modules/export/exportConfig';
@@ -25,6 +28,7 @@ interface DiagramWorkspaceProps {
   children?: React.ReactNode;
   active?: boolean;
   editorHidden?: boolean;
+  marksRef?: React.Ref<BoardMarksHandle>;
 }
 
 export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
@@ -34,7 +38,8 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
   header,
   children,
   active = true,
-  editorHidden = false
+  editorHidden = false,
+  marksRef
 }) => {
   const isFairyPage = variant === 'fairy';
   const [, setLocation] = useLocation();
@@ -106,6 +111,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
           <div className={styles.editorArea} hidden={editorHidden}>
             <div className={styles.editorSurface}>
               <ChessEditor
+                marksRef={marksRef}
                 fairyPalette={fairyPalette}
                 variant={variant}
                 workspaceActive={active}

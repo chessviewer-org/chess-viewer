@@ -9,6 +9,7 @@ import {
 } from '@/lib/engines/core/restore';
 import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
+import { declareInvisible, showInvisible } from '@/lib/popeye/invisible';
 
 import type { EngineAdapter } from './controller';
 import { EvaluationStore } from './evaluationStore';
@@ -65,7 +66,9 @@ export function createPopeyeAdapter(
     prepare: () => client.warm(),
     start: ({ fen, stipulation, settings, previousMove }) => {
       client.start(
-        buildAnalysisInput(fen, stipulation, settings),
+        showInvisible(
+          buildAnalysisInput(declareInvisible(fen), stipulation, settings)
+        ),
         settings,
         previousMove
       );

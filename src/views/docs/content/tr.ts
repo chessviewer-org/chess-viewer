@@ -64,7 +64,7 @@ export const handbook: Handbook = {
               [
                 '[Fantezi satranç stüdyosu](/fairy-chess)',
                 'Nötr ve döndürülmüş semboller, 162 adlandırılmış taş, tüm Popeye koşul ve seçenekleri, Popeye ile çözüm',
-                'Açıklamalı PNG, JPEG, SVG, Popeye .inp'
+                'Açıklamalı PNG, JPEG, SVG, Popeye .inp, Olive .olv'
               ],
               [
                 '[LaTeX](/latex)',
@@ -91,7 +91,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '**Bir hamleyi incelemek:** [Bilgisayar analizi](/docs/engines) panelini açın ve Stockfish hamle ağacını PGN olarak kaydedin.',
-              '**Kompozisyonu çözücüye göndermek:** özgün Popeye kurallarını ve künyeyi korumak için “.inp kaydet” düğmesini kullanın.',
+              '**Kompozisyonu çözücüye göndermek:** özgün Popeye kurallarını ve künyeyi korumak için **Kaydet** düğmesinde Popeye `.inp` veya Olive `.olv` biçimini seçin.',
               '**Diyagram veya çalışma kâğıdı basmak:** dosya için görüntü dışa aktarmayı, alt yazılı ve düzenlenebilir belge için LaTeX Stüdyosu’nu kullanın.',
               '**Çalışmanızı başka tarayıcıya taşımak:** Geçmiş veya Ayarlar JSON yedeğini dışa aktarın ve her LaTeX projesini ayrıca kaydedin.'
             ]
@@ -445,13 +445,13 @@ export const handbook: Handbook = {
       'popeye-files': {
         title: 'Popeye dosyaları',
         body: [
-          '**İçe aktar** ve **.inp kaydet** stüdyo başlığındadır. İçe aktarma `.inp`, `.txt` ve `.fen` dosyalarını okur; kaydetme uygulanan problemi Popeye girdi dosyası olarak indirir:',
+          '**İçe aktar** ve **Kaydet** stüdyo başlığındadır. İçe aktarma Popeye `.inp` ve `.txt`, Olive `.olv` ve `.fen` dosyalarını okur; kaydetme biçimi sorar (Popeye `.inp` veya Olive `.olv`) ve uygulanan problemi indirir. Popeye girdi dosyası şöyle görünür:',
           { pre: POPEYE_INPUT },
           {
             bullets: [
               'Taşlar, Forsyth yerleşimi, koşul, kurallar, seçenekler, yazarlık, notlar ve ikizler korunur. Popeye yazımında `S` at, `N` Nightrider’dır.',
-              'İngilizce, Almanca veya Fransızca tek bir 8 × 8 problem tahtada açılır. Almanca ve Fransızca problemler dillerini korur: düzenleme ve **.inp kaydet** onları aynı dilde yazar, Popeye ise kendi tablolarıyla yapılan İngilizce çeviriyi çözer.',
-              'Birkaç problemli dosya koleksiyon olarak açılır: sekmelerin üstündeki çubuk her problemi yazarı ve koşuluyla listeler; önceki ve sonraki düğmeleri vardır. Tamamen görünmez taş içeren problem listede **Gösterilemiyor** olarak kalır.',
+              'İngilizce, Almanca veya Fransızca tek bir 8 × 8 problem tahtada açılır. Almanca ve Fransızca problemler dillerini korur: düzenleme ve **Kaydet** onları aynı dilde yazar, Popeye ise kendi tablolarıyla yapılan İngilizce çeviriyi çözer.',
+              'Birkaç problemli dosya koleksiyon olarak açılır: sekmelerin üstündeki çubuk her problemi yazarı ve koşuluyla listeler; önceki ve sonraki düğmeleri vardır. Tamamen görünmez taşların karesi yoktur; sayıları not olarak tutulur, **Problem** bölümünde düzenlenir ve Popeye’ye verilir. Okunamayan problem listede **Gösterilemiyor** olarak kalır.',
               'İkizleri Popeye çözer; her ikizin ilk çözümü etiketini gösterir, örneğin `b) wQd1-->c1`.'
             ]
           }
@@ -464,7 +464,7 @@ export const handbook: Handbook = {
             steps: [
               'Bir konum içe aktarın veya amaçlanan kurallar için gereken adlandırılmış taşları ve nitelikleri yerleştirin. Palet değişiklikleri sonradan koyduğunuz taşlara uygulanır; tahtadaki taşlar kimliğini korur.',
               'Problem sekmesini doldurun, sonra **Tahtaya uygula** düğmesine basın. Uygulanan problemi çözmek ve varyantlarını incelemek için analizi açın.',
-              'Taşınabilir girdi dosyası için **.inp kaydet** kullanın. İçe aktarma 1 MB’a kadar çalışır. Koleksiyonda problemi seçiciyle veya önceki/sonraki oklarıyla değiştirin; kaydetme tahtadaki problemi dışa aktarır.',
+              'Taşınabilir dosya için **Kaydet** kullanın: Popeye için `.inp`, Olive için `.olv`. İçe aktarılan Olive problemi aynı konum, koşul, seçenekler ve ikizlerle yeniden `.olv` olarak kaydedilirse çözümü ve anahtar sözcükleri sayfa yenilendikten sonra da korunur. Vurgular, oklar ve döndürülmüş simgeler her iki biçimde de kaydedilir. İçe aktarma 1 MB’a kadar çalışır. Koleksiyonda problemi seçiciyle veya önceki/sonraki oklarıyla değiştirin; kaydetme tahtadaki problemi dışa aktarır.',
               'Görünüm için görüntü, özgün kurallar için `.inp` dosyası kullanın. Yayımlarken basılı taş sayısını, koşulları, künyeyi ve açıklamayı çözücünün sonucundan ayrı kontrol edin.'
             ]
           }
@@ -1112,7 +1112,7 @@ export const handbook: Handbook = {
                 'Fantezi Satranç Stüdyosu, Geçmiş, görüntü ve toplu dışa aktarma, fantezi düzenli LaTeX.'
               ],
               [
-                'Popeye .inp',
+                'Popeye .inp, Olive .olv',
                 'Konumla birlikte problem kuralları, adlandırılmış taşlar, nitelikler, ikizler ve künye.',
                 'Fantezi Satranç Stüdyosu/Popeye ve desteklenen diyagram içe aktarıcıları.'
               ],

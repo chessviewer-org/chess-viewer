@@ -77,6 +77,7 @@ export const STORAGE_CATEGORIES = [
       'stockfish-analysis-settings',
       'popeye-analysis-settings',
       'fairy-studio-tab',
+      'fairy-olive-entry',
       'chess-piece-style',
       'chess-light-square',
       'chess-dark-square',

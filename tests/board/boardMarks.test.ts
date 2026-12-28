@@ -6,7 +6,9 @@ import {
   BRUSHES,
   hasMarks,
   isBoardMarks,
-  NO_MARKS
+  marksText,
+  NO_MARKS,
+  parseMarks
 } from '@/modules/board/boardMarks';
 
 const rounded = (points: ReadonlyArray<readonly [number, number]>) =>
@@ -96,6 +98,33 @@ describe('marks read from storage', () => {
         { shapes: [], highlights: [square] }
       ].map(hasMarks),
       [false, true, true]
+    );
+  });
+});
+
+describe('marks as text', () => {
+  const TEXT = 'e4=yellow a8=red a1h8=green h1a8=blue';
+
+  test('writes and reads squares and arrows', () => {
+    const marks = parseMarks(TEXT);
+    assert.deepEqual(marks, {
+      highlights: [
+        { square: [4, 4], brush: 'yellow' },
+        { square: [0, 0], brush: 'red' }
+      ],
+      shapes: [
+        { from: [7, 0], to: [0, 7], brush: 'green', pinned: true },
+        { from: [7, 7], to: [0, 0], brush: 'blue', pinned: true }
+      ]
+    });
+    assert.equal(marksText(marks), TEXT);
+    assert.equal(marksText(NO_MARKS), '');
+  });
+
+  test('skips anything that is not a mark', () => {
+    assert.deepEqual(
+      parseMarks('e9=red e4=pink xe4=red e4=redd e4e4=red e4=red;'),
+      NO_MARKS
     );
   });
 });

@@ -64,7 +64,7 @@ export const handbook: Handbook = {
               [
                 '[Märchenschach-Studio](/fairy-chess)',
                 'Neutrale und gedrehte Symbole, 162 benannte Figuren, alle Popeye-Bedingungen und -Optionen, Lösen mit Popeye',
-                'PNG, JPEG, SVG mit Legende, Popeye .inp'
+                'PNG, JPEG, SVG mit Legende, Popeye .inp, Olive .olv'
               ],
               [
                 '[LaTeX](/latex)',
@@ -91,7 +91,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '**Einen Zug untersuchen:** Öffne die [Computeranalyse](/docs/engines) und speichere den Stockfish-Zugbaum als PGN.',
-              '**Eine Komposition an ein Löseprogramm geben:** Speichere sie als .inp, damit Popeye-Regeln und Quellenangaben erhalten bleiben.',
+              '**Eine Komposition an ein Löseprogramm geben:** Wähle unter **Speichern** Popeye `.inp` oder Olive `.olv`, damit Regeln und Quellenangaben erhalten bleiben.',
               '**Ein Diagramm oder Arbeitsblatt drucken:** Nutze den Bildexport für Dateien oder das LaTeX-Studio für ein bearbeitbares Dokument mit Beschriftungen.',
               '**Deine Arbeit in einen anderen Browser mitnehmen:** Exportiere eine JSON-Sicherung von Verlauf oder Einstellungen und speichere jedes LaTeX-Projekt einzeln.'
             ]
@@ -445,13 +445,13 @@ export const handbook: Handbook = {
       'popeye-files': {
         title: 'Popeye-Dateien',
         body: [
-          '**Importieren** und **.inp speichern** stehen in der Kopfzeile des Studios. Der Import liest `.inp`-, `.txt`- und `.fen`-Dateien; beim Speichern wird das angewendete Problem als Popeye-Eingabedatei heruntergeladen:',
+          '**Importieren** und **Speichern** stehen in der Kopfzeile des Studios. Der Import liest Popeye-Dateien (`.inp`, `.txt`), Olive-Dateien (`.olv`) und `.fen`-Dateien; beim Speichern wählst du das Format, Popeye `.inp` oder Olive `.olv`, und das angewendete Problem wird heruntergeladen. Eine Popeye-Eingabedatei sieht so aus:',
           { pre: POPEYE_INPUT },
           {
             bullets: [
               'Figuren, Forsyth-Aufstellung, Forderung, Bedingungen, Optionen, Autoren, Bemerkungen und Zwillinge bleiben erhalten. In der Popeye-Notation ist `S` der Springer und `N` der Nachtreiter.',
-              'Ein 8 × 8-Problem auf Englisch, Deutsch oder Französisch öffnet sich auf dem Brett. Deutsche und französische Probleme behalten ihre Sprache: Bearbeiten und **.inp speichern** schreiben sie in dieser Sprache zurück, während Popeye die mit seinen eigenen Tabellen erstellte englische Übersetzung löst.',
-              'Eine Datei mit mehreren Problemen öffnet sich als Sammlung: Eine Leiste über den Tabs führt jedes Problem mit Autor und Forderung auf und hat Tasten für zurück und weiter. Ein Problem mit völlig unsichtbaren Figuren bleibt als **Kann nicht angezeigt werden** in der Liste.',
+              'Ein 8 × 8-Problem auf Englisch, Deutsch oder Französisch öffnet sich auf dem Brett. Deutsche und französische Probleme behalten ihre Sprache: Bearbeiten und **Speichern** schreiben sie in dieser Sprache zurück, während Popeye die mit seinen eigenen Tabellen erstellte englische Übersetzung löst.',
+              'Eine Datei mit mehreren Problemen öffnet sich als Sammlung: Eine Leiste über den Tabs führt jedes Problem mit Autor und Forderung auf und hat Tasten für zurück und weiter. Vollständig unsichtbare Steine haben kein Feld; ihre Anzahl steht als Bemerkung im Problem, wird unter **Problem** bearbeitet und an Popeye übergeben. Ein nicht lesbares Problem bleibt als **Kann nicht angezeigt werden** in der Liste.',
               'Zwillinge löst Popeye; die erste Lösung jedes Zwillings zeigt seine Bezeichnung, etwa `b) wQd1-->c1`.'
             ]
           }
@@ -464,7 +464,7 @@ export const handbook: Handbook = {
             steps: [
               'Importiere eine Stellung oder setze die benannten Figuren und Attribute, die deine Regeln brauchen. Änderungen an der Palette gelten für später gesetzte Figuren; Figuren auf dem Brett behalten ihre Identität.',
               'Fülle den Tab „Problem“ aus und drücke **Auf das Brett anwenden**. Öffne die Analyse, um das Problem zu lösen und seine Varianten anzusehen.',
-              'Mit **.inp speichern** erhältst du eine übertragbare Eingabedatei. Der Import reicht bis 1 MB. In einer Sammlung wechselst du über die Auswahl oder die Pfeile; gespeichert wird das Problem auf dem Brett.',
+              'Mit **Speichern** erhältst du eine übertragbare Datei: `.inp` für Popeye, `.olv` für Olive. Wird ein importiertes Olive-Problem mit gleicher Stellung, Forderung, gleichen Optionen und Zwillingen wieder als `.olv` gespeichert, bleiben Lösung und Schlagwörter erhalten, auch nach dem Neuladen der Seite. Markierungen, Pfeile und gedrehte Symbole werden in beiden Formaten gespeichert. Der Import reicht bis 1 MB. In einer Sammlung wechselst du über die Auswahl oder die Pfeile; gespeichert wird das Problem auf dem Brett.',
               'Nimm ein Bild für das Aussehen und eine `.inp`-Datei für die ursprünglichen Regeln. Prüfe vor dem Veröffentlichen Steinzahl, Bedingungen, Quellen und Legende unabhängig vom Ergebnis des Lösers.'
             ]
           }
@@ -1119,7 +1119,7 @@ export const handbook: Handbook = {
                 'Märchenschach-Studio, Verlauf, Bildexport, Stapel, LaTeX mit Märchenlayout.'
               ],
               [
-                'Popeye .inp',
+                'Popeye .inp, Olive .olv',
                 'Problemregeln, benannte Figuren, Attribute, Zwillinge und Quellen zusammen mit der Stellung.',
                 'Märchenschach-Studio/Popeye und unterstützte Diagrammimporte.'
               ],

@@ -2,6 +2,7 @@ import { POPEYE_TWIN_TEMPLATES, POPEYE_ZERO_TEMPLATE } from 'problemist/popeye';
 import { type MetadataKey } from 'problemist/popeye';
 
 import { t } from '@/lib/language/translate';
+import { joinInvisible, splitInvisible } from '@/lib/popeye/invisible';
 import { TextField } from '@/ui/form/Fields';
 import { Section } from '@/ui/form/Section';
 
@@ -17,6 +18,7 @@ interface Props {
 const SINGLE_LINE = ['author', 'title', 'origin'] as const;
 
 export function PublicationFields({ metadata, twinError, onChange }: Props) {
+  const { count, text } = splitInvisible(metadata.remark);
   return (
     <Section
       title={t('Publication')}
@@ -36,11 +38,11 @@ export function PublicationFields({ metadata, twinError, onChange }: Props) {
       </div>
       <TextField
         label={t(METADATA_LABELS.remark)}
-        value={metadata.remark}
+        value={text}
         multiline
         rows={2}
         maxLength={4000}
-        onChange={(value) => onChange('remark', value)}
+        onChange={(value) => onChange('remark', joinInvisible(count, value))}
       />
       <TextField
         label={t(METADATA_LABELS.twin)}

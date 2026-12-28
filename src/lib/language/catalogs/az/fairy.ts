@@ -96,18 +96,32 @@ export const fairy = {
   'Loading problem…': 'Məsələ yüklənir…',
   'Fairy Chess Studio': 'Fairy şahmat studiyası',
   Import: 'İdxal',
-  'Import a Popeye or FEN file': 'Popeye və ya FEN faylı idxal et',
-  'Save .inp': '.inp saxla',
   'Save the problem as a Popeye input file':
     'Məsələni Popeye giriş faylı kimi saxla',
-  'Popeye or FEN file': 'Popeye və ya FEN faylı',
+  'Import a Popeye, Olive or FEN file':
+    'Popeye, Olive və ya FEN faylı idxal et',
+  'Popeye, Olive or FEN file': 'Popeye, Olive və ya FEN faylı',
+  'Save the problem as a file': 'Məsələni fayl kimi saxla',
+  'Save the problem as an Olive file': 'Məsələni Olive faylı kimi saxla',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    'Ən çox 1 MB-lıq Popeye, Olive və ya FEN faylı seçin.',
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} Popeye, Olive və ya FEN faylı deyil.',
+  'This Olive entry has no diagram.': 'Bu Olive qeydində diaqram yoxdur.',
+  'Invalid piece: {piece}.': 'Yanlış fiqur: {piece}.',
+  'More than one piece on {square}.':
+    '{square} xanasında birdən çox fiqur var.',
+  'Line {line} is not valid in an Olive file.':
+    'Olive faylının {line}-ci sətri yanlışdır.',
+  'Could not save the file. Check your connection and try again.':
+    'Faylı saxlamaq olmadı. Bağlantını yoxlayıb yenidən cəhd edin.',
+  'Total invisible pieces': 'Tam görünməz fiqurlar',
+  'Pieces that Popeye counts but that have no known square.':
+    'Popeye-in saydığı, amma xanası bilinməyən fiqurlar.',
   'Previous problem': 'Əvvəlki məsələ',
   'Next problem': 'Növbəti məsələ',
   'Close the collection': 'Toplunu bağla',
   'Problem collection {name}': 'Məsələ toplusu {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    'Ən çox 1 MB-lıq Popeye və ya FEN faylı seçin.',
-  '{name} is not a Popeye or FEN file.': '{name} Popeye və ya FEN faylı deyil.',
   'Correct the position before saving.': 'Saxlamazdan əvvəl mövqeyi düzəldin.',
   'Cannot be shown': 'Göstərilə bilmir',
   'Invalid problem.': 'Məsələ yanlışdır.',

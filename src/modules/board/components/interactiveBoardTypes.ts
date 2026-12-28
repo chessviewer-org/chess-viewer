@@ -11,6 +11,7 @@ export interface BoardKeyboardApi {
   clearHeld: () => void;
   clearMarks: () => void;
   readMarks: () => BoardMarks;
+  writeMarks: (marks: BoardMarks) => void;
   focus: () => void;
 }
 

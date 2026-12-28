@@ -14,7 +14,7 @@ It runs in the browser. There is nothing to install and no account is required.
 ## Features
 
 - **[Diagram export](https://chessvision.org/export)**: PNG, JPEG and SVG, 300 to 1200 DPI, board sizes from 4 to 8 cm
-- **[Fairy Chess Studio](https://chessvision.org/fairy-chess)**: neutral and rotated pieces, 162 Popeye pieces, all 242 Popeye conditions, and `.inp` files
+- **[Fairy Chess Studio](https://chessvision.org/fairy-chess)**: neutral and rotated pieces, 162 Popeye pieces, all 242 Popeye conditions, Popeye `.inp` and Olive `.olv` files
 - **[LaTeX Studio](https://chessvision.org/latex)**: documents of up to 100 diagrams for `skak`, `chessboard` and `chess-problem-diagrams`
 - **Computer analysis**: Stockfish for standard chess and Popeye for fairy problems, both on your own device
 - **[Batch export](https://chessvision.org/advanced-fen)**: up to 10 positions in one ZIP

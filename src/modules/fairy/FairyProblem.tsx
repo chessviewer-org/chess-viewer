@@ -3,6 +3,8 @@ import { POPEYE_CONDITIONS, POPEYE_OPTIONS } from 'problemist/popeye';
 import { memo, useId } from 'react';
 
 import { t, tLabels } from '@/lib/language/translate';
+import { joinInvisible, splitInvisible } from '@/lib/popeye/invisible';
+import { TextField } from '@/ui/form/Fields';
 import { Section } from '@/ui/form/Section';
 
 import { useProblemDraft } from './hooks/useProblemDraft';
@@ -44,6 +46,8 @@ export const FairyProblem = memo(function FairyProblem({
     state,
     status
   } = useProblemDraft(fen, onChange);
+
+  const invisible = splitInvisible(draft.metadata.remark);
 
   return (
     <div className={styles.root} data-keep-selection="">
@@ -110,6 +114,22 @@ export const FairyProblem = memo(function FairyProblem({
             value={draft.options}
             onChange={setOptions}
             inputRef={refs.options}
+          />
+          <TextField
+            label={t('Total invisible pieces')}
+            hint={t('Pieces that Popeye counts but that have no known square.')}
+            value={invisible.count}
+            maxLength={2}
+            placeholder="0"
+            onChange={(value) =>
+              updateMetadata(
+                'remark',
+                joinInvisible(
+                  value.replaceAll(/\D/g, '').replace(/^0+/, ''),
+                  invisible.text
+                )
+              )
+            }
           />
         </Section>
 
