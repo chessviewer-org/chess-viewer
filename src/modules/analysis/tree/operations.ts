@@ -3,6 +3,7 @@ import { positionContext, serializePosition } from 'problemist/fairy';
 import { boardsEqual, positionContextsEqual } from '@/lib/chess/boardUpdates';
 import type { PreviewMove } from '@/lib/engines/core/types';
 
+import { limitAnalysisTree } from './limit';
 import type {
   AnalysisNode,
   AnalysisTree,
@@ -65,7 +66,7 @@ export function appendAnalysisPosition(
   );
   if (existing !== undefined) return selectAnalysisNode(tree, existing);
   const id = tree.nextId;
-  return {
+  return limitAnalysisTree({
     nodes: {
       ...tree.nodes,
       [parent.id]: { ...parent, children: [...parent.children, id] },
@@ -81,7 +82,7 @@ export function appendAnalysisPosition(
     current: id,
     nextId: id + 1,
     preferred: { ...tree.preferred, [parent.id]: id }
-  };
+  });
 }
 
 /** URL/storage hydration supplies the root before play, rather than a fake first edit. */

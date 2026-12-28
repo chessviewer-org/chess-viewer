@@ -59,6 +59,7 @@ export function fakeAdapter() {
       if (failure !== null) throw failure;
     },
     pause: () => calls.push('pause'),
+    release: () => calls.push('release'),
     destroy: () => calls.push('destroy'),
     prepare: () => calls.push('prepare')
   };

@@ -319,7 +319,7 @@ export const handbook: Handbook = {
             bullets: [
               'Beim ersten Mal wird die Engine vor der Suche geladen. Der Schalter oder das Schließen des Panels stoppt die Berechnung und behält die letzten Ergebnisse. Öffne es erneut, um eine unterbrochene Analyse fortzusetzen; das vorige Ergebnis bleibt sichtbar.',
               'Ergebnisse gehören zu der Stellung und den Einstellungen, mit denen sie entstanden. Jede Änderung kann eine neue Suche auslösen. Kehrst du zu einer abgeschlossenen Anfrage zurück, wird das Ergebnis wiederverwendet; eine andere Stellung übernimmt nie eine fremde Bewertung.',
-              'Bis zu 80 Stellungen je Engine werden auf diesem Gerät gespeichert. Der Zugbaum wird je Editor getrennt gespeichert und ist unabhängig vom FEN-Verlauf. Zwischengespeicherte Bewertungen löschst du unter [Einstellungen → Datenverwaltung](/settings?tab=data).'
+              'Bis zu 80 Stellungen je Engine werden auf diesem Gerät gespeichert. Der Zugbaum wird je Editor getrennt gespeichert und ist unabhängig vom FEN-Verlauf. Er behält bis zu 1000 Stellungen; danach entfallen zuerst die ältesten Nebenvarianten. Zwischengespeicherte Bewertungen löschst du unter [Einstellungen → Datenverwaltung](/settings?tab=data).'
             ]
           }
         ]

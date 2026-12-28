@@ -108,6 +108,7 @@ describe('the FEN field', () => {
         ...store,
         fen: KINGS,
         setFen: (next: string) => calls.push(['set', next]),
+        replaceFen: () => {},
         saveManualFen: () => {}
       })
     );

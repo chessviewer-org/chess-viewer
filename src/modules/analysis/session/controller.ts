@@ -78,5 +78,6 @@ export interface EngineAdapter<Request> {
   start: (request: Request) => void;
   pause: () => void;
   destroy: () => void;
+  release?: () => void;
   prepare?: () => void;
 }

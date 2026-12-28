@@ -319,7 +319,7 @@ export const handbook: Handbook = {
             bullets: [
               'İlk istifadədə mühərrik axtarışdan əvvəl yüklənir. Açar və ya panelin bağlanması hesablamanı dayandırır və son nəticələri saxlayır. Yenidən açanda yarımçıq analiz əvvəlki nəticə görünə-görünə davam edir.',
               'Nəticələr onları yaradan mövqe və ayarlara aiddir. Hər hansı birini dəyişmək yeni axtarış başlada bilər. Tamamlanmış sorğuya qayıdanda nəticə təkrar istifadə oluna bilər; başqa mövqe heç vaxt əvvəlki mövqenin qiymətini götürmür.',
-              'Bu cihazda hər mühərrik üçün 80-ə qədər mövqe saxlanılır. Gediş ağacı hər redaktor üçün ayrıca saxlanılır və FEN tarixçəsindən fərqlidir. Yadda qalan qiymətləri [Ayarlar → Məlumatların idarəsi](/settings?tab=data) bölməsində silin.'
+              'Bu cihazda hər mühərrik üçün 80-ə qədər mövqe saxlanılır. Gediş ağacı hər redaktor üçün ayrıca saxlanılır və FEN tarixçəsindən fərqlidir. Ən çox 1000 mövqe saxlayır, sonra əvvəlcə ən köhnə yan variantları silir. Yadda qalan qiymətləri [Ayarlar → Məlumatların idarəsi](/settings?tab=data) bölməsində silin.'
             ]
           }
         ]

@@ -21,7 +21,8 @@ function sameFen(draft: string, fen: string): boolean {
 export function useFenDraft(
   fen: string,
   onChange: (fen: string) => void,
-  onBlur?: () => void
+  onBlur?: () => void,
+  onReplace: (fen: string) => void = onChange
 ) {
   const [localFen, setLocalFen] = useState<string>(fen);
   const lastEmittedFenRef = useRef<string>(fen);
@@ -73,9 +74,9 @@ export function useFenDraft(
     (nextFen: string) => {
       setLocalFen(nextFen);
       lastEmittedFenRef.current = nextFen;
-      onChange(nextFen);
+      onReplace(nextFen);
     },
-    [onChange]
+    [onReplace]
   );
 
   const handleStartPosition = useCallback(

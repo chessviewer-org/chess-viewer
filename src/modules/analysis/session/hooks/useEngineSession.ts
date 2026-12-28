@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 
-import { SEARCH_DEBOUNCE_MS } from '@/lib/engines/core/limits';
+import { ENGINE_IDLE_MS, SEARCH_DEBOUNCE_MS } from '@/lib/engines/core/limits';
 import type { Notify } from '@/lib/engines/core/types';
 import { useStartError } from '@/modules/analysis/hooks/useStartError';
 import {
@@ -57,6 +57,13 @@ export function useEngineSession<Request, State extends SessionState>({
     adapter.prepare?.();
     return () => adapter.destroy();
   }, [adapter]);
+
+  const idle = !active || !enabled;
+  useEffect(() => {
+    if (!idle || !adapter.release) return;
+    const timer = setTimeout(adapter.release, ENGINE_IDLE_MS);
+    return () => clearTimeout(timer);
+  }, [adapter, idle]);
 
   useEffect(() => {
     if (!store) return;

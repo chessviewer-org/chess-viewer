@@ -10,6 +10,8 @@ import { resetBrowser, settle, visit } from '@tests/support/appHarness';
 import { actAsync } from '@tests/support/dom';
 import { cleanup, screen, user } from '@tests/support/domEnvironment';
 
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const EMPTY = '8/8/8/8/8/8/8/8 w - - 0 1';
 const FAIRY = '8/8/8/3*2q4/8/8/8/K6k w - - 0 1';
 
 beforeEach(resetBrowser);
@@ -46,6 +48,23 @@ describe('the editor page', () => {
     assert.equal(location.pathname, '/fairy-chess');
     assert.equal(fenField().value, FAIRY);
   });
+
+  for (const [path, before, button, after] of [
+    ['/', START, 'Clear board', EMPTY],
+    ['/fairy-chess', EMPTY, 'Reset to starting position', START]
+  ] as const)
+    test(`undo takes back "${button}" as the first change on ${path}`, async () => {
+      await visit(path);
+      const press = async (name: RegExp | string) => {
+        user.click(screen.getAllByRole('button', { name })[0]!);
+        await actAsync(() => settle(350));
+        return fenField().value;
+      };
+      assert.equal(fenField().value, before);
+      assert.equal(await press(button), after);
+      assert.equal(await press(/^Undo/), before);
+      assert.equal(await press(/^Redo/), after);
+    });
 
   test('downloading keeps the look of the board', async () => {
     await visit('/');

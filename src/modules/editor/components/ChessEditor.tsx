@@ -17,6 +17,7 @@ import { useDragState } from '@/modules/editor/hooks/useDragState';
 import { useEditorBoard } from '@/modules/editor/hooks/useEditorBoard';
 import { useEditorCommands } from '@/modules/editor/hooks/useEditorCommands';
 import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
+import type { PositionReplacement } from '@/modules/editor/hooks/useInteractiveBoard';
 import { useMoveAnimation } from '@/modules/editor/hooks/useMoveAnimation';
 import { useShareDialog } from '@/modules/editor/hooks/useShareDialog';
 import styles from '@/modules/editor/styles/chess-editor.module.scss';
@@ -36,6 +37,7 @@ const PopeyeMoveChoices = lazy(() =>
 
 interface ChessEditorProps {
   fen: string;
+  replacement?: PositionReplacement | null;
   variant?: 'standard' | 'fairy';
   fairyPalette?: ComponentType<FairySymbolPaletteProps> | undefined;
   workspaceActive?: boolean;
@@ -52,6 +54,7 @@ interface ChessEditorProps {
 
 export const ChessEditor = memo(function ChessEditor({
   fen,
+  replacement = null,
   variant = 'standard',
   fairyPalette,
   workspaceActive = true,
@@ -82,6 +85,7 @@ export const ChessEditor = memo(function ChessEditor({
   const enforcing = workspaceActive && rulesEnabled;
   const editor = useEditorBoard({
     fen,
+    replacement,
     variant,
     pieceStyle,
     enforcing,

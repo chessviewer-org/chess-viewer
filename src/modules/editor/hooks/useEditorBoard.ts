@@ -5,7 +5,10 @@ import { useCallback, useLayoutEffect, useMemo } from 'react';
 import type { Notify } from '@/lib/engines/core/types';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
-import { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
+import {
+  type PositionReplacement,
+  useInteractiveBoard
+} from '@/modules/editor/hooks/useInteractiveBoard';
 
 import { useDisplayedDrop } from './useDisplayedDrop';
 import type { useEditorSelection } from './useEditorSelection';
@@ -13,6 +16,7 @@ import type { useMoveAnimation } from './useMoveAnimation';
 
 interface Params {
   fen: string;
+  replacement: PositionReplacement | null;
   variant: 'standard' | 'fairy';
   pieceStyle: string;
   enforcing: boolean;
@@ -24,6 +28,7 @@ interface Params {
 
 export function useEditorBoard({
   fen,
+  replacement,
   variant,
   pieceStyle,
   enforcing,
@@ -33,13 +38,14 @@ export function useEditorBoard({
   animation
 }: Params) {
   const history = useInteractiveBoard(fen, onFenChange, variant);
-  const { board, tree, syncFromFen } = history;
+  const { board, tree, syncFromFen, replacePosition } = history;
   const { clearSelection, selectedSquare, selectedPalettePiece } = select;
   const { show: showAnimation, clear: clearAnimation } = animation;
 
   useLayoutEffect(() => {
-    syncFromFen(fen);
-  }, [fen, syncFromFen]);
+    if (replacement?.after === fen) replacePosition(replacement);
+    else syncFromFen(fen);
+  }, [fen, replacement, replacePosition, syncFromFen]);
 
   const hints = useMemo(
     () =>

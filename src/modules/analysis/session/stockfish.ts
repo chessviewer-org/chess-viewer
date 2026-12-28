@@ -79,6 +79,7 @@ export function createStockfishAdapter(
       client.start(threat ? flipTurn(fen) : fen, settings, threat);
     },
     pause: () => client.halt(),
+    release: () => client.destroy(),
     destroy: () => client.destroy()
   };
 }

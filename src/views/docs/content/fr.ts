@@ -319,7 +319,7 @@ export const handbook: Handbook = {
             bullets: [
               'À la première utilisation, le moteur se télécharge avant de chercher. L’interrupteur ou la fermeture du panneau arrête le calcul et garde les derniers résultats. Rouvrez-le pour reprendre une analyse interrompue, le résultat précédent restant visible.',
               'Les résultats appartiennent à la position et aux réglages qui les ont produits. Modifier l’un d’eux peut lancer une nouvelle recherche. Revenir à une demande terminée peut réutiliser son résultat ; une autre position n’emprunte jamais l’évaluation précédente.',
-              'Jusqu’à 80 positions par moteur sont conservées sur cet appareil. L’arbre de coups est enregistré séparément pour chaque éditeur, indépendamment de l’historique FEN. Effacez les évaluations en cache dans [Paramètres → Gestion des données](/settings?tab=data).'
+              'Jusqu’à 80 positions par moteur sont conservées sur cet appareil. L’arbre de coups est enregistré séparément pour chaque éditeur, indépendamment de l’historique FEN. Il conserve jusqu’à 1000 positions, puis supprime d’abord les variantes les plus anciennes. Effacez les évaluations en cache dans [Paramètres → Gestion des données](/settings?tab=data).'
             ]
           }
         ]

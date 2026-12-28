@@ -5,6 +5,7 @@ analysis behavior to Preact and the two existing WASM engines.
 
 - `tree/model.ts`: exact position snapshots, move notes and sibling order.
 - `tree/operations.ts`: add/deduplicate moves, play a PV prefix, promote and prune.
+- `tree/limit.ts`: caps the saved tree; oldest side lines go first, then the start.
 - `tree/navigation.ts`: analysis controls; separate from editor undo/redo.
 - `tree/presentation.ts` and `tree/view/`: main columns with inline side lines.
 - `session/controller.ts`: position/configuration-scoped evaluations and lifecycle.
@@ -18,7 +19,8 @@ analysis behavior to Preact and the two existing WASM engines.
 
 The worker clients reject output from obsolete searches; the session accepts
 updates only while a request is active. Closing or powering off suspends work,
-not its cached evaluation. PV clicks add only played plies. Siblings preserve
+not its cached evaluation. Stockfish is unloaded after a minute without use and
+starts again on the next search. PV clicks add only played plies. Siblings preserve
 the main line until explicitly promoted, including all ancestors when making a
 nested variation the main line. Unknown diagram positions never inherit another
 position's PV. Free nonstandard edits remain unnumbered and preserve the turn.

@@ -319,7 +319,7 @@ export const handbook: Handbook = {
             bullets: [
               'İlk kullanımda motor aramadan önce indirilir. Anahtar veya paneli kapatmak hesaplamayı durdurur ve son sonuçları saklar. Yeniden açtığınızda yarım kalan analiz, önceki sonuç görünürken sürer.',
               'Sonuçlar onları üreten konuma ve ayarlara aittir. Birini değiştirmek yeni arama başlatabilir. Tamamlanmış bir isteğe dönünce sonuç yeniden kullanılabilir; farklı bir konum asla önceki konumun değerlendirmesini almaz.',
-              'Bu cihazda motor başına 80’e kadar konum saklanır. Hamle ağacı her düzenleyici için ayrı kaydedilir ve FEN geçmişinden ayrıdır. Önbellekteki değerlendirmeleri [Ayarlar → Veri yönetimi](/settings?tab=data) altında temizleyin.'
+              'Bu cihazda motor başına 80’e kadar konum saklanır. Hamle ağacı her düzenleyici için ayrı kaydedilir ve FEN geçmişinden ayrıdır. En fazla 1000 konum tutar, sonra önce en eski yan varyantları siler. Önbellekteki değerlendirmeleri [Ayarlar → Veri yönetimi](/settings?tab=data) altında temizleyin.'
             ]
           }
         ]
