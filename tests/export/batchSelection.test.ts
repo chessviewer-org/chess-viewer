@@ -105,7 +105,7 @@ describe('the previewed position', () => {
 
 describe('importing positions from a file', () => {
   const choose = async (file: File) => {
-    user.upload(screen.getByLabelText('Popeye or FEN file'), [file]);
+    user.upload(screen.getByLabelText('Popeye, Olive or FEN file'), [file]);
     await settle(50);
   };
   const file = (text: string) => new File([text], 'mine.txt');
@@ -135,7 +135,7 @@ describe('importing positions from a file', () => {
     await choose(padded(1024 * 1024 + 1));
     assert.match(
       document.body.textContent,
-      /Choose a Popeye or FEN file up to 1 MB\./
+      /Choose a Popeye, Olive or FEN file up to 1 MB\./
     );
     assert.equal(slot(1).value, '');
     await choose(padded(1024 * 1024));

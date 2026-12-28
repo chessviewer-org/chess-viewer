@@ -37,7 +37,7 @@ white and black artwork for neutral symbols, and rotates the whole neutral glyph
 
 `/` is the orthodox editor, `/fairy-chess` is Fairy Chess Studio and `/latex` is
 the independent LaTeX Studio. Fairy Chess Studio has a header with **Import** and
-**Save .inp** and two tabs, **Diagram** and **Problem**. The selected tab is remembered on the device.
+**Save** and two tabs, **Diagram** and **Problem**. The selected tab is remembered on the device.
 
 ### Diagram
 
@@ -207,7 +207,7 @@ definitions are rejected.
 German (`AnfangProblem`) and French (`DebutProbleme`) problems are translated
 to English before they are parsed, so the board, the Problem tab and the solver
 work on one model. The document remembers its language: edits on the board or
-in the Problem tab and **Save .inp** write it back in German or French, while
+in the Problem tab and **Save** write it back in German or French, while
 the solver always receives the English form. The translation uses Popeye 4.103's own index-aligned
 language tables from `output/plaintext/language_dependant.c` (commands, colours,
 attributes, walks, conditions, extra conditions, options, condition variants
@@ -242,10 +242,58 @@ that can be shown opens on the board; choosing another replaces the board.
 **Close** hides the bar, and importing a single problem replaces the collection.
 The collection lives only in the open page and is not saved.
 
-A problem that cannot be one diagram, for example one with total invisible
-pieces, stays in the list as "Cannot be shown" and selecting it explains why.
+A problem that cannot be read, for example one with an unknown piece, stays in the list as "Cannot be shown" and selecting it explains why.
 Pasting several problems into the FEN field is rejected with a pointer to
 **Import**.
+
+### Olive files
+
+`.olv` files of the [Olive](https://github.com/dturevski/olive-gui) problem
+editor are YAML streams with one document per problem. `src/lib/yaml` is a small
+reader and writer for the YAML that such files use: block and flow collections,
+quoted, plain and block scalars, comments, anchors and text tags. Any other tag,
+nesting deeper than 32 levels or malformed text is an error with a line number,
+and nothing in a file is ever executed. Each document is read separately, so one
+damaged problem stays in the collection as "Cannot be shown" and the others open.
+
+`src/lib/olive` converts between an entry and the Popeye document that the
+studio works on:
+
+| Olive field                | Problem                                                    |
+| -------------------------- | ---------------------------------------------------------- |
+| `algebraic`                | Pieces with their attributes                               |
+| `stipulation`              | Stipulation                                                |
+| `options`                  | Popeye options and conditions, separated by Popeye's names |
+| `twins`                    | Twins; `a` is the zero position                            |
+| `authors`                  | One author each                                            |
+| `source`, `award`          | Origin and award text                                      |
+| `comments`                 | Remarks; `Title: …` is the title                           |
+| `non-standard-stipulation` | Remark                                                     |
+
+The older layout with `source-id`, `date` and `distinction` is read too. Saving
+an imported entry keeps every field that was not edited. The solution, keywords
+and other fields without an editor are kept only while the pieces, stipulation,
+options and twins are unchanged, because they describe that exact problem. The
+opened entry is stored on the device, so this also works after a reload.
+
+What Olive has no field for is written as a comment that ChessViewer reads back:
+
+| Comment                             | Meaning                                               |
+| ----------------------------------- | ----------------------------------------------------- |
+| `ChessViewerSymbols d1=wQ90`        | Turned and unnamed symbols                            |
+| `ChessViewerMarks e4=yellow`        | Highlighted squares, and arrows such as `a1h8=green`  |
+| `ChessViewerStipulation structured` | A structured stipulation that starts without its side |
+
+Popeye files carry the first two as `Remark` lines. The batch export list and the
+LaTeX Studio import `.olv` files too.
+
+### Total invisible pieces
+
+Popeye counts total invisible pieces but they have no square. `Pieces …
+TotalInvisible 2`, or the Olive option `TotalInvisible 2`, becomes the remark
+`TotalInvisible 2`, which captions show and **Total invisible pieces** in the
+**Problem** tab edits. The solver and saved files receive Popeye's own syntax
+after the other pieces, where Popeye expects it (`src/lib/popeye/invisible.ts`).
 
 ### Twins
 
@@ -253,8 +301,8 @@ Twins are kept with the problem and sent to Popeye. In the analysis panel the
 first solution of each twin carries Popeye's twin label, such as `a)` or
 `b) wQd1-->c1`.
 
-**Import** accepts `.inp`, `.txt` and `.fen` files up to 1 MB; **Save .inp**
-downloads the applied problem. Diagram compositions have a 32,768-character
+**Import** accepts `.inp`, `.olv`, `.txt` and `.fen` files up to 1 MB; **Save**
+downloads the applied problem as Popeye `.inp` or Olive `.olv`. Diagram compositions have a 32,768-character
 bound. Popeye shares use a URL fragment to avoid sending the whole document in
 the HTTP request path.
 

@@ -95,18 +95,30 @@ export const fairy = {
   'Loading problem…': 'Загрузка задачи…',
   'Fairy Chess Studio': 'Студия сказочных шахмат',
   Import: 'Импорт',
-  'Import a Popeye or FEN file': 'Импорт файла Popeye или FEN',
-  'Save .inp': 'Сохранить .inp',
   'Save the problem as a Popeye input file':
     'Сохранить задачу как входной файл Popeye',
-  'Popeye or FEN file': 'Файл Popeye или FEN',
+  'Import a Popeye, Olive or FEN file': 'Импорт файла Popeye, Olive или FEN',
+  'Popeye, Olive or FEN file': 'Файл Popeye, Olive или FEN',
+  'Save the problem as a file': 'Сохранить задачу в файл',
+  'Save the problem as an Olive file': 'Сохранить задачу как файл Olive',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    'Выберите файл Popeye, Olive или FEN до 1 МБ.',
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} — не файл Popeye, Olive или FEN.',
+  'This Olive entry has no diagram.': 'В этой записи Olive нет диаграммы.',
+  'Invalid piece: {piece}.': 'Неверная фигура: {piece}.',
+  'More than one piece on {square}.': 'На поле {square} больше одной фигуры.',
+  'Line {line} is not valid in an Olive file.':
+    'Строка {line} файла Olive неверна.',
+  'Could not save the file. Check your connection and try again.':
+    'Не удалось сохранить файл. Проверьте соединение и попробуйте ещё раз.',
+  'Total invisible pieces': 'Полностью невидимые фигуры',
+  'Pieces that Popeye counts but that have no known square.':
+    'Фигуры, которые Popeye учитывает, но чьи поля неизвестны.',
   'Previous problem': 'Предыдущая задача',
   'Next problem': 'Следующая задача',
   'Close the collection': 'Закрыть сборник',
   'Problem collection {name}': 'Сборник задач {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    'Выберите файл Popeye или FEN до 1 МБ.',
-  '{name} is not a Popeye or FEN file.': '{name} — не файл Popeye или FEN.',
   'Correct the position before saving.': 'Исправьте позицию перед сохранением.',
   'Cannot be shown': 'Нельзя показать',
   'Invalid problem.': 'Неверная задача.',

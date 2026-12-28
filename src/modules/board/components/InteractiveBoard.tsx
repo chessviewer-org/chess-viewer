@@ -95,6 +95,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     pending,
     clear,
     clearMarks,
+    writeMarks,
     markSquare,
     markArrow,
     cancelArrow,
@@ -154,9 +155,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       clearHeld,
       clearMarks,
       readMarks: () => marksRef.current,
+      writeMarks,
       focus: () => boardRef.current?.focus({ preventScroll: true })
     });
-  }, [onKeyboardApi, pickUpFromPalette, clearHeld, clearMarks]);
+  }, [onKeyboardApi, pickUpFromPalette, clearHeld, clearMarks, writeMarks]);
 
   const destinationsByRow = useMemo(
     () => groupDestinations(destinations),

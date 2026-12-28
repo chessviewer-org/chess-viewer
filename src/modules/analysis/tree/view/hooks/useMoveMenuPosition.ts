@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect } from 'react';
 
 import { dropdownPlacement } from '@/lib/platform/dropdownPlacement';
-import { focusFirst } from '@/modules/analysis/tree/view/menuNavigation';
+import { focusFirst } from '@/lib/platform/menuNavigation';
 
 export const MENU_EDGE = 8;
 export const MENU_GAP = 4;

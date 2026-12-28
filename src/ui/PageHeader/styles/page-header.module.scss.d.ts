@@ -4,6 +4,12 @@ declare const styles: {
   readonly header: string;
   readonly headingRow: string;
   readonly label: string;
+  readonly menuChevron: string;
+  readonly menuDropdown: string;
+  readonly menuExtension: string;
+  readonly menuHost: string;
+  readonly menuItem: string;
+  readonly menuList: string;
   readonly title: string;
 };
 export default styles;

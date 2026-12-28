@@ -29,6 +29,10 @@ export const DRAWN_WIDTH = 0.15;
 export const RING_RADIUS = 0.45;
 export const RING_WIDTH = 0.07;
 
+const MARK = new RegExp(
+  `(?<!\\S)([a-h][1-8])([a-h][1-8])?=(${BRUSHES.join('|')})(?!\\S)`,
+  'g'
+);
 const HEAD_LENGTH = 0.32;
 const HEAD_HALF_WIDTH = 0.2;
 const TAIL_GAP = 0.12;
@@ -110,4 +114,38 @@ export function isBoardMarks(value: unknown): value is BoardMarks {
         isBrush(highlight['brush'])
     )
   );
+}
+
+const squareName = ([row, col]: Square) =>
+  `${String.fromCharCode(97 + col)}${8 - row}`;
+
+const squareOf = (name: string): Square => [
+  8 - Number(name.charAt(1)),
+  name.charCodeAt(0) - 97
+];
+
+export const marksText = ({ shapes, highlights }: BoardMarks): string =>
+  [
+    ...highlights.map(({ square, brush }) => `${squareName(square)}=${brush}`),
+    ...shapes.map(
+      ({ from, to, brush }) => `${squareName(from)}${squareName(to)}=${brush}`
+    )
+  ].join(' ');
+
+export function parseMarks(text: string): BoardMarks {
+  const marks = [...text.matchAll(MARK)].map(
+    ([, from = '', to = '', brush = '']) => ({
+      from: squareOf(from),
+      to: to ? squareOf(to) : null,
+      brush: brush as Brush
+    })
+  );
+  return {
+    highlights: marks.flatMap(({ from, to, brush }) =>
+      to ? [] : [{ square: from, brush }]
+    ),
+    shapes: marks.flatMap(({ from, to, brush }) =>
+      to && !sameSquare(from, to) ? [{ from, to, brush, pinned: true }] : []
+    )
+  };
 }

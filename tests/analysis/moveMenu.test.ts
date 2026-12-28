@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 
-import { useMenuDismiss } from '@/modules/analysis/tree/view/hooks/useMenuDismiss';
 import {
   focusFirst,
   menuItems,
   moveFocus
-} from '@/modules/analysis/tree/view/menuNavigation';
+} from '@/lib/platform/menuNavigation';
+import { useMenuDismiss } from '@/modules/analysis/tree/view/hooks/useMenuDismiss';
 
 import { renderHook } from '@tests/support/dom';
 import { win } from '@tests/support/engineSessionEnv';

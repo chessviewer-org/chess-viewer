@@ -109,6 +109,7 @@ describe('LaTeX studio', () => {
     test('rejects files too large before reading them', async () => {
       let reads = 0;
       const result = await readBulkFile({
+        name: 'a.txt',
         size: BULK_FILE_MAX_BYTES + 1,
         text: async () => (reads++, '')
       });
@@ -119,12 +120,14 @@ describe('LaTeX studio', () => {
     test('reports unreadable files and text beyond the limit', async () => {
       assert.deepEqual(
         await readBulkFile({
+          name: 'a.txt',
           size: 1,
           text: () => Promise.reject(new Error('io'))
         }),
         { text: null, error: 'That file could not be read.' }
       );
       const long = await readBulkFile({
+        name: 'a.txt',
         size: 1,
         text: async () => 'x'.repeat(BULK_INPUT_LIMIT + 1)
       });
@@ -133,7 +136,11 @@ describe('LaTeX studio', () => {
 
     test('returns the text of a file within the limit', async () => {
       assert.deepEqual(
-        await readBulkFile({ size: 31, text: async () => ENDGAME_FEN }),
+        await readBulkFile({
+          name: 'a.txt',
+          size: 31,
+          text: async () => ENDGAME_FEN
+        }),
         { text: ENDGAME_FEN, error: null }
       );
     });

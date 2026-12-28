@@ -72,6 +72,19 @@ describe('the FEN field', () => {
     );
   });
 
+  test('takes total invisible pieces at once and keeps the typed text', async () => {
+    open(KINGS);
+    const typed = PROBLEM.replace('Ke8', 'Ke8 TotalInvisible 2');
+    user.type(field(), typed);
+    const taken =
+      'BeginProblem\nPieces White Ke1 Black Ke8 \nRemark TotalInvisible 2\nEndProblem';
+    assert.deepEqual(calls, [['change', taken]]);
+    assert.equal((field() as unknown as { value: string }).value, typed);
+    await actAsync(() => settle(350));
+    assert.equal(screen.getByRole('alert').textContent, '');
+    assert.deepEqual(calls, [['change', taken]]);
+  });
+
   test('is left with Enter; a problem needs Control or Command', () => {
     const leaves = (fen: string, key: string, init = {}) => {
       open(fen);

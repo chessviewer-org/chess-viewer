@@ -8,11 +8,14 @@ import {
   useState
 } from 'react';
 
+import { hideInvisible } from '@/lib/popeye/invisible';
 import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
 
 function sameFen(draft: string, fen: string): boolean {
   try {
-    return normalizePositionFEN(draft) === normalizePositionFEN(fen);
+    return (
+      normalizePositionFEN(hideInvisible(draft)) === normalizePositionFEN(fen)
+    );
   } catch {
     return false;
   }
@@ -46,7 +49,7 @@ export function useFenDraft(
   const handleValidFenSync = useCallback(
     (validFen: string) => {
       if (
-        validFen !== localFenRef.current.trim() ||
+        validFen !== hideInvisible(localFenRef.current.trim()) ||
         validFen === lastEmittedFenRef.current
       )
         return;
@@ -56,11 +59,14 @@ export function useFenDraft(
     [onChange]
   );
 
-  const { error: fenError } = useFenValidation(localFen, handleValidFenSync);
+  const { error: fenError } = useFenValidation(
+    hideInvisible(localFen),
+    handleValidFenSync
+  );
   const setDraft = useCallback(
     (value: string) => {
       setLocalFen(value);
-      const trimmed = value.trim();
+      const trimmed = hideInvisible(value.trim());
       // Commit valid edits in the input event, before navigation or reload.
       if (trimmed && validateFEN(trimmed)) {
         lastEmittedFenRef.current = trimmed;
@@ -90,7 +96,7 @@ export function useFenDraft(
 
   const handleBlur = useCallback(() => {
     if (sameFen(localFen, fen)) setLocalFen(fen);
-    else if (localFen !== fen) onChange(localFen);
+    else if (localFen !== fen) onChange(hideInvisible(localFen));
     onBlur?.();
   }, [localFen, fen, onChange, onBlur]);
 

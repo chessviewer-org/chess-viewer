@@ -4,16 +4,22 @@ import { Download, Upload } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useVisited } from '@/lib/hooks/useVisited';
 import { t, tLabels } from '@/lib/language/translate';
+import { marksText, NO_MARKS, parseMarks } from '@/modules/board/boardMarks';
+import type { BoardMarksHandle } from '@/modules/editor/components/ChessEditor';
 import { DiagramWorkspace } from '@/modules/editor/DiagramWorkspace';
 import { useHome } from '@/modules/editor/hooks/useHome';
 import { FairySymbolPalette } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
+import { PageActionMenu } from '@/ui/PageHeader/PageActionMenu';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import { sectionPanelId, sectionTabId } from '@/ui/SectionTabs/sectionIds';
 import { SectionTabs } from '@/ui/SectionTabs/SectionTabs';
 
 import { CollectionBar } from './CollectionBar';
 import { useCompositionFile } from './hooks/useCompositionFile';
-import { useProblemCollection } from './hooks/useProblemCollection';
+import {
+  type ImportedProblem,
+  useProblemCollection
+} from './hooks/useProblemCollection';
 import styles from './styles/fairy-studio.module.scss';
 
 const FairyProblem = lazy(() =>
@@ -38,26 +44,39 @@ export default function FairyChessPage() {
   );
   const tab = TABS.some(({ id }) => id === savedTab) ? savedTab : 'diagram';
   const visited = useVisited(tab);
+  const [olive, setOlive] = useLocalStorage<string | null>(
+    'fairy-olive-entry',
+    null
+  );
+  const marksRef = useRef<BoardMarksHandle>(null);
+  const readMarks = useCallback(
+    () => marksText(marksRef.current?.read() ?? NO_MARKS),
+    []
+  );
   const { handleEditorFenChange } = home;
   const showOnBoard = useCallback(
-    (position: string) => {
-      handleEditorFenChange(position);
+    ({ source, marks, olive: entry }: ImportedProblem) => {
+      setOlive(entry);
+      handleEditorFenChange(source);
+      marksRef.current?.write(parseMarks(marks));
       setTab('diagram');
     },
-    [handleEditorFenChange, setTab]
+    [handleEditorFenChange, setOlive, setTab]
   );
   const problems = useProblemCollection(showOnBoard, home.handleNotification);
   const { close: closeCollection } = problems;
-  const openPosition = useCallback(
-    (position: string) => {
+  const openProblem = useCallback(
+    (problem: ImportedProblem) => {
       closeCollection();
-      showOnBoard(position);
+      showOnBoard(problem);
     },
     [closeCollection, showOnBoard]
   );
   const { importFile, saveFile } = useCompositionFile({
     fen: home.fen,
-    onPosition: openPosition,
+    olive,
+    readMarks,
+    onProblem: openProblem,
     onCollection: problems.open,
     notify: home.handleNotification
   });
@@ -72,6 +91,7 @@ export default function FairyChessPage() {
     <DiagramWorkspace
       home={home}
       variant="fairy"
+      marksRef={marksRef}
       fairyPalette={FairySymbolPalette}
       active={tab === 'diagram'}
       editorHidden={tab !== 'diagram'}
@@ -84,21 +104,34 @@ export default function FairyChessPage() {
                 <PageAction
                   icon={<Upload aria-hidden="true" />}
                   label={t('Import')}
-                  aria-label={t('Import a Popeye or FEN file')}
+                  aria-label={t('Import a Popeye, Olive or FEN file')}
                   onClick={() => fileRef.current?.click()}
                 />
-                <PageAction
+                <PageActionMenu
                   icon={<Download aria-hidden="true" />}
-                  label={t('Save .inp')}
-                  aria-label={t('Save the problem as a Popeye input file')}
-                  onClick={saveFile}
+                  label={t('Save')}
+                  hint={t('Save the problem as a file')}
+                  items={[
+                    {
+                      id: 'inp',
+                      label: 'Popeye',
+                      detail: t('Save the problem as a Popeye input file'),
+                      onSelect: () => void saveFile('inp')
+                    },
+                    {
+                      id: 'olv',
+                      label: 'Olive',
+                      detail: t('Save the problem as an Olive file'),
+                      onSelect: () => void saveFile('olv')
+                    }
+                  ]}
                 />
                 <input
                   ref={fileRef}
                   type="file"
-                  accept=".inp,.txt,.fen"
+                  accept=".inp,.olv,.txt,.fen"
                   hidden
-                  aria-label={t('Popeye or FEN file')}
+                  aria-label={t('Popeye, Olive or FEN file')}
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
                     if (file) void importFile(file);

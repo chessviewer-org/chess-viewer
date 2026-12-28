@@ -12,6 +12,7 @@ import {
   resolveFileName
 } from '@/views/advancedFen/utils/advancedExportHelpers';
 import { parseSmartNaming } from '@/views/advancedFen/utils/parseSmartNaming';
+import { readImportedPositions } from '@/views/advancedFen/utils/positionModel';
 
 import { useBoardSettings } from './useBoardSettings';
 import { useFavoritePositions } from './useFavoritePositions';
@@ -100,18 +101,18 @@ export function useAdvancedFEN(props: AdvancedFENInitialProps = {}) {
 
   async function importPositions(file: File) {
     if (file.size > MAX_IMPORT_BYTES) {
-      notifier.error(t('Choose a Popeye or FEN file up to 1 MB.'));
+      notifier.error(t('Choose a Popeye, Olive or FEN file up to 1 MB.'));
       return;
     }
-    let text: string;
+    let positions: string[];
     try {
-      text = await file.text();
+      positions = await readImportedPositions(file.name, await file.text());
     } catch (error) {
       logger.error('Could not read the position file:', error);
       notifier.error(t('Could not read {name}.', { name: file.name }));
       return;
     }
-    const { added, skipped } = list.addImported(text);
+    const { added, skipped } = list.addImported(positions);
     if (added === 0) {
       notifier.error(
         t('{name} has no new valid positions.', { name: file.name })

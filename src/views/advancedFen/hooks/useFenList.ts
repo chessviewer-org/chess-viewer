@@ -8,7 +8,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { logger } from '@/lib/platform/logger';
 import { useFENBatch } from '@/modules/editor/Fen/hooks/useFENBatch';
-import { splitImportedPositions } from '@/views/advancedFen/utils/positionModel';
 
 const { MAX_FENS } = ADVANCED_FEN_CONFIG;
 export const MIN_FEN_SLOTS = 3;
@@ -93,8 +92,10 @@ export function useFenList() {
     }
   }
 
-  function addImported(text: string): { added: number; skipped: number } {
-    const positions = splitImportedPositions(text);
+  function addImported(positions: readonly string[]): {
+    added: number;
+    skipped: number;
+  } {
     const added = positions.filter(
       (position) => validateFEN(position) && addToBatch(position) === 'added'
     ).length;

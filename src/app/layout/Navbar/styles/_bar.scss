@@ -115,12 +115,12 @@
   display: inline-flex;
   align-items: center;
   padding-inline: space(3);
-  font-size: font-size(ui);
+  font-size: font-size(xs);
   font-weight: 500;
   letter-spacing: 0.04em;
 
   @include viewport-up($bp-lg) {
-    font-size: font-size(sm);
+    font-size: font-size(ui);
   }
 
   color: color(text-secondary);

@@ -62,7 +62,7 @@ export const handbook = {
               [
                 '[Fairy Chess Studio](/fairy-chess)',
                 'Neutral and rotated symbols, 162 named walks, all Popeye conditions and options, Popeye solving',
-                'PNG, JPEG, SVG with legend, Popeye .inp'
+                'PNG, JPEG, SVG with legend, Popeye .inp, Olive .olv'
               ],
               [
                 '[LaTeX](/latex)',
@@ -89,7 +89,7 @@ export const handbook = {
           {
             bullets: [
               '**Study a move:** open [Computer analysis](/docs/engines) and save the Stockfish move tree as PGN.',
-              '**Send a composition to a solver:** use Save .inp to preserve its native Popeye rules and credits.',
+              '**Send a composition to a solver:** use **Save** and choose Popeye `.inp` or Olive `.olv` to preserve its rules and credits.',
               '**Print a diagram or worksheet:** use image export for files or LaTeX Studio for an editable document with captions.',
               '**Move your work to another browser:** export a History or Settings JSON backup and save each LaTeX project separately.'
             ]
@@ -443,13 +443,13 @@ export const handbook = {
       'popeye-files': {
         title: 'Popeye files',
         body: [
-          '**Import** and **Save .inp** sit in the studio header. Import reads `.inp`, `.txt` and `.fen` files; Save downloads the applied problem as a Popeye input file:',
+          '**Import** and **Save** sit in the studio header. Import reads Popeye `.inp` and `.txt`, Olive `.olv` and `.fen` files; Save asks for the format, Popeye `.inp` or Olive `.olv`, and downloads the applied problem. A Popeye input file looks like this:',
           { pre: POPEYE_INPUT },
           {
             bullets: [
               'Pieces, Forsyth placement, stipulation, conditions, options, authorship, remarks and twins are preserved. In Popeye notation `S` is the knight and `N` the Nightrider.',
-              'One 8 × 8 problem in English, German or French opens on the board. German and French problems keep their language: editing and **Save .inp** write them back in German or French, while Popeye solves the English translation made with its own tables.',
-              'A file with several problems opens as a collection: a bar above the tabs lists every problem with its author and stipulation and has previous and next buttons. A problem with total invisible pieces stays in the list as **Cannot be shown**.',
+              'One 8 × 8 problem in English, German or French opens on the board. German and French problems keep their language: editing and **Save** write them back in German or French, while Popeye solves the English translation made with its own tables.',
+              'A file with several problems opens as a collection: a bar above the tabs lists every problem with its author and stipulation and has previous and next buttons. Total invisible pieces have no square, so their number is kept as a remark, edited in **Problem** and given to Popeye. A problem that cannot be read stays in the list as **Cannot be shown**.',
               'Twins are solved by Popeye; the first solution of each twin shows its label, such as `b) wQd1-->c1`.'
             ]
           }
@@ -462,7 +462,7 @@ export const handbook = {
             steps: [
               'Import a position or place the named walks and attributes needed for the intended rules. Palette changes apply to pieces you place after the change; pieces already on the board keep their identity.',
               'Fill out the Problem tab, then **Apply to board**. Open analysis to solve the applied problem and inspect its move variations.',
-              'Use **Save .inp** to keep a portable input file. Import works up to 1 MB. For a collection, switch problems using the chooser or previous/next arrows; use Save to export the problem on the board.',
+              'Use **Save** to keep a portable file: `.inp` for Popeye, `.olv` for Olive. When an imported Olive problem is saved again as `.olv` with the same position, stipulation, options and twins, its solution and keywords are kept, also after the page is reloaded. Highlights, arrows and turned symbols are saved in both formats. Import works up to 1 MB. For a collection, switch problems using the chooser or previous/next arrows; use Save to export the problem on the board.',
               'Use an image for appearance and an `.inp` file for the original rules. When publishing, check the printed piece count, conditions, credits and legend separately from the solver’s result.'
             ]
           }
@@ -1110,7 +1110,7 @@ export const handbook = {
                 'Fairy Chess Studio, History, image export, batch, LaTeX with the fairy layout.'
               ],
               [
-                'Popeye .inp',
+                'Popeye .inp, Olive .olv',
                 'Problem rules, named walks, attributes, twins, and credits alongside the position.',
                 'Fairy Chess Studio/Popeye and supported diagram importers.'
               ],

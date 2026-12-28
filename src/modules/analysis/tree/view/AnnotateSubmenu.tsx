@@ -2,6 +2,7 @@ import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { Check, ChevronRight } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { focusFirst, moveFocus } from '@/lib/platform/menuNavigation';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
   MOVE_ANNOTATIONS,
@@ -10,7 +11,6 @@ import {
 
 import { ANNOTATION_LABELS } from './annotationLabels';
 import { MENU_EDGE, MENU_GAP } from './hooks/useMoveMenuPosition';
-import { focusFirst, moveFocus } from './menuNavigation';
 
 interface Props {
   current: MoveAnnotation | undefined;

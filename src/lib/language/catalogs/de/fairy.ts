@@ -96,19 +96,31 @@ export const fairy = {
   'Loading problem…': 'Problem wird geladen…',
   'Fairy Chess Studio': 'Märchenschach-Studio',
   Import: 'Importieren',
-  'Import a Popeye or FEN file': 'Popeye- oder FEN-Datei importieren',
-  'Save .inp': '.inp speichern',
   'Save the problem as a Popeye input file':
     'Problem als Popeye-Eingabedatei speichern',
-  'Popeye or FEN file': 'Popeye- oder FEN-Datei',
+  'Import a Popeye, Olive or FEN file':
+    'Popeye-, Olive- oder FEN-Datei importieren',
+  'Popeye, Olive or FEN file': 'Popeye-, Olive- oder FEN-Datei',
+  'Save the problem as a file': 'Problem als Datei speichern',
+  'Save the problem as an Olive file': 'Problem als Olive-Datei speichern',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    'Wähle eine Popeye-, Olive- oder FEN-Datei bis 1 MB.',
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} ist keine Popeye-, Olive- oder FEN-Datei.',
+  'This Olive entry has no diagram.': 'Dieser Olive-Eintrag hat kein Diagramm.',
+  'Invalid piece: {piece}.': 'Ungültiger Stein: {piece}.',
+  'More than one piece on {square}.': 'Mehr als ein Stein auf {square}.',
+  'Line {line} is not valid in an Olive file.':
+    'Zeile {line} ist in einer Olive-Datei ungültig.',
+  'Could not save the file. Check your connection and try again.':
+    'Die Datei konnte nicht gespeichert werden. Prüfe die Verbindung und versuche es erneut.',
+  'Total invisible pieces': 'Vollständig unsichtbare Steine',
+  'Pieces that Popeye counts but that have no known square.':
+    'Steine, die Popeye mitzählt, deren Feld aber unbekannt ist.',
   'Previous problem': 'Vorheriges Problem',
   'Next problem': 'Nächstes Problem',
   'Close the collection': 'Sammlung schließen',
   'Problem collection {name}': 'Problemsammlung {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    'Wähle eine Popeye- oder FEN-Datei bis 1 MB.',
-  '{name} is not a Popeye or FEN file.':
-    '{name} ist keine Popeye- oder FEN-Datei.',
   'Correct the position before saving.':
     'Korrigiere die Stellung vor dem Speichern.',
   'Cannot be shown': 'Kann nicht angezeigt werden',

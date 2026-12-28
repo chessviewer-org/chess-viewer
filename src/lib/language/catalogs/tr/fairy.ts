@@ -96,19 +96,32 @@ export const fairy = {
   'Loading problem…': 'Problem yükleniyor…',
   'Fairy Chess Studio': 'Fantezi satranç stüdyosu',
   Import: 'İçe aktar',
-  'Import a Popeye or FEN file': 'Popeye veya FEN dosyası içe aktar',
-  'Save .inp': '.inp kaydet',
   'Save the problem as a Popeye input file':
     'Problemi Popeye girdi dosyası olarak kaydet',
-  'Popeye or FEN file': 'Popeye veya FEN dosyası',
+  'Import a Popeye, Olive or FEN file':
+    'Popeye, Olive veya FEN dosyası içe aktar',
+  'Popeye, Olive or FEN file': 'Popeye, Olive veya FEN dosyası',
+  'Save the problem as a file': 'Problemi dosya olarak kaydet',
+  'Save the problem as an Olive file': 'Problemi Olive dosyası olarak kaydet',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    "En fazla 1 MB'lık bir Popeye, Olive veya FEN dosyası seçin.",
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} bir Popeye, Olive veya FEN dosyası değil.',
+  'This Olive entry has no diagram.': 'Bu Olive kaydında diyagram yok.',
+  'Invalid piece: {piece}.': 'Geçersiz taş: {piece}.',
+  'More than one piece on {square}.':
+    '{square} karesinde birden fazla taş var.',
+  'Line {line} is not valid in an Olive file.':
+    'Olive dosyasının {line}. satırı geçersiz.',
+  'Could not save the file. Check your connection and try again.':
+    'Dosya kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
+  'Total invisible pieces': 'Tamamen görünmez taşlar',
+  'Pieces that Popeye counts but that have no known square.':
+    'Popeye’nin saydığı ama karesi bilinmeyen taşlar.',
   'Previous problem': 'Önceki problem',
   'Next problem': 'Sonraki problem',
   'Close the collection': 'Koleksiyonu kapat',
   'Problem collection {name}': 'Problem koleksiyonu {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    "En fazla 1 MB'lık bir Popeye veya FEN dosyası seçin.",
-  '{name} is not a Popeye or FEN file.':
-    '{name} bir Popeye veya FEN dosyası değil.',
   'Correct the position before saving.': 'Kaydetmeden önce konumu düzeltin.',
   'Cannot be shown': 'Gösterilemiyor',
   'Invalid problem.': 'Geçersiz problem.',

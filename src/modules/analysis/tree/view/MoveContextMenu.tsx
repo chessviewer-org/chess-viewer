@@ -2,6 +2,7 @@ import { type KeyboardEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { t } from '@/lib/language/translate';
+import { moveFocus } from '@/lib/platform/menuNavigation';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisNode, AnalysisTree } from '@/modules/analysis/tree/model';
 import { isMainlineNode } from '@/modules/analysis/tree/navigation';
@@ -10,7 +11,6 @@ import type { HistoryAction } from '@/modules/analysis/tree/operations';
 import { AnnotateSubmenu } from './AnnotateSubmenu';
 import { useMenuDismiss } from './hooks/useMenuDismiss';
 import { useMoveMenuPosition } from './hooks/useMoveMenuPosition';
-import { moveFocus } from './menuNavigation';
 
 export interface MoveMenuAnchor {
   id: number;

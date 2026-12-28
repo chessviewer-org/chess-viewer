@@ -60,7 +60,7 @@ export const PositionsTab = memo(function PositionsTab({
             <PageAction
               icon={<Upload aria-hidden="true" />}
               label={t('Import')}
-              aria-label={t('Import a Popeye or FEN file')}
+              aria-label={t('Import a Popeye, Olive or FEN file')}
               onClick={() => fileRef.current?.click()}
             />
             <PageAction
@@ -77,9 +77,9 @@ export const PositionsTab = memo(function PositionsTab({
             <input
               ref={fileRef}
               type="file"
-              accept=".inp,.txt,.fen"
+              accept=".inp,.olv,.txt,.fen"
               hidden
-              aria-label={t('Popeye or FEN file')}
+              aria-label={t('Popeye, Olive or FEN file')}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
                 if (file) onImportFile(file);

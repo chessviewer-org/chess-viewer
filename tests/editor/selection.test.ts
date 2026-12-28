@@ -31,6 +31,7 @@ describe('useEditorSelection', () => {
       pickUpFromPalette: (piece) => calls.push(`pick ${piece}`),
       clearMarks: () => calls.push('clearMarks'),
       readMarks: () => MARKS,
+      writeMarks: () => calls.push('writeMarks'),
       focus: () => calls.push('focus')
     };
     return { h, api, calls };

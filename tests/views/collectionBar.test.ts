@@ -17,7 +17,9 @@ function mount(index: number) {
         problems: ['1. #2', '2. h#3', '3. s#4'].map((label) => ({
           source: label,
           label,
-          error: null
+          error: null,
+          marks: '',
+          olive: null
         }))
       },
       onSelect: (next: number) => selected.push(next),
