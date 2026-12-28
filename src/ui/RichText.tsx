@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
-import { Link } from 'wouter';
 
 import { fillText, type TextValues } from '@/lib/utils/richText';
+import { Link } from '@/ui/Link';
 
 import styles from './styles/rich-text.module.scss';
 

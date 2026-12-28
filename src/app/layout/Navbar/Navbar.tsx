@@ -1,9 +1,11 @@
 import { memo } from 'react';
-import { Link, useLocation, useSearch } from 'wouter';
 
 import { Heart } from '@/assets/icons';
 import { useLanguage } from '@/lib/language/currentLanguage';
 import { t, tKnown } from '@/lib/language/translate';
+import { useSearch } from '@/lib/routing/hooks/useAddress';
+import { usePath } from '@/lib/routing/hooks/useRouting';
+import { Link } from '@/ui/Link';
 import { Logo } from '@/ui/Logo';
 
 import { useNavbarState } from './hooks/useNavbarState';
@@ -28,7 +30,7 @@ function Navbar() {
     handleSignOut
   } = useNavbarState();
   useLanguage();
-  const [location] = useLocation();
+  const location = usePath();
   const search = useSearch();
   const isCurrent = (href: string) =>
     href === '/about?tab=donate'

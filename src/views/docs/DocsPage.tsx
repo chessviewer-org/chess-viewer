@@ -1,6 +1,4 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Link, Redirect, useLocation, useSearch } from 'wouter';
-import { useHistoryState } from 'wouter/use-browser-location';
 
 import {
   ArrowLeft,
@@ -21,9 +19,12 @@ import {
 } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { docsBreadcrumbSchema } from '@/config/seo/seoSchemas';
+import { useHistoryState, useSearch } from '@/lib/routing/hooks/useAddress';
+import { useNavigate, usePath } from '@/lib/routing/hooks/useRouting';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { Lead } from '@/ui/layout/Sidebar/SectionParts';
 import sectionStyles from '@/ui/layout/Sidebar/styles/section-parts.module.scss';
+import { Link } from '@/ui/Link';
 import { RichText } from '@/ui/RichText';
 import { Seo } from '@/ui/Seo';
 
@@ -152,7 +153,8 @@ function ChapterTopic({
 }
 
 export default function DocsPage() {
-  const [location] = useLocation();
+  const location = usePath();
+  const navigate = useNavigate();
   const legacyTab = new URLSearchParams(useSearch()).get('tab');
   const requested = location.split('/')[2];
   const index = Math.max(
@@ -170,9 +172,14 @@ export default function DocsPage() {
   const chapter = text[id];
   const path = docHref(id);
   const ChapterIcon = ICONS[id];
-  const selection = useHistoryState<{ docsTopic?: string } | null>();
+  const selection = useHistoryState() as { docsTopic?: string } | null;
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(id);
+
+  useLayoutEffect(() => {
+    if (index === 0 && legacyChapter)
+      navigate(docHref(legacyChapter), { replace: true });
+  }, [index, legacyChapter, navigate]);
 
   useLayoutEffect(() => {
     const topic = selection?.docsTopic;
@@ -192,9 +199,6 @@ export default function DocsPage() {
 
   return (
     <div className={styles.page}>
-      {index === 0 && legacyChapter && (
-        <Redirect to={docHref(legacyChapter)} replace />
-      )}
       <Seo
         {...getRouteSeo(path)}
         schema={

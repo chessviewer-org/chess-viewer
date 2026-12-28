@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
-import { useLocation } from 'wouter';
 
 import { LogIn, UserPlus } from '@/assets/icons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { t } from '@/lib/language/translate';
+import { useNavigate, usePath } from '@/lib/routing/hooks/useRouting';
 import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { type PageTabGroup, PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
@@ -24,7 +24,8 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ children }: AuthPageProps) {
-  const [pathname, navigate] = useLocation();
+  const pathname = usePath();
+  const navigate = useNavigate();
 
   return (
     <div className={styles.page}>

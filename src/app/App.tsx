@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Router } from 'wouter';
 
 import {
   navigateWithLoadedPage,
-  useLoadedLocation
+  useLoadedPath
 } from '@/app/routes/loadedLocation';
+import { RoutingProvider } from '@/lib/routing/hooks/useRouting';
 import { useReducedMotionPreference } from '@/modules/appearance/hooks/useMotionPreferences';
 import {
   useColorVision,
@@ -13,6 +13,8 @@ import {
 
 import { AppShell } from './AppShell';
 import { useAppTheme } from './theme/hooks/useAppTheme';
+
+const routing = { usePath: useLoadedPath, navigate: navigateWithLoadedPage };
 
 export function App() {
   useAppTheme();
@@ -25,8 +27,8 @@ export function App() {
   }, []);
 
   return (
-    <Router hook={useLoadedLocation} aroundNav={navigateWithLoadedPage}>
+    <RoutingProvider value={routing}>
       <AppShell />
-    </Router>
+    </RoutingProvider>
   );
 }

@@ -1,14 +1,17 @@
 import { useSyncExternalStore } from 'react';
-import type { AroundNavHandler, BaseLocationHook } from 'wouter';
-import { navigate } from 'wouter/use-browser-location';
 
 import { suppressTransitionsUntilPainted } from '@/lib/platform/viewTransition';
+import {
+  changeAddress,
+  type Navigate,
+  subscribeToAddress
+} from '@/lib/routing/address';
 
 import { navigateWithTransition } from './navigation';
 import { pageFor, pages, preloadPage } from './pages';
 
-const LOCATION_EVENTS = ['popstate', 'pushState', 'replaceState', 'hashchange'];
 const locationListeners = new Set<() => void>();
+let stopWatching = () => {};
 let shownPath = window.location.pathname;
 let pendingPath = shownPath;
 
@@ -30,22 +33,17 @@ function showLoadedPath() {
 
 function subscribeToLoadedPath(listener: () => void) {
   if (locationListeners.size === 0)
-    LOCATION_EVENTS.forEach((event) => addEventListener(event, showLoadedPath));
+    stopWatching = subscribeToAddress(showLoadedPath);
   locationListeners.add(listener);
   showLoadedPath();
   return () => {
     locationListeners.delete(listener);
-    if (locationListeners.size === 0)
-      LOCATION_EVENTS.forEach((event) =>
-        removeEventListener(event, showLoadedPath)
-      );
+    if (locationListeners.size === 0) stopWatching();
   };
 }
 
-export const useLoadedLocation: BaseLocationHook = () => [
-  useSyncExternalStore(subscribeToLoadedPath, () => shownPath),
-  navigate
-];
+export const useLoadedPath = () =>
+  useSyncExternalStore(subscribeToLoadedPath, () => shownPath);
 
 export function prefetchOnIntent(event: Event): void {
   const link =
@@ -57,11 +55,7 @@ export function prefetchOnIntent(event: Event): void {
 }
 
 let navigationId = 0;
-export const navigateWithLoadedPage: AroundNavHandler = (
-  navigate,
-  to,
-  options
-) => {
+export const navigateWithLoadedPage: Navigate = (to, options) => {
   const id = ++navigationId;
   const origin = window.location.href;
   suppressTransitionsUntilPainted();
@@ -71,6 +65,6 @@ export const navigateWithLoadedPage: AroundNavHandler = (
     .catch(() => {})
     .then(() => {
       if (id === navigationId && window.location.href === origin)
-        navigateWithTransition(navigate, to, options);
+        navigateWithTransition(changeAddress, to, options);
     });
 };

@@ -1,6 +1,6 @@
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
-import type { ZipEntry } from '@/lib/platform/zipFiles';
+import type { ZipEntry } from '@/lib/zip/zipFiles';
 import { runExportJobs } from '@/modules/export/delivery/exportJobs';
 import {
   checkCancellation,

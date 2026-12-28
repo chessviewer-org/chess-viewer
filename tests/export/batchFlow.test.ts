@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { strFromU8, unzipSync } from 'fflate';
 
 import {
   resetBrowser,
@@ -15,6 +14,7 @@ import {
   screen,
   user
 } from '@tests/support/domEnvironment';
+import { readZip } from '@tests/support/readZip';
 
 beforeEach(async () => {
   await resetBrowser();
@@ -177,11 +177,14 @@ describe('Batch Export board settings', () => {
     return Buffer.from(await downloads[0]!.blob!.arrayBuffer());
   }
 
+  const svgTexts = (zip: Buffer) =>
+    Object.values(readZip(zip)).map(({ content }) => content.toString());
+
   function lightSquares(zip: Buffer) {
     return Object.fromEntries(
-      Object.entries(unzipSync(zip)).map(([name, bytes]) => [
+      Object.entries(readZip(zip)).map(([name, { content }]) => [
         name,
-        /#dee3e6|#f0d9b5/.exec(strFromU8(bytes))?.[0]
+        /#dee3e6|#f0d9b5/.exec(content.toString())?.[0]
       ])
     );
   }
@@ -295,9 +298,7 @@ describe('Batch Export board settings', () => {
   test('display options and piece set are remembered per board', async () => {
     await batchWithTwoPositions();
     await svgOnly();
-    const before = strFromU8(
-      unzipSync(await zipped())['Position-1/Position-1.svg']!
-    );
+    const [before = ''] = svgTexts(await zipped());
     downloads.splice(0);
     await openTab('Board Style & Preview');
     user.click(screen.getByLabelText('Show Coordinates'));
@@ -322,17 +323,13 @@ describe('Batch Export board settings', () => {
       'true'
     );
     await openTab('Export Settings');
-    const files = unzipSync(await zipped());
-    const first = strFromU8(files['Position-1/Position-1.svg']!);
+    const [first = '', second = ''] = svgTexts(await zipped());
     assert.equal(first.includes('<text'), false);
     assert.notEqual(
       first.replaceAll(/<text[^]*?<\/text>/g, ''),
       before.replaceAll(/<text[^]*?<\/text>/g, '')
     );
-    assert.equal(
-      strFromU8(files['Position-2/Position-2.svg']!).match(/<text/g)?.length,
-      16
-    );
+    assert.equal(second.match(/<text/g)?.length, 16);
   });
 });
 

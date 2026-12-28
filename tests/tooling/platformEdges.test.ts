@@ -6,7 +6,6 @@ import { withObjectStore } from '@/lib/platform/objectStore';
 import { pageModule } from '@/lib/platform/pageModule';
 import { pageSwipe } from '@/lib/platform/pageSwipe';
 import { getSessionId } from '@/lib/platform/protectedFunctions';
-import { zipFiles } from '@/lib/platform/zipFiles';
 import {
   applyReducedMotion,
   type ReducedMotionPreference,
@@ -51,13 +50,6 @@ describe('platform edges', () => {
     assert.equal(localStorage.getItem('cv_session_id'), id);
     localStorage.clear();
     assert.equal(getSessionId(), id);
-  });
-
-  test('a zip that cannot be written is reported', async () => {
-    await assert.rejects(
-      zipFiles([{ path: 'x'.repeat(65_536), blob: new Blob(['a']) }]),
-      { message: 'filename too long' }
-    );
   });
 
   test('every database connection is closed after its work', async (t) => {

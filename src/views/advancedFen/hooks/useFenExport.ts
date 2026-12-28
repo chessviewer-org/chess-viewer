@@ -5,7 +5,7 @@ import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
-import { zipFiles } from '@/lib/platform/zipFiles';
+import { zipFiles } from '@/lib/zip/zipFiles';
 import {
   exportFailureReason,
   isExportCancelled,

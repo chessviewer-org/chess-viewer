@@ -1,11 +1,12 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useLocation } from 'wouter';
 
 import { KeyRound, Loader2, ShieldAlert } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { focusOnMount } from '@/lib/preferences/a11yUtils';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { supabase } from '@/modules/auth/core/Supabase';
+import { Link } from '@/ui/Link';
 
 import { AuthPage } from './AuthPage';
 import styles from './styles/auth-forms.module.scss';
@@ -14,7 +15,7 @@ import { isPasswordRecoveryPending } from './utils/authUtils';
 type MfaMode = 'totp' | 'backup';
 
 function MfaChallengePage() {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [mode, setMode] = useState<MfaMode>('totp');
   const [error, setError] = useState('');

@@ -22,7 +22,7 @@ Technical documentation for ChessViewer. ChessViewer is a rolling release: `mast
 - [Export Pipeline](reference/EXPORT_PIPELINE.md) — quality presets, resolution tables, pipeline flow, browser limits, file reference
 - [FEN Notation](reference/FEN.md) — FEN format, validation rules, parser
 - [Accessibility](reference/ACCESSIBILITY.md) — current status, known gaps, planned improvements
-- [Performance](reference/PERFORMANCE.md) — payload and PageSpeed audits with measurements
+- [Performance](reference/PERFORMANCE.md) — budgets, current measurements, techniques and how to measure
 
 ## Guides
 

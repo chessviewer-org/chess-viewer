@@ -18,7 +18,7 @@ corresponding source are kept.
 | Chess-art piece sets (fantasy, spatial)    | `/piece/`, `/fairypiece/`      | MIT                                                                   | [License](chess-art/LICENSE.txt), [upstream](https://github.com/maurimo/chess-art)                                                                                          |
 | Other chess piece sets                     | `/piece/`, `/fairypiece/`      | Per set: GPL-2.0+, AGPL-3.0+, CC BY 4.0, CC BY-NC-SA 4.0 or freeware  | [Author and terms by set](../piece/ATTRIBUTION.md)                                                                                                                          |
 | Lucide icon paths                          | Application bundle             | ISC, with MIT for icons derived from Feather                          | [License](lucide/LICENSE.txt), [upstream](https://github.com/lucide-icons/lucide)                                                                                           |
-| Browser runtime packages                   | Application bundle             | AGPL-3.0-only, MIT or Unlicense                                       | [Notices by package](dependencies/README.md)                                                                                                                                |
+| Browser runtime packages                   | Application bundle             | AGPL-3.0-only or MIT                                                  | [Notices by package](dependencies/README.md)                                                                                                                                |
 
 ## License texts
 

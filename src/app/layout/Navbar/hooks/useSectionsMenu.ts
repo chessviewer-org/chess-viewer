@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'wouter';
 
 import { useScrollLock } from '@/lib/hooks/useDOM';
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { usePath } from '@/lib/routing/hooks/useRouting';
 
 const DESKTOP_QUERY = '(min-width: 800px)';
 
 export function useSectionsMenu() {
-  const [location] = useLocation();
+  const location = usePath();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

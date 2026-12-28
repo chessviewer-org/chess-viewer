@@ -115,8 +115,8 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
-              name: 'preact-router',
-              test: /[\\/]node_modules[\\/](preact|wouter)[\\/]/
+              name: 'preact',
+              test: /[\\/]node_modules[\\/]preact[\\/]/
             }
           ]
         },
@@ -147,7 +147,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    include: ['react', 'react-dom', 'wouter']
+    include: ['react', 'react-dom']
   },
 
   envPrefix: 'VITE_',

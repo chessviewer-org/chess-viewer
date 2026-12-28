@@ -1,5 +1,3 @@
-import { Link } from 'wouter';
-
 import {
   ArrowLeft,
   Check,
@@ -14,6 +12,7 @@ import {
 import { type LanguageCode, LANGUAGES } from '@/lib/language/languages';
 import { t } from '@/lib/language/translate';
 import { AvatarInitial } from '@/ui/AvatarInitial';
+import { Link } from '@/ui/Link';
 
 import styles from './styles/navbar.module.scss';
 

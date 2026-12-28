@@ -1,0 +1,12 @@
+@use '@/styles/abstracts' as *;
+
+.code {
+  display: block;
+  inline-size: 14.5rem;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  background-color: palette('white');
+  fill: none;
+  stroke: palette('black');
+  shape-rendering: crispedges;
+}

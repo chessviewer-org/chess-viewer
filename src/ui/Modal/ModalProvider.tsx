@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { useLocation } from 'wouter';
 
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { Modal, type ModalType } from '@/ui/Modal/Modal';
 
 import { ModalContext } from './hooks/useModal';
@@ -22,7 +22,7 @@ const AUTH_ROUTES = {
 } as const;
 
 export function ModalProvider({ children }: { children: React.ReactNode }) {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const openAuthModal = useCallback(
     (tab: 'signin' | 'signup' | 'security') => {
       navigate(AUTH_ROUTES[tab]);

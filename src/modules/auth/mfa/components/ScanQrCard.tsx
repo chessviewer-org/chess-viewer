@@ -1,8 +1,7 @@
-import { renderSVG } from 'uqr';
-
 import { t } from '@/lib/language/translate';
 
 import styles from './styles/scan-qr-card.module.scss';
+import { TotpQrCode } from './TotpQrCode';
 
 export function ScanQrCard({
   totpUri,
@@ -28,10 +27,7 @@ export function ScanQrCard({
         )}
       </p>
       <div className={styles.qr}>
-        <div
-          dangerouslySetInnerHTML={{ __html: renderSVG(totpUri) }}
-          style={{ width: 200, height: 200 }}
-        />
+        <TotpQrCode uri={totpUri} />
       </div>
       {secret && (
         <div className={styles.secret}>

@@ -44,7 +44,7 @@ export function visit(type: 'pushState' | 'replaceState', url: string): void {
   page.search = next.search;
   page.hash = next.hash;
   navigations.push(`${type} ${url}`);
-  globalThis.dispatchEvent(new Event(type));
+  fakeWindow.dispatchEvent(new Event('popstate'));
 }
 
 beforeEach(() => {

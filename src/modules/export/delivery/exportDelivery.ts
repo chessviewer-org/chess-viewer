@@ -4,7 +4,7 @@ import { type ExportFile, writeFolder } from '@/lib/platform/saveToFolder';
 import { DEFAULT_EXPORT_FOLDER_NAME, type ExportPackaging } from './exportJobs';
 
 async function saveZip(files: readonly ExportFile[], folder?: string) {
-  const { zipFiles } = await import('@/lib/platform/zipFiles');
+  const { zipFiles } = await import('@/lib/zip/zipFiles');
   const prefix = folder === undefined ? '' : `${folder}/`;
   const archive = await zipFiles(
     files.map(({ name, extension, blob }) => ({

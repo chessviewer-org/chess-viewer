@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Download, Page } from '@playwright/test';
-import { unzipSync } from 'fflate';
+
+import { readZip } from '@tests/support/readZip';
 
 import { expect, fenInput, square, test, visibleControl } from './site';
 
@@ -97,7 +98,7 @@ test('the ZIP archive holds every selected format', async ({ page }) => {
   await openExportSettings(page);
   const waiting = page.waitForEvent('download');
   await visibleControl(page, /^Download as ZIP archive/).click();
-  const archive = unzipSync(await contents(await waiting));
+  const archive = readZip(await contents(await waiting));
   expect(
     Object.keys(archive)
       .map((name) => name.split('/').at(-1))

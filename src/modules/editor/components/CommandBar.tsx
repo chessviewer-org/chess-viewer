@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'wouter';
 
 import {
   Check,
@@ -13,6 +12,7 @@ import {
 } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/styles/command-bar.module.scss';
+import { Link } from '@/ui/Link';
 
 const COPIED_FEEDBACK_MS = 1500;
 

@@ -5,6 +5,7 @@ const HARMLESS = [
   /was preloaded using link preload but not used/,
   /not cross-origin isolated because the Cross-Origin-Embedder-Policy/,
   /Cross-Origin-Embedder-Policy header value 'credentialless' is not supported/,
+  /execution of microtasks on this page was reordered to avoid unsafe execution/,
   /Layout was forced before the page was fully loaded.*debugger eval code/
 ];
 

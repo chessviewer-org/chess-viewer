@@ -1,8 +1,8 @@
 import { useCallback, useEffect } from 'react';
-import { useLocation } from 'wouter';
 
 import { useEscapeKey } from '@/lib/hooks/useKeyboard';
 import { useSearchParams } from '@/lib/hooks/useSearchParams';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { PageTabGroup } from '@/ui/layout/Sidebar/PageTabs';
 
 interface PageTabOptions {
@@ -20,7 +20,7 @@ export function usePageTab(
     scrollToTop = false
   }: PageTabOptions = {}
 ) {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
   const valid = groups.some(({ items }) =>

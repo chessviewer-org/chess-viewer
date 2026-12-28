@@ -172,6 +172,7 @@ describe('export tab', () => {
       stubProperty(browserWindow.history, kind, (...args: unknown[]) => {
         kinds.push(kind);
         historyCalls.push(args);
+        location.search = new URL(String(args[2]), location.href).search;
       });
     stubGlobal('location', location);
     return renderHook(useExportTab);

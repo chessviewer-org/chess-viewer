@@ -36,17 +36,18 @@ describe('history page controller', () => {
     seedStore(cards);
     const events = new EventTarget();
     const back = mock.fn();
-    stubGlobal(
-      'window',
-      Object.assign(events, { history: { back }, localStorage })
-    );
     const navigations: string[] = [];
-    stubGlobal('location', { pathname: '/history' });
-    stubGlobal('history', {
+    const location = { pathname: '/history' };
+    const history = {
+      back,
       pushState: (_state: unknown, _title: string, url: string) => {
         navigations.push(url);
       }
-    });
+    };
+    stubGlobal(
+      'window',
+      Object.assign(events, { history, location, localStorage })
+    );
     const h = renderHookWithin(BoardAppearanceProvider, useFENHistoryPage);
     await settle();
     const escape = () =>

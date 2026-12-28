@@ -1,12 +1,13 @@
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { isPopeye } from 'problemist/popeye';
 import { memo, useCallback } from 'react';
-import { Link, useLocation } from 'wouter';
 
 import { History, ListPlus } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { FavoriteStore } from '@/modules/editor/Fen/hooks/useFavoriteFen';
 import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
+import { Link } from '@/ui/Link';
 
 import { FENInputField, type NotificationType } from './FENInputField';
 
@@ -27,7 +28,7 @@ export const FenToolbar = memo(function FenToolbar({
   onNotification,
   saveManualFen
 }: FenToolbarProps) {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
 
   const handleFenChange = useCallback(
     (nextValue: string) => {

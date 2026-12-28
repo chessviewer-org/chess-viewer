@@ -1,8 +1,8 @@
 import { isFairyFEN } from 'problemist/fairy';
 import { useCallback, useState } from 'react';
-import { useLocation } from 'wouter';
 
 import { useEscapeKey } from '@/lib/hooks/useKeyboard';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { HistoryFilters } from '@/lib/types';
 import type { HistoryFilterState } from '@/modules/history';
 import { formatDate, formatTime } from '@/views/history/utils/formatTimestamp';
@@ -17,7 +17,7 @@ import { useHistoryTransfer } from './useHistoryTransfer';
 export type TabType = 'active' | 'favorites' | 'archive';
 
 export const useFENHistoryPage = () => {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const [activeTab, setActiveTabState] = useState<TabType>('active');
   const [filters, setFilters] = useState<HistoryFilterState>({});
   const [favoritesFilters, setFavoritesFilters] = useState<HistoryFilterState>(

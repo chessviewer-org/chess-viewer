@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
-import { useLocation } from 'wouter';
 
 import { t } from '@/lib/language/translate';
+import { usePath } from '@/lib/routing/hooks/useRouting';
 
 import { pageFor } from './pages';
 import styles from './styles/router.module.scss';
 
 export function AppRoutes() {
-  const [location] = useLocation();
+  const location = usePath();
   const { Component } = pageFor(location);
 
   return (

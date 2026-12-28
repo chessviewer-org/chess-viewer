@@ -59,9 +59,9 @@ describe('home board state', () => {
     location.href = `https://chessviewer.test/?fen=${encodeURIComponent(OTHER)}&keep=1`;
     const h = mount();
     assert.equal(h.current.fen, OTHER);
-    assert.equal(historyCalls.length, 1);
-    assert.deepEqual(historyCalls[0]?.slice(0, 1), [{}]);
-    assert.equal(historyCalls[0]?.[2], 'https://chessviewer.test/?keep=1');
+    assert.deepEqual(historyCalls, [
+      [null, '', 'https://chessviewer.test/?keep=1']
+    ]);
     h.unmount();
   });
 

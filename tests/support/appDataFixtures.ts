@@ -168,8 +168,6 @@ export interface TurnstileOptions {
 export const bytesOf = async (blob: Blob) =>
   new Uint8Array(await blob.arrayBuffer());
 
-export const textOf = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-
 export const exportFile = (
   name: string,
   extension: string,
