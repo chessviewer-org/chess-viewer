@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useLocation } from 'wouter';
 
 import { t } from '@/lib/language/translate';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
+import { Link } from '@/ui/Link';
 
 import { AuthPage } from './AuthPage';
 import {
@@ -14,7 +15,7 @@ import styles from './styles/auth-forms.module.scss';
 import { emailProblem } from './utils/authUtils';
 
 function SignInPage() {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState('');

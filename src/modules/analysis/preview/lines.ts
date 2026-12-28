@@ -47,13 +47,16 @@ export function moveAt(
   return moves?.[location.moveIndex];
 }
 
-export function moveTokens(text: string, moves: readonly PreviewMove[]) {
-  const parts: Array<{
-    key: string;
-    text: string;
-    move?: PreviewMove;
-    moveIndex?: number;
-  }> = [];
+type LinePart = { key: string; text: string } & (
+  | { move: PreviewMove; moveIndex: number }
+  | { move?: undefined; moveIndex?: undefined }
+);
+
+export function moveTokens(
+  text: string,
+  moves: readonly PreviewMove[]
+): LinePart[] {
+  const parts: LinePart[] = [];
   let offset = 0;
   for (const [moveIndex, move] of moves.entries()) {
     const index = text.indexOf(move.text, offset);

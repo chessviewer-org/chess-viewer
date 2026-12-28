@@ -156,14 +156,14 @@ describe('cards loaded ahead of the page', () => {
     assert.equal(latestCards(), null);
   });
 
-  test('are not waited for longer than a quarter of a second', async (t) => {
+  test('are not waited for longer than two seconds', async (t) => {
     const request: { onerror?: () => void } = {};
     stubGlobal('indexedDB', { open: () => request });
     t.mock.timers.enable({ apis: ['setTimeout'] });
     let settled = false;
     const waiting = preloadCards().then(() => (settled = true));
     const turn = () => new Promise((resolve) => setImmediate(resolve));
-    t.mock.timers.tick(249);
+    t.mock.timers.tick(1999);
     await turn();
     assert.equal(settled, false);
     t.mock.timers.tick(1);

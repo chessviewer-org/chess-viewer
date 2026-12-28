@@ -1,21 +1,26 @@
 export type Rgb = readonly [number, number, number];
 type Lab = readonly [number, number, number];
 
-const CVD_MATRICES: Record<'protan' | 'deutan' | 'tritan', readonly number[]> =
-  {
-    protan: [
-      0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882,
-      -0.048116, 1.051998
-    ],
-    deutan: [
-      0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182,
-      0.04294, 0.968881
-    ],
-    tritan: [
-      1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733,
-      0.691367, 0.3039
-    ]
-  };
+const CVD_MATRICES: Record<
+  'protan' | 'deutan' | 'tritan',
+  readonly [Rgb, Rgb, Rgb]
+> = {
+  protan: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998]
+  ],
+  deutan: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881]
+  ],
+  tritan: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039]
+  ]
+};
 
 export const CVD_KINDS = ['protan', 'deutan', 'tritan'] as const;
 
@@ -34,7 +39,7 @@ export function parseColor(value: string): Rgb | null {
     text
   );
   if (hex) {
-    const full = hex[2] ?? [...hex[1]!].map((d) => d + d).join('');
+    const full = hex[2] ?? (hex[1] ?? '').replaceAll(/./g, '$&$&');
     const channel = (start: number) =>
       parseInt(full.slice(start, start + 2), 16);
     return [channel(0), channel(2), channel(4)];
@@ -46,14 +51,12 @@ export function parseColor(value: string): Rgb | null {
 export const toHex = ([r, g, b]: Rgb) =>
   `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
-function luminance([r, g, b]: Rgb): number {
+export function luminance([r, g, b]: Rgb): number {
   return 0.2126 * decode(r) + 0.7152 * decode(g) + 0.0722 * decode(b);
 }
 
-export function contrastRatio(a: Rgb, b: Rgb): number {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high! + 0.05) / (low! + 0.05);
-}
+export const lightContrast = (x: number, y: number): number =>
+  (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 
 export function toLab([r, g, b]: Rgb): Lab {
   const [lr, lg, lb] = [decode(r), decode(g), decode(b)];
@@ -100,11 +103,8 @@ export const distance = (x: Lab, y: Lab) =>
   Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 
 export function simulate(rgb: Rgb, kind: (typeof CVD_KINDS)[number]): Rgb {
-  const m = CVD_MATRICES[kind];
+  const [red, green, blue] = CVD_MATRICES[kind];
   const [r, g, b] = [decode(rgb[0]), decode(rgb[1]), decode(rgb[2])];
-  return [
-    encode(m[0]! * r + m[1]! * g + m[2]! * b),
-    encode(m[3]! * r + m[4]! * g + m[5]! * b),
-    encode(m[6]! * r + m[7]! * g + m[8]! * b)
-  ];
+  const mix = (row: Rgb) => encode(row[0] * r + row[1] * g + row[2] * b);
+  return [mix(red), mix(green), mix(blue)];
 }

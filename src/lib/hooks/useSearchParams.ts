@@ -1,22 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'wouter';
+import { useCallback, useMemo } from 'react';
 
-import { useValueChange } from '@/lib/hooks/useValueChange';
 import { withViewTransition } from '@/lib/platform/viewTransition';
+import { changeAddress } from '@/lib/routing/address';
+import { useSearch } from '@/lib/routing/hooks/useAddress';
 
 export function useSearchParams() {
-  const [search, setSearch] = useState(() => window.location.search);
-  const [path] = useLocation();
-
-  useEffect(() => {
-    const handlePopState = () => setSearch(window.location.search);
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useValueChange(path, () => setSearch(window.location.search));
-
-  const searchParams = new URLSearchParams(search);
+  const search = useSearch();
+  const searchParams = useMemo(() => new URLSearchParams(search), [search]);
 
   const setSearchParams = useCallback(
     (
@@ -36,16 +26,9 @@ export function useSearchParams() {
       const newUrl =
         window.location.pathname + newSearch + window.location.hash;
 
-      if (options?.replace) {
-        window.history.replaceState(null, '', newUrl);
-        setSearch(newSearch);
-        return;
-      }
-      const update = () => {
-        window.history.pushState(null, '', newUrl);
-        setSearch(newSearch);
-      };
-      if (options?.transition === false) update();
+      const update = () =>
+        changeAddress(newUrl, { replace: options?.replace ?? false });
+      if (options?.replace || options?.transition === false) update();
       else withViewTransition(update);
     },
     []

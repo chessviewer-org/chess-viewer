@@ -37,24 +37,19 @@ function goTo(url: string) {
   testLocation.hash = next.hash;
 }
 
-function changeHistory(
-  type: 'pushState' | 'replaceState',
-  state: unknown,
-  url?: string
-) {
+function changeHistory(state: unknown, url?: string) {
   testHistory.state = state;
   if (url) goTo(url);
-  testWindow.dispatchEvent(new Event(type));
 }
 
 const testHistory = {
   state: null as unknown,
   length: 1,
   pushState(state: unknown, _title: string, url?: string) {
-    changeHistory('pushState', state, url);
+    changeHistory(state, url);
   },
   replaceState(state: unknown, _title: string, url?: string) {
-    changeHistory('replaceState', state, url);
+    changeHistory(state, url);
   },
   back() {},
   forward() {},

@@ -1,7 +1,6 @@
 import { validateFEN } from 'problemist/fairy';
 import {
   type ComponentType,
-  lazy,
   memo,
   type Ref,
   Suspense,
@@ -14,6 +13,7 @@ import type { BoardArrow } from '@/lib/engines/core/arrows';
 import type { Notify } from '@/lib/engines/core/types';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { t } from '@/lib/language/translate';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
 import type { BoardMarks } from '@/modules/board/boardMarks';
 import { BoardTools } from '@/modules/editor/components/BoardTools';
 import { useDatabasePanel } from '@/modules/editor/database/hooks/useDatabasePanel';
@@ -37,9 +37,9 @@ import { EditorBoardStage } from './EditorBoardStage';
 import { EditorSidePanel } from './EditorSidePanel';
 import { PositionDetails } from './PositionDetails';
 
-const PopeyeMoveChoices = lazy(() =>
+const { Component: PopeyeMoveChoices } = lazyPanel('move-choices', () =>
   import('@/modules/analysis/components/PopeyeMoveChoices').then(
-    ({ PopeyeMoveChoices: component }) => ({ default: component })
+    (module) => module.PopeyeMoveChoices
   )
 );
 

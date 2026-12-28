@@ -133,25 +133,25 @@ describe('page modules', () => {
     const Page = () => null;
     const page = pageModule(async () => {
       calls++;
-      return { default: Page };
+      return Page;
     });
     const first = page.load();
     assert.equal(page.load(), first);
     await first;
-    assert.equal(page.Component().type, Page);
+    assert.equal(page.Component({}).type, Page);
     await page.load();
     assert.equal(calls, 1);
   });
 
   test('unvisited history destinations suspend on their shared import', async () => {
-    const page = pageModule(async () => ({ default: () => null }));
+    const page = pageModule(async () => () => null);
     const pending = page.load();
     assert.throws(
-      () => page.Component(),
+      () => page.Component({}),
       (error) => error === pending
     );
     await pending;
-    assert.doesNotThrow(() => page.Component());
+    assert.doesNotThrow(() => page.Component({}));
   });
 
   test('failed imports reach the error boundary instead of suspending forever', async () => {
@@ -160,7 +160,7 @@ describe('page modules', () => {
       throw failure;
     });
     await assert.rejects(page.load(), failure);
-    assert.throws(() => page.Component(), failure);
+    assert.throws(() => page.Component({}), failure);
   });
 
   test('resetting the error boundary retries a failed page import', async () => {
@@ -168,17 +168,17 @@ describe('page modules', () => {
     let calls = 0;
     const page = pageModule(async () => {
       if (++calls === 1) throw failure;
-      return { default: () => null };
+      return () => null;
     });
     await assert.rejects(page.load(), failure);
-    assert.throws(() => page.Component(), failure);
+    assert.throws(() => page.Component({}), failure);
     const retry = page.load();
     assert.throws(
-      () => page.Component(),
+      () => page.Component({}),
       (error) => error === retry
     );
     await retry;
-    assert.doesNotThrow(() => page.Component());
+    assert.doesNotThrow(() => page.Component({}));
     assert.equal(calls, 2);
   });
 });

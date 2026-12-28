@@ -67,6 +67,12 @@ function ensureContainer(): HTMLElement {
   return el;
 }
 
+function turnstileApi() {
+  const { turnstile } = window;
+  if (!turnstile) throw new Error('Turnstile is not available');
+  return turnstile;
+}
+
 async function ensureWidget(): Promise<string> {
   await loadScript();
   if (widgetId) return widgetId;
@@ -74,7 +80,7 @@ async function ensureWidget(): Promise<string> {
   const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   if (!sitekey) throw new Error('Turnstile site key is not configured');
 
-  widgetId = window.turnstile!.render(ensureContainer(), {
+  widgetId = turnstileApi().render(ensureContainer(), {
     sitekey,
     execution: 'execute',
     appearance: 'interaction-only',
@@ -92,13 +98,14 @@ function settle(token: string | null) {
 
 function requestToken(id: string): Promise<string | null> {
   return new Promise((resolve) => {
+    const turnstile = turnstileApi();
     const timer = setTimeout(() => settle(null), TOKEN_TIMEOUT_MS);
     pendingResolve = (token) => {
       clearTimeout(timer);
       resolve(token);
     };
-    window.turnstile!.reset(id);
-    window.turnstile!.execute(id);
+    turnstile.reset(id);
+    turnstile.execute(id);
   });
 }
 

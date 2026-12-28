@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import {
   ChevronFirst,
   ChevronLast,
@@ -11,16 +13,45 @@ import {
   mainlineEndNode,
   nextLineNode
 } from '@/modules/analysis/tree/navigation';
+import { currentNode, parentNode } from '@/modules/analysis/tree/nodes';
 
 interface Props {
   tree: AnalysisTree;
   onSelect: (id: number) => void;
 }
 
+interface StepProps {
+  target: number | undefined;
+  label: string;
+  title?: string;
+  onSelect: Props['onSelect'];
+  children: ReactNode;
+}
+
+function StepButton({
+  target,
+  label,
+  title = label,
+  onSelect,
+  children
+}: StepProps) {
+  return (
+    <button
+      type="button"
+      disabled={target === undefined}
+      onClick={() => {
+        if (target !== undefined) onSelect(target);
+      }}
+      aria-label={label}
+      title={title}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function HistoryControls({ tree, onSelect }: Props) {
-  const current = tree.current;
-  const node = tree.nodes[current]!;
-  const next = nextLineNode(tree);
+  const previous = parentNode(tree, currentNode(tree))?.id;
   const last = mainlineEndNode(tree);
   return (
     <nav
@@ -28,42 +59,36 @@ export function HistoryControls({ tree, onSelect }: Props) {
       className={styles.historyControls}
       aria-label={t('Navigate analysis moves')}
     >
-      <button
-        type="button"
-        disabled={node.parent === null}
-        onClick={() => onSelect(0)}
-        aria-label={t('Go to starting position')}
+      <StepButton
+        target={previous === undefined ? undefined : 0}
+        label={t('Go to starting position')}
         title={t('Starting position')}
+        onSelect={onSelect}
       >
         <ChevronFirst />
-      </button>
-      <button
-        type="button"
-        disabled={node.parent === null}
-        onClick={() => onSelect(node.parent!)}
-        aria-label={t('Previous move')}
-        title={t('Previous move')}
+      </StepButton>
+      <StepButton
+        target={previous}
+        label={t('Previous move')}
+        onSelect={onSelect}
       >
         <ChevronLeft />
-      </button>
-      <button
-        type="button"
-        disabled={next === undefined}
-        onClick={() => onSelect(next!)}
-        aria-label={t('Next move')}
-        title={t('Next move')}
+      </StepButton>
+      <StepButton
+        target={nextLineNode(tree)}
+        label={t('Next move')}
+        onSelect={onSelect}
       >
         <ChevronRight />
-      </button>
-      <button
-        type="button"
-        disabled={current === last}
-        onClick={() => onSelect(last)}
-        aria-label={t('Go to end of main line')}
+      </StepButton>
+      <StepButton
+        target={tree.current === last ? undefined : last}
+        label={t('Go to end of main line')}
         title={t('End of main line')}
+        onSelect={onSelect}
       >
         <ChevronLast />
-      </button>
+      </StepButton>
     </nav>
   );
 }

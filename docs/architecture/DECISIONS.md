@@ -91,7 +91,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Date:** 2025-12-28 | **Status:** Accepted (upgraded to Vite 8)
 
-**Decision:** Vite with Rolldown's native code splitting and Oxc minification. One explicit group keeps Preact and wouter together (`preact-router`); every page is its own dynamic chunk.
+**Decision:** Vite with Rolldown's native code splitting and Oxc minification. One explicit group keeps Preact together (`preact`); every page is its own dynamic chunk.
 
 **Rationale:** Fast HMR, native ES modules in dev, optimized production builds, built-in TypeScript support.
 
@@ -187,7 +187,7 @@ Records of key architectural and technical decisions made during ChessViewer's d
 
 **Trade-offs:** A first visit fetches the stylesheets before it paints. The prerender step needs Chrome in CI.
 
-**Previously:** the first version inlined each page's stylesheets into a `<style>` block. That saved the stylesheet requests but made every HTML response about 20 KB larger and kept CSS out of the shared cache. The measurements are in the [performance audits](../reference/PERFORMANCE.md).
+**Previously:** the first version inlined each page's stylesheets into a `<style>` block. That saved the stylesheet requests but made every HTML response about 20 KB larger and kept CSS out of the shared cache.
 
 ---
 
@@ -200,6 +200,20 @@ Records of key architectural and technical decisions made during ChessViewer's d
 **Rationale:** One styling system instead of two, readable markup, compile-time checks for class names, and design decisions expressed once in the abstracts instead of being repeated in utility strings. The migration was verified with a computed-style comparison of every element on every prerendered route at mobile and desktop widths, in light and dark themes and in forced hover, focus and active states: zero differences.
 
 **Trade-offs:** New styles need a module class instead of an inline utility list, and every module needs its declaration file updated alongside it.
+
+---
+
+## ADR-017: Own Routing, ZIP and QR Code
+
+**Date:** 2026-12 | **Status:** Accepted
+
+**Decision:** Routing (`src/lib/routing/`), ZIP writing (`src/lib/zip/`) and QR codes (`src/lib/qr/`) are written in this repository. `preact` and `problemist` are the only runtime packages.
+
+**Rationale:** The app needs a small part of what general libraries offer, and the browser already provides the rest (`CompressionStream`, the History API). Small own modules load faster and are fully covered by our tests. Sizes and timings are in [Performance](../reference/PERFORMANCE.md).
+
+**Constraints:** The router matches whole paths only; page lookup stays in `src/app/routes/pages.ts`. ZIP64 is not written. QR codes use byte mode with error correction level M.
+
+**Verification:** QR matrices are compared with digests taken from an independent encoder for all 40 versions and 8 masks. The test reader in `tests/support/readZip.ts` checks every header, size, offset and CRC-32 with Node's zlib.
 
 ---
 

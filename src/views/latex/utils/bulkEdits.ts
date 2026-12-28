@@ -43,7 +43,7 @@ export function editSelected(
     return {
       ...project,
       positions: [...project.positions, ...copies],
-      selectedId: copies[0]!.id
+      selectedId: copies[0]?.id ?? project.selectedId
     };
   }
   if (edit.type === 'start' || edit.type === 'end') {

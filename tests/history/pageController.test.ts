@@ -16,7 +16,7 @@ import {
   settle
 } from '@tests/support/appDataFixtures';
 import { actAsync, actSync, renderHookWithin } from '@tests/support/dom';
-import { stubGlobal } from '@tests/support/globals';
+import { memoryStorage, stubGlobal } from '@tests/support/globals';
 
 describe('history page controller', () => {
   const FAIRY = '8/8/8/3k4/8/4K3/3C4/8 w - - 0 1';
@@ -36,17 +36,18 @@ describe('history page controller', () => {
     seedStore(cards);
     const events = new EventTarget();
     const back = mock.fn();
-    stubGlobal(
-      'window',
-      Object.assign(events, { history: { back }, localStorage })
-    );
     const navigations: string[] = [];
-    stubGlobal('location', { pathname: '/history' });
-    stubGlobal('history', {
+    const location = { pathname: '/history' };
+    const history = {
+      back,
       pushState: (_state: unknown, _title: string, url: string) => {
         navigations.push(url);
       }
-    });
+    };
+    stubGlobal(
+      'window',
+      Object.assign(events, { history, location, localStorage })
+    );
     const h = renderHookWithin(BoardAppearanceProvider, useFENHistoryPage);
     await settle();
     const escape = () =>
@@ -59,6 +60,34 @@ describe('history page controller', () => {
   }
 
   const ids = (list: { id: number }[]) => list.map(({ id }) => id).sort();
+
+  test('the tab and its filters are kept for the next visit', async (t) => {
+    stubGlobal('sessionStorage', memoryStorage());
+    const first = await setup(t);
+    actSync(() => first.h.current.setActiveTab('favorites'));
+    actSync(() =>
+      first.h.current.setActiveFilters({ tag: 'mate', dateFrom: 5 })
+    );
+    first.h.unmount();
+    const again = renderHookWithin(BoardAppearanceProvider, useFENHistoryPage);
+    assert.equal(again.current.activeTab, 'favorites');
+    assert.deepEqual(again.current.activeFilters, { tag: 'mate', dateFrom: 5 });
+    actSync(() => again.current.setActiveTab('active'));
+    assert.deepEqual(again.current.activeFilters, {});
+    again.unmount();
+    sessionStorage.setItem('cv_history_tab', '"gone"');
+    sessionStorage.setItem(
+      'cv_history_filters_active',
+      '{"tag":5,"dateTo":"x","sort":"oldest","other":1}'
+    );
+    const cleaned = renderHookWithin(
+      BoardAppearanceProvider,
+      useFENHistoryPage
+    );
+    assert.equal(cleaned.current.activeTab, 'active');
+    assert.deepEqual(cleaned.current.activeFilters, { sort: 'oldest' });
+    cleaned.unmount();
+  });
 
   test('tabs expose the matching data and totals', async (t) => {
     const { h } = await setup(t);

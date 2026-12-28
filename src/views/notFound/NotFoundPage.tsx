@@ -1,7 +1,6 @@
-import { Link } from 'wouter';
-
 import { Home } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { Link } from '@/ui/Link';
 import { Seo } from '@/ui/Seo';
 import { StatusPage } from '@/ui/StatusPage';
 import styles from '@/ui/styles/status-page.module.scss';

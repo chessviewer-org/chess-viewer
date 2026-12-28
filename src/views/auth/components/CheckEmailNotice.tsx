@@ -1,7 +1,6 @@
-import { Link } from 'wouter';
-
 import { MailCheck } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { Link } from '@/ui/Link';
 import styles from '@/views/auth/styles/auth-forms.module.scss';
 
 interface CheckEmailNoticeProps {

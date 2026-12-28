@@ -149,7 +149,7 @@ export const StockfishAnalysisPanel = memo(function StockfishAnalysisPanel({
         state.status === 'loading'
           ? state.download > 0
             ? state.download * 100
-            : undefined
+            : timeUsed || undefined
           : timeUsed
       }
       score={state.score || '—'}

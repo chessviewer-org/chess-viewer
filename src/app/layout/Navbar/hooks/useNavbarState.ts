@@ -1,14 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
-import { useLocation } from 'wouter';
 
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { useNavigate, usePath } from '@/lib/routing/hooks/useRouting';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 
 export function useNavbarState() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const { isAuthenticated, signOut } = useAuth();
   const accountRef = useRef<HTMLDivElement>(null);
-  const [location, navigate] = useLocation();
+  const location = usePath();
+  const navigate = useNavigate();
 
   useValueChange(location, () => setIsAccountOpen(false));
 

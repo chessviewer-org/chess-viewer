@@ -77,8 +77,9 @@ export function usePopeyeMoves({
           await import('@/lib/engines/popeye/moves');
         if (request.current !== version) return;
         resolver.current ??= new PopeyeMoveResolver();
+        const moves = resolver.current;
         const resolve = (side: 'w' | 'b') =>
-          resolver.current!.resolve(
+          moves.resolve(
             source,
             side,
             fromRow * 8 + fromCol,
@@ -98,7 +99,8 @@ export function usePopeyeMoves({
             ])
           ).values()
         ];
-        if (unique.length === 1) commit(unique[0]!);
+        const [only, ...others] = unique;
+        if (only && others.length === 0) commit(only);
         else setChoices(unique);
       } catch (error) {
         if (

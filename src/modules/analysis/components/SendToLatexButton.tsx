@@ -1,8 +1,7 @@
-import { useLocation } from 'wouter';
-
 import { BookOpen } from '@/assets/icons';
 import type { Notify } from '@/lib/engines/core/types';
 import { t } from '@/lib/language/translate';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
   LATEX_SOLUTION_LIMIT,
@@ -26,7 +25,7 @@ export function SendToLatexButton({
   disabled,
   onNotify
 }: Props) {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   return (
     <button
       type="button"

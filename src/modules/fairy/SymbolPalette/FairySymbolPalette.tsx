@@ -5,19 +5,21 @@ import {
   type FairyColor,
   type FairyRotation
 } from 'problemist/fairy';
-import { memo, useId, useState } from 'react';
+import { memo, Suspense, useEffect, useId, useMemo, useState } from 'react';
 
 import { ChevronDown } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
-import { usePagination } from '@/lib/hooks/usePagination';
+import { useStoredPagination } from '@/lib/hooks/usePagination';
 import { useVisited } from '@/lib/hooks/useVisited';
 import { t } from '@/lib/language/translate';
-import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
+import { getPieceKey, preloadPieceStyle } from '@/lib/pieces/pieceUtils';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
+import { whenIdle } from '@/lib/platform/whenIdle';
 import type { BoardCell } from '@/lib/types';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { usePaletteKeyboard } from '@/modules/board/PiecePalette/hooks/usePaletteKeyboard';
 import type { PaletteGroup } from '@/modules/board/PiecePalette/PiecePalette';
-import { FairyCatalogue } from '@/modules/fairy/FairyCatalogue';
 import { RadioSegments } from '@/modules/fairy/RadioSegments';
 import styles from '@/modules/fairy/styles/fairy-catalogue.module.scss';
 
@@ -32,6 +34,18 @@ import {
 import { PaletteTabs } from './PaletteTabs';
 import palette from './styles/fairy-palette.module.scss';
 import { SymbolPages } from './SymbolPages';
+
+const { Component: FairyCatalogue, load: loadCatalogue } = lazyPanel(
+  'fairy-catalogue',
+  () =>
+    import('@/modules/fairy/FairyCatalogue').then(
+      (module) => module.FairyCatalogue
+    )
+);
+
+const GROUPS_PER_PAGE = 2;
+const piecesOf = (groups: readonly PaletteGroup[]) =>
+  groups.map(({ entries }) => entries.map(({ piece }) => piece));
 
 export interface FairySymbolPaletteProps {
   pieceStyle: string;
@@ -65,7 +79,6 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
   onKeyboardPick
 }: FairySymbolPaletteProps) {
   const id = useId();
-  const pager = usePagination(4, 2);
   const [storedTab, setTab] = useLocalStorage<string>(
     'fairy-palette-tab',
     'symbols'
@@ -88,6 +101,46 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
     FAIRY_ROTATIONS.find((value) => value === storedRotation) ?? 0;
   const markerColor = asColor(storedMarkerColor);
   const namedColor = asColor(storedNamedColor);
+
+  const named = tab === 'named';
+  const groups: PaletteGroup[] = useMemo(
+    () => [
+      ...pieceGroups(rotation),
+      {
+        label: t('Markers'),
+        entries: MARKERS.map((type) => entry(markerColor, type, rotation))
+      }
+    ],
+    [rotation, markerColor]
+  );
+  const pager = useStoredPagination(
+    'cv_fairy_palette_page',
+    groups.length,
+    GROUPS_PER_PAGE
+  );
+  const { page } = pager;
+  const shownGroups = useMemo(
+    () => groups.slice(page * GROUPS_PER_PAGE, (page + 1) * GROUPS_PER_PAGE),
+    [groups, page]
+  );
+  const shownPieces = useMemo(
+    () => (named ? [] : piecesOf(shownGroups)),
+    [named, shownGroups]
+  );
+  const { pieceImages, error } = usePieceImages(pieceStyle, {
+    board: shownPieces
+  });
+  useEffect(
+    () =>
+      whenIdle(() => {
+        void loadCatalogue().catch(() => {});
+        void preloadPieceStyle(
+          pieceStyle,
+          requestedPieceMap({ board: piecesOf(groups) })
+        );
+      }),
+    [pieceStyle, groups]
+  );
 
   const keyboardPick = (piece: BoardCell) => {
     const code = parseCellCode(getPieceKey(piece) ?? '');
@@ -120,17 +173,6 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
     if (next !== selectedPiece) onSelect(next);
   }
 
-  const groups: PaletteGroup[] = [
-    ...pieceGroups(rotation),
-    {
-      label: t('Markers'),
-      entries: MARKERS.map((type) => entry(markerColor, type, rotation))
-    }
-  ];
-  const { pieceImages, error } = usePieceImages(pieceStyle, {
-    board: groups.map(({ entries }) => entries.map(({ piece }) => piece))
-  });
-  const named = tab === 'named';
   const [rotationDraft, setRotationDraft] = useState<string | null>(null);
   const rotationIndex = FAIRY_ROTATIONS.indexOf(rotation);
 
@@ -215,7 +257,7 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
         id={id}
         hidden={named}
         pager={pager}
-        groups={groups}
+        groups={shownGroups}
         markerControls={
           <RadioSegments
             label={t('Marker colour')}
@@ -239,12 +281,14 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
       >
         {visited('named') && (
           <div className={styles.namedLayout}>
-            <FairyCatalogue
-              color={namedColor}
-              selectedPiece={selectedPiece}
-              onSelect={onSelect}
-              onKeyboardPick={namedKeyboardPick}
-            />
+            <Suspense fallback={null}>
+              <FairyCatalogue
+                color={namedColor}
+                selectedPiece={selectedPiece}
+                onSelect={onSelect}
+                onKeyboardPick={namedKeyboardPick}
+              />
+            </Suspense>
           </div>
         )}
       </div>

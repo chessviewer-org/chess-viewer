@@ -39,6 +39,7 @@ export const ShareDialog = memo(function ShareDialog({
     <div
       role="presentation"
       className={uiStyles.modalBackdrop}
+      data-overlay=""
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

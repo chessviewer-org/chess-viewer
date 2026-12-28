@@ -71,13 +71,12 @@ export function originText(entry: YamlMap): string {
 }
 
 function dateValue(text: string): YamlMap {
-  const parts = text.split('/');
-  const year = parts.at(-1)!;
+  const [year = '', month, day] = text.split('/').reverse();
   const date: YamlMap = new Map([
     ['year', year.includes('-') ? year : Number(year)]
   ]);
-  if (parts.length > 1) date.set('month', Number(parts.at(-2)));
-  if (parts.length > 2) date.set('day', Number(parts[0]));
+  if (month) date.set('month', Number(month));
+  if (day) date.set('day', Number(day));
   return date;
 }
 

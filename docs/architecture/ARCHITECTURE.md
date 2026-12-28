@@ -17,7 +17,7 @@
 
 ## Overview
 
-ChessViewer is a Preact single-page app with build-time prerendering for its public routes. Editing, rendering and export all run in the browser. wouter handles client navigation; the host serves the prerendered HTML for known routes and falls back to `index.html` for everything else.
+ChessViewer is a Preact single-page app with build-time prerendering for its public routes. Editing, rendering and export all run in the browser. `src/lib/routing` handles client navigation; the host serves the prerendered HTML for known routes and falls back to `index.html` for everything else.
 
 The app has three workspaces that share one editor:
 
@@ -48,13 +48,13 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | Language        | TypeScript                                                      | 7.x     |
 | Build tool      | Vite (Rolldown bundler, Oxc minifier)                           | 8.x     |
 | Styling         | Sass: SCSS modules on a token design system                     | 1.x     |
-| Routing         | wouter                                                          | 3.x     |
+| Routing         | History API (`src/lib/routing/`) — no library                   | —       |
 | Chess domain    | `problemist`                                                    | 0.2.x   |
 | Drag and drop   | Custom hooks (`useDragDrop`, `useDragState`) — no library       | —       |
 | Page animations | View Transitions API (`navigateWithTransition`)                 | —       |
 | Icons           | Embedded Lucide SVG paths (`src/assets/icons/`) — no package    | —       |
-| ZIP export      | fflate                                                          | 0.8.x   |
-| QR codes        | uqr                                                             | 0.1.x   |
+| ZIP export      | Own writer (`src/lib/zip/`) on native `CompressionStream`       | —       |
+| QR codes        | Own encoder (`src/lib/qr/`)                                     | —       |
 | Fonts           | Inter variable, self-hosted in `public/fonts/inter/`            | —       |
 | Backend / Auth  | Custom Supabase client (`src/modules/auth/core/Supabase.ts`)    | —       |
 | Prerender       | Puppeteer (build time only)                                     | 26.x    |
@@ -69,7 +69,13 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 
 > **Supabase client** — `@supabase/supabase-js` is not installed. `src/modules/auth/core/Supabase.ts` is a hand-written HTTP client that covers only the APIs in use: Auth (sign-in, sign-up, MFA, sessions), PostgREST queries and RPC calls. The exported `supabase` singleton is the only approved entry point.
 
-> **Page animations** — `framer-motion` is not installed. `src/app/routes/navigation.ts` passes `navigateWithTransition` to wouter's `<Router aroundNav>`. A navigation that changes the path runs inside `document.startViewTransition`, resets scroll and cross-fades the pages for 180 ms. Tab switches on Settings, About, Export and Batch Export use the same transition. It falls back to an instant navigation when the API is missing or the user prefers reduced motion (`canAnimateViewTransition`).
+> **Routing** — `changeAddress` in `src/lib/routing/address.ts` is the only way to change the address: it writes the history entry and tells every subscriber. Do not call `history.pushState` or `history.replaceState` elsewhere. Components read the address with `usePath`, `useSearch` and `useHistoryState`, navigate with `useNavigate` and link with `src/ui/Link.tsx`.
+
+> **ZIP files** — SVG is compressed by the browser's gzip stream, whose trailer already holds the CRC-32; raster images are stored as they are. Without `CompressionStream` SVG is stored too. ZIP64 is not written, so an archive stays below 4 GB and 65,535 files.
+
+> **QR codes** — byte mode with error correction level M, versions 1–40. All eight masks are drawn and scored in one pass: each module is a byte that holds one bit per mask.
+
+> **Page animations** — `framer-motion` is not installed. `App` provides `navigateWithLoadedPage` through `RoutingProvider`; it loads the page and hands over to `navigateWithTransition` in `src/app/routes/navigation.ts`. A navigation that changes the path runs inside `document.startViewTransition`, resets scroll and cross-fades the pages for 180 ms. Tab switches on Settings, About, Export and Batch Export use the same transition. It falls back to an instant navigation when the API is missing or the user prefers reduced motion (`canAnimateViewTransition`).
 
 ---
 
@@ -130,6 +136,9 @@ src/
 │   ├── engines/                   # Stockfish and Popeye clients, shared engine core
 │   ├── pieces/                    # Piece sets, artwork, loading and SVG sources
 │   ├── platform/                  # Browser services: storage, logging, files, view transitions
+│   ├── routing/                   # Address changes, routing context and its hooks
+│   ├── qr/                        # QR code encoder and SVG path
+│   ├── zip/                       # ZIP writer and CRC-32
 │   ├── preferences/               # Motion, contrast, colour vision and theme mode
 │   ├── history/                   # History entry types shared by modules
 │   ├── hooks/                     # Generic hooks: DOM, keyboard, storage, pagination
@@ -197,7 +206,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 **SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.
 
-**Reload snapshot** — on `pagehide` the app stores the rendered `#root` HTML, keyed by build and a fingerprint of local and session storage. On reload `route-guard.js` restores it before scripts load, and `index.tsx` hydrates on top of it. When there is no matching snapshot, a prerendered page that does not fit the current URL or local state is hidden until the app renders (`prerender-stale`) or rendered from scratch (`prerender-dirty`).
+**Reload snapshot** — on `pagehide` the app stores the rendered `#root` HTML, keyed by build and a fingerprint of local and session storage. The build puts `route-guard.js` last in the head: on reload it writes the stylesheets the page was using, so the first frame is already styled, and restores the HTML before scripts load. `index.tsx` then loads the page, brings back the panels that were open (`src/lib/platform/lazyPanel.ts`) and hydrates on top of the restored page. Choices that belong to one visit, such as a filter or a page number, live in `sessionStorage` through `useViewState`, so the first render matches the restored page. When there is no matching snapshot, a prerendered page that does not fit the current URL or local state is hidden until the app renders (`prerender-stale`) or rendered from scratch (`prerender-dirty`).
 
 **Files for crawlers and agents** — `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt` and `public/.well-known/ai-catalog.json`.
 
@@ -250,7 +259,7 @@ See [EXPORT_PIPELINE.md](../reference/EXPORT_PIPELINE.md) for the full reference
 3. PNG/JPEG: `createRasterBlob()` renders on the main-thread canvas, then `changeDPI()` writes the DPI metadata.
 4. SVG: `generateBoardSVG()` embeds every piece as a vector shape, plus the fairy legend and source notation when present.
 5. Files are saved separately through `<a download>` (`saveBlob.ts`), packed into a ZIP (`zipFiles.ts`), or written into a folder with the File System Access API (`saveToFolder.ts`); browsers without it receive a ZIP.
-6. Batch export on `/advanced-fen` repeats this for every position and packs the files into a ZIP with fflate.
+6. Batch export on `/advanced-fen` repeats this for every position and packs the files into a ZIP with `zipFiles()`.
 
 ---
 

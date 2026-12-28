@@ -53,7 +53,7 @@ const ModalShell = memo(
     if (!isOpen) return null;
 
     return (
-      <div className={styles.overlay}>
+      <div className={styles.overlay} data-overlay="">
         <div
           role="presentation"
           className={styles.backdrop}

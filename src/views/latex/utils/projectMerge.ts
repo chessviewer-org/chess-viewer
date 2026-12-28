@@ -12,11 +12,12 @@ export function addPositions(
 ): LatexProject {
   const room = LATEX_MAX_POSITIONS - project.positions.length;
   const additions = incoming.slice(0, Math.max(0, room));
-  if (additions.length === 0) return project;
+  const [first] = additions;
+  if (!first) return project;
   return {
     ...project,
     positions: [...project.positions, ...additions],
-    selectedId: additions[0]!.id
+    selectedId: first.id
   };
 }
 
@@ -44,12 +45,13 @@ export function importIncoming(
   project: LatexProject,
   incoming: StudioPosition[]
 ): LatexProject {
-  if (incoming.length === 0) return project;
+  const [first] = incoming;
+  if (!first) return project;
 
   const fresh = freshIncoming(project, incoming);
   if (fresh.length > 0) return addPositions(project, fresh);
 
-  const existing = project.positions.find((p) => matches(p, incoming[0]!));
+  const existing = project.positions.find((p) => matches(p, first));
   return existing && project.selectedId !== existing.id
     ? { ...project, selectedId: existing.id }
     : project;

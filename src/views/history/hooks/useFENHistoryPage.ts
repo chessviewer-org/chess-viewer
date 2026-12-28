@@ -1,8 +1,9 @@
 import { isFairyFEN } from 'problemist/fairy';
 import { useCallback, useState } from 'react';
-import { useLocation } from 'wouter';
 
 import { useEscapeKey } from '@/lib/hooks/useKeyboard';
+import { oneOf, recordOf, useViewState } from '@/lib/hooks/useViewState';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { HistoryFilters } from '@/lib/types';
 import type { HistoryFilterState } from '@/modules/history';
 import { formatDate, formatTime } from '@/views/history/utils/formatTimestamp';
@@ -14,16 +15,44 @@ import { useHistorySelection } from './useHistorySelection';
 import { useHistoryStats } from './useHistoryStats';
 import { useHistoryTransfer } from './useHistoryTransfer';
 
-export type TabType = 'active' | 'favorites' | 'archive';
+const historyTab = oneOf(['active', 'favorites', 'archive'], 'active');
+export type TabType = ReturnType<typeof historyTab>;
+
+const NO_FILTERS: HistoryFilterState = {};
+const TEXT_FILTERS = [
+  'fenSearch',
+  'status',
+  'source',
+  'kind',
+  'tag',
+  'sort'
+] as const;
+const DATE_FILTERS = ['dateFrom', 'dateTo'] as const;
+
+function historyFilters(stored: unknown): HistoryFilterState {
+  const values = recordOf(stored);
+  const kept = [
+    ...TEXT_FILTERS.filter((name) => typeof values[name] === 'string'),
+    ...DATE_FILTERS.filter((name) => Number.isFinite(values[name]))
+  ];
+  return kept.length > 0
+    ? Object.fromEntries(kept.map((name) => [name, values[name]]))
+    : NO_FILTERS;
+}
+
+const useStoredFilters = (tab: TabType) =>
+  useViewState(`cv_history_filters_${tab}`, NO_FILTERS, historyFilters);
 
 export const useFENHistoryPage = () => {
-  const [, navigate] = useLocation();
-  const [activeTab, setActiveTabState] = useState<TabType>('active');
-  const [filters, setFilters] = useState<HistoryFilterState>({});
-  const [favoritesFilters, setFavoritesFilters] = useState<HistoryFilterState>(
-    {}
+  const navigate = useNavigate();
+  const [activeTab, setActiveTabState] = useViewState(
+    'cv_history_tab',
+    'active',
+    historyTab
   );
-  const [archiveFilters, setArchiveFilters] = useState<HistoryFilterState>({});
+  const [filters, setFilters] = useStoredFilters('active');
+  const [favoritesFilters, setFavoritesFilters] = useStoredFilters('favorites');
+  const [archiveFilters, setArchiveFilters] = useStoredFilters('archive');
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const {

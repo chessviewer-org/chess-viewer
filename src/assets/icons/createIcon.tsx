@@ -48,10 +48,8 @@ export const createLucideIcon = (
           className: `lucide lucide-${iconName} ${className}`.trim(),
           ...rest
         },
-        [
-          ...iconNode.map(([tag, attrs]) => createElement(tag, attrs)),
-          ...(Array.isArray(children) ? children : [children])
-        ]
+        ...iconNode.map(([tag, attrs]) => createElement(tag, attrs)),
+        children
       );
     }
   );

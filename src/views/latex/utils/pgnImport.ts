@@ -79,8 +79,7 @@ export function importPgn(
       if (options.includeInitial) add(game.root);
       if (options.mode === 'variations') {
         const queue = [...game.root.children].reverse();
-        while (queue.length > 0) {
-          const node = queue.pop()!;
+        for (let node = queue.pop(); node; node = queue.pop()) {
           add(node);
           queue.push(...[...node.children].reverse());
         }

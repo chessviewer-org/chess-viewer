@@ -1,6 +1,6 @@
 import { requestedPieceMap } from '@/lib/pieces/pieceRequest';
 import { loadExportPieces } from '@/lib/pieces/pieceUtils';
-import type { ZipEntry } from '@/lib/platform/zipFiles';
+import type { ZipEntry } from '@/lib/zip/zipFiles';
 import { runExportJobs } from '@/modules/export/delivery/exportJobs';
 import {
   checkCancellation,
@@ -65,8 +65,7 @@ export async function collectBatchEntries({
   const usedNames = new Set<string>();
   let done = 0;
 
-  for (let i = 0; i < validFens.length; i++) {
-    const fen = validFens[i]!;
+  for (const [i, fen] of validFens.entries()) {
     const settings = positionSettings[fen] ?? {};
     const config = buildFenConfig(
       fen,

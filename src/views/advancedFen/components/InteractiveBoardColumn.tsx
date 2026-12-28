@@ -1,9 +1,9 @@
 import { memo, type ReactNode, useCallback, useMemo } from 'react';
-import { useLocation } from 'wouter';
 
 import { Code2 } from '@/assets/icons';
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { t } from '@/lib/language/translate';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { DisplayOptions } from '@/modules/appearance/BoardStyle/DisplayOptions';
 import { BoardPreviewCanvas } from '@/modules/export/BoardPreviewCanvas';
 import { stageLatexPositions } from '@/modules/latex/latexHandoff';
@@ -81,7 +81,7 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
     state.safeCurrentIndex
   ]);
 
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const { validFens, isFlipped } = state;
   const openLatex = useCallback(() => {
     stageLatexPositions(validFens.map((fen) => ({ fen, flipped: isFlipped })));

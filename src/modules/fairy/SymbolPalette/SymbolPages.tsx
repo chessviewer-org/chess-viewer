@@ -76,7 +76,7 @@ export function SymbolPages({
         <PiecePalette
           fairy
           keyboardEnabled={!hidden}
-          groups={groups.slice(page * 2, page * 2 + 2)}
+          groups={groups}
           {...paletteProps}
         />
       </div>

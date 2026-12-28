@@ -60,7 +60,10 @@ const Modal = memo(
     if (!isOpen) return null;
 
     return (
-      <div className={`${styles.overlay} ${styles.alertOverlay}`}>
+      <div
+        className={`${styles.overlay} ${styles.alertOverlay}`}
+        data-overlay=""
+      >
         <div
           role="presentation"
           className={styles.backdrop}

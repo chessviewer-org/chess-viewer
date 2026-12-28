@@ -64,9 +64,6 @@
       html.prerender-dirty[data-prerendered-route='/latex'] main > * {
         visibility: hidden;
       }
-      html.latex-font-pending body {
-        display: none;
-      }
       html.prerender-restored #root {
         display: none;
       }
@@ -74,9 +71,6 @@
       html.prerender-restored *::before,
       html.prerender-restored *::after {
         transition: none !important;
-      }
-      html.prerender-pending-styles [data-analysis-panel] {
-        display: none !important;
       }
     </style>
 

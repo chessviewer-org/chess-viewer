@@ -212,10 +212,7 @@ describe('the pages of fairy symbols', () => {
           prev: turn('prev'),
           swipeHandlers: {}
         } as never,
-        groups: ['A', 'B', 'C', 'D', 'E'].map((label) => ({
-          label,
-          entries: []
-        })),
+        groups: ['A', 'B'].map((label) => ({ label, entries: [] })),
         markerControls: 'markers',
         error: null,
         pieceImages: {}
@@ -240,7 +237,7 @@ describe('the pages of fairy symbols', () => {
     assert.equal(toolbar().getAttribute('tabindex'), '0');
   });
 
-  test('show two groups each and the markers on the second', () => {
+  test('show their groups and the markers on the second', () => {
     const groups = () =>
       screen
         .getAllByRole('group')
@@ -250,7 +247,7 @@ describe('the pages of fairy symbols', () => {
     assert.deepEqual([groups(), markers()], [['A', 'B'], false]);
     cleanup();
     show(1);
-    assert.deepEqual([groups(), markers()], [['C', 'D'], true]);
+    assert.deepEqual([groups(), markers()], [['A', 'B'], true]);
     assert.equal(document.querySelector('[role="alert"]') === null, true);
   });
 });

@@ -12,7 +12,7 @@ const escapeUnicode = (text: string) =>
   );
 
 function blockScalar(text: string, indent: string): string {
-  const trailing = /\n*$/.exec(text)![0].length;
+  const trailing = text.length - text.replace(/\n+$/, '').length;
   const chomp = trailing === 0 ? '-' : trailing === 1 ? '' : '+';
   const lines = text.slice(0, trailing ? -1 : undefined).split('\n');
   const width = /^[\n ]/.test(text) ? '2' : '';

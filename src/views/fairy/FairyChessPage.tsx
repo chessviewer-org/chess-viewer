@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useId, useRef } from 'react';
+import { Suspense, useCallback, useId, useRef } from 'react';
 
 import { Download, Upload } from '@/assets/icons';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { useVisited } from '@/lib/hooks/useVisited';
 import { t, tLabels } from '@/lib/language/translate';
+import { lazyPanel } from '@/lib/platform/lazyPanel';
 import { marksText, NO_MARKS, parseMarks } from '@/modules/board/boardMarks';
 import type { BoardMarksHandle } from '@/modules/editor/components/ChessEditor';
 import { DiagramWorkspace } from '@/modules/editor/DiagramWorkspace';
@@ -22,10 +23,8 @@ import {
 } from './hooks/useProblemCollection';
 import styles from './styles/fairy-studio.module.scss';
 
-const FairyProblem = lazy(() =>
-  import('@/modules/fairy/FairyProblem').then(
-    ({ FairyProblem: component }) => ({ default: component })
-  )
+const { Component: FairyProblem } = lazyPanel('fairy-problem', () =>
+  import('@/modules/fairy/FairyProblem').then((module) => module.FairyProblem)
 );
 
 type StudioTab = 'diagram' | 'problem';

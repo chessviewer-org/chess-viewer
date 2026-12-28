@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from 'react';
-import { Link } from 'wouter';
 
 import { t } from '@/lib/language/translate';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
+import { Link } from '@/ui/Link';
 
 import { AuthPage } from './AuthPage';
 import { EmailField, SubmitButton } from './components/AuthFields';

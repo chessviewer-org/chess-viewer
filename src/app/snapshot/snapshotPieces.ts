@@ -50,7 +50,9 @@ export function inlinePieceImages(clone: HTMLElement): Record<string, string> {
     img.setAttribute('src', uri);
   }
   for (const element of clone.querySelectorAll('[data-piece-sources]'))
-    for (const path of element.getAttribute('data-piece-sources')!.split(' ')) {
+    for (const path of (element.getAttribute('data-piece-sources') ?? '').split(
+      ' '
+    )) {
       const uri = sources.get(path);
       if (uri) used[path] = uri;
     }

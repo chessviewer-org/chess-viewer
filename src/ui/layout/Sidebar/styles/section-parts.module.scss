@@ -172,14 +172,14 @@
 }
 
 .faqIcon {
-  @include transition((transform, translate, scale, rotate), 200ms);
+  @include turning-icon;
   @include size(space(5));
   flex-shrink: 0;
   color: color(text-muted);
 }
 
 .faqIconOpen {
-  rotate: 180deg;
+  @include turned-icon;
 }
 
 .faqBody {

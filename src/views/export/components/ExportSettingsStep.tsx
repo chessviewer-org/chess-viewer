@@ -52,7 +52,7 @@ export function ExportSettingsStep({
     .join(', ');
   const outputFiles = wizard.selectedFormats.map(
     (format) =>
-      `${wizard.resolvedFileNames[format]}.${FORMAT_EXTENSIONS[format] ?? format}`
+      `${wizard.resolvedFileNames[format]}.${FORMAT_EXTENSIONS[format]}`
   );
   const showZip = wizard.multipleFormats || wizard.folderEnabled;
   const zipName = `${wizard.folderEnabled ? wizard.resolvedFolderName : DEFAULT_EXPORT_FOLDER_NAME}.zip`;

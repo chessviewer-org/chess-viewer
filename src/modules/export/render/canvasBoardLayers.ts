@@ -25,7 +25,8 @@ export async function resolvePieces(
   const resolved: PieceImages = {};
   await Promise.all(
     [...keys].map(async (key) => {
-      resolved[key] = await ensurePieceResolution(pieceImages[key]!, targetPx);
+      const image = pieceImages[key];
+      if (image) resolved[key] = await ensurePieceResolution(image, targetPx);
     })
   );
   return resolved;

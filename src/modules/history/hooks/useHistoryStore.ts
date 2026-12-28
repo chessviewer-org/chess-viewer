@@ -4,6 +4,7 @@ import { sortByMostRecent } from '@/lib/history/entries';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { logger } from '@/lib/platform/logger';
 import { reportStorageFailure } from '@/lib/platform/storageHealth';
+import { whenIdle } from '@/lib/platform/whenIdle';
 import type { ActiveHistoryEntry } from '@/lib/types';
 import {
   accountOwner,
@@ -73,7 +74,7 @@ export function useHistoryStore() {
             return sameCards(next, prev) ? prev : next;
           });
           setIsHydrated(true);
-          withCloudSync((sync) => sync.startCloudSync());
+          whenIdle(() => withCloudSync((sync) => sync.startCloudSync()));
         })
         .catch((err: unknown) => {
           logger.error('History load failed:', err);

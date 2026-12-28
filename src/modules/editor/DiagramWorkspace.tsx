@@ -1,11 +1,11 @@
 import { isFairyFEN, validateFENDetailed } from 'problemist/fairy';
 import type React from 'react';
 import { useCallback } from 'react';
-import { useLocation } from 'wouter';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
 import { t } from '@/lib/language/translate';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import type { BoardMarks } from '@/modules/board/boardMarks';
 import {
   type BoardMarksHandle,
@@ -42,7 +42,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
   marksRef
 }) => {
   const isFairyPage = variant === 'fairy';
-  const [, setLocation] = useLocation();
+  const setLocation = useNavigate();
 
   const handleDownloadClick = useCallback(
     (marks: BoardMarks) => {

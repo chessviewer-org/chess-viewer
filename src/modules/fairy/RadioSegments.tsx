@@ -60,8 +60,9 @@ export function RadioSegments<T extends string>({
                 return;
             }
             event.preventDefault();
-            if (event.repeat) return;
-            onChange(options[next]!.value);
+            const target = options[next];
+            if (event.repeat || !target) return;
+            onChange(target.value);
             const radios =
               event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
                 '[role="radio"]'

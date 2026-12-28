@@ -1,8 +1,10 @@
 import { type FormEvent, useLayoutEffect, useState } from 'react';
-import { Link, useLocation } from 'wouter';
 
 import { t } from '@/lib/language/translate';
+import { changeAddress } from '@/lib/routing/address';
+import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
+import { Link } from '@/ui/Link';
 
 import { AuthPage } from './AuthPage';
 import { PasswordField, SubmitButton } from './components/AuthFields';
@@ -23,7 +25,7 @@ const hasRecoverySession = () =>
   isPasswordRecoveryPending() && supabase.auth.getVerifiedSession() !== null;
 
 function ResetPasswordPage() {
-  const [, navigate] = useLocation();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('checking');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -34,7 +36,7 @@ function ResetPasswordPage() {
 
   useLayoutEffect(() => {
     const { hash, pathname, search } = window.location;
-    if (hash) window.history.replaceState(null, '', pathname + search);
+    if (hash) changeAddress(pathname + search, { replace: true });
     const tokens = parseRecoveryFragment(hash);
     if (!tokens) {
       setPhase(hasRecoverySession() ? 'ready' : 'invalid');

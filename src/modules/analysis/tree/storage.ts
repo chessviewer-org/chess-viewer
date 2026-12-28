@@ -18,8 +18,7 @@ export function restoreAnalysisTree(value: unknown): AnalysisTree | null {
       return null;
     const visited = new Set<number>();
     const pending = [0];
-    while (pending.length > 0) {
-      const id = pending.pop()!;
+    for (const id of pending) {
       const node = tree.nodes[id];
       if (
         visited.has(id) ||

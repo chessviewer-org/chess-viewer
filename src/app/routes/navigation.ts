@@ -1,13 +1,13 @@
 import { flushSync } from 'preact/compat';
-import type { AroundNavHandler } from 'wouter';
 
 import { withViewTransition } from '@/lib/platform/viewTransition';
+import type { Navigate, NavigateOptions } from '@/lib/routing/address';
 
-export const navigateWithTransition: AroundNavHandler = (
-  navigate,
-  to,
-  options
-) => {
+export function navigateWithTransition(
+  navigate: Navigate,
+  to: string,
+  options?: NavigateOptions
+): void {
   const changesPage =
     new URL(to, window.location.href).pathname !== window.location.pathname;
   const go = () => {
@@ -19,4 +19,4 @@ export const navigateWithTransition: AroundNavHandler = (
   };
   if (changesPage) withViewTransition(go);
   else go();
-};
+}

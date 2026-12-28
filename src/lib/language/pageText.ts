@@ -5,7 +5,7 @@ export type Translated<Text> = Text extends string
   ? string
   : { readonly [Key in keyof Text]: Translated<Text[Key]> };
 
-export interface PageText<Text = unknown> {
+interface PageText<Text = unknown> {
   load: () => Promise<void>;
   read: () => Text;
 }

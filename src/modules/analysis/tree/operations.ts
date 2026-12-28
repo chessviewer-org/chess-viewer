@@ -10,6 +10,7 @@ import type {
   BoardSnapshot,
   MoveNote
 } from './model';
+import { currentNode, nodeAt, parentNode } from './nodes';
 import { describePositionEdit } from './notes';
 
 export function createAnalysisTree(position: BoardSnapshot): AnalysisTree {
@@ -44,12 +45,16 @@ export function selectAnalysisNode(
   tree: AnalysisTree,
   id: number
 ): AnalysisTree {
-  if (!tree.nodes[id] || id === tree.current) return tree;
-  const preferred = { ...tree.preferred };
   let node = tree.nodes[id];
-  while (node.parent !== null) {
-    preferred[node.parent] = node.id;
-    node = tree.nodes[node.parent]!;
+  if (!node || id === tree.current) return tree;
+  const preferred = { ...tree.preferred };
+  for (
+    let parent = parentNode(tree, node);
+    parent;
+    parent = parentNode(tree, node)
+  ) {
+    preferred[parent.id] = node.id;
+    node = parent;
   }
   return { ...tree, current: id, preferred };
 }
@@ -59,10 +64,10 @@ export function appendAnalysisPosition(
   position: BoardSnapshot,
   note?: MoveNote
 ): AnalysisTree {
-  const parent = tree.nodes[tree.current]!;
+  const parent = currentNode(tree);
   if (samePosition(parent.position, position)) return tree;
   const existing = parent.children.find((id) =>
-    samePosition(tree.nodes[id]!.position, position)
+    samePosition(nodeAt(tree, id).position, position)
   );
   if (existing !== undefined) return selectAnalysisNode(tree, existing);
   const id = tree.nextId;
@@ -91,13 +96,13 @@ export function syncAnalysisPosition(
   position: BoardSnapshot,
   note?: MoveNote
 ): AnalysisTree {
-  if (samePosition(tree.nodes[tree.current]!.position, position)) return tree;
+  if (samePosition(currentNode(tree).position, position)) return tree;
   if (tree.nextId === 1 && !note) return createAnalysisTree(position);
   return appendAnalysisPosition(tree, position, note);
 }
 
 export function nextAnalysisNode(tree: AnalysisTree): number | undefined {
-  const node = tree.nodes[tree.current]!;
+  const node = currentNode(tree);
   return tree.preferred[node.id] ?? node.children[0];
 }
 
@@ -112,7 +117,7 @@ export function playAnalysisLine(
   for (const move of moves.slice(0, selectedIndex + 1)) {
     const metadata = move.fen
       ? positionContext(move.fen)
-      : next.nodes[next.current]!.position.metadata;
+      : currentNode(next).position.metadata;
     next = appendAnalysisPosition(
       next,
       { board: move.board, metadata },

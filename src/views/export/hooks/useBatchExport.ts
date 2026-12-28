@@ -96,7 +96,7 @@ export function useBatchExport(opts: BatchExportOptions) {
             const blob = await getFormatBlob(format, config);
             return {
               name: toSafeName(fileNames[i] ?? '', DEFAULT_EXPORT_FILE_NAME),
-              extension: FORMAT_EXTENSIONS[format]!,
+              extension: FORMAT_EXTENSIONS[format],
               blob
             };
           }

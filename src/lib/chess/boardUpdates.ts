@@ -2,9 +2,11 @@ import type { PositionContext } from 'problemist/fairy';
 
 import type { BoardCell, ChessBoard } from '@/lib/types';
 
-function hasSquare(board: ChessBoard, row: number, col: number): boolean {
-  return board[row]?.[col] !== undefined;
-}
+export const cellAt = (
+  board: ChessBoard,
+  row: number,
+  col: number
+): BoardCell => board[row]?.[col] ?? '';
 
 /** Preserve every unaffected rank so board rendering can skip it. */
 export function setBoardCell(
@@ -13,11 +15,12 @@ export function setBoardCell(
   col: number,
   piece: BoardCell
 ): ChessBoard {
-  if (!hasSquare(board, row, col) || board[row]![col] === piece) return board;
+  const rank = board[row];
+  if (rank?.[col] === undefined || rank[col] === piece) return board;
   const next = board.slice();
-  const rank = board[row]!.slice();
-  rank[col] = piece;
-  next[row] = rank;
+  const nextRank = rank.slice();
+  nextRank[col] = piece;
+  next[row] = nextRank;
   return next;
 }
 
@@ -28,33 +31,35 @@ export function moveBoardCell(
   toRow: number,
   toCol: number
 ): ChessBoard {
+  const piece = cellAt(board, fromRow, fromCol);
   if (
-    !hasSquare(board, fromRow, fromCol) ||
-    !hasSquare(board, toRow, toCol) ||
+    !piece ||
+    board[toRow]?.[toCol] === undefined ||
     (fromRow === toRow && fromCol === toCol)
   )
     return board;
-  const piece = board[fromRow]![fromCol];
-  if (!piece) return board;
-  const next = board.slice();
-  const fromRank = board[fromRow]!.slice();
-  const toRank = fromRow === toRow ? fromRank : board[toRow]!.slice();
-  fromRank[fromCol] = '';
-  toRank[toCol] = piece;
-  next[fromRow] = fromRank;
-  next[toRow] = toRank;
-  return next;
+  return setBoardCell(
+    setBoardCell(board, fromRow, fromCol, ''),
+    toRow,
+    toCol,
+    piece
+  );
 }
 
-function ranksEqual(a: readonly BoardCell[], b: readonly BoardCell[]): boolean {
-  return a.length === b.length && a.every((cell, col) => cell === b[col]);
+function ranksEqual(
+  a: readonly BoardCell[],
+  b: readonly BoardCell[] | undefined
+): boolean {
+  return (
+    a === b ||
+    (a.length === b?.length && a.every((cell, col) => cell === b[col]))
+  );
 }
 
 export function boardsEqual(a: ChessBoard, b: ChessBoard): boolean {
   return (
     a === b ||
-    (a.length === b.length &&
-      a.every((rank, row) => rank === b[row] || ranksEqual(rank, b[row]!)))
+    (a.length === b.length && a.every((rank, row) => ranksEqual(rank, b[row])))
   );
 }
 
@@ -65,11 +70,12 @@ export function positionContextsEqual(
   if (a === b) return true;
   if (a.fenMetadata !== b.fenMetadata || a.language !== b.language)
     return false;
-  if (a.commands === b.commands) return true;
-  if (!a.commands || !b.commands) return false;
-  if (a.commands.length !== b.commands.length) return false;
-  return a.commands.every((command, index) => {
-    const other = b.commands![index]!;
-    return command.keyword === other.keyword && command.value === other.value;
+  const { commands } = b;
+  if (a.commands === commands) return true;
+  if (!a.commands || !commands) return false;
+  if (a.commands.length !== commands.length) return false;
+  return a.commands.every(({ keyword, value }, index) => {
+    const other = commands[index];
+    return keyword === other?.keyword && value === other.value;
   });
 }

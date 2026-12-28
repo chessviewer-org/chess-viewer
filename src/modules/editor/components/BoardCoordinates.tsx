@@ -12,11 +12,11 @@ export function BoardCoordinates({ flipped }: { flipped: boolean }) {
     : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
   useLayoutEffect(() => {
-    const container = filesRef.current!;
-    const label = container.firstElementChild!;
-    let active = true;
+    const container = filesRef.current;
+    const label = container?.firstElementChild;
+    const frame = container?.parentElement;
+    if (!label || !frame) return undefined;
     const align = () => {
-      if (!active) return;
       const range = document.createRange();
       range.selectNodeContents(label);
       // A font's text bounds can extend above a line-height:1 line box.
@@ -28,13 +28,10 @@ export function BoardCoordinates({ flipped }: { flipped: boolean }) {
         `${overhang}px`
       );
     };
-    align();
     const observer = new ResizeObserver(align);
-    observer.observe(container.parentElement!);
-    void document.fonts.ready.then(align);
+    observer.observe(frame);
     document.fonts.addEventListener('loadingdone', align);
     return () => {
-      active = false;
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', align);
     };

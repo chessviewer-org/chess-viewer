@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, test } from 'node:test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  test,
+  type TestContext
+} from 'node:test';
 import { createElement as h } from 'react';
 
 import { pages, preloadPage } from '@/app/routes/pages';
@@ -9,6 +15,7 @@ import {
   CONTRAST_CHANGE_EVENT,
   CONTRAST_STORAGE_KEY
 } from '@/lib/preferences/a11yUtils';
+import { changeAddress } from '@/lib/routing/address';
 import { AuthContext } from '@/modules/auth/core/context';
 
 import {
@@ -99,7 +106,7 @@ describe('application root', () => {
           };
         })
     );
-    window.history.pushState(null, '', '/auth/sign-up');
+    changeAddress('/auth/sign-up');
     await settle();
     assert.equal(heading(), 'Reset your password');
     finish();
@@ -111,25 +118,34 @@ describe('application root', () => {
 describe('navigation that waits for the page', () => {
   beforeEach(resetBrowser);
 
-  test('only the latest requested page is opened', async () => {
-    visitPath('/auth/sign-in');
+  const openedPaths = (t: TestContext) => {
     const opened: string[] = [];
-    const navigate = (to: string | URL) => opened.push(String(to));
-    navigateWithLoadedPage(navigate as never, '/auth/sign-up', {});
-    navigateWithLoadedPage(navigate as never, '/auth/forgot-password', {});
+    const push = window.history.pushState.bind(window.history);
+    t.mock.method(
+      window.history,
+      'pushState',
+      (state: unknown, title: string, url: string) => {
+        opened.push(url);
+        push(state, title, url);
+      }
+    );
+    return opened;
+  };
+
+  test('only the latest requested page is opened', async (t) => {
+    visitPath('/auth/sign-in');
+    const opened = openedPaths(t);
+    navigateWithLoadedPage('/auth/sign-up');
+    navigateWithLoadedPage('/auth/forgot-password');
     await waitFor(() => opened.length > 0, 'the navigation');
     await settle(50);
     assert.deepEqual(opened, ['/auth/forgot-password']);
   });
 
-  test('a navigation is dropped when the address changed meanwhile', async () => {
+  test('a navigation is dropped when the address changed meanwhile', async (t) => {
     visitPath('/auth/sign-in');
-    const opened: string[] = [];
-    navigateWithLoadedPage(
-      ((to: string) => opened.push(to)) as never,
-      '/auth/sign-up',
-      {}
-    );
+    const opened = openedPaths(t);
+    navigateWithLoadedPage('/auth/sign-up');
     visitPath('/auth/forgot-password');
     await settle(50);
     assert.deepEqual(opened, []);

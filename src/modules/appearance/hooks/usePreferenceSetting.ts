@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { logger } from '@/lib/platform/logger';
+import { whenIdle } from '@/lib/platform/whenIdle';
 import { hydrateFromSync } from '@/modules/auth/storage/syncHydration';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
 
@@ -26,13 +27,11 @@ export function syncFromCloud(
       key
     );
 
-  const idle = typeof requestIdleCallback !== 'undefined';
-  const id = idle ? requestIdleCallback(run) : window.setTimeout(run, 100);
+  const cancel = whenIdle(run);
 
   return () => {
     cancelled = true;
-    if (idle) cancelIdleCallback(id);
-    else clearTimeout(id);
+    cancel();
   };
 }
 

@@ -1,145 +1,151 @@
 # Performance
 
-Two audits are recorded here: the PageSpeed audit of 25 October 2026 and the payload audit of 23 October 2026.
+How fast ChessViewer is today, which limits it must stay within, and how the code keeps it there. Update the numbers when a change moves them.
 
-## PageSpeed audit — 25 October 2026
+**Measured:** 28 December 2026, production build.
 
-PageSpeed Insights (Lighthouse 13.5) reported for chessvision.org:
+---
 
-| Category         | Mobile | Desktop |
-| ---------------- | -----: | ------: |
-| Performance      |     94 |     100 |
-| Accessibility    |     90 |      90 |
-| Best Practices   |    100 |     100 |
-| SEO              |    100 |     100 |
-| Agentic Browsing | 1 of 4 |  1 of 4 |
+## Budgets
 
-Mobile FCP was 2.3 s and LCP 2.6 s in the simulated slow-4G run. The real paint
-happened at about 0.46 s; the simulation was dominated by four render-blocking
-route stylesheets competing with about 25 module preloads.
+| Budget              |       Limit | Largest page today          | Enforced by               |
+| ------------------- | ----------: | --------------------------- | ------------------------- |
+| JavaScript per page | 165 KB gzip | LaTeX Studio, 149.6 KB      | `scripts/check-bundle.ts` |
+| CSS per page        |  31 KB gzip | Fairy Chess Studio, 28.2 KB | `scripts/check-bundle.ts` |
+| Runtime packages    |           2 | `preact`, `problemist`      | Review                    |
 
-### Changes
+The bundle check runs at the end of `pnpm build`, so a page over its limit fails CI. Load new code on demand instead of raising a limit.
 
-- The prerender step inlines each route's stylesheets into its HTML and keeps the
-  original `<link>` with `disabled`, so client navigation never loads a sheet twice.
-  This was later replaced by cacheable stylesheet links; see
-  [ADR-015](../architecture/DECISIONS.md#adr-015-build-time-prerender).
-- Board ranks and date-picker weeks are wrapped in `role="row"`; the Save and Reset
-  buttons have accessible names that contain their visible text; the logo is
-  decorative next to the brand name.
-- `/llms.txt` and `/.well-known/ai-catalog.json` are real files instead of the SPA
-  fallback HTML.
-- Fonts are cached for a year, and `favicon.ico` keeps only the 16/32/48 px sizes
-  (70 KB → 15 KB).
-- SEO metadata moved from `<body>` into `<head>` (see the `Seo` component).
+---
 
-### Results (local production build, Lighthouse 13.5, mobile)
+## Page Speed
 
-| Measurement | Before | After |
-| ----------- | -----: | ----: |
-| Performance |     86 |   100 |
-| FCP         |  2.5 s | 1.2 s |
-| LCP         |  3.3 s | 1.6 s |
+Median of five cold loads in Chromium against a local server with gzip.
 
-With all changes, the local build scores 100 in Accessibility, Best Practices,
-SEO and Agentic Browsing as well (the live site had 90 and 25 in the first and
-last of these).
+| Page               | Mobile LCP | Mobile blocking time | Desktop LCP | Layout shift | Transferred |
+| ------------------ | ---------: | -------------------: | ----------: | -----------: | ----------: |
+| Home               |      1.0 s |               112 ms |      0.28 s |            0 |      237 KB |
+| Fairy Chess Studio |      1.3 s |               324 ms |      0.30 s |            0 |      260 KB |
+| LaTeX Studio       |      1.6 s |                40 ms |      0.40 s |            0 |      243 KB |
+| Export             |      1.2 s |               124 ms |      0.27 s |        0.008 |      266 KB |
+| Docs               |      0.9 s |                27 ms |      0.21 s |            0 |      162 KB |
 
-The local server speaks HTTP/1.1, so absolute numbers differ from production;
-the comparison is between builds served the same way. The remaining notes on the
-live site come from Cloudflare's Web Analytics beacon (cache lifetime, legacy
-JavaScript), which do not affect the score.
+- **Mobile:** 412 × 823 viewport, 1.6 Mbit/s, 150 ms latency, CPU slowed 4 times
+- **Desktop:** 1350 × 940 viewport, 10 Mbit/s, 40 ms latency
+- **LCP** is the time until the largest element is painted. **Blocking time** is the part of every task beyond 50 ms.
 
-## Payload audit — 23 October 2026
+These are laboratory values. They compare builds; they do not describe every visitor.
 
-### Measurements
+---
 
-Production JS totals include the application entry and every static dependency of
-the selected page from Vite's manifest. Dynamic imports that have not been opened
-are excluded. Gzip is computed separately per emitted file. These are payload
-measurements, not a Lighthouse score or a guarantee about every device/network.
+## Page Weight
 
-| Measurement                                  |                   Before |                         After |
-| -------------------------------------------- | -----------------------: | ----------------------------: |
-| Standard home JS                             |            597,875 bytes |                 316,162 bytes |
-| Standard home JS, gzip                       |            191,468 bytes |                 114,592 bytes |
-| Fairy symbol/letter cache populated on entry |               207 images | 72 symbols; letters on demand |
-| Concurrent consumers of one piece source     |   separate Image objects |  one shared image and promise |
-| Concurrent cloud reads for one user/key      |        separate requests |         one in-flight request |
-| Initial profile reads                        | duplicate initialization |  one INITIAL_SESSION listener |
+JavaScript and CSS needed for the first render, gzip. Code loaded after an action, such as an export renderer or an engine, is not included.
 
-The JS reduction is 47.1% raw and 40.2% gzip.
-The baseline excludes the retired PWA registration/Workbox code, making this a
-comparison of page code rather than including additional savings from removing it.
+| Page               |    JavaScript |     CSS |
+| ------------------ | ------------: | ------: |
+| LaTeX Studio       |      149.6 KB | 26.0 KB |
+| Fairy Chess Studio |      142.5 KB | 28.2 KB |
+| Home               |      130.9 KB | 22.9 KB |
+| Batch Export       |      126.3 KB | 25.7 KB |
+| Settings           |      119.1 KB | 21.8 KB |
+| Export             |      104.3 KB | 21.5 KB |
+| History            |      101.8 KB | 19.1 KB |
+| About              |       68.4 KB | 14.5 KB |
+| Docs               |       63.1 KB | 12.8 KB |
+| Account pages      | up to 63.4 KB | 13.1 KB |
 
-Type-checking the same updated tree three times with each compiler gave median
-wall times of **0.585s with TypeScript 7** and **4.770s with the TypeScript 6 API
-compiler**. Peak child-process RSS was 307,208 KiB versus 559,168 KiB. These are
-local development measurements, not browser runtime timings.
+---
 
-### Changes
+## Loading
 
-- Each route has one cached dynamic import. Initial hydration waits for its page;
-  client navigation keeps the current page until destination JS/CSS are ready.
-  An obsolete pending navigation cannot override a newer destination. Suspense
-  handles unvisited history entries; the existing error boundary can retry a
-  failed import.
-- Imports target their implementation modules instead of shared barrels, removing
-  unnecessary dependency edges and cycles. Export renderers and the full changelog
-  load when used. Vite uses its native Rolldown code-splitting and Oxc minification.
-- Piece images share a source-keyed in-flight/completed cache. It remains bounded
-  at 216 decoded images. Failures can retry; cancelling one consumer does not
-  cancel another consumer's image. A selected named walk loads its three palette
-  colours, while history only prepares letters for visible cards.
-- Authentication uses its immediate INITIAL_SESSION callback instead of starting
-  a second initializer. Token refresh has one in-flight request and ignores a late
-  response after sign-out/session replacement. Profile results cannot overwrite
-  a newer user/profile request. Auth context values and actions are memoized.
-- Cloud reads coalesce only while in flight and are keyed by user and storage key.
-  Settled results are removed, preserving fresh reads on later visits. Writes and
-  deletes invalidate matching pending-read joins.
-- Unchanged local settings do not schedule writes. Persistence and drag cleanup
-  happen before a new page mounts, accounting for Preact 11's deferred passive
-  cleanup. Pending drag history is saved when leaving the editor instead of
-  retaining a minute-long timer on an unmounted component.
-- Selecting a LaTeX diagram does not regenerate document markup. Swipe coordinates
-  use a ref instead of rendering twice for each gesture.
-- No active service worker or Workbox precache remains. `public/sw.js` retires
-  legacy workers; the inline boot script `src/app/boot/retire-service-worker.js`
-  unregisters old registrations without reloading an active editor or racing
-  cache deletions in the page.
-- The shell and navbar retain their viewport width when a menu locks scrolling,
-  including browsers with a visible scrollbar.
+| Technique             | What it does                                                                       | Where                              |
+| --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
+| Prerendered HTML      | A public page is readable before any script runs                                   | `scripts/prerender.mjs`            |
+| One chunk per page    | A visitor downloads only the page they open                                        | `src/app/routes/pages.ts`          |
+| Load before switching | The current page stays visible until the next page's code has arrived              | `src/app/routes/loadedLocation.ts` |
+| Load on intent        | Pointing at an internal link starts loading its page                               | `prefetchOnIntent`                 |
+| Engines on demand     | Stockfish is downloaded when an analysis starts; Popeye is prepared with its panel | `src/lib/engines/`                 |
+| Export on demand      | The ZIP writer is imported when files are packed on the export page                | `src/modules/export/delivery/`     |
+| Long-lived cache      | Hashed scripts, styles and fonts are cached for a year, piece images for a day     | `public/_headers`                  |
 
-### Toolchain
+Engine downloads, before compression:
 
-Preact 11.0.2, Vite 8.3.5, wouter 3.13.0, pnpm 12.15.0,
-Puppeteer 25.16.0, PostCSS 8.5.31, and the other compatible direct tools were
-updated. pnpm settings now live in `pnpm-workspace.yaml`; clean frozen-lockfile
-installation passes its supply-chain checks. The recently published Preact
-11.0.2 release has an exact version exception to the default release-age policy.
+| Engine            |   Size |
+| ----------------- | -----: |
+| Popeye 4.103      | 0.7 MB |
+| Stockfish 19 Lite | 1.8 MB |
+| Stockfish 18 Lite | 7.3 MB |
 
-TypeScript 7.0.2 supplies `tsc`. ESLint imports the separate TypeScript 6 API
-package through Microsoft's recommended aliases; it is not shipped to browsers.
-ESLint 9.39.5 and `@eslint/js` 9.39.5 remain on the supported peer range of
-`eslint-plugin-react` 7.37.5. ESLint 10 is not forced past that peer requirement.
+---
 
-Sources: [Preact 11 migration](https://preactjs.com/guide/v11/upgrade-guide/),
-[Microsoft's TypeScript 7 toolchain setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/),
-[typescript-eslint supported versions](https://typescript-eslint.io/users/dependency-versions/),
-[pnpm configuration](https://pnpm.io/settings).
+## Runtime
 
-### Verification
+**Rendering**
 
-- Type checking, lint, formatting, and the complete test suite pass. Added tests
-  cover page-import sharing/retry, image sharing/failure/cancellation, user-isolated
-  request coalescing/freshness, and refresh races including sign-out.
-- Production build and all 11 prerendered routes pass using the Chrome version
-  matching the updated Puppeteer.
-- Browser checks cover route navigation, restored fairy positions, named/neutral
-  letters and their three palette colours, real image export, and mobile menus.
-- Cloud request/auth invariants are tested with controlled clients. A real signed-in
-  Supabase/RLS integration was not exercised without test-account credentials.
+- History shows 24 cards at a time and adds more 600 px before the end of the list.
+- Navigation notifies only components that read the address. A link does not re-render when the page changes.
 
-Reproduce with `pnpm install --frozen-lockfile`, `pnpm validate`, and `pnpm build`.
-The production dependency graph is emitted at `dist/.vite/manifest.json`.
+**Work off the main thread**
+
+- Stockfish and Popeye run in Web Workers. Stockfish output reaches the interface at most every 100 ms.
+- SVG files in a ZIP are compressed by the browser's own `CompressionStream`.
+
+**Long tasks**
+
+- Raster export gives control back to the page when it has worked for 8 ms between drawing steps.
+- The ZIP writer reads four files at a time, which limits both memory and pauses.
+
+**Memory**
+
+Every cache has an upper bound:
+
+| Cache                  | Limit                      | Where                                             |
+| ---------------------- | -------------------------- | ------------------------------------------------- |
+| Piece images           | 216                        | `src/lib/pieces/pieceLoader.ts`                   |
+| Piece SVG sources      | 216                        | `src/lib/pieces/pieceSvg.ts`                      |
+| High-resolution pieces | 48 images, 16.8 megapixels | `src/lib/pieces/pieceResolution.ts`               |
+| Saved engine results   | 80                         | `src/modules/analysis/session/evaluationStore.ts` |
+
+Simultaneous requests for the same piece image share one download.
+
+---
+
+## Core Operations
+
+Desktop browsers on one Linux computer.
+
+| Operation                               | Chromium | Firefox |  WebKit |
+| --------------------------------------- | -------: | ------: | ------: |
+| QR code for two-factor sign-in          |  0.13 ms | 0.14 ms | 0.11 ms |
+| ZIP of ten 3 MB PNG and ten SVG files   |    53 ms |   45 ms |   59 ms |
+| Longest pause while that ZIP is written |     5 ms |    5 ms |   11 ms |
+
+| Module                       | Size, gzip |
+| ---------------------------- | ---------: |
+| `src/lib/routing` and `Link` |     0.5 KB |
+| `src/lib/zip`                |     1.2 KB |
+| `src/lib/qr`                 |     2.3 KB |
+
+---
+
+## Rules for Changes
+
+1. **Measure first.** Describe the slow case, its data and its device before changing code.
+2. **Change one thing** and measure again under the same conditions.
+3. **Keep the output identical.** A faster export must produce the same picture.
+4. **Bound every cache** and release canvases, object URLs, workers and listeners.
+5. **Do not add a package** for something the browser or a small module can do. See [ADR-017](../architecture/DECISIONS.md#adr-017-own-routing-zip-and-qr-code).
+
+---
+
+## How to Measure
+
+| Question                  | Tool                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| Weight of every page      | `pnpm build`, or `node scripts/check-bundle.ts` for an existing `dist/`              |
+| What a page loads and why | `dist/.vite/manifest.json`                                                           |
+| Paint times and layout    | Lighthouse or the Performance panel, in a private window, on a production build      |
+| Live site                 | [PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https://chessvision.org) |
+
+Never measure the development server: it serves unbundled, unminified modules.

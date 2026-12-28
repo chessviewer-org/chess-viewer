@@ -4,7 +4,13 @@ import { createElement as h } from 'react';
 
 import { FairyCatalogue } from '@/modules/fairy/FairyCatalogue';
 
-import { layout, render, screen, user } from '@tests/support/domEnvironment';
+import {
+  cleanup,
+  layout,
+  render,
+  screen,
+  user
+} from '@tests/support/domEnvironment';
 
 import './componentSetup';
 
@@ -38,6 +44,7 @@ describe('the named pieces', () => {
   let columns = 8;
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     Object.defineProperty(globalThis, 'getComputedStyle', {
       configurable: true,
       value: () => ({
@@ -85,6 +92,24 @@ describe('the named pieces', () => {
     assert.deepEqual(names(), found);
     search('');
     assert.deepEqual(names(), first);
+  });
+
+  test('come back as they were left', () => {
+    show();
+    user.click(screen.getByRole('combobox', { name: 'Piece family' }));
+    user.click(screen.getAllByRole('option')[1]!);
+    search('r');
+    user.keyDown(grid(), 'ArrowRight');
+    const left = names();
+    cleanup();
+    show();
+    assert.deepEqual(names(), left);
+    cleanup();
+    sessionStorage.setItem('cv_fairy_family', '"unknown"');
+    sessionStorage.removeItem('cv_fairy_query');
+    sessionStorage.removeItem('cv_fairy_catalogue_page');
+    show();
+    assert.equal(names().length, 16);
   });
 
   test('of one family are shown and an empty search is explained', () => {

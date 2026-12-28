@@ -1,4 +1,5 @@
-import type { AnalysisTree, MoveAnnotation } from './model';
+import type { AnalysisNode, AnalysisTree, MoveAnnotation } from './model';
+import { currentNode, nodeAt, parentNode } from './nodes';
 
 export type HistoryAction =
   | { type: 'delete'; id: number }
@@ -11,9 +12,8 @@ export type HistoryAction =
 function reachableTree(tree: AnalysisTree): AnalysisTree {
   const nodes: AnalysisTree['nodes'] = {};
   const pending = [0];
-  while (pending.length > 0) {
-    const id = pending.pop()!;
-    const node = tree.nodes[id]!;
+  for (const id of pending) {
+    const node = nodeAt(tree, id);
     nodes[id] = node;
     pending.push(...node.children);
   }
@@ -29,6 +29,12 @@ function reachableTree(tree: AnalysisTree): AnalysisTree {
     preferred,
     current: nodes[tree.current] ? tree.current : 0
   };
+}
+
+function isCurrentInside(tree: AnalysisTree, branch: number): boolean {
+  let node: AnalysisNode | undefined = currentNode(tree);
+  while (node && node.id !== branch) node = parentNode(tree, node);
+  return node !== undefined;
 }
 
 export function editAnalysisTree(
@@ -51,44 +57,42 @@ export function editAnalysisTree(
     if (node.id === 0) return tree;
     // The selected position becomes the new start; its continuations keep exact metadata.
     nodes[0] = {
-      ...tree.nodes[0]!,
+      ...nodeAt(tree, 0),
       position: node.position,
       children: node.children
     };
     for (const child of node.children)
-      nodes[child] = { ...nodes[child]!, parent: 0 };
+      nodes[child] = { ...nodeAt(tree, child), parent: 0 };
+    const preferred = tree.preferred[node.id];
     return reachableTree({
       ...tree,
       nodes,
       current: tree.current === node.id ? 0 : tree.current,
       preferred: {
         ...tree.preferred,
-        ...(tree.preferred[node.id] === undefined
-          ? {}
-          : { 0: tree.preferred[node.id]! })
+        ...(preferred === undefined ? {} : { 0: preferred })
       }
     });
   }
   if (action.type === 'deleteAfter') {
     if (node.children.length === 0) return tree;
     nodes[node.id] = { ...node, children: [] };
-    let current = tree.current;
-    while (current !== node.id && nodes[current]?.parent !== null) {
-      current = nodes[current]!.parent!;
-    }
     return reachableTree({
       ...tree,
       nodes,
-      current: current === node.id ? node.id : tree.current
+      current: isCurrentInside(tree, node.id) ? node.id : tree.current
     });
   }
-  if (node.parent === null) return tree;
-  const parent = nodes[node.parent]!;
+  const parent = parentNode(tree, node);
+  if (!parent) return tree;
   if (action.type === 'promote') {
     let current = node;
     let changed = false;
-    while (current.parent !== null) {
-      const ancestor = nodes[current.parent]!;
+    for (
+      let ancestor: AnalysisNode | undefined = parent;
+      ancestor;
+      ancestor = parentNode(tree, ancestor)
+    ) {
       if (ancestor.children[0] !== current.id) {
         nodes[ancestor.id] = {
           ...ancestor,
@@ -108,12 +112,9 @@ export function editAnalysisTree(
     ...parent,
     children: parent.children.filter((id) => id !== node.id)
   };
-  let current = tree.current;
-  while (current !== node.id && nodes[current]?.parent !== null)
-    current = nodes[current]!.parent!;
   return reachableTree({
     ...tree,
     nodes,
-    current: current === node.id ? parent.id : tree.current
+    current: isCurrentInside(tree, node.id) ? parent.id : tree.current
   });
 }

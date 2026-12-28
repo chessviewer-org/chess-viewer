@@ -127,10 +127,10 @@
   height: 0.875rem;
   margin-inline-start: auto;
   color: var(--color-text-muted);
-  transition: rotate 0.2s;
+  @include turning-icon;
 
   .menuHost[data-open='true'] & {
-    rotate: 180deg;
+    @include turned-icon;
   }
 }
 

@@ -57,6 +57,13 @@ interface Props {
   children?: ReactNode;
 }
 
+const pickFrom =
+  (values: readonly number[], onPick: (value: number) => void) =>
+  (index: number) => {
+    const value = values[index];
+    if (value !== undefined) onPick(value);
+  };
+
 export function EngineSettings({
   searchTimes,
   memorySizes,
@@ -77,7 +84,7 @@ export function EngineSettings({
         max={searchTimes.length - 1}
         display={`${seconds} s`}
         valueText={tCount('{count} second', '{count} seconds', seconds)}
-        onChange={(index) => onSecondsChange(searchTimes[index]!)}
+        onChange={pickFrom(searchTimes, onSecondsChange)}
       />
       <RangeSetting
         label={t('Hash')}
@@ -86,7 +93,7 @@ export function EngineSettings({
         max={memorySizes.length - 1}
         display={`${memoryMb} MB`}
         valueText={t('{count} megabytes', { count: memoryMb })}
-        onChange={(index) => onMemoryChange(memorySizes[index]!)}
+        onChange={pickFrom(memorySizes, onMemoryChange)}
       />
       {children}
     </>

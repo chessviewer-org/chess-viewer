@@ -3,7 +3,11 @@ import { Fragment } from 'react';
 import { X } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
-import type { AnalysisNode } from '@/modules/analysis/tree/model';
+import {
+  branchesBeside,
+  lineFrom,
+  nodeAt
+} from '@/modules/analysis/tree/nodes';
 import {
   draftAnchor,
   historyRows,
@@ -21,7 +25,7 @@ function VariationDraft({
   move: number;
   onCancel: (() => void) | undefined;
 }) {
-  const turn = turnBefore(tree, tree.nodes[move]!);
+  const turn = turnBefore(tree, nodeAt(tree, move));
   return (
     <div
       className={styles.historyDraft}
@@ -59,30 +63,15 @@ function InlineHistoryLine({
   onCancelDraft
 }: LineProps) {
   const anchor = draftAnchor(tree, draftMove);
-  const nodes: AnalysisNode[] = [];
-  let id: number | undefined = start;
-  while (id !== undefined) {
-    const node: AnalysisNode = tree.nodes[id]!;
-    nodes.push(node);
-    id = node.children[0];
-  }
+  const nodes = lineFrom(tree, start);
   return (
     <div className={styles.historyInlineLine}>
       {nodes.map((node, index) => {
-        const parent = tree.nodes[node.parent!]!;
-        const siblings =
-          parent.children[0] === node.id ? parent.children.slice(1) : [];
         const turn = turnBefore(tree, node);
         const previous = nodes[index - 1];
-        const previousParent =
-          previous === undefined || previous.parent === null
-            ? undefined
-            : tree.nodes[previous.parent];
         const interrupted =
           previous?.note.kind !== 'move' ||
-          (!!previousParent &&
-            previousParent.children[0] === previous?.id &&
-            previousParent.children.length > 1);
+          branchesBeside(tree, previous).length > 0;
         const prefix =
           node.note.kind === 'move' &&
           (turn.side === 'white' || index === 0 || interrupted)
@@ -102,7 +91,7 @@ function InlineHistoryLine({
                 onMenu={onMenu}
               />
             )}
-            {siblings.map((branch) => (
+            {branchesBeside(tree, node).map((branch) => (
               <div
                 key={branch}
                 className={styles.historyBranch}
@@ -185,7 +174,7 @@ export function HistoryLine({
           />
         ) : (
           <div
-            key={row.white?.id ?? row.black!.id}
+            key={row.white?.id ?? row.black?.id}
             className={styles.historyRow}
             data-move-number={row.number}
           >

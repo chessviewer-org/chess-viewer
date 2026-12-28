@@ -131,9 +131,9 @@ export const BoardThemePicker = memo(function BoardThemePicker({
           showAdd={page === pageCount - 1}
           swipeHandlers={swipeHandlers}
           onApply={onApply}
-          onEdit={(tile) =>
+          onEdit={(id, tile) =>
             openEditor({
-              id: tile.custom!,
+              id,
               name: tile.name,
               light: tile.light,
               dark: tile.dark

@@ -4,6 +4,7 @@ import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
 import { variationStartNode } from '@/modules/analysis/tree/navigation';
+import { nodeAt } from '@/modules/analysis/tree/nodes';
 import type { HistoryAction } from '@/modules/analysis/tree/operations';
 
 import { HistoryControls } from './HistoryControls';
@@ -41,6 +42,7 @@ export function MoveHistory({
   if (pendingDraft !== null && draftMove === undefined) setPendingDraft(null);
   if (!active && menu) setMenu(null);
   useRevealActiveMove(scrollRef, active, tree.current);
+  const [start] = nodeAt(tree, 0).children;
   return (
     <section
       className={styles.history}
@@ -52,11 +54,11 @@ export function MoveHistory({
         className={styles.historyScroll}
         data-analysis-scroll=""
       >
-        {tree.nodes[0]!.children[0] !== undefined && (
+        {start !== undefined && (
           <HistoryLine
             evaluation={evaluation}
             tree={tree}
-            start={tree.nodes[0]!.children[0]}
+            start={start}
             openMenuId={menu?.id}
             onSelect={(id) => {
               closeMenu();

@@ -26,8 +26,8 @@ export function recommendedHash(
     HASH_PER_CORE_MB * cores,
     (memoryGb * 1024) / RAM_SHARE
   );
-  return sizes.reduce(
-    (best, size) => (size <= wanted ? size : best),
-    sizes[0]!
+  return Math.max(
+    sizes[0] ?? wanted,
+    ...sizes.filter((size) => size <= wanted)
   );
 }

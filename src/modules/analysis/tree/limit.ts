@@ -1,14 +1,15 @@
-import type { AnalysisTree } from './model';
+import type { AnalysisNode, AnalysisTree } from './model';
+import { currentNode, nodeAt, parentNode } from './nodes';
 import { editAnalysisTree } from './treeEdits';
 
 export const MAX_TREE_POSITIONS = 1000;
 
 function currentPath(tree: AnalysisTree): Set<number> {
   const path = new Set<number>();
-  let id: number | null = tree.current;
-  while (id !== null) {
-    path.add(id);
-    id = tree.nodes[id]!.parent;
+  let node: AnalysisNode | undefined = currentNode(tree);
+  while (node) {
+    path.add(node.id);
+    node = parentNode(tree, node);
   }
   return path;
 }
@@ -34,12 +35,11 @@ export function limitAnalysisTree(
     excess--
   ) {
     const leaf = oldestSideLeaf(next, path);
-    next = editAnalysisTree(
-      next,
-      leaf === undefined
-        ? { type: 'deleteBefore', id: next.nodes[0]!.children[0]! }
-        : { type: 'delete', id: leaf }
-    );
+    const [first] = nodeAt(next, 0).children;
+    if (leaf !== undefined)
+      next = editAnalysisTree(next, { type: 'delete', id: leaf });
+    else if (first !== undefined)
+      next = editAnalysisTree(next, { type: 'deleteBefore', id: first });
   }
   return next;
 }

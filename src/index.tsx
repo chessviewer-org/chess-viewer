@@ -7,11 +7,13 @@ import { preloadPage } from '@/app/routes/pages';
 import {
   inlineDocumentPieces,
   restoreSnapshot,
-  snapshotOnHide
+  snapshotOnHide,
+  snapshotPanels
 } from '@/app/snapshot/pageSnapshot';
 import { loadLanguage } from '@/lib/language/currentLanguage';
 import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
 import { duringHydration } from '@/lib/platform/hydration';
+import { restorePanels } from '@/lib/platform/lazyPanel';
 import { logger } from '@/lib/platform/logger';
 import { suppressTransitionsUntilPainted } from '@/lib/platform/viewTransition';
 import { reportVisit } from '@/lib/platform/visitReport';
@@ -48,7 +50,6 @@ const PRERENDER_MISMATCH = [
 ];
 
 const PRELOAD_RELOAD_KEY = 'cv_preload_reload';
-const LATEX_FONT_WAIT_MS = 1000;
 
 function readPreloadReload(): boolean {
   try {
@@ -69,10 +70,7 @@ function writePreloadReload(pending: boolean) {
 
 function showFatalError(error: unknown) {
   logger.error('ChessViewer failed to start:', error);
-  document.documentElement.classList.remove(
-    ...PRERENDER_MISMATCH,
-    'latex-font-pending'
-  );
+  document.documentElement.classList.remove(...PRERENDER_MISMATCH);
   root.replaceChildren();
   render(<ErrorFallback error={error} />, root);
 }
@@ -85,47 +83,13 @@ function canHydrate(): boolean {
   );
 }
 
-async function prepareLatexFont() {
-  const { classList } = document.documentElement;
-  if (!classList.contains('latex-font-pending')) return;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      document.fonts.load('1em "Inter Variable"'),
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, LATEX_FONT_WAIT_MS);
-      })
-    ]);
-  } catch {
-    // Allow the fallback font when the font file cannot be loaded.
-  } finally {
-    clearTimeout(timer);
-    classList.remove('latex-font-pending');
-  }
-}
-
 async function mount() {
-  const path = window.location.pathname;
-  const restoringStockfish =
-    path === '/' &&
-    document.querySelector(
-      '#root-snapshot [data-analysis-panel]:not([hidden])'
-    );
-  const { recovered } = supabase.auth;
   await Promise.all([
-    recovered,
+    supabase.auth.recovered,
     loadLanguage(),
-    preloadPage(path).catch(() => {}),
-    prepareLatexFont(),
-    restoringStockfish &&
-      import('@/modules/analysis/session/stockfish')
-        .then(({ stockfishEvaluations }) => stockfishEvaluations.prefetch())
-        .catch(() => {}),
-    path === '/fen-history' &&
-      recovered
-        .then(() => import('@/modules/history/store/historyUtils'))
-        .then(({ preloadCards }) => preloadCards())
-        .catch(() => {})
+    preloadPage(window.location.pathname)
+      .then(() => restorePanels(snapshotPanels()))
+      .catch(() => {})
   ]);
   inlineDocumentPieces();
   const restored = restoreSnapshot(root);

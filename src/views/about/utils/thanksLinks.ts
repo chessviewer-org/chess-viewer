@@ -3,17 +3,14 @@ export const PROJECT_LINKS = {
   typescript: '[TypeScript](https://www.typescriptlang.org)',
   vite: '[Vite](https://vitejs.dev)',
   sass: '[Sass](https://sass-lang.com)',
-  wouter: '[wouter](https://github.com/molefrog/wouter)',
   pointerEvents:
     '[Pointer Events API](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)',
   intersectionObserver:
     '[IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)',
   lucide: '[Lucide](https://lucide.dev)',
-  uqr: '[uqr](https://github.com/unjs/uqr)',
   supabase: '[Supabase](https://supabase.com)',
   puppeteer: '[Puppeteer](https://pptr.dev)',
   cloudflare: '[Cloudflare Pages](https://pages.cloudflare.com)',
-  fflate: '[fflate](https://github.com/101arrowz/fflate)',
   docker: '[Docker](https://www.docker.com)',
   nginx: '[nginx](https://nginx.org)',
   lichess: '[Lichess](https://lichess.org)',

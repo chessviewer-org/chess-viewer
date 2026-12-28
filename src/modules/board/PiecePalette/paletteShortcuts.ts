@@ -5,6 +5,8 @@ import { namedCell, parseNamedCell } from 'problemist/fairy';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
 import type { BoardCell } from '@/lib/types';
 
+const TYPES = ['K', 'Q', 'R', 'B', 'N', 'P', 'C', 'X', 'S', 'T'] as const;
+
 export function paletteShortcut(
   key: string,
   selected: BoardCell | null,
@@ -14,11 +16,11 @@ export function paletteShortcut(
   const code = selected ? parseCellCode(getPieceKey(selected) ?? '') : null;
   const color = code?.color ?? 'w';
   const rotation = code?.rotation ?? 0;
-  const types = ['K', 'Q', 'R', 'B', 'N', 'P', 'C', 'X', 'S', 'T'] as const;
   const index = '1234567890'.indexOf(key);
-  if (index >= 0) {
+  const type = TYPES[index];
+  if (type) {
     if (index > 5 && !fairy) return null;
-    return symbolCell(color, types[index]!, rotation);
+    return symbolCell(color, type, rotation);
   }
   if (key.toLowerCase() === 'c') {
     const colors: FairyColor[] = fairy ? ['w', 'b', 'n'] : ['w', 'b'];
@@ -26,7 +28,7 @@ export function paletteShortcut(
       colors[
         (colors.indexOf(color) + (reverse ? colors.length - 1 : 1)) %
           colors.length
-      ]!;
+      ] ?? color;
     const named = selected ? parseNamedCell(selected) : null;
     return named
       ? namedCell(next, named.walk, named.attributes)

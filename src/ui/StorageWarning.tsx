@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'wouter';
 
 import { AlertTriangle, X } from '@/assets/icons';
 import { type Label, t } from '@/lib/language/translate';
@@ -7,6 +6,7 @@ import {
   isStorageNearlyFull,
   STORAGE_FULL_EVENT
 } from '@/lib/platform/storageHealth';
+import { Link } from '@/ui/Link';
 
 import styles from './styles/storage-warning.module.scss';
 

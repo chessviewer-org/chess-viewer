@@ -70,6 +70,9 @@ test('looks at the cloud when history opens and again after a save', async (t) =
   const looked = t.mock.method(supabase.auth, 'getVerifiedSession', () => null);
   const h = open();
   await settle();
+  assert.equal(looked.mock.callCount(), 0);
+  t.mock.timers.tick(100);
+  await settle();
   t.mock.timers.tick(0);
   await settle();
   assert.equal(looked.mock.callCount(), 1);

@@ -75,13 +75,47 @@ describe('fitting a panel to its board', () => {
     assert.equal(fitPanel(panelOf(400, (fit) => 440 - fit).panel), 10);
   });
 
-  test('follows the size of the panel and its parts once per frame', () => {
+  test('does not repeat the first fit while nothing has moved', async () => {
+    let content = 430;
+    const { panel } = panelOf(400, (fit) => content - fit);
+    const h = renderHook(() => usePanelFit({ current: panel }, 'key'));
+    await Promise.resolve();
+    assert.equal(fit(panel), '30px');
+    resized();
+    assert.equal(frames.size, 0);
+    content = 410;
+    resized();
+    assert.equal(frames.size, 1);
+    for (const run of frames.values()) run();
+    assert.equal(fit(panel), '10px');
+    frames.clear();
+    resized();
+    assert.equal(frames.size, 1);
+    h.unmount();
+  });
+
+  test('first fits what its parts became after they measured themselves', async () => {
+    let content = 430;
+    const { panel } = panelOf(400, (fit) => content - fit);
+    queueMicrotask(() => (content = 450));
+    const shown = renderHook(() => usePanelFit({ current: panel }, 'key'));
+    assert.equal(fit(panel), '');
+    await Promise.resolve();
+    assert.equal(fit(panel), '50px');
+    shown.unmount();
+    renderHook(() => usePanelFit({ current: panel }, 'key')).unmount();
+    await Promise.resolve();
+    assert.equal(fit(panel), '');
+  });
+
+  test('follows the size of the panel and its parts once per frame', async () => {
     let content = 400;
     const { panel } = panelOf(400, (fit) => content - fit);
     const body = panel.appendChild(document.createElement('div'));
     body.className = String(styles.editorPanelBody);
     const part = body.appendChild(document.createElement('div'));
     const h = renderHook(() => usePanelFit({ current: panel }, 'key'));
+    await Promise.resolve();
     assert.equal(observed[0], panel);
     assert.equal(observed[1], part);
     assert.equal(observed.length, 2);

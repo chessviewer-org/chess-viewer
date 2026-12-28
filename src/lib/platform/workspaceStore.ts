@@ -41,10 +41,11 @@ export async function readWorkspaceValue(key: string): Promise<string | null> {
 export async function forgetWorkspaceValues(
   keys: readonly string[]
 ): Promise<void> {
-  if (!hasObjectStorage() || keys.length === 0) return;
+  const [first, ...others] = keys;
+  if (!hasObjectStorage() || first === undefined) return;
   await withObjectStore(WORKSPACE_DATABASE, STORE, 'readwrite', (store) => {
-    let request: IDBRequest<undefined> = store.delete(keys[0]!);
-    for (const key of keys.slice(1)) request = store.delete(key);
+    let request: IDBRequest<undefined> = store.delete(first);
+    for (const key of others) request = store.delete(key);
     return request;
   });
 }

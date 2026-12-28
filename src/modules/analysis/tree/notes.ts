@@ -1,6 +1,7 @@
 import { cellName } from 'problemist/fairy';
 import { squareName } from 'problemist/rules';
 
+import { cellAt } from '@/lib/chess/boardUpdates';
 import type { ChessBoard } from '@/lib/types';
 
 import type { MoveNote } from './model';
@@ -15,8 +16,8 @@ export function describePieceMove(
   from: readonly [number, number],
   to: readonly [number, number]
 ): MoveNote {
-  const piece = board[from[0]]![from[1]]!;
-  const captured = board[to[0]]![to[1]]!;
+  const piece = cellAt(board, ...from);
+  const captured = cellAt(board, ...to);
   const source = squareName(...from),
     destination = squareName(...to);
   return {
@@ -33,7 +34,7 @@ export function describePiecePlacement(
   piece: string
 ): MoveNote {
   const square = squareName(row, col),
-    previous = board[row]![col]!;
+    previous = cellAt(board, row, col);
   return {
     kind: 'edit',
     text: piece
@@ -51,7 +52,7 @@ export function describePositionEdit(
 ): MoveNote {
   const changes = after.flatMap((rank, row) =>
     rank.flatMap((next, col) => {
-      const old = before[row]![col]!;
+      const old = cellAt(before, row, col);
       return old === next
         ? []
         : [

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { useValueChange } from '@/lib/hooks/useValueChange';
+import { pageIndex, useViewState } from '@/lib/hooks/useViewState';
 import { pageSwipe } from '@/lib/platform/pageSwipe';
 
 export interface PaginationState {
@@ -17,29 +18,43 @@ export interface PaginationState {
   };
 }
 
-export function usePagination(
+export const usePagination = (itemCount: number, perPage: number) =>
+  usePages(itemCount, perPage, useState(0));
+
+export const useStoredPagination = (
+  key: string,
   itemCount: number,
   perPage: number
+) => usePages(itemCount, perPage, useViewState(key, 0, pageIndex));
+
+function usePages(
+  itemCount: number,
+  perPage: number,
+  [storedPage, setPage]: readonly [
+    number,
+    React.Dispatch<React.SetStateAction<number>>
+  ]
 ): PaginationState {
   const pageCount = Math.max(1, Math.ceil(itemCount / Math.max(1, perPage)));
-  const [page, setPage] = useState(0);
+  const lastPage = pageCount - 1;
+  const page = Math.min(storedPage, lastPage);
 
-  useValueChange(pageCount, () => setPage((p) => Math.min(p, pageCount - 1)));
+  useValueChange(pageCount, () => setPage((p) => Math.min(p, lastPage)));
 
   const goTo = useCallback(
     (next: number) => {
-      setPage(Math.min(Math.max(0, next), pageCount - 1));
+      setPage(Math.min(Math.max(0, next), lastPage));
     },
-    [pageCount]
+    [lastPage, setPage]
   );
 
   const next = useCallback(() => {
-    setPage((p) => (p + 1) % pageCount);
-  }, [pageCount]);
+    setPage((p) => (p >= lastPage ? 0 : p + 1));
+  }, [lastPage, setPage]);
 
   const prev = useCallback(() => {
-    setPage((p) => (p - 1 + pageCount) % pageCount);
-  }, [pageCount]);
+    setPage((p) => (p <= 0 ? lastPage : Math.min(p, lastPage) - 1));
+  }, [lastPage, setPage]);
 
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 

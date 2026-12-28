@@ -1,25 +1,24 @@
-import type { AnalysisNode, AnalysisTree } from './model';
+import type { AnalysisTree } from './model';
+import { currentNode, lineFrom, parentNode } from './nodes';
 
 /** Analysis controls follow the first child, independent of editor undo/redo history. */
 export const nextLineNode = (tree: AnalysisTree): number | undefined =>
-  tree.nodes[tree.current]!.children[0];
+  currentNode(tree).children[0];
 
 export const variationStartNode = (tree: AnalysisTree, id: number): number =>
   tree.nodes[id]?.parent ?? id;
 
-export function mainlineEndNode(tree: AnalysisTree): number {
-  let id = 0;
-  while (tree.nodes[id]!.children[0] !== undefined)
-    id = tree.nodes[id]!.children[0]!;
-  return id;
-}
+export const mainlineEndNode = (tree: AnalysisTree): number =>
+  lineFrom(tree, 0).at(-1)?.id ?? 0;
 
 export function isMainlineNode(tree: AnalysisTree, id: number): boolean {
-  const first = tree.nodes[id];
-  if (!first) return false;
-  let node: AnalysisNode = first;
-  while (node.parent !== null) {
-    const parent: AnalysisNode = tree.nodes[node.parent]!;
+  let node = tree.nodes[id];
+  if (!node) return false;
+  for (
+    let parent = parentNode(tree, node);
+    parent;
+    parent = parentNode(tree, node)
+  ) {
     if (parent.children[0] !== node.id) return false;
     node = parent;
   }

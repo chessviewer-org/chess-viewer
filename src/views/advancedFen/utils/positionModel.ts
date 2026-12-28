@@ -33,11 +33,9 @@ const needsFullRow = (position: string): boolean =>
 
 export function positionRowSpans(positions: readonly string[]): boolean[] {
   const wide = positions.map(() => true);
+  const full = positions.map((position) => needsFullRow(position));
   for (let index = 0; index + 1 < positions.length;) {
-    if (
-      needsFullRow(positions[index]!) ||
-      needsFullRow(positions[index + 1]!)
-    ) {
+    if (full[index] || full[index + 1]) {
       index += 1;
       continue;
     }

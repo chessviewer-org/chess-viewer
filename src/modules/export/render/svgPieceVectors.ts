@@ -14,8 +14,9 @@ export async function loadPieceVectors(
   return new Map(
     await Promise.all(
       [...keys].map(async (key): Promise<[string, PieceVector]> => {
-        const image = pieceImages[key]!;
-        const text = await fetchPieceSvgText(image.currentSrc || image.src);
+        const image = pieceImages[key];
+        const text =
+          image && (await fetchPieceSvgText(image.currentSrc || image.src));
         const vector = text ? buildPieceVector(text) : null;
         if (!vector)
           throw new Error(

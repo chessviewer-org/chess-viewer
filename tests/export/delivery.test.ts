@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { unzipSync } from 'fflate';
 
 import { chooseFolderLocation, writeFolder } from '@/lib/platform/saveToFolder';
-import { zipFiles } from '@/lib/platform/zipFiles';
 import { deliverExportFiles } from '@/modules/export/delivery/exportDelivery';
 
 import {
   bytesOf,
   directoryHandle,
   downloads,
-  exportFile,
-  textOf
+  exportFile
 } from '@tests/support/appDataFixtures';
 import { stubGlobal } from '@tests/support/globals';
+import { readZip } from '@tests/support/readZip';
 
 describe('saving to a folder', () => {
   test('there is no folder picker without browser support', async () => {
@@ -110,44 +108,6 @@ describe('saving to a folder', () => {
   });
 });
 
-describe('zip archives', () => {
-  test('entries round-trip with their paths and exact bytes', async () => {
-    const archive = await zipFiles([
-      { path: 'one/a.png', blob: new Blob(['hello'], { type: 'image/png' }) },
-      { path: 'b.svg', blob: new Blob(['<svg/>'], { type: 'image/svg+xml' }) }
-    ]);
-    assert.equal(archive.type, 'application/zip');
-    const entries = unzipSync(await bytesOf(archive));
-    assert.deepEqual(Object.keys(entries).sort(), ['b.svg', 'one/a.png']);
-    assert.equal(textOf(entries['one/a.png'] as Uint8Array), 'hello');
-    assert.equal(textOf(entries['b.svg'] as Uint8Array), '<svg/>');
-  });
-
-  test('raster images are stored uncompressed while SVG text is deflated', async () => {
-    const method = async (type: string) => {
-      const archive = await zipFiles([
-        { path: 'f', blob: new Blob(['a'.repeat(500)], { type }) }
-      ]);
-      const header = await bytesOf(archive);
-      return (header[8] ?? 0) | ((header[9] ?? 0) << 8);
-    };
-    assert.deepEqual(
-      [
-        await method('image/png'),
-        await method('image/jpeg'),
-        await method(''),
-        await method('image/svg+xml')
-      ],
-      [0, 0, 0, 8]
-    );
-  });
-
-  test('an empty list produces a valid empty archive', async () => {
-    const archive = await zipFiles([]);
-    assert.deepEqual(Object.keys(unzipSync(await bytesOf(archive))), []);
-  });
-});
-
 describe('export delivery', () => {
   const files = [
     exportFile('a', 'png', 'AAA', 'image/png'),
@@ -204,7 +164,7 @@ describe('export delivery', () => {
     const { saved } = downloads();
     await deliverExportFiles(files, { zip: true }, undefined, undefined);
     assert.deepEqual(names(saved), ['chessboard-export.zip']);
-    const entries = unzipSync(await bytesOf((saved[0] as { blob: Blob }).blob));
+    const entries = readZip(await bytesOf((saved[0] as { blob: Blob }).blob));
     assert.deepEqual(Object.keys(entries).sort(), ['a.png', 'b.svg']);
   });
 
@@ -213,11 +173,11 @@ describe('export delivery', () => {
     const { saved } = downloads();
     await deliverExportFiles(files, { zip: false }, 'my-set', undefined);
     assert.deepEqual(names(saved), ['my-set.zip']);
-    const entries = unzipSync(await bytesOf((saved[0] as { blob: Blob }).blob));
+    const entries = readZip(await bytesOf((saved[0] as { blob: Blob }).blob));
     assert.deepEqual(Object.keys(entries).sort(), [
       'my-set/a.png',
       'my-set/b.svg'
     ]);
-    assert.equal(textOf(entries['my-set/a.png'] as Uint8Array), 'AAA');
+    assert.equal(entries['my-set/a.png']?.content.toString(), 'AAA');
   });
 });

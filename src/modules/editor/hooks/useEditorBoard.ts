@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useMemo } from 'react';
 
 import type { Notify } from '@/lib/engines/core/types';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
+import { currentNode } from '@/modules/analysis/tree/nodes';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import {
   type PositionReplacement,
@@ -68,7 +69,7 @@ export function useEditorBoard({
     },
     [clearSelection, syncFromFen, showAnimation]
   );
-  const recordedMove = tree.nodes[tree.current]!.note.move;
+  const recordedMove = currentNode(tree).note.move;
   const popeyeMoves = usePopeyeMoves({
     previousMove:
       recordedMove && 'intent' in recordedMove

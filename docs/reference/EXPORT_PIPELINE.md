@@ -188,7 +188,7 @@ requests for the same piece share one promise.
 `AdvancedFENInputPage` iterates up to 10 FEN strings through the single-export pipeline:
 
 1. Each position is exported in every selected format (PNG, JPEG, SVG)
-2. `useAdvancedFEN.ts` packs the files with `zipFiles()` (fflate); PNG and JPEG are stored without recompression, SVG is deflated
+2. `useAdvancedFEN.ts` packs the files with `zipFiles()`; PNG and JPEG are stored without recompression, SVG is deflated
 3. The ZIP is downloaded via `saveBlob()` as `chess_batch_export.zip`; a file that fails is left out and named in a message
 
 The batch preview can also hand every valid position to LaTeX Studio.
@@ -224,10 +224,10 @@ Every browser on iPhone and iPad also has a total-area limit of 4,090 × 4,090 =
 | `svgExporter.ts`                      | `generateBoardSVG`, `downloadSVG`                                                         |
 | `pieceUtils.ts`, `pieceSvg.ts`        | Piece-image loading, SVG source cache and vector extraction                               |
 | `saveBlob.ts`                         | File download via `<a download>`                                                          |
-| `zipFiles.ts`                         | ZIP packing with fflate                                                                   |
+| `zipFiles.ts`                         | ZIP writer in `src/lib/zip/`                                                              |
 | `saveToFolder.ts`                     | `chooseFolderLocation`, `writeFolder` — File System Access API folder export              |
 | `exportJobs.ts`                       | Runs one job per format, collects failures, default file and folder names                 |
-| `useAdvancedFEN.ts`, `batchExport.ts` | Batch export and ZIP packing (fflate)                                                     |
+| `useAdvancedFEN.ts`, `batchExport.ts` | Batch export and ZIP packing                                                              |
 | `problemist` `changeDPI`              | pHYs (PNG) and JFIF (JPEG) DPI metadata                                                   |
 
 ---

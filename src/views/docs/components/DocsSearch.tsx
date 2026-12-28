@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
-import { Link } from 'wouter';
 
 import { Search, X } from '@/assets/icons';
 import { fillText } from '@/lib/utils/richText';
+import { Link } from '@/ui/Link';
 import { handbook } from '@/views/docs/handbook';
 import {
   type DocChapter,

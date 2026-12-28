@@ -30,9 +30,19 @@ export function usePanelFit(
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    fitPanel(panel);
+    let settled = 0;
+    let started = false;
     let frame = 0;
+    let watching = true;
+    queueMicrotask(() => {
+      if (!watching) return;
+      fitPanel(panel);
+      settled = overflow(panel);
+    });
     const observer = new ResizeObserver(() => {
+      const unchanged = !started && overflow(panel) === settled;
+      started = true;
+      if (unchanged) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => fitPanel(panel));
     });
@@ -40,6 +50,7 @@ export function usePanelFit(
     for (const part of panel.querySelectorAll(`.${styles.editorPanelBody} > *`))
       observer.observe(part);
     return () => {
+      watching = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
       panel.style.removeProperty('--panel-fit');

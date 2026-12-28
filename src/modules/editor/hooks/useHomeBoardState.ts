@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { normalizeExportQuality } from '@/lib/platform/imageOptimizer';
+import { changeAddress } from '@/lib/routing/address';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 
 export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
@@ -30,7 +31,7 @@ export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
       const url = new URL(window.location.href);
       url.searchParams.delete('fen');
       if (fragment.has('position')) url.hash = '';
-      window.history.replaceState({}, document.title, url.toString());
+      changeAddress(url.href, { replace: true });
     };
     loadShared();
     window.addEventListener('hashchange', loadShared);

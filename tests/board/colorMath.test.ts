@@ -4,11 +4,12 @@ import { describe, test } from 'node:test';
 import { hintColor, threatColor } from '@/lib/color/accent';
 import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
 import {
-  contrastRatio,
   CVD_KINDS,
   distance,
   fromOklch,
   hueChroma,
+  lightContrast,
+  luminance,
   parseColor,
   type Rgb,
   simulate,
@@ -57,6 +58,8 @@ describe('colour text', () => {
 
 describe('colour measures', () => {
   test('contrast follows the WCAG reference ratios', () => {
+    const contrastRatio = (a: Rgb, b: Rgb) =>
+      lightContrast(luminance(a), luminance(b));
     close([contrastRatio(WHITE, BLACK)], [21], 1e-9);
     close([contrastRatio(BLACK, WHITE)], [21], 1e-9);
     close([contrastRatio(WHITE, [118, 118, 118])], [4.54], 0.005);

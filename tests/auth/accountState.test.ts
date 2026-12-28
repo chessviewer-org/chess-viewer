@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
+import { qrGrid, qrPath } from '@/lib/qr/qrCode';
 import { accountOwner } from '@/modules/auth/core/accountOwner';
 import { getAuthErrorMessage, supabase } from '@/modules/auth/core/Supabase';
 import { ScanQrCard } from '@/modules/auth/mfa/components/ScanQrCard';
@@ -11,6 +12,8 @@ import { settle } from '@tests/support/appHarness';
 import { actAsync, renderHook } from '@tests/support/dom';
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 import { resetSupabase, testUser } from '@tests/support/fakeSupabase';
+
+const TOTP_URI = 'otpauth://totp/test?secret=ABC';
 
 beforeEach(resetSupabase);
 afterEach(cleanup);
@@ -55,7 +58,7 @@ describe('the QR card', () => {
     const typed: string[] = [];
     render(
       h(ScanQrCard, {
-        totpUri: 'otpauth://totp/test?secret=ABC',
+        totpUri: TOTP_URI,
         secret: null,
         verifyCode,
         isSubmitting,
@@ -68,11 +71,15 @@ describe('the QR card', () => {
 
   test('shows a square code and takes six digits', () => {
     const typed = open('123456');
-    const code = document.querySelector('.qr')!
-      .firstChild as unknown as HTMLElement;
-    assert.match(
-      `${code.style.width} ${code.style.height}`,
-      /^200(?:px)? 200(?:px)?$/
+    const code = document.querySelector('.qr svg');
+    const { size, modules } = qrGrid(TOTP_URI);
+    assert.equal(
+      code?.getAttribute('viewBox'),
+      `-4 -4.5 ${size + 8} ${size + 8}`
+    );
+    assert.equal(
+      code?.querySelector('path')?.getAttribute('d'),
+      qrPath({ size, modules })
     );
     const input = screen.getByRole('textbox', { name: 'Verification Code' });
     assert.equal(input.getAttribute('maxlength'), '6');
