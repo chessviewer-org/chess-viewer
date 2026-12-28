@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import type { BoardCell } from '@/lib/types';
 import type { BoardKeyboardApi } from '@/modules/board';
-import { NO_MARKS } from '@/modules/board/boardMarks';
+import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
 import type { PieceSelection } from '@/modules/board/clickSelection';
 import type { BoardTool } from '@/modules/board/components/interactiveBoardTypes';
 
@@ -24,6 +24,10 @@ export function useEditorSelection(fen: string) {
   const clearMarks = useCallback(() => keyboardApi.current?.clearMarks(), []);
   const readMarks = useCallback(
     () => keyboardApi.current?.readMarks() ?? NO_MARKS,
+    []
+  );
+  const writeMarks = useCallback(
+    (next: BoardMarks) => keyboardApi.current?.writeMarks(next),
     []
   );
   const toggleTool = useCallback(
@@ -71,6 +75,7 @@ export function useEditorSelection(fen: string) {
     setMarks,
     clearMarks,
     readMarks,
+    writeMarks,
     selectedPalettePiece:
       selection?.source === 'palette' ? selection.piece : null,
     selectedSquare: selection?.source === 'board' ? selection.square : null,

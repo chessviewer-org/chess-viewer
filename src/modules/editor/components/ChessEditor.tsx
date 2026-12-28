@@ -1,5 +1,13 @@
 import { validateFEN } from 'problemist/fairy';
-import { type ComponentType, lazy, memo, Suspense, useState } from 'react';
+import {
+  type ComponentType,
+  lazy,
+  memo,
+  type Ref,
+  Suspense,
+  useImperativeHandle,
+  useState
+} from 'react';
 
 import { SlidersHorizontal } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
@@ -35,7 +43,13 @@ const PopeyeMoveChoices = lazy(() =>
   )
 );
 
+export interface BoardMarksHandle {
+  read: () => BoardMarks;
+  write: (marks: BoardMarks) => void;
+}
+
 interface ChessEditorProps {
+  marksRef?: Ref<BoardMarksHandle> | undefined;
   fen: string;
   replacement?: PositionReplacement | null;
   variant?: 'standard' | 'fairy';
@@ -53,6 +67,7 @@ interface ChessEditorProps {
 }
 
 export const ChessEditor = memo(function ChessEditor({
+  marksRef,
   fen,
   replacement = null,
   variant = 'standard',
@@ -75,6 +90,12 @@ export const ChessEditor = memo(function ChessEditor({
   const [positionDetailsOpen, setPositionDetailsOpen] = useState(false);
   const animation = useMoveAnimation();
   const select = useEditorSelection(fen);
+  const { readMarks, writeMarks } = select;
+  useImperativeHandle(
+    marksRef,
+    () => ({ read: readMarks, write: writeMarks }),
+    [readMarks, writeMarks]
+  );
   const analysis = useAnalysisPanel(variant, {
     clearSelection: select.clearSelection,
     clearAnimation: animation.clear

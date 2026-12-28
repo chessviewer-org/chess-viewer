@@ -97,19 +97,33 @@ export const fairy = {
   'Loading problem…': 'Chargement du problème…',
   'Fairy Chess Studio': 'Studio d’échecs féeriques',
   Import: 'Importer',
-  'Import a Popeye or FEN file': 'Importer un fichier Popeye ou FEN',
-  'Save .inp': 'Enregistrer .inp',
   'Save the problem as a Popeye input file':
     'Enregistrer le problème en fichier d’entrée Popeye',
-  'Popeye or FEN file': 'Fichier Popeye ou FEN',
+  'Import a Popeye, Olive or FEN file':
+    'Importer un fichier Popeye, Olive ou FEN',
+  'Popeye, Olive or FEN file': 'Fichier Popeye, Olive ou FEN',
+  'Save the problem as a file': 'Enregistrer le problème dans un fichier',
+  'Save the problem as an Olive file':
+    'Enregistrer le problème en fichier Olive',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    'Choisissez un fichier Popeye, Olive ou FEN de 1 Mo maximum.',
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} n’est pas un fichier Popeye, Olive ou FEN.',
+  'This Olive entry has no diagram.':
+    'Cette entrée Olive n’a pas de diagramme.',
+  'Invalid piece: {piece}.': 'Pièce invalide : {piece}.',
+  'More than one piece on {square}.': 'Plus d’une pièce en {square}.',
+  'Line {line} is not valid in an Olive file.':
+    'La ligne {line} n’est pas valide dans un fichier Olive.',
+  'Could not save the file. Check your connection and try again.':
+    'Impossible d’enregistrer le fichier. Vérifiez la connexion et réessayez.',
+  'Total invisible pieces': 'Pièces totalement invisibles',
+  'Pieces that Popeye counts but that have no known square.':
+    'Pièces que Popeye compte, mais dont la case est inconnue.',
   'Previous problem': 'Problème précédent',
   'Next problem': 'Problème suivant',
   'Close the collection': 'Fermer le recueil',
   'Problem collection {name}': 'Recueil de problèmes {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    'Choisissez un fichier Popeye ou FEN de 1 Mo maximum.',
-  '{name} is not a Popeye or FEN file.':
-    '{name} n’est pas un fichier Popeye ou FEN.',
   'Correct the position before saving.':
     'Corrigez la position avant d’enregistrer.',
   'Cannot be shown': 'Affichage impossible',

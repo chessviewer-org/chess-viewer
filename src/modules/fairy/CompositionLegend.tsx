@@ -3,6 +3,7 @@ import { memo } from 'react';
 
 import { t } from '@/lib/language/translate';
 import { getPieceKey } from '@/lib/pieces/pieceUtils';
+import { invisibleCount } from '@/lib/popeye/invisible';
 
 import styles from './styles/composition-legend.module.scss';
 
@@ -26,6 +27,7 @@ export const CompositionLegend = memo(function CompositionLegend({
   const details = read(fen);
   if (!details?.summary) return null;
   const { summary, pieces } = details;
+  const invisible = summary.remarks.map(invisibleCount).find(Boolean);
   return (
     <section aria-label={t('Fairy problem details')} className={styles.legend}>
       {summary.credits.length > 0 && (
@@ -40,7 +42,10 @@ export const CompositionLegend = memo(function CompositionLegend({
         )}
         <div className={styles.fact}>
           <dt>{t('Pieces')}</dt>
-          <dd className={styles.count}>{summary.count}</dd>
+          <dd className={styles.count}>
+            {summary.count}
+            {invisible && ` + ${invisible} TI`}
+          </dd>
         </div>
         {summary.conditions.length > 0 && (
           <div className={styles.fact}>

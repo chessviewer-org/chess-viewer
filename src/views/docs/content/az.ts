@@ -64,7 +64,7 @@ export const handbook: Handbook = {
               [
                 '[Fairy şahmat studiyası](/fairy-chess)',
                 'Neytral və döndərilmiş simvollar, 162 adlı fiqur, Popeye-ın bütün şərt və seçimləri, Popeye ilə həll',
-                'İzahlı PNG, JPEG, SVG, Popeye .inp'
+                'İzahlı PNG, JPEG, SVG, Popeye .inp, Olive .olv'
               ],
               [
                 '[LaTeX](/latex)',
@@ -91,7 +91,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '**Gedişi öyrənmək:** [Kompüter analizi](/docs/engines) panelini açın və Stockfish gediş ağacını PGN kimi saxlayın.',
-              '**Kompozisiyanı həlledici proqrama göndərmək:** Popeye qaydalarını və müəllif məlumatını olduğu kimi qorumaq üçün “.inp saxla” düyməsindən istifadə edin.',
+              '**Kompozisiyanı həlledici proqrama göndərmək:** Popeye qaydalarını və müəllif məlumatını olduğu kimi qorumaq üçün **Yadda saxla** düyməsində Popeye `.inp` və ya Olive `.olv` formatını seçin.',
               '**Diaqram və ya iş vərəqi çap etmək:** fayl üçün şəkil exportundan, imzalı və redaktə olunan sənəd üçün LaTeX Studio-dan istifadə edin.',
               '**İşi başqa brauzerə köçürmək:** Tarixçənin və ya Ayarların JSON ehtiyat nüsxəsini export edin, hər LaTeX layihəsini ayrıca saxlayın.'
             ]
@@ -445,13 +445,13 @@ export const handbook: Handbook = {
       'popeye-files': {
         title: 'Popeye faylları',
         body: [
-          '**İdxal** və **.inp saxla** düymələri studiyanın başlığındadır. Import `.inp`, `.txt` və `.fen` fayllarını oxuyur; saxlama tətbiq olunmuş məsələni Popeye giriş faylı kimi yükləyir:',
+          '**İdxal** və **Yadda saxla** düymələri studiyanın başlığındadır. Import Popeye `.inp` və `.txt`, Olive `.olv` və `.fen` fayllarını oxuyur; saxlama formatı soruşur (Popeye `.inp` və ya Olive `.olv`) və tətbiq olunmuş məsələni yükləyir. Popeye giriş faylı belə görünür:',
           { pre: POPEYE_INPUT },
           {
             bullets: [
               'Fiqurlar, Forsyth düzülüşü, tapşırıq, şərtlər, seçimlər, müəlliflik, qeydlər və əkizlər qorunur. Popeye yazılışında `S` at, `N` isə Nightrider deməkdir.',
-              'İngilis, alman və ya fransız dilində bir 8 × 8 məsələ lövhədə açılır. Alman və fransız məsələləri öz dilini saxlayır: redaktə və **.inp saxla** onları həmin dildə yazır, Popeye isə öz cədvəlləri ilə edilən ingiliscə tərcüməni həll edir.',
-              'Bir neçə məsələ olan fayl kolleksiya kimi açılır: vərəqlərin üstündəki zolaqda hər məsələ müəllifi və tapşırığı ilə sıralanır, əvvəlki və növbəti düymələri var. Tam görünməz fiqurları olan məsələ siyahıda **Göstərilə bilmir** qeydi ilə qalır.',
+              'İngilis, alman və ya fransız dilində bir 8 × 8 məsələ lövhədə açılır. Alman və fransız məsələləri öz dilini saxlayır: redaktə və **Yadda saxla** onları həmin dildə yazır, Popeye isə öz cədvəlləri ilə edilən ingiliscə tərcüməni həll edir.',
+              'Bir neçə məsələ olan fayl kolleksiya kimi açılır: vərəqlərin üstündəki zolaqda hər məsələ müəllifi və tapşırığı ilə sıralanır, əvvəlki və növbəti düymələri var. Tam görünməz fiqurların xanası yoxdur, ona görə onların sayı qeyd kimi saxlanır, **Məsələ** bölməsində dəyişdirilir və Popeye-ə verilir. Oxuna bilməyən məsələ siyahıda **Göstərilə bilmir** qeydi ilə qalır.',
               'Əkizləri Popeye həll edir; hər əkizin ilk həllində etiketi görünür, məsələn `b) wQd1-->c1`.'
             ]
           }
@@ -464,7 +464,7 @@ export const handbook: Handbook = {
             steps: [
               'Mövqeni import edin və ya qaydalar üçün lazım olan adlı fiqur və atributları qoyun. Palitradakı dəyişiklik ondan sonra qoyulan fiqurlara aiddir; lövhədəkilər öz kimliyini saxlayır.',
               'Məsələ vərəqini doldurun, sonra **Lövhəyə tətbiq et** düyməsini basın. Tətbiq olunmuş məsələni həll etmək və variantlara baxmaq üçün analizi açın.',
-              'Köçürülə bilən giriş faylı üçün **.inp saxla** düyməsindən istifadə edin. Import 1 MB-a qədər işləyir. Kolleksiyada məsələni seçici və ya əvvəlki/növbəti oxları ilə dəyişin; saxlama lövhədəki məsələni export edir.',
+              'Köçürülə bilən fayl üçün **Yadda saxla** düyməsindən istifadə edin: Popeye üçün `.inp`, Olive üçün `.olv`. İdxal edilmiş Olive məsələsi eyni mövqe, tapşırıq, seçimlər və əkizlərlə yenidən `.olv` kimi saxlananda həlli və açar sözləri qorunur, səhifə yeniləndikdən sonra da. İşarələnmiş xanalar, oxlar və döndərilmiş simvollar hər iki formatda saxlanır. Import 1 MB-a qədər işləyir. Kolleksiyada məsələni seçici və ya əvvəlki/növbəti oxları ilə dəyişin; saxlama lövhədəki məsələni export edir.',
               'Görünüş üçün şəkil, orijinal qaydalar üçün `.inp` faylı istifadə edin. Nəşr edərkən çap olunan fiqur sayını, şərtləri, müəllif məlumatını və izahı həlledicinin nəticəsindən ayrıca yoxlayın.'
             ]
           }
@@ -1122,7 +1122,7 @@ export const handbook: Handbook = {
                 'Fairy Chess Studio, Tarixçə, şəkil exportu, toplu export, fairy tərtibatlı LaTeX.'
               ],
               [
-                'Popeye .inp',
+                'Popeye .inp, Olive .olv',
                 'Mövqe ilə birlikdə məsələ qaydaları, adlı fiqurlar, atributlar, əkizlər və müəllif məlumatı.',
                 'Fairy Chess Studio/Popeye və dəstəklənən diaqram importları.'
               ],

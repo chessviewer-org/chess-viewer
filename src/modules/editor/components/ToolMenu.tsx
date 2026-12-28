@@ -1,16 +1,7 @@
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState
-} from 'react';
+import type { RefObject } from 'react';
 
 import { ChevronDown, type LucideIcon } from '@/assets/icons';
-import { useOutsideClick } from '@/lib/hooks/useDOM';
-import { useDropdownPlacement } from '@/lib/hooks/useDropdownPlacement';
-import { moveFocus } from '@/modules/analysis/tree/view/menuNavigation';
+import { useMenuButton } from '@/lib/hooks/useMenuButton';
 import styles from '@/modules/editor/styles/board-tools.module.scss';
 import selectStyles from '@/ui/styles/custom-select.module.scss';
 
@@ -39,65 +30,23 @@ export function ToolMenu({
   boundaryRef,
   disabled
 }: ToolMenuProps) {
-  const menuId = useId();
-  const hostRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [entry, setEntry] = useState<'Home' | 'End' | null>(null);
-  const open = !disabled && entry !== null;
-
-  useOutsideClick(hostRef, () => setEntry(null), open);
-  useDropdownPlacement(dropdownRef, open, items.length, boundaryRef);
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    if (entry && menu && !moveFocus(menu, entry)) menu.focus();
-  }, [entry]);
-
-  const close = () => {
-    setEntry(null);
-    triggerRef.current?.focus();
-  };
-
-  const onMenuKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-      return;
-    }
-    if (menuRef.current && moveFocus(menuRef.current, event.key))
-      event.preventDefault();
-  };
+  const { open, close, dropdownRef, host, trigger, menu } = useMenuButton({
+    itemCount: items.length,
+    boundaryRef,
+    disabled
+  });
 
   return (
-    <div
-      ref={hostRef}
-      className={`${selectStyles.selectRoot} ${styles.menuHost}`}
-      data-open={open}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setEntry(null);
-      }}
-    >
+    <div {...host} className={`${selectStyles.selectRoot} ${styles.menuHost}`}>
       <button
-        ref={triggerRef}
+        {...trigger}
         type="button"
         className={`${selectStyles.selectTrigger} ${
           open
             ? selectStyles.selectTriggerOpen
             : selectStyles.selectTriggerClosed
         } ${styles.menuButton}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        disabled={disabled}
         title={hint}
-        onClick={() => setEntry(open ? null : 'Home')}
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-          event.preventDefault();
-          setEntry(event.key === 'ArrowDown' ? 'Home' : 'End');
-        }}
       >
         <span className={selectStyles.selectValue}>
           <Icon className={styles.menuIcon} aria-hidden="true" />
@@ -114,15 +63,7 @@ export function ToolMenu({
           className={`${selectStyles.selectDropdown} ${styles.menuDropdown}`}
           data-state="open"
         >
-          <div
-            ref={menuRef}
-            id={menuId}
-            role="menu"
-            aria-label={label}
-            tabIndex={-1}
-            className={selectStyles.selectList}
-            onKeyDown={onMenuKeyDown}
-          >
+          <div {...menu} aria-label={label} className={selectStyles.selectList}>
             {items.map(
               ({
                 id,

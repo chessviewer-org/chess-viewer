@@ -5,10 +5,15 @@ import { useCallback, useState } from 'react';
 import type { Notify } from '@/lib/engines/core/types';
 import { t } from '@/lib/language/translate';
 
-interface CollectionProblem {
+export interface ImportedProblem {
   source: string;
-  label: string;
+  marks: string;
+  olive: string | null;
   error: string | null;
+}
+
+interface CollectionProblem extends ImportedProblem {
+  label: string;
 }
 
 export interface ProblemCollection {
@@ -17,14 +22,18 @@ export interface ProblemCollection {
   index: number;
 }
 
-function describeProblem(source: string, index: number): CollectionProblem {
+function describeProblem(
+  problem: ImportedProblem,
+  index: number
+): CollectionProblem {
+  const { source, error } = problem;
   const number = `${index + 1}.`;
   const { isValid, errorMessage } = validateFENDetailed(source);
-  if (!isValid)
+  if (error || !isValid)
     return {
-      source,
+      ...problem,
       label: `${number} ${t('Cannot be shown')}`,
-      error: errorMessage ?? t('Invalid problem.')
+      error: error ?? errorMessage ?? t('Invalid problem.')
     };
   const { commands } = parsePopeye(source);
   const value = (keyword: string) =>
@@ -34,11 +43,11 @@ function describeProblem(source: string, index: number): CollectionProblem {
     value('title'),
     popeyeStipulation(commands)?.value
   ].filter(Boolean);
-  return { source, label: [number, ...details].join(' '), error: null };
+  return { ...problem, label: [number, ...details].join(' '), error: null };
 }
 
 export function useProblemCollection(
-  onPosition: (position: string) => void,
+  onProblem: (problem: ImportedProblem) => void,
   notify: Notify
 ) {
   const [collection, setCollection] = useState<ProblemCollection | null>(null);
@@ -56,14 +65,14 @@ export function useProblemCollection(
           }),
           'error'
         );
-      else onPosition(problem.source);
+      else onProblem(problem);
     },
-    [notify, onPosition]
+    [notify, onProblem]
   );
 
   const open = useCallback(
-    (name: string, sources: readonly string[]) => {
-      const problems = sources.map(describeProblem);
+    (name: string, imported: readonly ImportedProblem[]) => {
+      const problems = imported.map(describeProblem);
       const first = problems.findIndex((problem) => !problem.error);
       show({ name, problems }, Math.max(first, 0));
     },

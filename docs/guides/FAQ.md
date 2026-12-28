@@ -121,7 +121,7 @@ Yes, within the search limits you set. Fairy Chess Studio solves the problem wit
 
 ### Can I import a Popeye file?
 
-Yes. **Import** in the Fairy Chess Studio header reads `.inp`, `.txt` and `.fen` files, and **Save .inp** writes one. One Popeye problem — in English, German or French — or a FEN opens on the board. German and French problems keep their language: **Save .inp** writes them back in German or French. A file with several problems opens as a collection with a list and previous/next buttons. Problems with total invisible pieces cannot be shown as a diagram and are marked as such.
+Yes. **Import** in the Fairy Chess Studio header reads Popeye `.inp` and `.txt`, Olive `.olv` and `.fen` files, and **Save** writes the problem as `.inp` or `.olv`. One Popeye problem — in English, German or French — or a FEN opens on the board. German and French problems keep their language: saving as `.inp` writes them back in German or French. A file with several problems opens as a collection with a list and previous/next buttons. Highlights, arrows and the number of total invisible pieces are saved and read back in both formats. A problem that cannot be read is marked as such in the list.
 
 ### Why are the database search buttons disabled for fairy positions?
 

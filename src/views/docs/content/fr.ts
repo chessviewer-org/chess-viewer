@@ -64,7 +64,7 @@ export const handbook: Handbook = {
               [
                 '[Studio d’échecs féeriques](/fairy-chess)',
                 'Symboles neutres et tournés, 162 pièces nommées, toutes les conditions et options de Popeye, résolution par Popeye',
-                'PNG, JPEG, SVG avec légende, Popeye .inp'
+                'PNG, JPEG, SVG avec légende, Popeye .inp, Olive .olv'
               ],
               [
                 '[LaTeX](/latex)',
@@ -91,7 +91,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '**Étudier un coup :** ouvrez l’[Analyse par ordinateur](/docs/engines) et enregistrez l’arbre de coups de Stockfish en PGN.',
-              '**Envoyer une composition à un solveur :** enregistrez le fichier .inp pour conserver les règles Popeye et les crédits.',
+              '**Envoyer une composition à un solveur :** choisissez Popeye `.inp` ou Olive `.olv` dans **Enregistrer** pour conserver les règles et les crédits.',
               '**Imprimer un diagramme ou une fiche :** utilisez l’export d’images pour des fichiers, ou le studio LaTeX pour un document modifiable avec légendes.',
               '**Passer à un autre navigateur :** exportez une sauvegarde JSON de l’historique ou des paramètres et enregistrez chaque projet LaTeX séparément.'
             ]
@@ -445,13 +445,13 @@ export const handbook: Handbook = {
       'popeye-files': {
         title: 'Fichiers Popeye',
         body: [
-          '**Importer** et **Enregistrer .inp** se trouvent dans l’en-tête du studio. L’import lit les fichiers `.inp`, `.txt` et `.fen` ; l’enregistrement télécharge le problème appliqué comme fichier d’entrée Popeye :',
+          '**Importer** et **Enregistrer** se trouvent dans l’en-tête du studio. L’import lit les fichiers Popeye `.inp` et `.txt`, Olive `.olv` et `.fen` ; l’enregistrement demande le format, Popeye `.inp` ou Olive `.olv`, et télécharge le problème appliqué. Un fichier d’entrée Popeye ressemble à ceci :',
           { pre: POPEYE_INPUT },
           {
             bullets: [
               'Les pièces, le placement Forsyth, l’énoncé, les conditions, options, auteurs, remarques et jumeaux sont conservés. En notation Popeye, `S` est le Cavalier et `N` le Noctambule.',
-              'Un problème 8 × 8 en anglais, allemand ou français s’ouvre sur l’échiquier. Les problèmes allemands et français gardent leur langue : l’édition et **Enregistrer .inp** les réécrivent dans cette langue, tandis que Popeye résout la traduction anglaise faite avec ses propres tables.',
-              'Un fichier de plusieurs problèmes s’ouvre comme collection : une barre au-dessus des onglets liste chaque problème avec son auteur et son énoncé, avec des boutons précédent et suivant. Un problème aux pièces totalement invisibles reste dans la liste avec la mention **Affichage impossible**.',
+              'Un problème 8 × 8 en anglais, allemand ou français s’ouvre sur l’échiquier. Les problèmes allemands et français gardent leur langue : l’édition et **Enregistrer** les réécrivent dans cette langue, tandis que Popeye résout la traduction anglaise faite avec ses propres tables.',
+              'Un fichier de plusieurs problèmes s’ouvre comme collection : une barre au-dessus des onglets liste chaque problème avec son auteur et son énoncé, avec des boutons précédent et suivant. Les pièces totalement invisibles n’ont pas de case : leur nombre est gardé en remarque, se modifie dans **Problème** et est transmis à Popeye. Un problème illisible reste dans la liste avec la mention **Affichage impossible**.',
               'Popeye résout les jumeaux ; la première solution de chacun montre son étiquette, comme `b) wQd1-->c1`.'
             ]
           }
@@ -464,7 +464,7 @@ export const handbook: Handbook = {
             steps: [
               'Importez une position ou placez les pièces nommées et attributs que demandent vos règles. Les changements de palette concernent les pièces placées ensuite ; celles déjà posées gardent leur identité.',
               'Remplissez l’onglet Problème, puis **Appliquer à l’échiquier**. Ouvrez l’analyse pour résoudre le problème appliqué et examiner ses variantes.',
-              '**Enregistrer .inp** donne un fichier d’entrée portable. L’import accepte jusqu’à 1 Mo. Dans une collection, changez de problème avec le sélecteur ou les flèches ; l’enregistrement exporte celui de l’échiquier.',
+              '**Enregistrer** donne un fichier portable : `.inp` pour Popeye, `.olv` pour Olive. Si un problème Olive importé est réenregistré en `.olv` avec la même position, le même énoncé, les mêmes options et jumeaux, sa solution et ses mots-clés sont conservés, même après le rechargement de la page. Les cases marquées, les flèches et les symboles tournés sont enregistrés dans les deux formats. L’import accepte jusqu’à 1 Mo. Dans une collection, changez de problème avec le sélecteur ou les flèches ; l’enregistrement exporte celui de l’échiquier.',
               'Utilisez une image pour l’apparence et un fichier `.inp` pour les règles d’origine. Avant de publier, vérifiez le nombre de pièces, les conditions, les crédits et la légende indépendamment du résultat du solveur.'
             ]
           }
@@ -1129,7 +1129,7 @@ export const handbook: Handbook = {
                 'Studio d’échecs féeriques, Historique, export d’images, lot, LaTeX avec la mise en page féerique.'
               ],
               [
-                'Popeye .inp',
+                'Popeye .inp, Olive .olv',
                 'Règles du problème, pièces nommées, attributs, jumeaux et crédits avec la position.',
                 'Studio d’échecs féeriques (Popeye) et imports de diagrammes compatibles.'
               ],

@@ -2,6 +2,10 @@ import { isFairyFEN } from 'problemist/fairy';
 import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
 import { popeyeProblems } from 'problemist/popeye';
 
+import { openOlive } from '@/lib/olive/openOlive';
+import { hideInvisible } from '@/lib/popeye/invisible';
+import { takeMarks } from '@/lib/popeye/markRemark';
+
 type PositionFormat = 'fen' | 'fairy' | 'popeye';
 
 const WIDE_POSITION_LENGTH = 90;
@@ -44,6 +48,16 @@ export function positionRowSpans(positions: readonly string[]): boolean[] {
   return wide;
 }
 
+export async function readImportedPositions(
+  name: string,
+  text: string
+): Promise<string[]> {
+  const olive = await openOlive(name, text);
+  return olive
+    ? olive.map(({ source }) => source)
+    : splitImportedPositions(text);
+}
+
 export function splitImportedPositions(text: string): string[] {
   const source = text.trim();
   if (!isPopeye(source))
@@ -52,7 +66,9 @@ export function splitImportedPositions(text: string): string[] {
       .map((line) => line.trim())
       .filter(Boolean);
   const problems = popeyeProblems(source);
-  return problems.length > 1 ? problems : [source];
+  return (problems.length > 1 ? problems : [source]).map(
+    (problem) => takeMarks(hideInvisible(problem)).source
+  );
 }
 
 interface PopeyeSummary {

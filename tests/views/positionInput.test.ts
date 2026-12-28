@@ -15,6 +15,7 @@ import {
   popeyeSummary,
   positionFormat,
   positionRowSpans,
+  readImportedPositions,
   splitImportedPositions
 } from '@/views/advancedFen/utils/positionModel';
 
@@ -239,5 +240,16 @@ describe('dropdown placement', () => {
         maxHeight: 648
       }
     );
+  });
+
+  test('reads the problems of an Olive file and marks the broken ones empty', async () => {
+    assert.deepEqual(
+      await readImportedPositions(
+        'set.olv',
+        'algebraic: {white: [Ka1]}\n---\nalgebraic: {white: [Ka9]}'
+      ),
+      ['BeginProblem\nPieces White Ka1\nEndProblem', '']
+    );
+    assert.deepEqual(await readImportedPositions('a.txt', FEN), [FEN]);
   });
 });

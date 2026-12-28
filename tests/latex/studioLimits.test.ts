@@ -102,7 +102,11 @@ describe('editing many diagrams', () => {
 describe('limits of imported files', () => {
   test('a pasted file is refused above its size and its length', async () => {
     const read = (size: number, length: number) =>
-      readBulkFile({ size, text: async () => 'x'.repeat(length) });
+      readBulkFile({
+        name: 'a.txt',
+        size,
+        text: async () => 'x'.repeat(length)
+      });
     const full = await read(BULK_FILE_MAX_BYTES, BULK_INPUT_LIMIT);
     assert.equal(full.text?.length, BULK_INPUT_LIMIT);
     const refused = {
@@ -264,5 +268,19 @@ describe('the studio between visits', () => {
     storage.clear();
     flushPendingWrites();
     assert.equal(storage.getItem('cv_latex_project'), null);
+  });
+});
+
+describe('an Olive file in the bulk import', () => {
+  test('becomes Popeye problems without the broken ones', async () => {
+    const text =
+      'algebraic: {white: [Ka1]}\n---\nalgebraic: {white: [Ka9]}\n---\nalgebraic: {black: [Kb1]}';
+    assert.deepEqual(
+      await readBulkFile({ name: 'a.olv', size: 9, text: async () => text }),
+      {
+        text: 'BeginProblem\nPieces White Ka1\nEndProblem\n\nBeginProblem\nPieces Black Kb1\nEndProblem',
+        error: null
+      }
+    );
   });
 });

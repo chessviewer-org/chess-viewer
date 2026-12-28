@@ -92,17 +92,29 @@ export const fairy = {
   'Loading problem…': 'جارٍ تحميل المسألة…',
   'Fairy Chess Studio': 'استوديو الشطرنج الخيالي',
   Import: 'استيراد',
-  'Import a Popeye or FEN file': 'استيراد ملف Popeye أو FEN',
-  'Save .inp': 'حفظ .inp',
   'Save the problem as a Popeye input file': 'حفظ المسألة كملف إدخال Popeye',
-  'Popeye or FEN file': 'ملف Popeye أو FEN',
+  'Import a Popeye, Olive or FEN file': 'استيراد ملف Popeye أو Olive أو FEN',
+  'Popeye, Olive or FEN file': 'ملف Popeye أو Olive أو FEN',
+  'Save the problem as a file': 'حفظ المسألة في ملف',
+  'Save the problem as an Olive file': 'حفظ المسألة كملف Olive',
+  'Choose a Popeye, Olive or FEN file up to 1 MB.':
+    'اختر ملف Popeye أو Olive أو FEN حتى 1 م.ب.',
+  '{name} is not a Popeye, Olive or FEN file.':
+    '{name} ليس ملف Popeye أو Olive أو FEN.',
+  'This Olive entry has no diagram.': 'لا يحتوي سجل Olive هذا على رقعة.',
+  'Invalid piece: {piece}.': 'قطعة غير صالحة: {piece}.',
+  'More than one piece on {square}.': 'أكثر من قطعة على {square}.',
+  'Line {line} is not valid in an Olive file.':
+    'السطر {line} غير صالح في ملف Olive.',
+  'Could not save the file. Check your connection and try again.':
+    'تعذر حفظ الملف. تحقق من الاتصال وحاول مجددًا.',
+  'Total invisible pieces': 'القطع غير المرئية كليًا',
+  'Pieces that Popeye counts but that have no known square.':
+    'قطع يحسبها Popeye لكن مربعها غير معروف.',
   'Previous problem': 'المسألة السابقة',
   'Next problem': 'المسألة التالية',
   'Close the collection': 'إغلاق المجموعة',
   'Problem collection {name}': 'مجموعة المسائل {name}',
-  'Choose a Popeye or FEN file up to 1 MB.':
-    'اختر ملف Popeye أو FEN حتى 1 م.ب.',
-  '{name} is not a Popeye or FEN file.': '{name} ليس ملف Popeye أو FEN.',
   'Correct the position before saving.': 'صحّح الوضعية قبل الحفظ.',
   'Cannot be shown': 'لا يمكن عرضها',
   'Invalid problem.': 'مسألة غير صالحة.',

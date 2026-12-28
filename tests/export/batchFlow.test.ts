@@ -337,9 +337,8 @@ describe('Batch Export board settings', () => {
 });
 
 describe('Batch Export import and clear', () => {
-  function importFile(file: File) {
-    user.upload(screen.getByLabelText('Popeye or FEN file'), [file]);
-  }
+  const importFile = (file: File) =>
+    user.upload(screen.getByLabelText('Popeye, Olive or FEN file'), [file]);
 
   function bodyText() {
     return document.body.textContent.replaceAll(/\s+/g, ' ');
@@ -371,7 +370,8 @@ describe('Batch Export import and clear', () => {
     await visit('/advanced-fen');
     importFile(new File(['x'.repeat(1024 * 1024 + 1)], 'huge.fen'));
     await waitFor(
-      () => bodyText().includes('Choose a Popeye or FEN file up to 1 MB.'),
+      () =>
+        bodyText().includes('Choose a Popeye, Olive or FEN file up to 1 MB.'),
       'the size error'
     );
     assert.match(mainText(), /0 valid/);

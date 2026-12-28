@@ -10,6 +10,7 @@ import {
 
 import type { Square } from '@/lib/engines/core/arrows';
 import {
+  type BoardMarks,
   type Brush,
   BRUSHES,
   type Highlight,
@@ -108,6 +109,15 @@ export function useBoardDrawing(
     setShapes((current) => (current.length > 0 ? [] : current));
     setHighlights((current) => (current.length > 0 ? [] : current));
   }, [cancelArrow]);
+
+  const writeMarks = useCallback(
+    (marks: BoardMarks) => {
+      cancelArrow();
+      setShapes([...marks.shapes]);
+      setHighlights([...marks.highlights]);
+    },
+    [cancelArrow]
+  );
 
   const markSquare = useCallback(
     (square: Square) =>
@@ -226,6 +236,7 @@ export function useBoardDrawing(
     pending,
     clear,
     clearMarks,
+    writeMarks,
     markSquare,
     markArrow,
     cancelArrow,
