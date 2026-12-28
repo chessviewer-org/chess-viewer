@@ -1,7 +1,7 @@
 name: Feature Request
 description: Suggest an improvement or new capability
 title: '[Feature]: '
-labels: ['enhancement', 'needs-review']
+labels: ['enhancement']
 
 body:
   - type: textarea
@@ -29,8 +29,11 @@ body:
       description: Which part of the app would this touch? Leave blank if unsure.
       options:
         - Board editor / drag & drop
+        - Fairy Chess Studio
+        - Computer analysis
         - FEN input or history
         - Image export (PNG / JPEG / SVG)
+        - LaTeX Studio
         - Database search
         - Accounts / cloud sync
         - Theme / appearance
