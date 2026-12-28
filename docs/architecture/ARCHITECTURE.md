@@ -49,7 +49,7 @@ Optional sign-in syncs history and settings through a hand-written Supabase clie
 | Build tool      | Vite (Rolldown bundler, Oxc minifier)                           | 8.x     |
 | Styling         | Sass: SCSS modules on a token design system                     | 1.x     |
 | Routing         | wouter                                                          | 3.x     |
-| Chess domain    | `problemist`                                                    | 0.1.x   |
+| Chess domain    | `problemist`                                                    | 0.2.x   |
 | Drag and drop   | Custom hooks (`useDragDrop`, `useDragState`) — no library       | —       |
 | Page animations | View Transitions API (`navigateWithTransition`)                 | —       |
 | Icons           | Embedded Lucide SVG paths (`src/assets/icons/`) — no package    | —       |
