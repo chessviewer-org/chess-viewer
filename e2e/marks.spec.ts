@@ -101,6 +101,33 @@ test('an arrow drawn in the editor is exported until it is unticked', async ({
     ).toBeLessThan(12);
 });
 
+test('on a phone the three display options stand in one column', async ({
+  page
+}) => {
+  await page.goto('/');
+  await expect(square(page, 'e2').locator('img')).toBeVisible();
+  await drawArrow(page, 'a3', 'e4');
+  await page
+    .getByRole('link', { name: 'Download or export board' })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page.getByLabel('Arrows and Highlights')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const boxes = [];
+  for (const name of [
+    'Show Coordinates',
+    'Board Frame',
+    'Arrows and Highlights'
+  ])
+    boxes.push((await page.getByLabel(name).boundingBox())!);
+  const [first, second, third] = boxes.map(({ x, y }) => ({ x, y }));
+  expect([second?.x, third?.x]).toEqual([first?.x, first?.x]);
+  expect(second!.y).toBeGreaterThan(first!.y);
+  expect(third!.y - second!.y).toBeCloseTo(second!.y - first!.y, 0);
+});
+
 test('the export page has no marks option for a clean board', async ({
   page
 }) => {

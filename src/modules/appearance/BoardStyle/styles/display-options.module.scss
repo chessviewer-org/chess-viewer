@@ -5,6 +5,13 @@
   flex-wrap: wrap;
   column-gap: space(3);
   margin-inline-start: space(-2);
+
+  @include viewport-down($bp-md) {
+    &:has(> :nth-child(3)) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
 }
 
 .label {
