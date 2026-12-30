@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
-import type { StudioSettings } from '@/modules/latex/project/projectModel';
-import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
+import {
+  DEFAULT_SETTINGS,
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
 import { Pager } from '@/views/latex/components/controls/Pager';
-import { SettingsPanel } from '@/views/latex/components/SettingsPanel';
+import { SettingsPanel } from '@/views/latex/components/SettingsPanel/SettingsPanel';
 import { estimateFit } from '@/views/latex/utils/layoutFit';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';

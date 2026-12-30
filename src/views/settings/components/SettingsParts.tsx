@@ -3,15 +3,17 @@ import { type ReactNode } from 'react';
 import type { LucideIcon } from '@/assets/icons';
 import styles from '@/views/settings/styles/settings-parts.module.scss';
 
+interface SettingsHeadingProps {
+  icon: LucideIcon;
+  title: string;
+  description?: ReactNode;
+}
+
 export function SettingsHeading({
   icon: Icon,
   title,
   description
-}: {
-  icon: LucideIcon;
-  title: string;
-  description?: ReactNode;
-}) {
+}: SettingsHeadingProps) {
   return (
     <div className={styles.headingWrapper}>
       <h2 className={styles.headingTitle}>
@@ -23,8 +25,19 @@ export function SettingsHeading({
   );
 }
 
-export function SettingsPanel({ children }: { children: ReactNode }) {
+interface SettingsPanelProps {
+  children: ReactNode;
+}
+
+export function SettingsPanel({ children }: SettingsPanelProps) {
   return <div className={styles.panel}>{children}</div>;
+}
+
+interface SettingsRowProps {
+  title: string;
+  description: ReactNode;
+  control: ReactNode;
+  children?: ReactNode;
 }
 
 export function SettingsRow({
@@ -32,12 +45,7 @@ export function SettingsRow({
   description,
   control,
   children
-}: {
-  title: string;
-  description: ReactNode;
-  control: ReactNode;
-  children?: ReactNode;
-}) {
+}: SettingsRowProps) {
   return (
     <section className={styles.row}>
       <div className={styles.rowMain}>
@@ -52,19 +60,21 @@ export function SettingsRow({
   );
 }
 
+interface SettingsCardProps {
+  icon: LucideIcon;
+  title: string;
+  description: ReactNode;
+  action?: ReactNode;
+  children?: ReactNode;
+}
+
 export function SettingsCard({
   icon: Icon,
   title,
   description,
   action,
   children
-}: {
-  icon: LucideIcon;
-  title: string;
-  description: ReactNode;
-  action?: ReactNode;
-  children?: ReactNode;
-}) {
+}: SettingsCardProps) {
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}>
@@ -80,17 +90,19 @@ export function SettingsCard({
   );
 }
 
+interface SettingsBlockProps {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}
+
 export function SettingsBlock({
   title,
   description,
   action,
   children
-}: {
-  title: string;
-  description?: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
+}: SettingsBlockProps) {
   return (
     <section className={styles.blockSection}>
       <div className={styles.blockHeader}>

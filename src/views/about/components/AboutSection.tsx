@@ -1,4 +1,5 @@
-import { Globe, Info, Scale, Server } from '@/assets/icons';
+import { Globe, Info } from '@/assets/icons';
+import { Scale, Server } from '@/assets/icons/pageIcons';
 import { REPO_URL } from '@/config/projectLinks';
 import { FactList, FactRow, InfoCard } from '@/ui/layout/Sidebar/SectionParts';
 import { RichText } from '@/ui/RichText';
@@ -9,13 +10,12 @@ import { LICENSE_NAME } from '@/views/about/utils/aboutConstants';
 import { SectionIntro } from './SectionIntro';
 import { TextCard } from './TextCard';
 
-function ListCard({
-  title,
-  items
-}: {
+interface ListCardProps {
   title: string;
   items: readonly string[];
-}) {
+}
+
+function ListCard({ title, items }: ListCardProps) {
   return (
     <InfoCard title={title}>
       <ul className={styles.featureList}>

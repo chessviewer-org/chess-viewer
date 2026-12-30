@@ -6,7 +6,7 @@ import type { ActiveHistoryEntry } from '@/lib/types';
 import { createPosition } from '@/modules/latex/project/positions';
 import { type StudioSettings } from '@/modules/latex/project/projectModel';
 import { ModalShell } from '@/ui/Modal/ModalShell';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { PaperBoard } from '@/views/latex/components/PaperBoard/PaperBoard';
 import { boardPreviewPosition } from '@/views/latex/utils/boardPreview';
 
 import styles from './styles/import-dialogs.module.scss';

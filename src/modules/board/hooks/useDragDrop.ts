@@ -1,4 +1,9 @@
-import { useCallback, useContext, useRef } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useContext,
+  useRef
+} from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { dragThreshold } from '@/lib/preferences/dragSensitivity';
@@ -31,7 +36,7 @@ export function useDraggable({ data, imageSrc }: UseDraggableOptions) {
   );
 
   const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
+    (e: ReactPointerEvent<HTMLElement>) => {
       if (!imageSrc || !e.isPrimary || dragInProgress()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 

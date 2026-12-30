@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, mock } from 'node:test';
-import type { PopeyeKeyword } from 'problemist/popeye';
-import { applyProblem, type ProblemFields } from 'problemist/popeye';
+import {
+  applyProblem,
+  type PopeyeKeyword,
+  type ProblemFields
+} from 'problemist/popeye';
 
 import { type ExportFile } from '@/lib/platform/saveToFolder';
 import type { ActiveHistoryEntry } from '@/lib/types';

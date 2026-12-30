@@ -1,8 +1,8 @@
-import type { PopeyeKeyword } from 'problemist/popeye';
 import {
   itemsText,
   type KeywordGrammar,
-  keywordItems
+  keywordItems,
+  type PopeyeKeyword
 } from 'problemist/popeye';
 import { type KeyboardEvent, type Ref, useMemo, useRef, useState } from 'react';
 

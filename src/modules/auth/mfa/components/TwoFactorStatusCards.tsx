@@ -17,13 +17,12 @@ export function LoadingCard() {
   );
 }
 
-export function EnabledCard({
-  isDisabling,
-  onDisable
-}: {
+interface EnabledCardProps {
   isDisabling: boolean;
   onDisable: () => void;
-}) {
+}
+
+export function EnabledCard({ isDisabling, onDisable }: EnabledCardProps) {
   return (
     <div className={styles.row}>
       <p className={styles.status}>
@@ -42,13 +41,12 @@ export function EnabledCard({
   );
 }
 
-export function UnknownCard({
-  isChecking,
-  onRetry
-}: {
+interface UnknownCardProps {
   isChecking: boolean;
   onRetry: () => void;
-}) {
+}
+
+export function UnknownCard({ isChecking, onRetry }: UnknownCardProps) {
   return (
     <div className={styles.row}>
       <p className={styles.status} role="alert">
@@ -67,15 +65,17 @@ export function UnknownCard({
   );
 }
 
+interface SetupStartCardProps {
+  isSubmitting: boolean;
+  isMfaUnavailable: boolean;
+  onStart: () => void;
+}
+
 export function SetupStartCard({
   isSubmitting,
   isMfaUnavailable,
   onStart
-}: {
-  isSubmitting: boolean;
-  isMfaUnavailable: boolean;
-  onStart: () => void;
-}) {
+}: SetupStartCardProps) {
   return (
     <div className={styles.row}>
       <p className={styles.status}>

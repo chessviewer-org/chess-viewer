@@ -3,12 +3,12 @@ import { StatusBadge } from '@/modules/history/components/StatusBadge';
 import type { PositionInfo } from '@/modules/history/store/historyMetaCore';
 import styles from '@/views/history/styles/history-card.module.scss';
 
-import type { FENHistoryEntry } from './historyCardTypes';
+import type { FenHistoryEntry } from './historyCardTypes';
 
 const MAX_VISIBLE_TAGS = 3;
 
 interface Props {
-  entry: FENHistoryEntry;
+  entry: FenHistoryEntry;
   kind: PositionInfo['kind'];
   showStatus: boolean;
   isDraft: boolean;

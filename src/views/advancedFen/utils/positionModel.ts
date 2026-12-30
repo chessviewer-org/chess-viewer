@@ -1,6 +1,10 @@
 import { isFairyFEN } from 'problemist/fairy';
-import { isPopeye, parsePopeye, popeyeStipulation } from 'problemist/popeye';
-import { popeyeProblems } from 'problemist/popeye';
+import {
+  isPopeye,
+  parsePopeye,
+  popeyeProblems,
+  popeyeStipulation
+} from 'problemist/popeye';
 
 import { openOlive } from '@/lib/olive/openOlive';
 import { hideInvisible } from '@/lib/popeye/invisible';

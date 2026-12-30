@@ -5,17 +5,19 @@ import { RichText } from '@/ui/RichText';
 import styles from '@/views/about/styles/about.module.scss';
 import { TEXT_VALUES } from '@/views/about/utils/aboutConstants';
 
+interface SectionIntroProps {
+  icon: LucideIcon;
+  title: string;
+  lead: string;
+  values?: TextValues;
+}
+
 export function SectionIntro({
   icon,
   title,
   lead,
   values = TEXT_VALUES
-}: {
-  icon: LucideIcon;
-  title: string;
-  lead: string;
-  values?: TextValues;
-}) {
+}: SectionIntroProps) {
   return (
     <div className={styles.intro}>
       <SectionHeading icon={icon} title={title} />

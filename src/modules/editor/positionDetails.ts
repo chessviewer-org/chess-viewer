@@ -1,6 +1,5 @@
 import { positionContext } from 'problemist/fairy';
-import type { Color } from 'problemist/rules';
-import { positionFromFen } from 'problemist/rules';
+import { type Color, positionFromFen } from 'problemist/rules';
 
 import type { ChessBoard } from '@/lib/types';
 

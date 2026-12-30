@@ -1,8 +1,9 @@
+import { localStore } from '@/lib/platform/browserStorage';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
-import type { Profile } from '@/modules/auth/profile/profile';
 import {
   GUEST_PROFILE_KEY,
+  type Profile,
   profileService
 } from '@/modules/auth/profile/profile';
 
@@ -16,7 +17,7 @@ const SETTINGS_KEYS_TO_MIGRATE = ['chess-theme'];
 async function syncSettingsToCloud(): Promise<void> {
   await Promise.all(
     SETTINGS_KEYS_TO_MIGRATE.map(async (key) => {
-      const localValue = localStorage.getItem(key);
+      const localValue = localStore.get(key);
       if (!localValue) return;
 
       const cloudData = await syncStorage.read(key);
@@ -28,7 +29,7 @@ async function syncSettingsToCloud(): Promise<void> {
 }
 
 async function migrateGuestProfileToCloud(userId: string): Promise<void> {
-  const rawGuestData = localStorage.getItem(GUEST_PROFILE_KEY);
+  const rawGuestData = localStore.get(GUEST_PROFILE_KEY);
   if (!rawGuestData) return;
 
   const guestProfile = safeJSONParse<Partial<Profile>>(rawGuestData, {});
@@ -45,12 +46,12 @@ async function migrateGuestProfileToCloud(userId: string): Promise<void> {
 export const dataMigration = {
   async migrateToCloud(userId: string): Promise<void> {
     const lockKey = `${MIGRATION_LOCK_KEY}_${userId}`;
-    if (localStorage.getItem(lockKey) === 'true') return;
+    if (localStore.get(lockKey) === 'true') return;
 
     try {
       await syncSettingsToCloud();
       await migrateGuestProfileToCloud(userId);
-      localStorage.setItem(lockKey, 'true');
+      localStore.set(lockKey, 'true');
     } catch (error) {
       logger.error('Failed to migrate local data to cloud:', error);
     }

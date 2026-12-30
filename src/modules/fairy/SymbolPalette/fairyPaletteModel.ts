@@ -1,9 +1,10 @@
-import { cellName, symbolCell } from 'problemist/fairy';
 import {
+  cellName,
   COMPOSITION_SYMBOL_TYPES,
   type FairyColor,
   type FairyPieceType,
-  type FairyRotation
+  type FairyRotation,
+  symbolCell
 } from 'problemist/fairy';
 
 import { type Label, t } from '@/lib/language/translate';

@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 
-import {
-  ChevronFirst,
-  ChevronLast,
-  ChevronLeft,
-  ChevronRight
-} from '@/assets/icons';
+import { ChevronLeft, ChevronRight } from '@/assets/icons';
+import { ChevronFirst, ChevronLast } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';

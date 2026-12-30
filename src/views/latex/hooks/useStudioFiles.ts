@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { useCopyToClipboard } from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
 import { saveBlob } from '@/lib/platform/saveBlob';
 import { toSafeName } from '@/lib/utils/safeFileName';

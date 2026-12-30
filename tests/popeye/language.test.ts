@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from 'problemist/fairy';
-import { MAX_COMPOSITION_LENGTH } from 'problemist/popeye';
-import { isPopeye, parsePopeye, serializePopeye } from 'problemist/popeye';
 import {
   CONDITION_GRAMMAR,
+  isPopeye,
   itemsText,
   keywordItems,
+  MAX_COMPOSITION_LENGTH,
   OPTION_GRAMMAR,
-  selectedKeywords,
-  unknownKeyword
-} from 'problemist/popeye';
-import {
+  parsePopeye,
   POPEYE_COLOURS,
   POPEYE_COMMANDS,
   POPEYE_CONDITION_TABLE,
@@ -23,7 +20,10 @@ import {
   POPEYE_TWINNINGS,
   popeyeCondition,
   popeyeLookup,
-  popeyeOption
+  popeyeOption,
+  selectedKeywords,
+  serializePopeye,
+  unknownKeyword
 } from 'problemist/popeye';
 
 import { english, pieceCodes } from '@tests/support/popeyeSource';

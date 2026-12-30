@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { namedCell } from 'problemist/fairy';
 import {
   canShift,
   mirrorBoard,
   mirrorBoardUpDown,
+  namedCell,
   otherSide,
   reverseColours,
   rotateBoardHalf,
@@ -15,9 +15,13 @@ import {
   swappedCell,
   withoutRights
 } from 'problemist/fairy';
-import { compositionCaption, compositionSummary } from 'problemist/popeye';
-import { parsePopeye } from 'problemist/popeye';
-import { applyProblem, readProblem } from 'problemist/popeye';
+import {
+  applyProblem,
+  compositionCaption,
+  compositionSummary,
+  parsePopeye,
+  readProblem
+} from 'problemist/popeye';
 
 import {
   compositionCaptionLayout,

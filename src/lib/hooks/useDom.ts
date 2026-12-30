@@ -9,9 +9,7 @@ import {
 import { useLatestRef } from './useLatestRef';
 
 export function useOutsideClick(
-  ref:
-    | React.RefObject<HTMLElement | null>
-    | React.RefObject<HTMLElement | null>[],
+  ref: RefObject<HTMLElement | null> | RefObject<HTMLElement | null>[],
   handler: (event: MouseEvent | TouchEvent | KeyboardEvent) => void,
   enabled: boolean = true
 ): void {

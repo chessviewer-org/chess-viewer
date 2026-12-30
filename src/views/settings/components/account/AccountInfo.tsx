@@ -3,25 +3,27 @@ import {
   Check,
   Clock,
   Copy,
-  Fingerprint,
-  KeyRound,
   type LucideIcon,
   Mail,
-  ShieldAlert,
-  ShieldCheck,
   Trash2
 } from '@/assets/icons';
+import {
+  Fingerprint,
+  KeyRound,
+  ShieldAlert,
+  ShieldCheck
+} from '@/assets/icons/pageIcons';
 import { CONTACT_EMAIL } from '@/config/projectLinks';
-import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { useCopyToClipboard } from '@/lib/hooks/useDom';
 import { tRich } from '@/lib/language/richPhrase';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/settings/styles/account-info.module.scss';
 
-export function AccountActions({
-  onDeleteClick
-}: {
+interface AccountActionsProps {
   onDeleteClick: () => void;
-}) {
+}
+
+export function AccountActions({ onDeleteClick }: AccountActionsProps) {
   return (
     <section className={styles.dangerZone}>
       <h3 className={styles.dangerTitle}>
@@ -61,19 +63,21 @@ export function AccountActions({
   );
 }
 
+interface AccountDetailsProps {
+  provider: string | null;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  userId: string | null;
+  isAuthenticated: boolean;
+}
+
 export function AccountDetails({
   provider,
   createdAt,
   lastSignInAt,
   userId,
   isAuthenticated
-}: {
-  provider: string | null;
-  createdAt: string | null;
-  lastSignInAt: string | null;
-  userId: string | null;
-  isAuthenticated: boolean;
-}) {
+}: AccountDetailsProps) {
   return (
     <section className={styles.details}>
       <h3 className={styles.detailsTitle}>{t('Account Details')}</h3>
@@ -110,15 +114,13 @@ export function AccountDetails({
   );
 }
 
-function CopyRow({
-  icon: Icon,
-  label,
-  value
-}: {
+interface CopyRowProps {
   icon: LucideIcon;
   label: string;
   value: string;
-}) {
+}
+
+function CopyRow({ icon: Icon, label, value }: CopyRowProps) {
   const [copied, copyValue] = useCopyToClipboard();
   const handleCopy = () => copyValue(value);
   return (
@@ -147,15 +149,13 @@ function CopyRow({
   );
 }
 
-function InfoRow({
-  icon: Icon,
-  label,
-  value
-}: {
+interface InfoRowProps {
   icon: LucideIcon;
   label: string;
   value: string;
-}) {
+}
+
+function InfoRow({ icon: Icon, label, value }: InfoRowProps) {
   return (
     <div className={styles.row}>
       <span className={styles.rowLabel}>

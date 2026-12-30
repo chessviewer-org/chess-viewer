@@ -12,8 +12,10 @@ import {
   listProjects,
   storeProject
 } from '@/modules/latex/project/projectLibrary';
-import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
-import { type LatexProject } from '@/modules/latex/project/projectModel';
+import {
+  DEFAULT_SETTINGS,
+  type LatexProject
+} from '@/modules/latex/project/projectModel';
 import { DiagramRow } from '@/views/latex/components/DiagramNavigator/DiagramRow';
 import { HistoryPicker } from '@/views/latex/components/DiagramNavigator/HistoryPicker';
 import { PreviewCard } from '@/views/latex/components/PreviewPanel/PreviewCard';

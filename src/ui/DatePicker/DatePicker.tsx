@@ -2,7 +2,7 @@ import { memo, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Calendar, ChevronLeft, ChevronRight } from '@/assets/icons';
-import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { useOutsideClick } from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
 
 import { formatDate, formatMonth } from './calendar';
@@ -19,7 +19,7 @@ interface DatePickerProps {
   align?: 'left' | 'right';
 }
 
-const DatePicker = memo(function DatePicker({
+export const DatePicker = memo(function DatePicker({
   value,
   onChange,
   placeholder = t('Select date'),
@@ -165,5 +165,3 @@ const DatePicker = memo(function DatePicker({
     </div>
   );
 });
-DatePicker.displayName = 'DatePicker';
-export { DatePicker };

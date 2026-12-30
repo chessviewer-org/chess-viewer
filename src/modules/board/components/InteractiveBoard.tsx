@@ -3,6 +3,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   memo,
+  type MouseEvent,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -209,7 +210,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     squarePattern === 'hatched'
   );
 
-  const onGridClick = (event: React.MouseEvent) => {
+  const onGridClick = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
     const square = event.target.closest<HTMLElement>('[data-row][data-col]');
     if (!square) return;
@@ -284,5 +285,3 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     </div>
   );
 });
-
-InteractiveBoard.displayName = 'InteractiveBoard';

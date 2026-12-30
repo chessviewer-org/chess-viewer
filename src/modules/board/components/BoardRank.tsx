@@ -20,7 +20,6 @@ interface BoardRankProps {
   destinations: ReadonlyMap<number, boolean> | undefined;
 }
 
-/** A move or cursor change only reconciles the affected ranks. */
 export const BoardRank = memo(function BoardRank({
   rank,
   row,
@@ -63,5 +62,3 @@ export const BoardRank = memo(function BoardRank({
     </div>
   );
 });
-
-BoardRank.displayName = 'BoardRank';

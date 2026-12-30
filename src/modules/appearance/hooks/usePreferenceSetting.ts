@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { logger } from '@/lib/platform/logger';
+import { localStore } from '@/lib/platform/browserStorage';
 import { whenIdle } from '@/lib/platform/whenIdle';
 import { hydrateFromSync } from '@/modules/auth/storage/syncHydration';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
@@ -18,10 +18,8 @@ export function syncFromCloud(
       (decoded) => {
         if (!isValid(decoded)) return;
         const next = JSON.stringify(decoded);
-        if (window.localStorage.getItem(key) !== next) {
-          window.localStorage.setItem(key, next);
+        if (localStore.get(key) !== next && localStore.set(key, next))
           window.dispatchEvent(new Event(event));
-        }
       },
       () => cancelled,
       key
@@ -55,14 +53,10 @@ export function usePreferenceSetting<T extends string>(
   const select = useCallback(
     (next: T) => {
       setPref(next);
-      try {
-        const value = JSON.stringify(next);
-        window.localStorage.setItem(key, value);
-        void syncStorage?.set(key, value);
-        window.dispatchEvent(new Event(event));
-      } catch (err) {
-        logger.error(`${key} save failed:`, err);
-      }
+      const value = JSON.stringify(next);
+      if (!localStore.set(key, value)) return;
+      void syncStorage.set(key, value);
+      window.dispatchEvent(new Event(event));
     },
     [key, event]
   );

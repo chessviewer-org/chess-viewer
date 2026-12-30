@@ -3,7 +3,7 @@ import { setMaxListeners } from 'node:events';
 import { afterEach, before, beforeEach, test } from 'node:test';
 import { createElement as h } from 'react';
 
-import { FENHistoryGrid } from '@/views/history/components/FENHistoryGrid';
+import { FenHistoryGrid } from '@/views/history/components/FenHistoryGrid';
 
 import { actSync } from '@tests/support/dom';
 import { cleanup, render } from '@tests/support/domEnvironment';
@@ -48,7 +48,7 @@ afterEach(() => {
 
 const noop = () => {};
 const grid = (count: number, resetKey = 'all') =>
-  h(FENHistoryGrid, {
+  h(FenHistoryGrid, {
     data: Array.from({ length: count }, (_, index) => ({
       id: index + 1,
       fen: '8/8/8/8/8/8/8/K6k w - - 0 1',

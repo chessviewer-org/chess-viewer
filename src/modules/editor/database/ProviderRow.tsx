@@ -1,15 +1,18 @@
-import { memo } from 'react';
+import { type ElementType, memo } from 'react';
 
 import { ArrowUpRight, Loader2, Search } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import type { ProviderState } from '@/modules/editor/hooks/useDatabaseSearch';
 import styles from '@/modules/editor/styles/database-search.module.scss';
+import { classNames } from '@/ui/classNames';
+
+interface SearchActionButtonProps {
+  state: ProviderState;
+}
 
 const SearchActionButton = memo(function SearchActionButton({
   state
-}: {
-  state: ProviderState;
-}) {
+}: SearchActionButtonProps) {
   const { status, url } = state;
 
   if (status === 'found' && url) {
@@ -59,24 +62,26 @@ const SearchActionButton = memo(function SearchActionButton({
   );
 });
 
+interface ProviderRowProps {
+  state: ProviderState;
+  Icon: ElementType;
+}
+
 export const ProviderRow = memo(function ProviderRow({
   state,
   Icon
-}: {
-  state: ProviderState;
-  Icon: React.ElementType;
-}) {
+}: ProviderRowProps) {
   const found = state.status === 'found';
   return (
     <div className={styles.providerRow}>
       <div className={styles.providerMeta}>
         <Icon
-          className={`${styles.providerIcon} ${found ? styles.found : ''}`}
+          className={classNames(styles.providerIcon, found && styles.found)}
           strokeWidth={found ? 2.5 : 2}
           aria-hidden="true"
         />
         <span
-          className={`${styles.providerLabel} ${found ? styles.found : ''}`}
+          className={classNames(styles.providerLabel, found && styles.found)}
         >
           {state.label}
         </span>

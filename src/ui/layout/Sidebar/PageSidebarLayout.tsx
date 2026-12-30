@@ -9,7 +9,7 @@ interface PageSidebarLayoutProps {
   stableSidebar?: boolean;
 }
 
-const PageSidebarLayout = memo(function PageSidebarLayout({
+export const PageSidebarLayout = memo(function PageSidebarLayout({
   sidebar,
   children,
   contentLabel,
@@ -27,7 +27,3 @@ const PageSidebarLayout = memo(function PageSidebarLayout({
     </div>
   );
 });
-
-PageSidebarLayout.displayName = 'PageSidebarLayout';
-
-export { PageSidebarLayout };

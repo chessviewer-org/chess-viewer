@@ -17,8 +17,10 @@ import {
   invalidBulkEntries,
   parseBulkInput
 } from '@/modules/latex/project/positions';
-import type { StudioPosition } from '@/modules/latex/project/projectModel';
-import { type StudioSettings } from '@/modules/latex/project/projectModel';
+import {
+  type StudioPosition,
+  type StudioSettings
+} from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
 import { Segmented } from '@/ui/form/Segmented';
 import { ModalShell } from '@/ui/Modal/ModalShell';

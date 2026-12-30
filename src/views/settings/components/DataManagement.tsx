@@ -1,6 +1,6 @@
 import { type ChangeEvent, memo, useEffect, useRef, useState } from 'react';
 
-import { CheckCircle2 } from '@/assets/icons';
+import { CheckCircle2 } from '@/assets/icons/pageIcons';
 import { t, tLabels } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { saveBlob } from '@/lib/platform/saveBlob';
@@ -32,12 +32,12 @@ const computeUsage = (): UsageRow[] =>
     bytes: bytesForKeys(cat.keys)
   }));
 
-const removeKeys = (keys: readonly string[]) => {
+function removeKeys(keys: readonly string[]) {
   keys.forEach((key) => localStorage.removeItem(key));
   forgetWorkspaceValues(keys).catch((error: unknown) =>
     logger.error('Could not clear saved workspace values:', error)
   );
-};
+}
 
 export const DataManagement = memo(function DataManagement() {
   const { showConfirm, showAlert } = useModal();
@@ -248,5 +248,3 @@ export const DataManagement = memo(function DataManagement() {
     </div>
   );
 });
-
-DataManagement.displayName = 'DataManagement';

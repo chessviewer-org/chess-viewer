@@ -3,7 +3,7 @@ import { afterEach, describe, test } from 'node:test';
 import { createElement as h, useRef } from 'react';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
-import { useFocusTrap } from '@/lib/hooks/useDOM';
+import { useFocusTrap } from '@/lib/hooks/useDom';
 import { PasswordStrengthMeter } from '@/views/auth/components/PasswordStrengthMeter';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';

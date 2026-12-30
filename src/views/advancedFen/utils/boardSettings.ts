@@ -1,6 +1,6 @@
 import { t } from '@/lib/language/translate';
 import type {
-  AdvancedFENInitialProps,
+  AdvancedFenInitialProps,
   BoardSizePreset,
   ExportFormat,
   PositionSetting,
@@ -61,7 +61,7 @@ export const DEFAULT_FORMATS: ExportFormat[] = ['jpeg', 'png'];
 
 export function settingsFrom(
   saved: PositionSetting,
-  initial: AdvancedFENInitialProps,
+  initial: AdvancedFenInitialProps,
   fallbackFormats: ExportFormat[]
 ): Settings {
   const resolved = withDefaults(saved, initial);

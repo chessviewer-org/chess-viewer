@@ -1,4 +1,11 @@
-import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 
 import { usePagination } from '@/lib/hooks/usePagination';
 import { useValueChange } from '@/lib/hooks/useValueChange';
@@ -31,7 +38,7 @@ interface PieceGridSharedProps {
   rows?: number;
 }
 
-function PieceGridSharedComponent({
+export const PieceGridShared = memo(function PieceGridShared({
   sets,
   resetKey,
   pieceStyle,
@@ -63,7 +70,7 @@ function PieceGridSharedComponent({
   const placeholderCount = perPage - pageSets.length;
 
   const onKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
         next();
         e.preventDefault();
@@ -129,7 +136,4 @@ function PieceGridSharedComponent({
       />
     </div>
   );
-}
-
-export const PieceGridShared = memo(PieceGridSharedComponent);
-PieceGridShared.displayName = 'PieceGridShared';
+});

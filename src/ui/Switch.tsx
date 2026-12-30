@@ -1,20 +1,21 @@
-import type React from 'react';
-import { memo, useId } from 'react';
+import { memo, type ReactNode, useId } from 'react';
+
+import { classNames } from '@/ui/classNames';
 
 import styles from './styles/switch.module.scss';
 
 interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label?: React.ReactNode;
-  description?: React.ReactNode;
+  label?: ReactNode;
+  description?: ReactNode;
   'aria-label'?: string;
   className?: string;
   id?: string;
   disabled?: boolean;
 }
 
-const Switch = memo(function Switch({
+export const Switch = memo(function Switch({
   checked,
   onChange,
   label,
@@ -31,7 +32,11 @@ const Switch = memo(function Switch({
 
   return (
     <div
-      className={`${styles.switchContainer} ${disabled ? styles.switchContainerDisabled : ''} ${className}`}
+      className={classNames(
+        styles.switchContainer,
+        disabled && styles.switchContainerDisabled,
+        className
+      )}
     >
       {(label ?? description) && (
         <div className={styles.switchText}>
@@ -72,6 +77,3 @@ const Switch = memo(function Switch({
     </div>
   );
 });
-
-Switch.displayName = 'Switch';
-export { Switch };

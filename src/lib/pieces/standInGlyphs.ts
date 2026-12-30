@@ -4,9 +4,9 @@ import {
   standInGlyphs as standInGlyphsWith
 } from 'problemist/latex';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import type { BoardCell } from '@/lib/types';
-
-export { standInCell } from 'problemist/latex';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 const STAND_IN = /^[KQRBNP](?:90|180|270)$/;
 const LETTER_WALKS = new Set(
@@ -16,22 +16,16 @@ const LETTER_WALKS = new Set(
 const MEMORY_KEY = 'fairy-stand-ins';
 
 function readMemory(): Map<string, string> {
-  try {
-    const stored: unknown = JSON.parse(
-      localStorage.getItem(MEMORY_KEY) ?? '{}'
-    );
-    if (typeof stored !== 'object' || stored === null) return new Map();
-    return new Map(
-      Object.entries(stored).filter(
-        (entry): entry is [string, string] =>
-          LETTER_WALKS.has(entry[0]) &&
-          typeof entry[1] === 'string' &&
-          STAND_IN.test(entry[1])
-      )
-    );
-  } catch {
-    return new Map();
-  }
+  const stored = safeJSONParse<unknown>(localStore.get(MEMORY_KEY), null);
+  if (!isRecord(stored)) return new Map();
+  return new Map(
+    Object.entries(stored).filter(
+      (entry): entry is [string, string] =>
+        LETTER_WALKS.has(entry[0]) &&
+        typeof entry[1] === 'string' &&
+        STAND_IN.test(entry[1])
+    )
+  );
 }
 
 const memory = readMemory();
@@ -48,14 +42,7 @@ function remember(glyphs: ReadonlyMap<string, string>) {
     changed = true;
   }
   if (!changed) return;
-  try {
-    localStorage.setItem(
-      MEMORY_KEY,
-      JSON.stringify(Object.fromEntries(memory))
-    );
-  } catch {
-    return;
-  }
+  localStore.set(MEMORY_KEY, JSON.stringify(Object.fromEntries(memory)));
 }
 
 export function standInGlyphs(cells: Iterable<BoardCell>): Map<string, string> {

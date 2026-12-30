@@ -65,6 +65,22 @@ function startServer(template) {
   return new Promise((resolve) => server.listen(PORT, () => resolve(server)));
 }
 
+async function inlineStylesheets(page) {
+  const paths = await page.$$eval('head link[rel="stylesheet"]', (links) =>
+    links.map((link) => new URL(link.href).pathname)
+  );
+  const sheets = await Promise.all(
+    paths.map((path) => readFile(join(DIST, path), 'utf8'))
+  );
+  await page.evaluate((css) => {
+    const links = document.head.querySelectorAll('link[rel="stylesheet"]');
+    const style = document.createElement('style');
+    style.textContent = css;
+    links[0].before(style);
+    for (const link of links) link.disabled = true;
+  }, sheets.join(''));
+}
+
 async function prerender() {
   if (!existsSync(join(DIST, 'index.html'))) {
     throw new Error('dist/index.html not found — run `vite build` first.');
@@ -134,6 +150,7 @@ async function prerender() {
           document.querySelector('script[data-boot="route-guard"]')
         );
       });
+      await inlineStylesheets(page);
       let html = await page.content();
       html = html.replaceAll(`http://localhost:${PORT}`, '');
       html = html.replaceAll(

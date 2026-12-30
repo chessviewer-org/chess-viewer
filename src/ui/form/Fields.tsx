@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useId } from 'react';
 
+import { classNames } from '@/ui/classNames';
+
 import fieldStyles from './styles/fields.module.scss';
 
 interface FieldProps {
@@ -67,7 +69,11 @@ export const TextField = memo(function TextField({
   mono,
   inputClassName = ''
 }: TextFieldProps) {
-  const className = `${fieldStyles.input} ${mono ? fieldStyles.mono : ''} ${inputClassName}`;
+  const className = classNames(
+    fieldStyles.input,
+    mono && fieldStyles.mono,
+    inputClassName
+  );
   return (
     <Field label={label} hint={hint} error={error}>
       {(id, describedBy) =>

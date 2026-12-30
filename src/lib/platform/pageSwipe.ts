@@ -5,7 +5,6 @@ interface Point {
 
 const SWIPE_DISTANCE = 40;
 
-/** A deliberate horizontal swipe changes one page; scrolling and taps do not. */
 export function pageSwipe(start: Point, end: Point): -1 | 0 | 1 {
   const x = end.x - start.x;
   const y = end.y - start.y;

@@ -62,5 +62,3 @@ export const BoardStylePanel = memo(function BoardStylePanel({
     </div>
   );
 });
-
-BoardStylePanel.displayName = 'BoardStylePanel';

@@ -1,5 +1,4 @@
-import type React from 'react';
-import { memo } from 'react';
+import { type CSSProperties, memo, type ReactNode } from 'react';
 
 import { AlertCircle, Info, X, XCircle } from '@/assets/icons';
 import { type Label, t } from '@/lib/language/translate';
@@ -18,7 +17,7 @@ interface Notification {
 const NOTIFICATION_STYLES: Record<
   NotificationType,
   {
-    icon: React.ReactNode;
+    icon: ReactNode;
     label: Label;
     title: Label;
   }
@@ -45,7 +44,7 @@ interface NotificationContainerProps {
   onRemove: (id: number) => void;
 }
 
-function NotificationContainer({
+export function NotificationContainer({
   notifications,
   onRemove
 }: NotificationContainerProps) {
@@ -69,13 +68,12 @@ function NotificationContainer({
   );
 }
 
-const Toast = memo(function Toast({
-  notification,
-  onRemove
-}: {
+interface ToastProps {
   notification: Notification;
   onRemove: () => void;
-}) {
+}
+
+const Toast = memo(function Toast({ notification, onRemove }: ToastProps) {
   const { type, message } = notification;
   const durationMs = Math.max(Number(notification.duration) || 0, 0);
   const style = NOTIFICATION_STYLES[type] ?? NOTIFICATION_STYLES.info;
@@ -109,15 +107,10 @@ const Toast = memo(function Toast({
         {durationMs > 0 && (
           <div
             className={styles.progress}
-            style={
-              { '--toast-duration': `${durationMs}ms` } as React.CSSProperties
-            }
+            style={{ '--toast-duration': `${durationMs}ms` } as CSSProperties}
           />
         )}
       </div>
     </div>
   );
 });
-
-Toast.displayName = 'Toast';
-export { NotificationContainer };

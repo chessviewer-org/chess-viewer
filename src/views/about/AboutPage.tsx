@@ -1,16 +1,12 @@
 import { memo, Suspense, useMemo } from 'react';
 
+import { Heart, History, Info, type LucideIcon, Mail } from '@/assets/icons';
 import {
   Code2,
-  Heart,
   HeartHandshake,
   HelpCircle,
-  History,
-  Info,
-  type LucideIcon,
-  Mail,
   Shield
-} from '@/assets/icons';
+} from '@/assets/icons/pageIcons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
 import { lazyPanel } from '@/lib/platform/lazyPanel';
@@ -112,5 +108,4 @@ const AboutPage = memo(function AboutPage() {
   );
 });
 
-AboutPage.displayName = 'AboutPage';
 export default AboutPage;

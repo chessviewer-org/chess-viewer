@@ -76,10 +76,18 @@ export function SectionTabs<T extends string>({
   );
 }
 
-export function TabCount({ value }: { value: number }) {
+interface TabCountProps {
+  value: number;
+}
+
+export function TabCount({ value }: TabCountProps) {
   return <span className={styles.count}>{value}</span>;
 }
 
-export function TabWarning({ label }: { label: string }) {
+interface TabWarningProps {
+  label: string;
+}
+
+export function TabWarning({ label }: TabWarningProps) {
   return <span className={styles.warning} role="img" aria-label={label} />;
 }

@@ -34,7 +34,11 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   });
 }
 
-function EntryRow({ entry }: { entry: ChangelogEntry }) {
+interface EntryRowProps {
+  entry: ChangelogEntry;
+}
+
+function EntryRow({ entry }: EntryRowProps) {
   return (
     <li className={styles.entry}>
       <span className={styles.bullet} />
@@ -74,7 +78,11 @@ function EntryRow({ entry }: { entry: ChangelogEntry }) {
   );
 }
 
-export function MonthList({ year }: { year: ChangelogYear }) {
+interface MonthListProps {
+  year: ChangelogYear;
+}
+
+export function MonthList({ year }: MonthListProps) {
   const text = aboutText.read().changelog;
   return (
     <ol>

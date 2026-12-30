@@ -16,15 +16,13 @@ import {
 
 import { HistoryMove, type LineProps } from './HistoryMove';
 
-function VariationDraft({
-  tree,
-  move,
-  onCancel
-}: {
+interface VariationDraftProps {
   tree: LineProps['tree'];
   move: number;
   onCancel: (() => void) | undefined;
-}) {
+}
+
+function VariationDraft({ tree, move, onCancel }: VariationDraftProps) {
   const turn = turnBefore(tree, nodeAt(tree, move));
   return (
     <div

@@ -1,12 +1,12 @@
 import { memo, useMemo } from 'react';
 
+import { Database } from '@/assets/icons';
 import {
-  Database,
   LayoutGrid,
   Palette,
   ShieldCheck,
   User
-} from '@/assets/icons';
+} from '@/assets/icons/pageIcons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { useVisited } from '@/lib/hooks/useVisited';
 import { t } from '@/lib/language/translate';
@@ -94,5 +94,4 @@ const SettingsPage = memo(function SettingsPage() {
   );
 });
 
-SettingsPage.displayName = 'SettingsPage';
 export default SettingsPage;

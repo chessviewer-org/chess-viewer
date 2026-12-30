@@ -5,7 +5,7 @@ import {
   type StudioPosition,
   type StudioSettings
 } from '@/modules/latex/project/projectModel';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { PaperBoard } from '@/views/latex/components/PaperBoard/PaperBoard';
 import { boardPreviewPosition } from '@/views/latex/utils/boardPreview';
 import {
   captionContext,

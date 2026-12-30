@@ -1,5 +1,8 @@
-import type { LatexBoardSize, LatexPackage } from 'problemist/latex';
-import { LATEX_COLUMN_RANGE } from 'problemist/latex';
+import {
+  LATEX_COLUMN_RANGE,
+  type LatexBoardSize,
+  type LatexPackage
+} from 'problemist/latex';
 
 import type { StudioSettings } from '@/modules/latex/project/projectModel';
 

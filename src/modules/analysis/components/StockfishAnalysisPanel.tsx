@@ -1,7 +1,7 @@
 import { mustAnswerCheck } from 'problemist/rules';
 import { memo, useMemo } from 'react';
 
-import { EMPTY_ANALYSIS } from '@/lib/engines/stockfish/client';
+import { EMPTY_ANALYSIS } from '@/lib/engines/stockfish/analysisState';
 import {
   analysisSettings,
   DEFAULT_ANALYSIS_SETTINGS,

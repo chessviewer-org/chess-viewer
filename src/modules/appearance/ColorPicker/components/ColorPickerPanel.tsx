@@ -1,6 +1,11 @@
-import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
-import { hexToRgb, rgbToHex, sanitizeHexColor } from 'problemist';
-import { useCallback, useMemo, useState } from 'react';
+import {
+  DEFAULT_DARK_SQUARE,
+  DEFAULT_LIGHT_SQUARE,
+  hexToRgb,
+  rgbToHex,
+  sanitizeHexColor
+} from 'problemist';
+import { type SyntheticEvent, useCallback, useMemo, useState } from 'react';
 
 import { hsvToRgb, rgbToHsv } from '@/lib/color/hsv';
 import { t } from '@/lib/language/translate';
@@ -20,19 +25,21 @@ interface PickedColor {
   hex: string;
 }
 
+interface ColorPickerPanelProps {
+  mode: 'live' | 'save';
+  initial: { name: string; light: string; dark: string };
+  onLiveChange?: (light: string, dark: string) => void;
+  onSave?: (name: string, light: string, dark: string) => void;
+  error?: string;
+}
+
 export function ColorPickerPanel({
   mode,
   initial,
   onLiveChange,
   onSave,
   error = ''
-}: {
-  mode: 'live' | 'save';
-  initial: { name: string; light: string; dark: string };
-  onLiveChange?: (light: string, dark: string) => void;
-  onSave?: (name: string, light: string, dark: string) => void;
-  error?: string;
-}) {
+}: ColorPickerPanelProps) {
   const [name, setName] = useState(initial.name);
   const [light, setLight] = useState(initial.light);
   const [dark, setDark] = useState(initial.dark);
@@ -86,7 +93,7 @@ export function ColorPickerPanel({
     if (digits) setSelected(`#${digits.toLowerCase()}`);
   };
 
-  const handleSubmit = (event: React.SyntheticEvent) => {
+  const handleSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
     onSave?.(
       plainText(name, MAX_NAME_LEN),

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { type FormEvent, memo, useState } from 'react';
 
 import { t, tCount } from '@/lib/language/translate';
 import {
@@ -31,7 +31,7 @@ export const EditorForm = memo(function EditorForm({
   const [tags, setTags] = useState<string[]>(entry.tags ?? []);
   const [draftTag, setDraftTag] = useState('');
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     onSave(entry.id, {
       title,

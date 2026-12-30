@@ -14,6 +14,7 @@ import {
   type BoardPreviewPosition,
   type StudioSettings
 } from '@/modules/latex/project/projectModel';
+import { classNames } from '@/ui/classNames';
 import { usePreviewGlyphs } from '@/views/latex/hooks/usePreviewGlyphs';
 import { previewDataUri } from '@/views/latex/utils/boardPreview';
 
@@ -127,7 +128,7 @@ export const PaperBoard = memo(function PaperBoard({
 
   return (
     <div
-      className={`${styles.paperBoard} ${className}`}
+      className={classNames(styles.paperBoard, className)}
       data-coordinates={coords || undefined}
       data-piece-sources={sources}
       style={boardStyle}

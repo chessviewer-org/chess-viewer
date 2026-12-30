@@ -1,6 +1,7 @@
 import { STARTING_FEN } from 'problemist';
 import { validateFEN } from 'problemist/fairy';
 
+import { tabStore } from '@/lib/platform/browserStorage';
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { type BoardMarks, isBoardMarks } from '@/modules/board/boardMarks';
 
@@ -44,8 +45,8 @@ function isExportPageConfig(value: unknown): value is ExportPageConfig {
 }
 
 export function saveExportPageConfig(config: ExportPageConfig) {
-  sessionStorage.removeItem(EXPORT_FORM_KEY);
-  sessionStorage.setItem(EXPORT_CONFIG_KEY, JSON.stringify(config));
+  tabStore.remove(EXPORT_FORM_KEY);
+  tabStore.set(EXPORT_CONFIG_KEY, JSON.stringify(config));
 }
 
 export function parseExportPageConfig(

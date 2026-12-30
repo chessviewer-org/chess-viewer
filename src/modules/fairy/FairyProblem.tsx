@@ -1,5 +1,9 @@
-import { CONDITION_GRAMMAR, OPTION_GRAMMAR } from 'problemist/popeye';
-import { POPEYE_CONDITIONS, POPEYE_OPTIONS } from 'problemist/popeye';
+import {
+  CONDITION_GRAMMAR,
+  OPTION_GRAMMAR,
+  POPEYE_CONDITIONS,
+  POPEYE_OPTIONS
+} from 'problemist/popeye';
 import { memo, useId } from 'react';
 
 import { t, tLabels } from '@/lib/language/translate';

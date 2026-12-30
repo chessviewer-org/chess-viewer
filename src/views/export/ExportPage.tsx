@@ -2,11 +2,13 @@ import { STARTING_FEN } from 'problemist';
 import { isPopeye } from 'problemist/popeye';
 import { useCallback, useState } from 'react';
 
-import { Download, LayoutGrid } from '@/assets/icons';
+import { Download } from '@/assets/icons';
+import { LayoutGrid } from '@/assets/icons/pageIcons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { EXPORT_BREADCRUMB_SCHEMA } from '@/config/seo/seoSchemas';
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { t, tKnown } from '@/lib/language/translate';
+import { tabStore } from '@/lib/platform/browserStorage';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 import { NO_MARKS } from '@/modules/board/boardMarks';
 import {
@@ -38,12 +40,10 @@ const TABS: PageTabGroup[] = [
   }
 ];
 
-const ExportPage = () => {
+function ExportPage() {
   const { pieceStyle, lightSquare, darkSquare } = useBoardAppearance();
   const [editorFen] = useLocalStorage<string>('chess-fen', STARTING_FEN);
-  const savedState = parseExportPageConfig(
-    sessionStorage.getItem(EXPORT_CONFIG_KEY)
-  );
+  const savedState = parseExportPageConfig(tabStore.get(EXPORT_CONFIG_KEY));
   const initialState = savedState ?? {
     fen: editorExportFen(editorFen),
     pieceStyle,
@@ -65,9 +65,13 @@ const ExportPage = () => {
       />
     </>
   );
-};
+}
 
-const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
+interface ExportPageInnerProps {
+  config: ExportPageConfig;
+}
+
+function ExportPageInner({ config }: ExportPageInnerProps) {
   const wizard = useExportWizard();
   const [activeTab, setActiveTab] = useExportTab();
 
@@ -157,6 +161,6 @@ const ExportPageInner = ({ config }: { config: ExportPageConfig }) => {
       />
     </div>
   );
-};
+}
 
 export default ExportPage;

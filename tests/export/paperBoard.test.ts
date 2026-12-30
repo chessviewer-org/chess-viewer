@@ -3,7 +3,7 @@ import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { PaperBoard } from '@/views/latex/components/PaperBoard/PaperBoard';
 
 import { cleanup, layout, render } from '@tests/support/domEnvironment';
 

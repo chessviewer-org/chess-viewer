@@ -2,10 +2,10 @@ import { CalendarDays, Clock, Inbox, Star, Trash2 } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/history/styles/history-card.module.scss';
 
-import type { FENHistoryEntry } from './historyCardTypes';
+import type { FenHistoryEntry } from './historyCardTypes';
 
 interface Props {
-  entry: FENHistoryEntry;
+  entry: FenHistoryEntry;
   archived: boolean;
   timestamp: number | undefined;
   formatDate: (ts: number) => string;

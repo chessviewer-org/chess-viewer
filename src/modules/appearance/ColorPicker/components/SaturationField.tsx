@@ -5,19 +5,21 @@ import { hsvToRgb } from '@/lib/color/hsv';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/saturation-field.module.scss';
 
+interface SaturationFieldProps {
+  hue: number;
+  s: number;
+  v: number;
+  onChange: (s: number, v: number) => void;
+  className: string | undefined;
+}
+
 export function SaturationField({
   hue,
   s,
   v,
   onChange,
   className
-}: {
-  hue: number;
-  s: number;
-  v: number;
-  onChange: (s: number, v: number) => void;
-  className: string | undefined;
-}) {
+}: SaturationFieldProps) {
   const ref = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
 

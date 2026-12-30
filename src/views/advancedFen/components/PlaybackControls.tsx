@@ -1,7 +1,7 @@
-import type React from 'react';
-import { memo } from 'react';
+import { type JSX, memo } from 'react';
 
-import { ChevronLeft, ChevronRight, Pause, Play } from '@/assets/icons';
+import { ChevronLeft, ChevronRight } from '@/assets/icons';
+import { Pause, Play } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/advancedFen/styles/playback-controls.module.scss';
 
@@ -31,7 +31,7 @@ export const PlaybackControls = memo(function PlaybackControls({
   onToggleIntervalMenu,
   onPrevious,
   onNext
-}: PlaybackControlsProps): React.JSX.Element {
+}: PlaybackControlsProps): JSX.Element {
   return (
     <div className={styles.bar}>
       <div className={styles.counter}>
@@ -113,5 +113,3 @@ export const PlaybackControls = memo(function PlaybackControls({
     </div>
   );
 });
-
-PlaybackControls.displayName = 'PlaybackControls';

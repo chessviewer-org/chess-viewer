@@ -1,9 +1,12 @@
 import { sanitizeHexColor } from 'problemist';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
 import { syncStorage } from '@/modules/auth/storage/syncStorage';
+
+const BOARD_THEME_KEY = 'chess-theme';
 
 interface UseThemeResult {
   lightSquare: string;
@@ -33,15 +36,11 @@ export function useTheme({
       setDarkSquare(shown.dark);
     };
 
-    try {
-      const local = window.localStorage.getItem('chess-theme');
-      const saved = local
-        ? safeJSONParse<SavedTheme | null>(local, null)
-        : null;
-      if (saved) show(saved);
-    } catch (err) {
-      logger.error('Failed to load theme:', err);
-    }
+    const saved = safeJSONParse<SavedTheme | null>(
+      localStore.get(BOARD_THEME_KEY),
+      null
+    );
+    if (saved) show(saved);
 
     const loadCloudTheme = async () => {
       try {
@@ -70,14 +69,10 @@ export function useTheme({
 
     const timer = setTimeout(() => {
       const data = JSON.stringify({ light: lightSquare, dark: darkSquare });
-      try {
-        window.localStorage.setItem('chess-theme', data);
-        if (data === syncedRef.current) return;
-        syncedRef.current = data;
-        void syncStorage.set('chess-theme', data);
-      } catch (err) {
-        logger.error('Failed to save theme:', err);
-      }
+      if (!localStore.set(BOARD_THEME_KEY, data)) return;
+      if (data === syncedRef.current) return;
+      syncedRef.current = data;
+      void syncStorage.set(BOARD_THEME_KEY, data);
     }, 500);
 
     return () => clearTimeout(timer);
@@ -92,8 +87,8 @@ export function useSyncedBoardColors(
 ): void {
   useLayoutEffect(() => {
     const readFromStorage = () => {
-      const light = window.localStorage.getItem('chess-light-square');
-      const dark = window.localStorage.getItem('chess-dark-square');
+      const light = localStore.get('chess-light-square');
+      const dark = localStore.get('chess-dark-square');
       if (light !== null) {
         setLightSquare(
           sanitizeHexColor(safeJSONParse(light, '#f0d9b5'), '#f0d9b5')

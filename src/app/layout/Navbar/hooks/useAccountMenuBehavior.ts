@@ -8,7 +8,7 @@ import {
   useState
 } from 'react';
 
-import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { useOutsideClick } from '@/lib/hooks/useDom';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';

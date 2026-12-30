@@ -16,13 +16,15 @@ import { Link } from '@/ui/Link';
 
 import styles from './styles/navbar.module.scss';
 
+interface ProfileHeaderProps {
+  displayName: string;
+  isAuthenticated: boolean;
+}
+
 export function ProfileHeader({
   displayName,
   isAuthenticated
-}: {
-  displayName: string;
-  isAuthenticated: boolean;
-}) {
+}: ProfileHeaderProps) {
   return (
     <div className={styles.profileHeader}>
       <AvatarInitial displayName={displayName} size="sm" />
@@ -57,13 +59,12 @@ function NavItem({ to, icon: Icon, label, onNavigate }: NavItemProps) {
   );
 }
 
-export function NavLinks({
-  onNavigate,
-  onOpenLanguages
-}: {
+interface NavLinksProps {
   onNavigate: () => void;
   onOpenLanguages: () => void;
-}) {
+}
+
+export function NavLinks({ onNavigate, onOpenLanguages }: NavLinksProps) {
   return (
     <>
       <NavItem
@@ -94,17 +95,19 @@ export function NavLinks({
   );
 }
 
+interface LanguageItemsProps {
+  current: LanguageCode;
+  failed: boolean;
+  onBack: () => void;
+  onChoose: (code: LanguageCode) => void;
+}
+
 export function LanguageItems({
   current,
   failed,
   onBack,
   onChoose
-}: {
-  current: LanguageCode;
-  failed: boolean;
-  onBack: () => void;
-  onChoose: (code: LanguageCode) => void;
-}) {
+}: LanguageItemsProps) {
   return (
     <>
       <button
@@ -150,15 +153,17 @@ export function LanguageItems({
   );
 }
 
+interface AuthActionsProps {
+  isAuthenticated: boolean;
+  onNavigate: () => void;
+  handleSignOut: () => void;
+}
+
 export function AuthActions({
   isAuthenticated,
   onNavigate,
   handleSignOut
-}: {
-  isAuthenticated: boolean;
-  onNavigate: () => void;
-  handleSignOut: () => void;
-}) {
+}: AuthActionsProps) {
   if (isAuthenticated)
     return (
       <button

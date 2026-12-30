@@ -9,7 +9,7 @@ import {
 import { getRasterBlob } from '@/modules/export/render/canvasExporter';
 import { getSVGBlob } from '@/modules/export/render/svgExporter';
 import type {
-  AdvancedFENInitialProps,
+  AdvancedFenInitialProps,
   ExportConfigLike,
   ExportFormat,
   ExportState,
@@ -32,7 +32,7 @@ interface BatchInput {
   fens: string[];
   validFens: string[];
   positionSettings: PositionSettings;
-  initial: AdvancedFENInitialProps;
+  initial: AdvancedFenInitialProps;
   isChained: boolean;
   formats: ExportFormat[];
   exportConfig: ExportConfigLike;

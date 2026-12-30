@@ -14,7 +14,7 @@ import { emailProblem } from '@/views/auth/utils/authUtils';
 
 import { actAsync, actSync, hookRoot, renderHook } from '@tests/support/dom';
 import { installFakeIndexedDb } from '@tests/support/fakeIndexedDb';
-import { captureConsole, nextTask, stubProperty } from '@tests/support/globals';
+import { captureConsole, nextTask, stubGlobal } from '@tests/support/globals';
 import { fakeWindow, storage } from '@tests/support/uiStateEnv';
 
 import { advance, failingStorage, fakeTimers } from './uiSetup';
@@ -271,7 +271,7 @@ describe('useLocalStorage', () => {
     const h = renderHook(() => useLocalStorage('k', 0));
     const quota = new Error('full');
     quota.name = 'QuotaExceededError';
-    stubProperty(fakeWindow, 'localStorage', failingStorage(quota));
+    stubGlobal('localStorage', failingStorage(quota));
     actSync(() => h.current[1](1));
     advance(t, 300);
     assert.equal(h.current[0], 1);
@@ -282,17 +282,14 @@ describe('useLocalStorage', () => {
     fakeTimers(t);
     const errors = captureConsole(t, 'error');
     const h = renderHook(() => useLocalStorage('k', 0));
-    stubProperty(fakeWindow, 'localStorage', failingStorage(new Error('boom')));
+    stubGlobal('localStorage', failingStorage(new Error('boom')));
     actSync(() => h.current[1](1));
     advance(t, 300);
-    assert.deepStrictEqual(errors(), [
-      'Error saving k to localStorage: Error: boom'
-    ]);
+    assert.deepStrictEqual(errors(), ['Could not save k: Error: boom']);
   });
 
-  test('falls back to the initial value and logs when reading throws', (t) => {
-    const errors = captureConsole(t, 'error');
-    stubProperty(fakeWindow, 'localStorage', {
+  test('falls back to the initial value when reading throws', () => {
+    stubGlobal('localStorage', {
       ...storage,
       getItem: () => {
         throw new Error('denied');
@@ -300,8 +297,5 @@ describe('useLocalStorage', () => {
     });
     const h = renderHook(() => useLocalStorage('k', 'init'));
     assert.equal(h.current[0], 'init');
-    assert.deepStrictEqual(errors(), [
-      'Error loading k from localStorage: Error: denied'
-    ]);
   });
 });

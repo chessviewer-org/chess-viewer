@@ -1,4 +1,4 @@
-import { HelpCircle } from '@/assets/icons';
+import { HelpCircle } from '@/assets/icons/pageIcons';
 import { FAQItem } from '@/ui/layout/Sidebar/SectionParts';
 import { RichText } from '@/ui/RichText';
 import { aboutText } from '@/views/about/aboutText';

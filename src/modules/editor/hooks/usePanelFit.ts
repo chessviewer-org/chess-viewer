@@ -23,6 +23,11 @@ export function fitPanel(panel: HTMLElement): number {
   return fit;
 }
 
+function isFitted(panel: HTMLElement): boolean {
+  const fit = parseFloat(panel.style.getPropertyValue('--panel-fit')) || 0;
+  return fit === 0 && overflow(panel) <= TOLERANCE_PX;
+}
+
 export function usePanelFit(
   panelRef: RefObject<HTMLElement | null>,
   layoutKey: string
@@ -30,27 +35,34 @@ export function usePanelFit(
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    let settled = 0;
-    let started = false;
+    let fitted: number | undefined;
+    let arriving: boolean;
     let frame = 0;
-    let watching = true;
-    queueMicrotask(() => {
-      if (!watching) return;
-      fitPanel(panel);
-      settled = overflow(panel);
-    });
+    const watch = () => {
+      arriving = true;
+      observer.observe(panel);
+      for (const part of panel.querySelectorAll(
+        `.${styles.editorPanelBody} > *`
+      ))
+        observer.observe(part);
+    };
     const observer = new ResizeObserver(() => {
-      const unchanged = !started && overflow(panel) === settled;
-      started = true;
-      if (unchanged) return;
+      const first = arriving;
+      arriving = false;
+      if (first && fitted === undefined) {
+        if (isFitted(panel)) return;
+        observer.disconnect();
+        fitPanel(panel);
+        fitted = overflow(panel);
+        frame = requestAnimationFrame(watch);
+        return;
+      }
+      if (first && overflow(panel) === fitted) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => fitPanel(panel));
     });
-    observer.observe(panel);
-    for (const part of panel.querySelectorAll(`.${styles.editorPanelBody} > *`))
-      observer.observe(part);
+    watch();
     return () => {
-      watching = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
       panel.style.removeProperty('--panel-fit');

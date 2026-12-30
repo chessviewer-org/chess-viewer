@@ -1,6 +1,10 @@
-import { isFairyCell, parseCellCode } from 'problemist/fairy';
-import { fairyLetterSVG, parseNamedCell } from 'problemist/fairy';
-import { FAIRY_DIR } from 'problemist/fairy';
+import {
+  FAIRY_DIR,
+  fairyLetterSVG,
+  isFairyCell,
+  parseCellCode,
+  parseNamedCell
+} from 'problemist/fairy';
 import { compositionSymbolSVG, isCompositionSymbol } from 'problemist/popeye';
 
 import { logger } from '@/lib/platform/logger';
@@ -42,7 +46,6 @@ const pendingImages = new Map<
 >();
 
 function loadPiece(style: string, piece: string) {
-  // Letter artwork is style-independent; glyph aliases share their source too.
   const source = piecePath(style, piece);
   const cached = pieceCache.get(source);
   if (cached) return { image: cached, ready: Promise.resolve(cached) };
@@ -73,7 +76,6 @@ function loadPiece(style: string, piece: string) {
             finish(false);
             return;
           }
-          // Keep the vector source with the image, independent of cache eviction.
           image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
         })
         .catch(() => finish(false));

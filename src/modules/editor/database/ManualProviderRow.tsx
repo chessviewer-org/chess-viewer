@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { type ElementType, memo } from 'react';
 
 import { BookOpen, Library, LogIn } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
@@ -8,19 +8,20 @@ import {
 } from '@/modules/editor/database/databaseSearch';
 import styles from '@/modules/editor/styles/database-search.module.scss';
 
-const MANUAL_PROVIDER_ICON: Record<ManualDatabaseProvider, React.ElementType> =
-  {
-    pdb: Library,
-    yacpdb: BookOpen
-  };
+const MANUAL_PROVIDER_ICON: Record<ManualDatabaseProvider, ElementType> = {
+  pdb: Library,
+  yacpdb: BookOpen
+};
+
+interface ManualProviderRowProps {
+  provider: ManualDatabaseProvider;
+  onOpen: (provider: ManualDatabaseProvider) => void;
+}
 
 export const ManualProviderRow = memo(function ManualProviderRow({
   provider,
   onOpen
-}: {
-  provider: ManualDatabaseProvider;
-  onOpen: (provider: ManualDatabaseProvider) => void;
-}) {
+}: ManualProviderRowProps) {
   const Icon = MANUAL_PROVIDER_ICON[provider];
   return (
     <div className={styles.providerRow}>

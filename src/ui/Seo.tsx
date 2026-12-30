@@ -50,14 +50,14 @@ function setSchemas(serialized: string[]) {
   }
 }
 
-export const Seo: React.FC<SeoProps> = ({
+export function Seo({
   name,
   description,
   path,
   image,
   noindex,
   schema
-}) => {
+}: SeoProps) {
   const title = name ? `${name}${TITLE_SEPARATOR}${SITE_NAME}` : SITE_NAME;
   const desc = description ?? DEFAULT_DESCRIPTION;
   const ogImage = image ?? DEFAULT_OG_IMAGE;
@@ -111,4 +111,4 @@ export const Seo: React.FC<SeoProps> = ({
   }, [title, desc, robots, ogImage, defaultImage, canonical, schemas]);
 
   return null;
-};
+}

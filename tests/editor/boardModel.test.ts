@@ -6,7 +6,7 @@ import { parseFEN } from 'problemist/fairy';
 import { hintColor, threatColor } from '@/lib/color/accent';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { useBoardRootStyle } from '@/modules/board/hooks/useBoardRootStyle';
-import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
+import { useFenValidation } from '@/modules/editor/fen/hooks/useFenValidation';
 import {
   EMPTY_METADATA,
   positionOf,

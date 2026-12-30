@@ -55,8 +55,7 @@ describe('guest profile', () => {
     assert.equal(readGuestProfile(), DEFAULT_PROFILE);
     writeGuestProfile({ displayName: 'Lost' });
     assert.deepEqual(errors(), [
-      'Failed to read local guest profile: Error: blocked',
-      'Failed to save guest profile to localStorage: Error: full'
+      'Could not save chess_viewer_guest_profile: Error: full'
     ]);
   });
 });

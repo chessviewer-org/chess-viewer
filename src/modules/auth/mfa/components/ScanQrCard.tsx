@@ -1,7 +1,18 @@
+import type { FormEvent } from 'react';
+
 import { t } from '@/lib/language/translate';
 
 import styles from './styles/scan-qr-card.module.scss';
 import { TotpQrCode } from './TotpQrCode';
+
+interface ScanQrCardProps {
+  totpUri: string;
+  secret: string | null;
+  verifyCode: string;
+  isSubmitting: boolean;
+  onCodeChange: (code: string) => void;
+  onVerify: (e: FormEvent) => void;
+}
 
 export function ScanQrCard({
   totpUri,
@@ -10,14 +21,7 @@ export function ScanQrCard({
   isSubmitting,
   onCodeChange,
   onVerify
-}: {
-  totpUri: string;
-  secret: string | null;
-  verifyCode: string;
-  isSubmitting: boolean;
-  onCodeChange: (code: string) => void;
-  onVerify: (e: React.FormEvent) => void;
-}) {
+}: ScanQrCardProps) {
   return (
     <div className={styles.card}>
       <h3 className={styles.title}>{t('Scan QR Code')}</h3>

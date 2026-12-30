@@ -90,7 +90,6 @@ export function appendAnalysisPosition(
   });
 }
 
-/** URL/storage hydration supplies the root before play, rather than a fake first edit. */
 export function syncAnalysisPosition(
   tree: AnalysisTree,
   position: BoardSnapshot,
@@ -106,7 +105,6 @@ export function nextAnalysisNode(tree: AnalysisTree): number | undefined {
   return tree.preferred[node.id] ?? node.children[0];
 }
 
-/** Play only the PV prefix through the clicked ply, as Lila playUciList does. */
 export function playAnalysisLine(
   tree: AnalysisTree,
   moves: readonly PreviewMove[],

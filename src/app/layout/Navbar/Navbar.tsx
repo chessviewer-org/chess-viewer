@@ -20,7 +20,7 @@ const SECTIONS = [
   ['/docs', 'Docs']
 ] as const;
 
-function Navbar() {
+export const Navbar = memo(function Navbar() {
   const {
     isAuthenticated,
     isAccountOpen,
@@ -168,8 +168,4 @@ function Navbar() {
       </div>
     </>
   );
-}
-
-const MemoizedNavbar = memo(Navbar);
-
-export { MemoizedNavbar as Navbar };
+});

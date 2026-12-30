@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { Check, Code2, Copy, Heart, Megaphone } from '@/assets/icons';
+import { Check, Copy, Heart } from '@/assets/icons';
+import { Code2, Megaphone } from '@/assets/icons/pageIcons';
 import { REPO_URL } from '@/config/projectLinks';
 import { fillText } from '@/lib/utils/richText';
 import { useNotifications } from '@/ui/hooks/useNotifications';

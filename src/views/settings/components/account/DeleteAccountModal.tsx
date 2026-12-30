@@ -46,13 +46,15 @@ async function deleteOwnAccount(
   if (rpcError) throw rpcError;
 }
 
+interface DeleteAccountModalProps {
+  onClose: () => void;
+  onDeleted: () => void;
+}
+
 export function DeleteAccountModal({
   onClose,
   onDeleted
-}: {
-  onClose: () => void;
-  onDeleted: () => void;
-}) {
+}: DeleteAccountModalProps) {
   const { user } = useAuth();
   const [password, setPassword] = useState('');
   const [mfaCode, setMfaCode] = useState('');

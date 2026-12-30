@@ -3,7 +3,9 @@ import { whenIdle } from '@/lib/platform/whenIdle';
 import { loadProject } from '@/modules/latex/project/projectStorage';
 
 export const diagramEditor = lazyPanel('latex-editor', () =>
-  import('./components/DiagramEditor').then((module) => module.DiagramEditor)
+  import('./components/DiagramEditor/DiagramEditor').then(
+    (module) => module.DiagramEditor
+  )
 );
 export const documentWorkspace = lazyPanel('latex-document', () =>
   import('./components/DocumentWorkspace').then(

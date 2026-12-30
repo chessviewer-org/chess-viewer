@@ -4,7 +4,11 @@ import { qrGrid, qrPath, QUIET_ZONE } from '@/lib/qr/qrCode';
 
 import styles from './styles/totp-qr-code.module.scss';
 
-export const TotpQrCode = memo(function TotpQrCode({ uri }: { uri: string }) {
+interface TotpQrCodeProps {
+  uri: string;
+}
+
+export const TotpQrCode = memo(function TotpQrCode({ uri }: TotpQrCodeProps) {
   const grid = qrGrid(uri);
   const side = grid.size + QUIET_ZONE * 2;
   return (

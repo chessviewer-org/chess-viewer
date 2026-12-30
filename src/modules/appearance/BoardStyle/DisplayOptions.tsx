@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { type ChangeEvent, memo } from 'react';
 
 import { t } from '@/lib/language/translate';
 import { Checkbox } from '@/ui/Checkbox';
@@ -20,7 +20,7 @@ interface DisplayOptionsProps {
   setApplyToAll?: (apply: boolean) => void;
 }
 
-function DisplayOptionsComponent({
+export const DisplayOptions = memo(function DisplayOptions({
   showCoords,
   setShowCoords,
   showThinFrame,
@@ -39,7 +39,7 @@ function DisplayOptionsComponent({
 
       <Checkbox
         checked={showCoords}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
           setShowCoords(e.target.checked)
         }
         label={t('Show Coordinates')}
@@ -47,7 +47,7 @@ function DisplayOptionsComponent({
 
       <Checkbox
         checked={showThinFrame}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
           setShowThinFrame(e.target.checked)
         }
         label={t('Board Frame')}
@@ -56,7 +56,7 @@ function DisplayOptionsComponent({
       {showMarks !== undefined && setShowMarks !== undefined && (
         <Checkbox
           checked={showMarks}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setShowMarks(e.target.checked)
           }
           label={t('Arrows and Highlights')}
@@ -66,7 +66,7 @@ function DisplayOptionsComponent({
       {applyToAll !== undefined && setApplyToAll !== undefined && (
         <Checkbox
           checked={applyToAll}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setApplyToAll(e.target.checked)
           }
           label={t('Apply to All Positions')}
@@ -74,7 +74,4 @@ function DisplayOptionsComponent({
       )}
     </div>
   );
-}
-
-export const DisplayOptions = memo(DisplayOptionsComponent);
-DisplayOptions.displayName = 'DisplayOptions';
+});

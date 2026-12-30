@@ -15,13 +15,12 @@ interface Props {
   line: LineContext;
 }
 
-export function EmptySolutionRow({
-  index,
-  text
-}: {
+interface EmptySolutionRowProps {
   index: number;
   text: string | null;
-}) {
+}
+
+export function EmptySolutionRow({ index, text }: EmptySolutionRowProps) {
   return (
     <div className={styles.solution} data-solution-slot={index + 1}>
       <div

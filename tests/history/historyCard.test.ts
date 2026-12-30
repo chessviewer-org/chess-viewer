@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
-import { FENHistoryEmptyState } from '@/views/history/components/FENHistoryEmptyState';
-import { FENHistoryGridItem } from '@/views/history/components/FENHistoryGridItem';
+import { FenHistoryEmptyState } from '@/views/history/components/FenHistoryEmptyState';
+import { FenHistoryGridItem } from '@/views/history/components/FenHistoryGridItem';
 
 import { settle } from '@tests/support/appHarness';
 import {
@@ -24,7 +24,7 @@ function show(entry: object = {}, props: object = {}) {
   const log = (name: string) => (value: unknown) =>
     void calls.push([name, value]);
   render(
-    h(FENHistoryGridItem, {
+    h(FenHistoryGridItem, {
       entry: {
         id: 5,
         fen: FEN,
@@ -140,7 +140,7 @@ describe('a card of the history', () => {
 
 test('an empty tab says how it is filled', () => {
   const text = (activeTab: 'active' | 'favorites' | 'archive') => {
-    render(h(FENHistoryEmptyState, { activeTab }));
+    render(h(FenHistoryEmptyState, { activeTab }));
     const shown = document.body.textContent;
     cleanup();
     return shown;

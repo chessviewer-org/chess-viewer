@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 
 import type { LucideIcon } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { classNames } from '@/ui/classNames';
 
 import { useTabKeyboard } from './hooks/useTabKeyboard';
 import styles from './styles/page-tabs.module.scss';
@@ -28,7 +29,7 @@ interface PageTabsProps {
   ariaLabel?: string;
 }
 
-const PageTabs = memo(function PageTabs({
+export const PageTabs = memo(function PageTabs({
   groups,
   activeId,
   onSelect,
@@ -94,7 +95,10 @@ const PageTabs = memo(function PageTabs({
               <div
                 className={
                   isCollapsible
-                    ? `${styles.groupItemsCollapsible} ${isExpanded ? '' : styles.groupItemsCollapsed}`
+                    ? classNames(
+                        styles.groupItemsCollapsible,
+                        !isExpanded && styles.groupItemsCollapsed
+                      )
                     : styles.groupItems
                 }
               >
@@ -134,6 +138,3 @@ const PageTabs = memo(function PageTabs({
     </nav>
   );
 });
-
-PageTabs.displayName = 'PageTabs';
-export { PageTabs };

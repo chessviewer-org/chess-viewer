@@ -31,7 +31,6 @@ export function usePieceImages(
       ),
     [positions, board, selectedPiece]
   );
-  // A board edit with the same kinds of pieces keeps the same map and images.
   const pieceMap = useMemo(
     () => JSON.parse(keys) as Record<string, string>,
     [keys]

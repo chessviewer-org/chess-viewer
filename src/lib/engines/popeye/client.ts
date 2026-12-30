@@ -1,6 +1,6 @@
-import type { AnalysisSettings } from 'problemist/popeye';
 import {
   analysisProblemError,
+  type AnalysisSettings,
   decodePreviewMove,
   type PopeyeMove
 } from 'problemist/popeye';

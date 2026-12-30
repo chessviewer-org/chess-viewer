@@ -6,7 +6,7 @@ import {
   useDialogEscape,
   useFocusTrap,
   useScrollLock
-} from '@/lib/hooks/useDOM';
+} from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/styles/share-dialog.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
@@ -103,5 +103,3 @@ export const ShareDialog = memo(function ShareDialog({
     </div>
   );
 });
-
-ShareDialog.displayName = 'ShareDialog';

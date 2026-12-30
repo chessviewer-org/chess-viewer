@@ -6,8 +6,6 @@ import { applyUnread, newSearch, recordInfo, type Search } from './search';
 import { type AnalysisSettings, modelById, threadedEngine } from './settings';
 import { UciOptions } from './uciOptions';
 
-export { type AnalysisState, EMPTY_ANALYSIS };
-
 const LOAD_TIMEOUT_MS = 30_000;
 const GRACE_MS = 5_000;
 const FLUSH_MS = 100;

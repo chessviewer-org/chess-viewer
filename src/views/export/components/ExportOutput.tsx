@@ -1,36 +1,32 @@
-import {
-  Archive,
-  Download,
-  FileImage,
-  Folder,
-  type LucideIcon
-} from '@/assets/icons';
+import { Download, type LucideIcon } from '@/assets/icons';
+import { Archive, FileImage, Folder } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import controls from '@/modules/export/styles/export-controls.module.scss';
+import { classNames } from '@/ui/classNames';
 import styles from '@/views/export/styles/export-settings-step.module.scss';
 
-const OutputRow = ({
-  icon: Icon,
-  name
-}: {
+interface OutputRowProps {
   icon: LucideIcon;
   name: string;
-}) => (
-  <span className={styles.outputRow}>
-    <Icon className={styles.outputIcon} aria-hidden="true" />
-    <span className={styles.outputName} title={name}>
-      {name}
-    </span>
-  </span>
-);
+}
 
-export function OutputSummary({
-  folderName,
-  files
-}: {
+function OutputRow({ icon: Icon, name }: OutputRowProps) {
+  return (
+    <span className={styles.outputRow}>
+      <Icon className={styles.outputIcon} aria-hidden="true" />
+      <span className={styles.outputName} title={name}>
+        {name}
+      </span>
+    </span>
+  );
+}
+
+interface OutputSummaryProps {
   folderName: string | null;
   files: string[];
-}) {
+}
+
+export function OutputSummary({ folderName, files }: OutputSummaryProps) {
   return (
     <div className={controls.group}>
       <h3 className={controls.eyebrow}>{t('Output')}</h3>
@@ -39,7 +35,10 @@ export function OutputSummary({
           <OutputRow icon={Folder} name={`${folderName}/`} />
         )}
         <ul
-          className={`${styles.outputList} ${folderName !== null ? styles.outputListNested : ''}`}
+          className={classNames(
+            styles.outputList,
+            folderName !== null && styles.outputListNested
+          )}
         >
           {files.map((file) => (
             <li key={file}>
@@ -52,18 +51,23 @@ export function OutputSummary({
   );
 }
 
+interface DownloadActionsProps {
+  label: string;
+  zipName: string | null;
+  onExport: (asZip: boolean) => void;
+}
+
 export function DownloadActions({
   label,
   zipName,
   onExport
-}: {
-  label: string;
-  zipName: string | null;
-  onExport: (asZip: boolean) => void;
-}) {
+}: DownloadActionsProps) {
   return (
     <div
-      className={`${styles.downloads} ${zipName !== null ? styles.downloadsSplit : ''}`}
+      className={classNames(
+        styles.downloads,
+        zipName !== null && styles.downloadsSplit
+      )}
     >
       <button
         type="button"

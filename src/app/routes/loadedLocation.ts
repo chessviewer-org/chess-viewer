@@ -60,7 +60,6 @@ export const navigateWithLoadedPage: Navigate = (to, options) => {
   const origin = window.location.href;
   suppressTransitionsUntilPainted();
   const path = new URL(to, window.location.href).pathname;
-  // Keep the current page visible while the destination's JS and CSS load.
   void preloadPage(path)
     .catch(() => {})
     .then(() => {

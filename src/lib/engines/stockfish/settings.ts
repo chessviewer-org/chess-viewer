@@ -11,10 +11,10 @@ export const maxThreads = () =>
   threadedEngine() ? Math.min(readDevice().cores, MAX_THREADS) : 1;
 const recommendedThreads = () =>
   Math.max(1, Math.min(maxThreads(), readDevice().cores - 1));
-const recommendedMemory = () => {
+function recommendedMemory() {
   const { cores, memoryGb } = readDevice();
   return recommendedHash(HASH_SIZES, cores, memoryGb);
-};
+}
 
 export const MODELS = [
   {

@@ -1,4 +1,3 @@
-import { positionContext } from 'problemist/fairy';
 import {
   type MirrorAxis,
   mirrorBoard,
@@ -6,6 +5,7 @@ import {
   mirrorBoardA8H1,
   mirrorBoardUpDown,
   otherSide,
+  positionContext,
   reverseColours,
   rotateBoardHalf,
   rotateBoardLeft,

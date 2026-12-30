@@ -1,7 +1,6 @@
 import { boardsEqual } from '@/lib/chess/boardUpdates';
 import type { PreviewMove, SolutionLine } from '@/lib/engines/core/types';
 
-/** Reconstruct the shared ancestors of a solver's defensive continuation. */
 export function solutionSequence(
   solution: SolutionLine,
   moves: readonly PreviewMove[]

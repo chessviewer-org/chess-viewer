@@ -1,5 +1,11 @@
-import type React from 'react';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 
 import { logger } from '@/lib/platform/logger';
 import {
@@ -16,7 +22,7 @@ import { supabase } from './Supabase';
 import { type Session, type User } from './types';
 
 interface AuthProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
   onSignedIn?: () => void;
 }
 

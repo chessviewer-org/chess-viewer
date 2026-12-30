@@ -13,7 +13,6 @@ import type { PreviewGlyphs } from './previewPieces';
 const ARROW_TOKEN = /^([a-h][1-8])[-–>]?([a-h][1-8])$/;
 const SQUARE_SEPARATOR = /[\s,;]+/;
 
-/** Keep metadata out of the memoized board's props and image generation. */
 export function boardPreviewPosition({
   fen,
   flipped,

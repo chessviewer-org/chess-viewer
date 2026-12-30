@@ -1,19 +1,13 @@
+import { localStore } from '@/lib/platform/browserStorage';
 import { safeJSONParse } from '@/lib/utils/json';
 
-export function readPreference<T extends string>(
+export function readPreference<T extends string, Fallback = T>(
   key: string,
   isValid: (value: unknown) => value is T,
-  fallback: T
-): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (raw) {
-      const parsed = safeJSONParse<unknown>(raw, null);
-      if (isValid(parsed)) return parsed;
-      if (isValid(raw)) return raw;
-    }
-  } catch {
-    return fallback;
-  }
-  return fallback;
+  fallback: Fallback
+): T | Fallback {
+  const raw = localStore.get(key);
+  const parsed = safeJSONParse<unknown>(raw, null);
+  if (isValid(parsed)) return parsed;
+  return isValid(raw) ? raw : fallback;
 }

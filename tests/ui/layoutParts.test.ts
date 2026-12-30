@@ -15,7 +15,7 @@ import {
   DownloadActions,
   OutputSummary
 } from '@/views/export/components/ExportOutput';
-import { FENHistorySkeleton } from '@/views/history/components/FENHistorySkeleton';
+import { FenHistorySkeleton } from '@/views/history/components/FenHistorySkeleton';
 import { StorageUsage } from '@/views/settings/components/data/StorageUsage';
 import { SecurityOverview } from '@/views/settings/components/SecurityOverview';
 import {
@@ -285,7 +285,7 @@ describe('the parts of the export page', () => {
 test('the waiting history shows eight empty cards', () => {
   assert.deepEqual(
     counts(
-      h(FENHistorySkeleton, null),
+      h(FenHistorySkeleton, null),
       '[aria-busy="true"]',
       '.skeletonCard',
       '.skeletonBar'

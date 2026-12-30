@@ -1,11 +1,10 @@
-import { positionPieceCounts } from 'problemist/fairy';
-import { parseFEN } from 'problemist/fairy';
+import { parseFEN, positionPieceCounts } from 'problemist/fairy';
 import { LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { useViewState } from '@/lib/hooks/useViewState';
 import { t } from '@/lib/language/translate';
-import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
+import { FenInputField } from '@/modules/editor/fen/components/FenInputField';
 import { useHistoryStore } from '@/modules/history/hooks/useHistoryStore';
 import { usableFen } from '@/modules/latex/project/fenCheck';
 import { splitPopeyeCredits } from '@/modules/latex/project/positions';
@@ -14,7 +13,7 @@ import {
   type StudioSettings
 } from '@/modules/latex/project/projectModel';
 import { Switch } from '@/ui/Switch';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { PaperBoard } from '@/views/latex/components/PaperBoard/PaperBoard';
 import { StudioBoard } from '@/views/latex/components/StudioBoard';
 import type { LatexProjectActions } from '@/views/latex/hooks/useLatexProject';
 import { boardViewOf } from '@/views/latex/hooks/useStudioView';
@@ -192,7 +191,7 @@ export const DiagramEditor = memo(function DiagramEditor({
       />
 
       <div className={styles.positionSource}>
-        <FENInputField
+        <FenInputField
           key={id}
           fen={position.fen}
           cards={cards}

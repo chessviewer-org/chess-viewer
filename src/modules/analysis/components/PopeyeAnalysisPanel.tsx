@@ -1,5 +1,8 @@
-import { compositionStipulation } from 'problemist/popeye';
-import { DEFAULT_ANALYSIS_SETTINGS, POPEYE_VERSION } from 'problemist/popeye';
+import {
+  compositionStipulation,
+  DEFAULT_ANALYSIS_SETTINGS,
+  POPEYE_VERSION
+} from 'problemist/popeye';
 import { memo, useMemo } from 'react';
 
 import { EMPTY_ANALYSIS } from '@/lib/engines/popeye/client';

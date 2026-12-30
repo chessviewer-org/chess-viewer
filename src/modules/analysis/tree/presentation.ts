@@ -34,7 +34,6 @@ export function turnBefore(tree: AnalysisTree, node: AnalysisNode) {
   };
 }
 
-/** One numbered row per move pair; edits and forks interrupt, but never consume a turn. */
 export function draftAnchor(
   tree: AnalysisTree,
   move: number | undefined

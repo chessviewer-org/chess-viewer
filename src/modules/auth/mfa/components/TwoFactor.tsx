@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
@@ -14,7 +14,11 @@ import {
   UnknownCard
 } from './TwoFactorStatusCards';
 
-export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
+interface TwoFactorProps {
+  mfa: ReturnType<typeof useMfa>;
+}
+
+export function TwoFactor({ mfa }: TwoFactorProps) {
   const {
     status,
     isMfaUnavailable,
@@ -54,7 +58,7 @@ export function TwoFactor({ mfa }: { mfa: ReturnType<typeof useMfa> }) {
     }
   };
 
-  const handleVerify = async (e: React.FormEvent) => {
+  const handleVerify = async (e: FormEvent) => {
     e.preventDefault();
     if (isSubmitting || isMfaUnavailable) return;
 

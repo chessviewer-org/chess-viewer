@@ -3,19 +3,21 @@ import { t } from '@/lib/language/translate';
 
 import styles from './styles/backup-codes-card.module.scss';
 
+interface BackupCodesCardProps {
+  backupCodes: string[];
+  copiedCode: string | null;
+  onCopy: (code: string) => void;
+  onDownload: () => void;
+  onDone: () => void;
+}
+
 export function BackupCodesCard({
   backupCodes,
   copiedCode,
   onCopy,
   onDownload,
   onDone
-}: {
-  backupCodes: string[];
-  copiedCode: string | null;
-  onCopy: (code: string) => void;
-  onDownload: () => void;
-  onDone: () => void;
-}) {
+}: BackupCodesCardProps) {
   if (backupCodes.length === 0)
     return (
       <div className={styles.card}>

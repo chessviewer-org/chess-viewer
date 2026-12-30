@@ -55,7 +55,6 @@ function buildChessdbUrl(fen: string): string {
   return `https://www.chessdb.cn/queryc_en/?${query}`;
 }
 
-// Manual providers (login required — no automated search, link out only)
 export type ManualDatabaseProvider = 'pdb' | 'yacpdb';
 
 export const MANUAL_PROVIDER_LABEL: Record<ManualDatabaseProvider, string> = {

@@ -50,15 +50,21 @@ const alertText = async () =>
 async function openData() {
   await visit('/settings');
   user.click(screen.getByRole('tab', { name: 'Data Management' }));
-  await waitFor(() => usage('History & favorites') !== '0 B', 'the sizes');
+  await waitFor(
+    () => (usage('History & favorites') ?? '0 B') !== '0 B',
+    'the sizes'
+  );
 }
 
 async function confirm(name: string, index = 0) {
   user.click(screen.getAllByRole('button', { name })[index]!);
-  await settle();
-  const button = [
-    ...screen.getByRole('dialog').querySelectorAll('button')
-  ].find((candidate) => candidate.textContent === 'Confirm')!;
+  const button = await waitFor(
+    () =>
+      [
+        ...(screen.queryByRole('dialog')?.querySelectorAll('button') ?? [])
+      ].find((candidate) => candidate.textContent === 'Confirm'),
+    'the question'
+  );
   user.click(button);
   await settle(50);
 }
@@ -116,7 +122,7 @@ describe('the history in the settings', () => {
         await alertText(),
         /Clear FailedSaved history could not be deleted\. Nothing else was removed\./
       );
-      user.keyDown(document.activeElement!, 'Escape');
+      user.click(screen.getByRole('button', { name: 'Close dialog' }));
       await waitFor(() => !screen.queryByRole('dialog'), 'the closed alert');
     }
     assert.equal(localStorage.getItem('advancedFENFavorites'), '[]');

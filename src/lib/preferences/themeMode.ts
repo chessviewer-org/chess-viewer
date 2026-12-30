@@ -1,4 +1,6 @@
-import { safeJSONParse } from '@/lib/utils/json';
+import { localStore } from '@/lib/platform/browserStorage';
+
+import { readPreference } from './preferenceStorage';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -23,20 +25,12 @@ export function isThemeModePreference(
 }
 
 function readStoredThemeMode(): ThemeModePreference | null {
-  try {
-    const raw = window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
-    if (raw) {
-      const parsed = safeJSONParse<ThemeModePreference | null>(raw, null);
-      if (isThemeModePreference(parsed)) return parsed;
-      if (isThemeModePreference(raw)) return raw;
-    }
-
-    const legacy = window.localStorage.getItem(LEGACY_THEME_KEY);
-    if (legacy && isThemeMode(legacy)) return legacy;
-  } catch {
-    return null;
-  }
-  return null;
+  const legacy = localStore.get(LEGACY_THEME_KEY);
+  return readPreference(
+    THEME_MODE_STORAGE_KEY,
+    isThemeModePreference,
+    isThemeMode(legacy) ? legacy : null
+  );
 }
 
 export function systemThemeMode(): ThemeMode {

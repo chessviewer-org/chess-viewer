@@ -22,20 +22,25 @@ Templates live in `scripts/templates/`.
 
 ## Rules Checked Automatically
 
-`scripts/check-structure.ts` runs in `pnpm lint`. The rules are in `scripts/structure-rules.ts` and are tested in `tests/tooling/structure.test.ts`.
+`scripts/check-structure.ts` runs in `pnpm lint`. The rules are in `scripts/structure-rules.ts` and are tested in `tests/tooling/structure.test.ts`. The storage modules that must see a failure themselves are listed there as `RAW_STORAGE`.
 
-| Rule             | Requirement                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `hook-folder`    | A `useX` file is inside a `hooks/` folder                                             |
-| `hook-export`    | A `useX` file exports at least one `use*` function                                    |
-| `named-export`   | Default exports exist only in route pages (`src/views/<view>/*Page.tsx`)              |
-| `layer-folder`   | Every top-level folder in `src/` is a layer                                           |
-| `layer-import`   | An import never points to a higher layer (`lib` < `ui` < `modules` < `views` < `app`) |
-| `view-isolation` | A view never imports another view                                                     |
-| `style-folder`   | A `*.module.scss` file is inside a `styles/` folder                                   |
-| `style-types`    | A `*.module.scss` file has a `*.module.scss.d.ts` file next to it                     |
-| `file-name`      | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase              |
-| `file-name`      | A PascalCase `.ts` file declares a class                                              |
+| Rule              | Requirement                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `hook-folder`     | A `useX` file is inside a `hooks/` folder                                                               |
+| `hook-export`     | A `useX` file exports at least one `use*` function                                                      |
+| `named-export`    | Default exports exist only in route pages (`src/views/<view>/*Page.tsx`)                                |
+| `layer-folder`    | Every top-level folder in `src/` is a layer                                                             |
+| `layer-import`    | An import never points to a higher layer (`lib` < `ui` < `modules` < `views` < `app`)                   |
+| `view-isolation`  | A view never imports another view                                                                       |
+| `style-folder`    | A `*.module.scss` file is inside a `styles/` folder                                                     |
+| `style-types`     | A `*.module.scss` file has a `*.module.scss.d.ts` file next to it                                       |
+| `file-name`       | Code is camelCase or PascalCase, SCSS is kebab-case, tests are camelCase                                |
+| `file-name`       | A PascalCase `.ts` file declares a class                                                                |
+| `file-name`       | Acronyms are words (`FenField`), and a component file has its component's name                          |
+| `component-style` | A component is `function Name()` or `memo(function Name() {})`, with its props in `interface NameProps` |
+| `component-style` | React names are imported, exports sit on the declaration, optional classes use `classNames()`           |
+| `browser-storage` | Storage goes through `localStore` or `tabStore` (`src/lib/platform/browserStorage.ts`)                  |
+| `comment`         | Code has no comments, except the visitor count notice                                                   |
 
 A context provider and its hook are separate files: `XProvider.tsx` exports only the component, `hooks/useX.ts` owns the context and the hook. This keeps hot reload working.
 
@@ -68,7 +73,7 @@ Keep this order inside a module:
 4. Private helpers
 5. Exports
 
-Components take one `interface XProps` argument. Code has no comments, except the notices that explain the visitor count to anyone who reads its source. These two points and the order above are conventions for review; the tools do not check them.
+Top-level functions with a body are `function` declarations; arrows are for single expressions and callbacks. This point and the order above are conventions for review; the tools do not check them.
 
 ---
 

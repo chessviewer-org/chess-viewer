@@ -1,3 +1,4 @@
+import { localStore } from '@/lib/platform/browserStorage';
 import type {
   ActiveHistoryEntry,
   ConflictField,
@@ -43,15 +44,10 @@ function randomId(): string {
 }
 
 export function getDeviceId(): string {
-  if (deviceId) return deviceId;
-  try {
-    deviceId = localStorage.getItem(DEVICE_KEY);
-    if (!deviceId) {
-      deviceId = randomId();
-      localStorage.setItem(DEVICE_KEY, deviceId);
-    }
-  } catch {
+  deviceId ||= localStore.get(DEVICE_KEY);
+  if (!deviceId) {
     deviceId = randomId();
+    localStore.set(DEVICE_KEY, deviceId);
   }
   return deviceId;
 }

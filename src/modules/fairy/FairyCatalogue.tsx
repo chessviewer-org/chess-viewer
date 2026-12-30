@@ -1,10 +1,11 @@
-import type { FairyColor } from 'problemist/fairy';
 import {
   FAIRY_ATTRIBUTES,
   FAIRY_FAMILIES,
-  FAIRY_WALKS
+  FAIRY_WALKS,
+  type FairyColor,
+  fairyDiscSVG,
+  namedCell
 } from 'problemist/fairy';
-import { fairyDiscSVG, namedCell } from 'problemist/fairy';
 import { memo, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -32,7 +33,7 @@ interface FairyCatalogueProps {
 }
 
 const SINGLE_ROW_COLUMNS = 12;
-const searchableWalks = () => {
+function searchableWalks() {
   const { compare } = new Intl.Collator('en', { numeric: true });
   return [...FAIRY_WALKS]
     .sort((a, b) => compare(a.code, b.code))
@@ -40,7 +41,7 @@ const searchableWalks = () => {
       walk,
       search: `${walk.code} ${walk.name}`.toLowerCase()
     }));
-};
+}
 const COLOR_NAMES = { w: 'White', b: 'Black', n: 'Neutral' } as const;
 const familyOf = oneOf(['', ...FAIRY_FAMILIES.map(({ id }) => id)], '');
 const familyOptions = () => [

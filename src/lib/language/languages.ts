@@ -1,4 +1,4 @@
-import { reportStorageFailure } from '@/lib/platform/storageHealth';
+import { localStore } from '@/lib/platform/browserStorage';
 
 const LANGUAGE_STORAGE_KEY = 'cv_language';
 
@@ -15,18 +15,10 @@ export const LANGUAGES = [
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
 export function readLanguage(): LanguageCode {
-  try {
-    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return LANGUAGES.find(({ code }) => code === stored)?.code ?? 'en';
-  } catch {
-    return 'en';
-  }
+  const stored = localStore.get(LANGUAGE_STORAGE_KEY);
+  return LANGUAGES.find(({ code }) => code === stored)?.code ?? 'en';
 }
 
 export function storeLanguage(code: LanguageCode): void {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-  } catch (error: unknown) {
-    reportStorageFailure('The language could not be saved', error);
-  }
+  localStore.set(LANGUAGE_STORAGE_KEY, code);
 }

@@ -24,6 +24,8 @@ import { browserWindow, historyCalls, location } from '@tests/support/pagesEnv';
 import '@tests/support/pageFixtures';
 
 describe('export wizard', () => {
+  beforeEach(() => sessionStorage.clear());
+
   const mount = () => renderHook(useExportWizard);
   const NAME_ERROR =
     'Too many names for selected formats. Remove extra names or select more formats.';

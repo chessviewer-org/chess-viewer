@@ -1,7 +1,6 @@
 import { parseFEN, positionContext, serializePosition } from 'problemist/fairy';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
-import { isPopeye } from 'problemist/popeye';
-import { POPEYE_FOREIGN_TABLES } from 'problemist/popeye';
+import { isPopeye, POPEYE_FOREIGN_TABLES } from 'problemist/popeye';
 
 import { consumeStagedPositions } from '@/modules/latex/latexHandoff';
 

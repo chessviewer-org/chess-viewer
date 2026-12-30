@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from 'react';
+
 import type { BoardCell } from '@/lib/types';
 
 export interface Cell {
@@ -31,7 +33,7 @@ export interface UseBoardKeyboardResult {
   heldFrom: Cell | null;
   activeDescendantId: string | undefined;
   announcement: string;
-  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+  onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void;
   onBlur: () => void;
   pickUpFromPalette: (piece: BoardCell) => void;
   clearHeld: () => void;

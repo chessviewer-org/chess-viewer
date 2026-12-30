@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { describe, test } from 'node:test';
 import { FAIRY_FAMILIES, FAIRY_WALKS } from 'problemist/fairy';
-import { parsePopeye } from 'problemist/popeye';
 import {
+  parsePopeye,
   POPEYE_GOALS,
   POPEYE_TWIN_TEMPLATES,
   POPEYE_TWINNINGS

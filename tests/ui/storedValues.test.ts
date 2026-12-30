@@ -18,7 +18,7 @@ import {
   stubGlobal,
   stubProperty
 } from '@tests/support/globals';
-import { fakeDocument, fakeWindow, storage } from '@tests/support/uiStateEnv';
+import { fakeDocument, storage } from '@tests/support/uiStateEnv';
 
 import { advance, failingStorage, fakeTimers } from './uiSetup';
 
@@ -95,11 +95,11 @@ describe('a stored value', () => {
   test('is shown even when the restored copy cannot be written', async (t) => {
     await savedCopy('a', 'copy');
     const errors = captureConsole(t, 'error');
-    stubProperty(fakeWindow, 'localStorage', failingStorage(new Error('boom')));
+    stubGlobal('localStorage', failingStorage(new Error('boom')));
     const h = byKey('a');
     await settle();
     assert.equal(h.current[0], 'copy');
-    assert.deepEqual(errors(), ['Error restoring a: Error: boom']);
+    assert.deepEqual(errors(), ['Could not save a: Error: boom']);
     h.unmount();
   });
 

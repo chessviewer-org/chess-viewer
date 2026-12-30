@@ -1,58 +1,35 @@
-import { createElement, forwardRef, memo, type SVGProps } from 'react';
+import { createElement, type FC, type SVGProps } from 'react';
 
-export type LucideIcon = React.FC<React.SVGProps<SVGSVGElement>>;
+export type LucideIcon = FC<SVGProps<SVGSVGElement>>;
 
-interface IconProps extends SVGProps<SVGSVGElement> {
-  size?: number | string;
-  absoluteStrokeWidth?: boolean;
-}
+type IconNode = [tag: string, attributes: Record<string, string>];
 
-const defaultAttributes = {
+const DEFAULT_ATTRIBUTES = {
   xmlns: 'http://www.w3.org/2000/svg',
+  width: 24,
+  height: 24,
   viewBox: '0 0 24 24',
   fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
   strokeLinecap: 'round',
   strokeLinejoin: 'round'
-};
+} as const;
 
-type IconNode = [string, Record<string, string>];
-
-export const createLucideIcon = (
+export function createLucideIcon(
   iconName: string,
   iconNode: IconNode[]
-): LucideIcon => {
-  const Component = forwardRef<SVGSVGElement, IconProps>(
-    (
+): LucideIcon {
+  return function Icon({ className = '', children, ...attributes }) {
+    return createElement(
+      'svg',
       {
-        color = 'currentColor',
-        size = 24,
-        strokeWidth = 2,
-        absoluteStrokeWidth,
-        className = '',
-        children,
-        ...rest
+        ...DEFAULT_ATTRIBUTES,
+        ...attributes,
+        className: `lucide lucide-${iconName} ${className}`.trim()
       },
-      ref
-    ) => {
-      return createElement(
-        'svg',
-        {
-          ref,
-          ...defaultAttributes,
-          width: size,
-          height: size,
-          stroke: color,
-          strokeWidth: absoluteStrokeWidth
-            ? (Number(strokeWidth) * 24) / Number(size)
-            : strokeWidth,
-          className: `lucide lucide-${iconName} ${className}`.trim(),
-          ...rest
-        },
-        ...iconNode.map(([tag, attrs]) => createElement(tag, attrs)),
-        children
-      );
-    }
-  );
-  Component.displayName = iconName;
-  return memo(Component) as LucideIcon;
-};
+      ...iconNode.map(([tag, shape]) => createElement(tag, shape)),
+      children
+    );
+  };
+}

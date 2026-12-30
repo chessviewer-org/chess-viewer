@@ -1,4 +1,5 @@
-import { Bug, Mail, MessageSquare, ShieldAlert } from '@/assets/icons';
+import { Bug, Mail } from '@/assets/icons';
+import { MessageSquare, ShieldAlert } from '@/assets/icons/pageIcons';
 import { CONTACT_EMAIL, REPO_ISSUES_URL } from '@/config/projectLinks';
 import {
   ExternalLinkButton,

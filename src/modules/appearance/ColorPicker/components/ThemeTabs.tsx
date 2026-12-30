@@ -1,8 +1,10 @@
 import { Fragment } from 'react';
 
-import { Palette, SlidersHorizontal } from '@/assets/icons';
+import { SlidersHorizontal } from '@/assets/icons';
+import { Palette } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
+import { classNames } from '@/ui/classNames';
 
 type ThemeTab = 'main' | 'custom';
 
@@ -22,7 +24,7 @@ export function ThemeTabs({ active, hidden, onSelect }: Props) {
     <div
       role="tablist"
       aria-label={t('Theme source')}
-      className={`${styles.tabList} ${hidden ? styles.tabListHidden : ''}`}
+      className={classNames(styles.tabList, hidden && styles.tabListHidden)}
     >
       {TABS.map(({ id, label, Icon }, i) => (
         <Fragment key={id}>

@@ -39,7 +39,6 @@ export function MiniBoard({
       />
       {Array.from({ length: 64 }, (_, index) => {
         const col = flipped ? 7 - (index % 8) : index % 8;
-        // Engine boards use rank 8 first, just like the editor.
         const actualRow = flipped
           ? 7 - Math.floor(index / 8)
           : Math.floor(index / 8);

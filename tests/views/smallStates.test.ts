@@ -9,7 +9,7 @@ import { MonthList } from '@/views/about/components/ChangelogEntries';
 import { DonateSection } from '@/views/about/components/DonateSection';
 import { CRYPTO_WALLETS } from '@/views/about/utils/aboutConstants';
 import type { ChangelogYear } from '@/views/about/utils/parseChangelog';
-import { FENHistoryGridItem } from '@/views/history/components/FENHistoryGridItem';
+import { FenHistoryGridItem } from '@/views/history/components/FenHistoryGridItem';
 import { NotesSection } from '@/views/latex/components/DiagramEditor/NotesSection';
 import { EmailCard } from '@/views/settings/components/account/EmailCard';
 import { IdentityHeader } from '@/views/settings/components/account/IdentityHeader';
@@ -75,7 +75,7 @@ test('only the copied wallet shows a check', async () => {
 test('a history card is marked while it is selected', () => {
   const marked = (selected: boolean) => {
     render(
-      h(FENHistoryGridItem, {
+      h(FenHistoryGridItem, {
         entry: {
           id: 5,
           fen: '8/8/8/8/8/8/8/K6k w - - 0 1',

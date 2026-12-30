@@ -12,6 +12,7 @@ import {
 } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/editor/styles/command-bar.module.scss';
+import { classNames } from '@/ui/classNames';
 import { Link } from '@/ui/Link';
 
 const COPIED_FEEDBACK_MS = 1500;
@@ -30,7 +31,9 @@ interface CommandBarProps {
   analysisPanelId: string;
 }
 
-const Divider = () => <span className={styles.divider} aria-hidden="true" />;
+function Divider() {
+  return <span className={styles.divider} aria-hidden="true" />;
+}
 
 export const CommandBar = memo(function CommandBar({
   onUndo,
@@ -105,7 +108,7 @@ export const CommandBar = memo(function CommandBar({
         <button
           type="button"
           onClick={onToggleAnalysis}
-          className={`${styles.button} ${analysisOpen ? styles.active : ''}`}
+          className={classNames(styles.button, analysisOpen && styles.active)}
           title={t('Computer analysis')}
           aria-label={t('Computer analysis')}
           aria-pressed={analysisOpen}
@@ -117,7 +120,7 @@ export const CommandBar = memo(function CommandBar({
         <button
           type="button"
           onClick={handleCopy}
-          className={`${styles.button} ${copied ? styles.success : ''}`}
+          className={classNames(styles.button, copied && styles.success)}
           title={copied ? t('Copied') : t('Copy image')}
           aria-label={
             copied
@@ -156,5 +159,3 @@ export const CommandBar = memo(function CommandBar({
     </div>
   );
 });
-
-CommandBar.displayName = 'CommandBar';

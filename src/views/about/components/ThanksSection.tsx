@@ -1,4 +1,4 @@
-import { HeartHandshake } from '@/assets/icons';
+import { HeartHandshake } from '@/assets/icons/pageIcons';
 import { RichText } from '@/ui/RichText';
 import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/about.module.scss';

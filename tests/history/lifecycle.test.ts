@@ -3,7 +3,7 @@ import { describe, test, type TestContext } from 'node:test';
 
 import type { ActiveHistoryEntry } from '@/lib/types';
 import { useDraftAutosave } from '@/modules/editor/hooks/useDraftAutosave';
-import { useFENHistory } from '@/views/history/hooks/useFENHistory';
+import { useFenHistory } from '@/views/history/hooks/useFenHistory';
 
 import {
   FEN_A,
@@ -25,7 +25,7 @@ describe('FEN history lifecycle', () => {
       now: NOW
     });
     seedStore(cards);
-    return renderHook(() => useFENHistory({}, {}));
+    return renderHook(() => useFenHistory({}, {}));
   }
   const ids = (list: { id: number }[]) => list.map(({ id }) => id);
 
@@ -145,7 +145,7 @@ describe('FEN history lifecycle', () => {
     });
     seedStore(cards);
     const h = renderHook(
-      (filters: { tag?: string }) => useFENHistory(filters, {}),
+      (filters: { tag?: string }) => useFenHistory(filters, {}),
       {}
     );
     await settle();

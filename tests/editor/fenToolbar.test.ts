@@ -4,8 +4,8 @@ import { EMPTY_FEN, STARTING_FEN } from 'problemist';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { createElement as h } from 'react';
 
-import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
+import { FenToolbar } from '@/modules/editor/fen/components/FenToolbar';
+import { FenBatchProvider } from '@/modules/editor/fen/FenBatchProvider';
 
 import { settle } from '@tests/support/appHarness';
 import {
@@ -24,7 +24,7 @@ let calls: string[][] = [];
 function mount(fen = FEN) {
   render(
     h(
-      FENBatchProvider,
+      FenBatchProvider,
       null,
       h(FenToolbar, {
         fen,

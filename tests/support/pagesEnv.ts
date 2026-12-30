@@ -36,7 +36,8 @@ const browserWindow = Object.assign(new EventTarget(), {
 for (const [key, value] of Object.entries({
   window: browserWindow,
   document: browserDocument,
-  localStorage: storage
+  localStorage: storage,
+  sessionStorage: session
 }))
   Object.defineProperty(globalThis, key, {
     configurable: true,

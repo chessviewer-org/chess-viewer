@@ -1,3 +1,5 @@
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
+
 import {
   CVD_KINDS,
   distance,
@@ -56,10 +58,10 @@ const HUE_STEP = 10;
 const VISIBILITY_SHARE = 0.351;
 const COLOUR_BLIND_SHARE = 0.051;
 
-const angle = (a: number, b: number) => {
+function angle(a: number, b: number) {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
-};
+}
 
 function mood(palette: Palette, hue: number) {
   return Math.max(
@@ -177,10 +179,18 @@ function choose(palette: Palette, squares: readonly string[]): string {
   return toHex(best.rgb);
 }
 
-const cache = new Map<string, string>();
+const keyOf = (palette: Palette, squares: readonly string[]) =>
+  `${palette.fallback}|${squares.join('|')}`;
+
+const DEFAULT_BOARD = [DEFAULT_LIGHT_SQUARE, DEFAULT_DARK_SQUARE];
+
+const cache = new Map([
+  [keyOf(HINT, DEFAULT_BOARD), '#1b71bc'],
+  [keyOf(THREAT, DEFAULT_BOARD), '#55120b']
+]);
 
 function pick(palette: Palette, squares: readonly string[]) {
-  const key = `${palette.fallback}|${squares.join('|')}`;
+  const key = keyOf(palette, squares);
   const known = cache.get(key);
   if (known) return known;
   const colour = choose(palette, squares);

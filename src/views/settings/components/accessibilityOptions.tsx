@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 
+import { MousePointer } from '@/assets/icons';
 import {
   Eye,
   Layers,
   Monitor,
-  MousePointer,
   Shield,
   Sparkles,
   Zap
-} from '@/assets/icons';
+} from '@/assets/icons/pageIcons';
 import { type Label } from '@/lib/language/translate';
 import type { ColorVisionPreference } from '@/lib/preferences/colorVision';
 import type { DragSensitivity } from '@/lib/preferences/dragSensitivity';

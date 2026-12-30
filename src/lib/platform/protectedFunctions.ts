@@ -1,3 +1,4 @@
+import { localStore } from './browserStorage';
 interface InvokeError {
   status?: number;
   message: string;
@@ -18,21 +19,10 @@ const SESSION_ID_KEY = 'cv_session_id';
 let sessionId: string | null = null;
 
 export function getSessionId(): string {
-  if (sessionId) return sessionId;
-  try {
-    const stored = localStorage.getItem(SESSION_ID_KEY);
-    if (stored) {
-      sessionId = stored;
-      return sessionId;
-    }
-  } catch {
-    // localStorage unavailable (private mode, blocked storage) — fall through
-  }
-  sessionId = crypto.randomUUID();
-  try {
-    localStorage.setItem(SESSION_ID_KEY, sessionId);
-  } catch {
-    // best-effort persistence only
+  sessionId ||= localStore.get(SESSION_ID_KEY);
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    localStore.set(SESSION_ID_KEY, sessionId);
   }
   return sessionId;
 }

@@ -1,5 +1,8 @@
-import { POPEYE_TWIN_TEMPLATES, POPEYE_ZERO_TEMPLATE } from 'problemist/popeye';
-import { type MetadataKey } from 'problemist/popeye';
+import {
+  type MetadataKey,
+  POPEYE_TWIN_TEMPLATES,
+  POPEYE_ZERO_TEMPLATE
+} from 'problemist/popeye';
 
 import { t } from '@/lib/language/translate';
 import { joinInvisible, splitInvisible } from '@/lib/popeye/invisible';

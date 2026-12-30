@@ -1,7 +1,6 @@
 import type { AnalysisTree } from './model';
 import { currentNode, lineFrom, parentNode } from './nodes';
 
-/** Analysis controls follow the first child, independent of editor undo/redo history. */
 export const nextLineNode = (tree: AnalysisTree): number | undefined =>
   currentNode(tree).children[0];
 

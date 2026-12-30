@@ -17,6 +17,37 @@ const HOOK_NAME = /^use[A-Z]/;
 const HOOK_EXPORT = /^export (async )?(function|const) use[A-Z]/m;
 const RE_EXPORT = /^export (?:\*|\{[^}]*\})[^;'"]*from ['"](?:@\/|\.)/m;
 const DEFAULT_EXPORT = /^export default\b/m;
+const COMMENT = /^\s*(?:\/\/|\/\*|\{\s*\/\*)/;
+const PUBLIC_NOTICE = 'src/lib/platform/visitReport.ts';
+const ACRONYM = /[A-Z]{3}/;
+const DIRECT_STORAGE = /\b(?:local|session)Storage\.(?:get|set|remove)Item\b/;
+const RAW_STORAGE = new Set([
+  'src/lib/platform/browserStorage.ts',
+  'src/modules/auth/core/SessionManager.ts',
+  'src/modules/history/store/historyDbCore.ts',
+  'src/modules/history/store/historyLegacy.ts',
+  'src/modules/history/store/historyPartition.ts',
+  'src/modules/history/sync/cloudSyncStorage.ts',
+  'src/modules/latex/project/projectStorage.ts',
+  'src/views/settings/components/DataManagement.tsx',
+  'src/views/settings/components/data/storageData.ts'
+]);
+const COMPONENT_STYLE: ReadonlyArray<[pattern: RegExp, message: string]> = [
+  [
+    /^(?:export )?const [A-Z][a-z]\w*(?:: [^=\n]+)? = (?:memo\(\s*)?(?:<[^>]*>)?\(/m,
+    'write a component as `function Name()` or `memo(function Name() {})`'
+  ],
+  [/^export \{(?![^}]*\} from)/m, 'put `export` in front of the declaration'],
+  [/\bReact\.[A-Z]/, "import the name from 'react' instead of `React.Name`"],
+  [
+    /function [A-Z]\w*\(\{[^}]*\}: \{/,
+    'describe the props in an `interface NameProps`'
+  ],
+  [
+    /className=\{`[^`]*\? '' :|className=\{`[^`]*: ''\}/,
+    'join optional class names with classNames()'
+  ]
+];
 const ROUTE_PAGE =
   /^src\/views\/[a-z][A-Za-z0-9]*\/[A-Z][A-Za-z0-9]*Page\.tsx$/;
 const ALIAS_IMPORT =
@@ -93,6 +124,20 @@ function checkCode({ path, source }: SourceFile): Violation[] {
     !/^(export )?class /m.test(source)
   )
     add('file-name', 'a PascalCase .ts file must declare a class');
+  if (
+    path !== PUBLIC_NOTICE &&
+    source.split('\n').some((line) => COMMENT.test(line))
+  )
+    add('comment', 'say it in a name; code has no comments');
+  if (ACRONYM.test(name))
+    add('file-name', 'write acronyms as words: FenField, not FENField');
+  if (file === 'index.tsx' && folder !== 'src' && folder !== 'icons')
+    add('file-name', 'name the file after its component');
+  if (DIRECT_STORAGE.test(source) && !RAW_STORAGE.has(path))
+    add('browser-storage', 'use localStore or tabStore');
+  if (file.endsWith('.tsx'))
+    for (const [pattern, message] of COMPONENT_STYLE)
+      if (pattern.test(source)) add('component-style', message);
   if (HOOK_NAME.test(name)) {
     if (folder !== 'hooks') add('hook-folder', 'hooks live in a hooks/ folder');
     if (!HOOK_EXPORT.test(source))

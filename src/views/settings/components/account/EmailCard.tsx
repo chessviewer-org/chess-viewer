@@ -11,13 +11,12 @@ const MAX_EMAIL = 320;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function EmailCard({
-  currentEmail,
-  showAlert
-}: {
+interface EmailCardProps {
   currentEmail: string;
   showAlert: (title: string, message: string, type?: 'info' | 'danger') => void;
-}) {
+}
+
+export function EmailCard({ currentEmail, showAlert }: EmailCardProps) {
   const [draft, setDraft] = useState(currentEmail);
   const [submitting, setSubmitting] = useState(false);
 

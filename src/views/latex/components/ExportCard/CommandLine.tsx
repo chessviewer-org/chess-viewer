@@ -1,18 +1,20 @@
 import { memo } from 'react';
 
 import { Check, Copy } from '@/assets/icons';
-import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { useCopyToClipboard } from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
 
 import styles from './styles/export-card.module.scss';
 
+interface CommandLineProps {
+  label: string;
+  command: string;
+}
+
 export const CommandLine = memo(function CommandLine({
   label,
   command
-}: {
-  label: string;
-  command: string;
-}) {
+}: CommandLineProps) {
   const [copied, copy] = useCopyToClipboard();
   return (
     <div className={styles.commandLine}>

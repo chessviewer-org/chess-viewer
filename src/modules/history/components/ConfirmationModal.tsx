@@ -69,4 +69,3 @@ export const ConfirmationModal = memo(function ConfirmationModal({
     </ModalShell>
   );
 });
-ConfirmationModal.displayName = 'ConfirmationModal';

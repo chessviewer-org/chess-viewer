@@ -1,4 +1,4 @@
-import { memo, useId, useState } from 'react';
+import { memo, type RefObject, useId, useState } from 'react';
 
 import { UserCircle } from '@/assets/icons';
 import { switchLanguage, useLanguage } from '@/lib/language/currentLanguage';
@@ -19,7 +19,7 @@ interface NavbarAccountMenuProps {
   isAuthenticated: boolean;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  accountRef: React.RefObject<HTMLDivElement | null>;
+  accountRef: RefObject<HTMLDivElement | null>;
   handleSignOut: () => void;
 }
 
@@ -118,5 +118,3 @@ export const NavbarAccountMenu = memo(function NavbarAccountMenu({
     </div>
   );
 });
-
-NavbarAccountMenu.displayName = 'NavbarAccountMenu';

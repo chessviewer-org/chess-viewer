@@ -1,13 +1,11 @@
 import { normalizePositionFEN, parseFEN } from 'problemist/fairy';
 import {
+  checkedPosition,
   inCheck,
+  isOrthodoxBoard,
   legalMoves,
   type Move,
-  type Position
-} from 'problemist/rules';
-import {
-  checkedPosition,
-  isOrthodoxBoard,
+  type Position,
   positionFen
 } from 'problemist/rules';
 

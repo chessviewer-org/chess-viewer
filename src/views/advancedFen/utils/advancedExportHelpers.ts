@@ -5,7 +5,7 @@ import {
 } from '@/modules/export/render/canvasExporter';
 import { downloadSVG } from '@/modules/export/render/svgExporter';
 import type {
-  AdvancedFENInitialProps,
+  AdvancedFenInitialProps,
   ExportConfigLike,
   ExportFormat,
   PositionSetting
@@ -50,7 +50,7 @@ export function resolveFileName(
 
 export function withDefaults(
   saved: PositionSetting,
-  initial: AdvancedFENInitialProps
+  initial: AdvancedFenInitialProps
 ) {
   return {
     pieceStyle: saved.pieceStyle ?? initial.pieceStyle ?? 'cburnett',
@@ -69,7 +69,7 @@ export function withDefaults(
 export function buildFenConfig(
   fen: string,
   saved: PositionSetting,
-  initial: AdvancedFENInitialProps,
+  initial: AdvancedFenInitialProps,
   chained: ExportConfigLike,
   isChained: boolean
 ): ExportConfigLike {

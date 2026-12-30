@@ -1,4 +1,4 @@
-export interface FENHistoryEntry {
+export interface FenHistoryEntry {
   id: number;
   title?: string | undefined;
   note?: string | undefined;

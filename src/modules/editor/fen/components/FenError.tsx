@@ -1,7 +1,11 @@
 import { AlertCircle } from '@/assets/icons';
-import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
+import styles from '@/modules/editor/fen/styles/fen-toolbar.module.scss';
 
-export function FenError({ message }: { message: string }) {
+interface FenErrorProps {
+  message: string;
+}
+
+export function FenError({ message }: FenErrorProps) {
   return (
     <div
       className={`${styles.errorContainer} ${

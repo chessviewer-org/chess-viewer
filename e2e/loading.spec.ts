@@ -1,4 +1,4 @@
-import { expect, test } from './site';
+import { expect, pageSettled, test } from './site';
 
 const SLOW_FILE = 4000;
 
@@ -17,7 +17,14 @@ for (const route of ['/', '/fairy-chess', '/latex', '/docs'])
 test('LaTeX Studio has its dialogs ready before they are opened', async ({
   page
 }) => {
-  await page.goto('/latex', { waitUntil: 'networkidle' });
+  await page.goto('/latex');
+  await page.waitForFunction(() => {
+    const loaded = performance.getEntriesByType('resource');
+    return ['ProjectsDialog', 'AddDiagramDialog', 'DocumentWorkspace'].every(
+      (panel) => loaded.some(({ name }) => name.includes(`/js/${panel}-`))
+    );
+  });
+  await pageSettled(page);
   await page.route(/\/static\//, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, SLOW_FILE));
     await route.continue();

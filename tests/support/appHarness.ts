@@ -47,16 +47,18 @@ export async function settle(ms = 20) {
   for (let turn = 0; turn < 4; turn++) await pause(0);
 }
 
+const MIN_PROBES = 25;
+
 export async function waitFor<T>(
   probe: () => T | null | undefined | false,
   description: string,
   timeoutMs = 2000
 ): Promise<T> {
   const deadline = Date.now() + timeoutMs;
-  for (;;) {
+  for (let probes = 1; ; probes++) {
     const found = probe();
     if (found) return found;
-    if (Date.now() > deadline)
+    if (probes >= MIN_PROBES && Date.now() > deadline)
       throw new Error(`Timed out waiting for ${description}.`);
     await settle(10);
   }

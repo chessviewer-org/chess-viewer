@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisNode, AnalysisTree } from '@/modules/analysis/tree/model';
+import { classNames } from '@/ui/classNames';
 
 import type { MoveMenuAnchor } from './MoveContextMenu';
 
@@ -41,7 +42,10 @@ export function HistoryMove({
   return (
     <button
       type="button"
-      className={`${styles.historyMove} ${inline ? styles.historyInlineMove : ''}`}
+      className={classNames(
+        styles.historyMove,
+        inline && styles.historyInlineMove
+      )}
       data-analysis-node={node.id}
       data-active={tree.current === node.id}
       data-kind={node.note.kind}

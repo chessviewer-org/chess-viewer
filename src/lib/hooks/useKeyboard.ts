@@ -5,8 +5,8 @@ import { isTextEntryTarget } from '@/lib/platform/pageScroll';
 export function useEscapeKey(onEscape: () => void): void {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing)
-        onEscape();
+      if (e.key !== 'Escape' || e.repeat) return;
+      if (!e.defaultPrevented && !e.isComposing) onEscape();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);

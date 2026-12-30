@@ -5,11 +5,11 @@ import { memo, useCallback } from 'react';
 import { History, ListPlus } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import { useNavigate } from '@/lib/routing/hooks/useRouting';
-import type { FavoriteStore } from '@/modules/editor/Fen/hooks/useFavoriteFen';
-import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
+import type { FavoriteStore } from '@/modules/editor/fen/hooks/useFavoriteFen';
+import styles from '@/modules/editor/fen/styles/fen-toolbar.module.scss';
 import { Link } from '@/ui/Link';
 
-import { FENInputField, type NotificationType } from './FENInputField';
+import { FenInputField, type NotificationType } from './FenInputField';
 
 interface FenToolbarProps extends FavoriteStore {
   fen: string;
@@ -41,7 +41,7 @@ export const FenToolbar = memo(function FenToolbar({
     if (fen.trim()) saveManualFen(fen.trim());
   }, [fen, saveManualFen]);
 
-  const handlePasteFEN = useCallback(async () => {
+  const handlePasteFen = useCallback(async () => {
     try {
       const text = await navigator.clipboard.readText();
       if (text?.trim()) {
@@ -95,19 +95,17 @@ export const FenToolbar = memo(function FenToolbar({
           </div>
         </div>
 
-        <FENInputField
+        <FenInputField
           fen={fen}
           cards={cards}
           setCards={setCards}
           onChange={handleFenChange}
           onReplace={replaceFen}
           onBlur={handleFenBlur}
-          onPaste={handlePasteFEN}
+          onPaste={handlePasteFen}
           onNotification={onNotification}
         />
       </div>
     </div>
   );
 });
-
-FenToolbar.displayName = 'FenToolbar';

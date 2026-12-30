@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { hideInvisible } from '@/lib/popeye/invisible';
-import { useFenValidation } from '@/modules/editor/Fen/hooks/useFenValidation';
+import { useFenValidation } from '@/modules/editor/fen/hooks/useFenValidation';
 
 function sameFen(draft: string, fen: string): boolean {
   try {
@@ -67,7 +67,6 @@ export function useFenDraft(
     (value: string) => {
       setLocalFen(value);
       const trimmed = hideInvisible(value.trim());
-      // Commit valid edits in the input event, before navigation or reload.
       if (trimmed && validateFEN(trimmed)) {
         lastEmittedFenRef.current = trimmed;
         onChange(trimmed);

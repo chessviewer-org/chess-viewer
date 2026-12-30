@@ -1,6 +1,10 @@
 import styles from '@/modules/board/styles/board.module.scss';
 
-function LiveText({ text }: { text: string }) {
+interface LiveTextProps {
+  text: string;
+}
+
+function LiveText({ text }: LiveTextProps) {
   return (
     <div
       className={styles.visuallyHidden}
@@ -12,13 +16,15 @@ function LiveText({ text }: { text: string }) {
   );
 }
 
+interface BoardAnnouncementsProps {
+  description: string;
+  announcement: string;
+}
+
 export function BoardAnnouncements({
   description,
   announcement
-}: {
-  description: string;
-  announcement: string;
-}) {
+}: BoardAnnouncementsProps) {
   return (
     <>
       <LiveText text={description} />

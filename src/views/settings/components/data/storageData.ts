@@ -1,3 +1,4 @@
+import { localStore } from '@/lib/platform/browserStorage';
 import { mirrorWorkspaceValue } from '@/lib/platform/workspaceStore';
 import { safeJSONParse } from '@/lib/utils/json';
 import { storageKeys } from '@/lib/utils/storageKeys';
@@ -128,7 +129,7 @@ export const STORAGE_KEYS = STORAGE_CATEGORIES.flatMap((c) => c.keys);
 export function bytesForKeys(keys: readonly string[]): number {
   let total = 0;
   for (const key of keys) {
-    const value = localStorage.getItem(key);
+    const value = localStore.get(key);
     if (value !== null) total += key.length + value.length;
   }
   return total;
@@ -139,7 +140,7 @@ export function otherStoredBytes(): number {
   let total = 0;
   for (const key of storageKeys(localStorage)) {
     if (known.has(key)) continue;
-    total += key.length + (localStorage.getItem(key)?.length ?? 0);
+    total += key.length + (localStore.get(key)?.length ?? 0);
   }
   return total;
 }
@@ -176,7 +177,7 @@ export function restoreStoredValues(data: Record<string, unknown>) {
 export function collectStoredValues(): Record<string, string> {
   const data: Record<string, string> = {};
   for (const key of STORAGE_KEYS) {
-    const value = localStorage.getItem(key);
+    const value = localStore.get(key);
     if (value !== null) data[key] = value;
   }
   return data;

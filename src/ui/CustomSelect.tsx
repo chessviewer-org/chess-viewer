@@ -1,25 +1,33 @@
-import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState
+} from 'react';
 
 import { Check, ChevronDown } from '@/assets/icons';
-import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { useOutsideClick } from '@/lib/hooks/useDom';
 import { useDropdownPlacement } from '@/lib/hooks/useDropdownPlacement';
 import { useListboxKeyboard } from '@/lib/hooks/useListboxKeyboard';
 import { t } from '@/lib/language/translate';
+import { classNames } from '@/ui/classNames';
 
 import styles from './styles/custom-select.module.scss';
 
 interface CustomSelectProps<T extends string | number> {
   value: T;
   onChange: (value: T) => void;
-  options: Array<{ value: T; label: string; icon?: React.ReactNode }>;
+  options: Array<{ value: T; label: string; icon?: ReactNode }>;
   placeholder?: string;
   label?: string;
   ariaLabel?: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   compact?: boolean;
 }
 
-const CustomSelectComponent = <T extends string | number>({
+export function CustomSelect<T extends string | number>({
   value,
   onChange,
   options,
@@ -28,7 +36,7 @@ const CustomSelectComponent = <T extends string | number>({
   ariaLabel,
   icon,
   compact = false
-}: CustomSelectProps<T>) => {
+}: CustomSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -117,7 +125,10 @@ const CustomSelectComponent = <T extends string | number>({
         </div>
         <ChevronDown
           aria-hidden="true"
-          className={`${styles.selectIcon} ${isOpen ? styles.selectIconOpen : ''}`}
+          className={classNames(
+            styles.selectIcon,
+            isOpen && styles.selectIconOpen
+          )}
         />
       </button>
 
@@ -148,7 +159,13 @@ const CustomSelectComponent = <T extends string | number>({
                 tabIndex={-1}
                 onClick={() => handleSelectByIndex(index)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`${styles.selectOption} ${isSelected ? styles.selectOptionSelected : styles.selectOptionUnselected} ${isActive ? styles.selectOptionActive : ''}`}
+                className={classNames(
+                  styles.selectOption,
+                  isSelected
+                    ? styles.selectOptionSelected
+                    : styles.selectOptionUnselected,
+                  isActive && styles.selectOptionActive
+                )}
               >
                 <div className={styles.selectValue}>
                   {option.icon && (
@@ -168,10 +185,4 @@ const CustomSelectComponent = <T extends string | number>({
       </div>
     </div>
   );
-};
-
-const CustomSelect = memo(
-  CustomSelectComponent
-) as typeof CustomSelectComponent;
-
-export { CustomSelect };
+}
