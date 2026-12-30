@@ -1,19 +1,20 @@
-import type React from 'react';
-import { memo, useId } from 'react';
+import { type ChangeEvent, memo, type ReactNode, useId } from 'react';
+
+import { classNames } from '@/ui/classNames';
 
 import styles from './styles/checkbox.module.scss';
 
 interface CheckboxProps {
   checked: boolean;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  label: React.ReactNode;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  label: ReactNode;
   className?: string;
   id?: string;
   disabled?: boolean;
   'aria-describedby'?: string;
 }
 
-const Checkbox = memo(function Checkbox({
+export const Checkbox = memo(function Checkbox({
   checked,
   onChange,
   label,
@@ -27,7 +28,11 @@ const Checkbox = memo(function Checkbox({
   return (
     <label
       htmlFor={checkboxId}
-      className={`${styles.checkboxLabel} ${disabled ? styles.checkboxLabelDisabled : ''} ${className}`}
+      className={classNames(
+        styles.checkboxLabel,
+        disabled && styles.checkboxLabelDisabled,
+        className
+      )}
     >
       <input
         id={checkboxId}
@@ -42,7 +47,3 @@ const Checkbox = memo(function Checkbox({
     </label>
   );
 });
-
-Checkbox.displayName = 'Checkbox';
-
-export { Checkbox };

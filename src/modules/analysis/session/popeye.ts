@@ -1,5 +1,8 @@
-import type { AnalysisSettings, PopeyeMove } from 'problemist/popeye';
-import { buildAnalysisInput } from 'problemist/popeye';
+import {
+  type AnalysisSettings,
+  buildAnalysisInput,
+  type PopeyeMove
+} from 'problemist/popeye';
 
 import {
   isPreviewMove,

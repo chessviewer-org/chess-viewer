@@ -1,6 +1,11 @@
-import { orthodoxMoveAnimation } from 'problemist/rules';
-import { parseUciMove, play, type Position, sanMove } from 'problemist/rules';
-import { positionFen } from 'problemist/rules';
+import {
+  orthodoxMoveAnimation,
+  parseUciMove,
+  play,
+  type Position,
+  positionFen,
+  sanMove
+} from 'problemist/rules';
 
 import type { SolutionLine } from '@/lib/engines/core/types';
 

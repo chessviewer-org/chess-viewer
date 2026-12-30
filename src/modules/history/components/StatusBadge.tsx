@@ -4,6 +4,7 @@ import { CircleCheck, Clock, Hourglass } from '@/assets/icons';
 import { calculateStatus } from '@/lib/history/entries';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/history/styles/status-badge.module.scss';
+import { classNames } from '@/ui/classNames';
 
 interface StatusBadgeProps {
   lastActiveAt: number;
@@ -33,7 +34,7 @@ export const StatusBadge = memo(function StatusBadge({
   const IconComponent = config.icon;
   return (
     <span
-      className={`${styles.badge} ${className}`}
+      className={classNames(styles.badge, className)}
       data-status={status}
       title={config.label}
     >
@@ -42,4 +43,3 @@ export const StatusBadge = memo(function StatusBadge({
     </span>
   );
 });
-StatusBadge.displayName = 'StatusBadge';

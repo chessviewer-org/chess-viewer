@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { logger } from '@/lib/platform/logger';
-import { useFENBatch } from '@/modules/editor/Fen/hooks/useFENBatch';
+import { useFenBatch } from '@/modules/editor/fen/hooks/useFenBatch';
 
 const { MAX_FENS } = ADVANCED_FEN_CONFIG;
 export const MIN_FEN_SLOTS = 3;
@@ -37,7 +37,7 @@ export function useFenList() {
     updateBatchItem,
     addToBatch,
     clearBatch
-  } = useFENBatch();
+  } = useFenBatch();
   const [pastedIndex, flashPasted] = useFlashedIndex(PASTED_FEEDBACK_MS);
   const [duplicateWarning, flashDuplicate] =
     useFlashedIndex(DUPLICATE_WARNING_MS);

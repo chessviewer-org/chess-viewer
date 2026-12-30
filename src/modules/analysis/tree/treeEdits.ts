@@ -8,7 +8,6 @@ export type HistoryAction =
   | { type: 'promote'; id: number }
   | { type: 'annotate'; id: number; annotation?: MoveAnnotation };
 
-/** Keep only reachable nodes, also repairing preferred navigation after pruning. */
 function reachableTree(tree: AnalysisTree): AnalysisTree {
   const nodes: AnalysisTree['nodes'] = {};
   const pending = [0];
@@ -55,7 +54,6 @@ export function editAnalysisTree(
   }
   if (action.type === 'deleteBefore') {
     if (node.id === 0) return tree;
-    // The selected position becomes the new start; its continuations keep exact metadata.
     nodes[0] = {
       ...nodeAt(tree, 0),
       position: node.position,

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { classNames } from '@/ui/classNames';
+
 import styles from './styles/radio-segments.module.scss';
 
 interface RadioSegmentsProps<T extends string> {
@@ -26,7 +28,7 @@ export function RadioSegments<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`${styles.group} ${className}`}
+      className={classNames(styles.group, className)}
     >
       {options.map((option, index) => (
         <button

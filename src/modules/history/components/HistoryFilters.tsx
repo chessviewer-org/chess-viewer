@@ -137,5 +137,3 @@ export const HistoryFilters = memo(function HistoryFilters({
     </div>
   );
 });
-
-HistoryFilters.displayName = 'HistoryFilters';

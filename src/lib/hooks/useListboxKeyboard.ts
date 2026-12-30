@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 
 export interface UseListboxKeyboardParams {
   isOpen: boolean;
@@ -13,17 +19,17 @@ export interface UseListboxKeyboardParams {
 interface UseListboxKeyboard {
   activeIndex: number;
   setActiveIndex: (index: number) => void;
-  onKeyDown: (event: React.KeyboardEvent) => void;
+  onKeyDown: (event: KeyboardEvent) => void;
 }
 
 const TYPEAHEAD_RESET_MS = 500;
 
-const clampIndex = (index: number, count: number): number => {
+function clampIndex(index: number, count: number): number {
   if (count <= 0) return -1;
   if (index < 0) return 0;
   if (index >= count) return count - 1;
   return index;
-};
+}
 
 export function useListboxKeyboard({
   isOpen,
@@ -85,7 +91,7 @@ export function useListboxKeyboard({
   );
 
   const onKeyDown = useCallback(
-    (event: React.KeyboardEvent) => {
+    (event: KeyboardEvent) => {
       const { key } = event;
 
       if (!isOpen) {

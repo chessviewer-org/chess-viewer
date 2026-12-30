@@ -1,4 +1,4 @@
-import React from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { Bug, Home, Mail, RefreshCw } from '@/assets/icons';
 import { CONTACT_EMAIL, REPO_ISSUES_URL } from '@/config/projectLinks';
@@ -31,7 +31,11 @@ function issueUrl(error: unknown): string {
   return `${REPO_ISSUES_URL}/new?${params.toString()}`;
 }
 
-export function ErrorFallback({ error }: { error: unknown }) {
+interface ErrorFallbackProps {
+  error: unknown;
+}
+
+export function ErrorFallback({ error }: ErrorFallbackProps) {
   return (
     <StatusPage
       fullscreen
@@ -81,7 +85,7 @@ export function ErrorFallback({ error }: { error: unknown }) {
 }
 
 interface ErrorBoundaryProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -89,7 +93,7 @@ interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-export class ErrorBoundary extends React.Component<
+export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
@@ -99,7 +103,7 @@ export class ErrorBoundary extends React.Component<
     return { error, hasError: true };
   }
 
-  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     logger.error('ErrorBoundary caught an error:', error, errorInfo);
   }
 

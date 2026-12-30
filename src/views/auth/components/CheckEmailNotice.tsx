@@ -1,4 +1,4 @@
-import { MailCheck } from '@/assets/icons';
+import { MailCheck } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import { Link } from '@/ui/Link';
 import styles from '@/views/auth/styles/auth-forms.module.scss';

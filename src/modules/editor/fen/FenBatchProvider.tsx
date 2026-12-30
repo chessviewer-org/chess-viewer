@@ -1,44 +1,47 @@
-import type React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
+import { localStore } from '@/lib/platform/browserStorage';
 import { safeJSONParse } from '@/lib/utils/json';
 
 import {
-  FENBatchContext,
-  type FENBatchContextValue
-} from './hooks/useFENBatch';
+  FenBatchContext,
+  type FenBatchContextValue
+} from './hooks/useFenBatch';
 
 const BATCH_STORAGE_KEY = 'fenBatchList';
 
 function readBatchList(): string[] {
-  try {
-    const parsed = safeJSONParse<unknown>(
-      localStorage.getItem(BATCH_STORAGE_KEY),
-      null
-    );
-    return Array.isArray(parsed)
-      ? parsed.filter((fen): fen is string => typeof fen === 'string')
-      : [];
-  } catch {
-    return [];
-  }
+  const stored = safeJSONParse<unknown>(
+    localStore.get(BATCH_STORAGE_KEY),
+    null
+  );
+  return Array.isArray(stored)
+    ? stored.filter((fen) => typeof fen === 'string')
+    : [];
 }
 
-export function FENBatchProvider({ children }: { children: React.ReactNode }) {
+interface FenBatchProviderProps {
+  children: ReactNode;
+}
+
+export function FenBatchProvider({ children }: FenBatchProviderProps) {
   const [batchList, setBatchList] = useState<string[]>(readBatchList);
   const storedList = useRef(batchList);
 
   useEffect(() => {
     if (storedList.current === batchList) return;
     storedList.current = batchList;
-    try {
-      if (batchList.length > 0)
-        localStorage.setItem(BATCH_STORAGE_KEY, JSON.stringify(batchList));
-      else localStorage.removeItem(BATCH_STORAGE_KEY);
-    } catch {
-      /* noop */
-    }
+    if (batchList.length > 0)
+      localStore.set(BATCH_STORAGE_KEY, JSON.stringify(batchList));
+    else localStore.remove(BATCH_STORAGE_KEY);
   }, [batchList]);
 
   const addToBatch = useCallback(
@@ -83,7 +86,7 @@ export function FENBatchProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
-  const value = useMemo<FENBatchContextValue>(
+  const value = useMemo<FenBatchContextValue>(
     () => ({
       batchList,
       addToBatch,
@@ -95,8 +98,8 @@ export function FENBatchProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <FENBatchContext.Provider value={value}>
+    <FenBatchContext.Provider value={value}>
       {children}
-    </FENBatchContext.Provider>
+    </FenBatchContext.Provider>
   );
 }

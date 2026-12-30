@@ -169,7 +169,7 @@ describe('saved board theme', () => {
     assert.equal(hook.current.lightSquare, '#222222');
     assert.deepEqual(
       log.mock.calls.map((call) => call.arguments[0]),
-      ['Failed to load theme:', 'Failed to save theme:']
+      ['Could not save chess-theme:']
     );
     hook.unmount();
   });

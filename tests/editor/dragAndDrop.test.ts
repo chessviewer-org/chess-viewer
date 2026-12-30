@@ -6,8 +6,7 @@ import type { ChessDragData } from '@/modules/board/drag/dragDropConstants';
 import { createGhost } from '@/modules/board/drag/dragGhost';
 import { useDraggable, useDroppable } from '@/modules/board/hooks/useDragDrop';
 
-import { renderHook } from '@tests/support/dom';
-import { actSync } from '@tests/support/dom';
+import { actSync, renderHook } from '@tests/support/dom';
 import { FakeElement, fire, renderUnder } from '@tests/support/editorEnv';
 
 import { mounted } from './editorSetup';

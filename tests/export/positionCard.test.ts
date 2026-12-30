@@ -46,7 +46,7 @@ function show(props: Partial<Props> = {}) {
       onUpdateFen: record('update'),
       onRemoveFen: record('remove'),
       onToggleFavorite: record('favorite'),
-      onPasteFEN: record('paste'),
+      onPasteFen: record('paste'),
       ...props
     })
   );

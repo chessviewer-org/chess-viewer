@@ -35,7 +35,6 @@ export const MoveAnimation = memo(function MoveAnimation({
   const layer = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     let active = true;
-    // Empty or cancelled animations must also release the underlying board.
     const animations = layer.current?.getAnimations({ subtree: true }) ?? [];
     void Promise.allSettled(
       animations.map((animation) => animation.finished)

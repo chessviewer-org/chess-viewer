@@ -1,4 +1,4 @@
-import { Shield } from '@/assets/icons';
+import { Shield } from '@/assets/icons/pageIcons';
 import { aboutText } from '@/views/about/aboutText';
 import styles from '@/views/about/styles/about.module.scss';
 

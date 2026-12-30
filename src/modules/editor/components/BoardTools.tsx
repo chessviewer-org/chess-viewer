@@ -1,7 +1,7 @@
-import { positionPieceCounts } from 'problemist/fairy';
 import {
   canShift,
   type MirrorAxis,
+  positionPieceCounts,
   type ShiftDirection,
   type Turn
 } from 'problemist/fairy';

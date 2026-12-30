@@ -9,7 +9,7 @@ import {
 
 import { Settings } from '@/assets/icons';
 import type { BoardArrow } from '@/lib/engines/core/arrows';
-import { useOutsideClick } from '@/lib/hooks/useDOM';
+import { useOutsideClick } from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import {
@@ -17,6 +17,7 @@ import {
   type MoveHistoryProps
 } from '@/modules/analysis/tree/view/MoveHistory';
 import { Checkbox } from '@/ui/Checkbox';
+import { classNames } from '@/ui/classNames';
 import { Switch } from '@/ui/Switch';
 
 interface Props {
@@ -167,7 +168,10 @@ export function EnginePanel({
           <button
             ref={settingsButton}
             type="button"
-            className={`${styles.iconButton} ${settingsOpen ? styles.active : ''}`}
+            className={classNames(
+              styles.iconButton,
+              settingsOpen && styles.active
+            )}
             aria-label={t('Engine settings')}
             title={t('Engine settings')}
             aria-expanded={settingsOpen}

@@ -1,9 +1,15 @@
 import { parseFEN, validateFENDetailed } from 'problemist/fairy';
-import type { PopeyeMove } from 'problemist/popeye';
-import { isPopeye, parsePopeye, serializePopeye } from 'problemist/popeye';
-import { keywordSegments, OPTION_GRAMMAR } from 'problemist/popeye';
-import { assertNativePieces, popeyeFenOptions } from 'problemist/popeye';
-import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
+import {
+  assertNativePieces,
+  DEFAULT_ANALYSIS_SETTINGS,
+  isPopeye,
+  keywordSegments,
+  OPTION_GRAMMAR,
+  parsePopeye,
+  popeyeFenOptions,
+  type PopeyeMove,
+  serializePopeye
+} from 'problemist/popeye';
 
 import { PopeyeClient } from './client';
 

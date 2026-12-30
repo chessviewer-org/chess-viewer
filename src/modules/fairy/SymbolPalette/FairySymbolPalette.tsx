@@ -1,9 +1,10 @@
-import { parseCellCode, symbolCell } from 'problemist/fairy';
-import { parseNamedCell } from 'problemist/fairy';
 import {
   FAIRY_ROTATIONS,
   type FairyColor,
-  type FairyRotation
+  type FairyRotation,
+  parseCellCode,
+  parseNamedCell,
+  symbolCell
 } from 'problemist/fairy';
 import { memo, Suspense, useEffect, useId, useMemo, useState } from 'react';
 
@@ -296,5 +297,3 @@ export const FairySymbolPalette = memo(function FairySymbolPalette({
     </div>
   );
 });
-
-FairySymbolPalette.displayName = 'FairySymbolPalette';

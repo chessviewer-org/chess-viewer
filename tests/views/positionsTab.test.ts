@@ -26,7 +26,7 @@ test('each slot shows its own width, confirmation and tools', () => {
       onUpdateFen: noop,
       onRemoveFen: noop,
       onToggleFavorite: noop,
-      onPasteFEN: noop,
+      onPasteFen: noop,
       onImportFile: noop,
       onClear: noop
     })

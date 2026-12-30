@@ -15,10 +15,8 @@ import {
   parseColor,
   toLab
 } from '@/lib/color/space';
-import {
-  type AnalysisState,
-  StockfishClient
-} from '@/lib/engines/stockfish/client';
+import { type AnalysisState } from '@/lib/engines/stockfish/analysisState';
+import { StockfishClient } from '@/lib/engines/stockfish/client';
 import { analysisBoardMove } from '@/modules/analysis/tree/editorMoves';
 import {
   appendAnalysisPosition,

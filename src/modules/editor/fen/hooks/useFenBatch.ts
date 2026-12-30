@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-export interface FENBatchContextValue {
+export interface FenBatchContextValue {
   batchList: string[];
   addToBatch: (fen: string) => 'added' | 'duplicate' | 'limit' | 'invalid';
   removeFromBatch: (index: number) => void;
@@ -8,12 +8,12 @@ export interface FENBatchContextValue {
   updateBatchItem: (index: number, newFen: string) => boolean;
 }
 
-export const FENBatchContext = createContext<FENBatchContextValue | null>(null);
+export const FenBatchContext = createContext<FenBatchContextValue | null>(null);
 
-export function useFENBatch(): FENBatchContextValue {
-  const context = useContext(FENBatchContext);
+export function useFenBatch(): FenBatchContextValue {
+  const context = useContext(FenBatchContext);
   if (!context) {
-    throw new Error('useFENBatch must be used within FENBatchProvider');
+    throw new Error('useFenBatch must be used within FenBatchProvider');
   }
   return context;
 }

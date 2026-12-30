@@ -12,7 +12,6 @@ interface BoardClick {
   drop?: { piece: BoardCell; from: Square | null };
 }
 
-/** Palette placement and board movement are mutually exclusive modes. */
 export function resolveBoardClick(
   board: ChessBoard,
   selection: PieceSelection,

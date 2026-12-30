@@ -5,7 +5,7 @@ import { AppRoutes as Routes } from '@/app/routes/Router';
 import { useLanguage } from '@/lib/language/currentLanguage';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
+import { FenBatchProvider } from '@/modules/editor/fen/FenBatchProvider';
 import styles from '@/styles/layout/styles/app-shell.module.scss';
 import { ModalProvider } from '@/ui/Modal/ModalProvider';
 import { StorageWarning } from '@/ui/StorageWarning';
@@ -15,7 +15,7 @@ export const AppShell = memo(function AppShell() {
   const language = useLanguage();
 
   return (
-    <FENBatchProvider>
+    <FenBatchProvider>
       <ModalProvider>
         <BoardAppearanceProvider accountId={user?.id ?? null}>
           <div className={`isolate-root shell-safe-area ${styles.shell}`}>
@@ -30,6 +30,6 @@ export const AppShell = memo(function AppShell() {
           </div>
         </BoardAppearanceProvider>
       </ModalProvider>
-    </FENBatchProvider>
+    </FenBatchProvider>
   );
 });

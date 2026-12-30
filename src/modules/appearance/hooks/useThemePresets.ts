@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import { isHydrating } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
 import { safeJSONParse } from '@/lib/utils/json';
@@ -26,13 +27,11 @@ interface UseThemePresetsResult {
 }
 
 function readLocalPresets(): ThemePreset[] {
-  try {
-    const local = window.localStorage.getItem(CUSTOM_THEME_PRESETS_KEY);
-    const presets = local ? safeJSONParse<ThemePreset[]>(local, []) : [];
-    return Array.isArray(presets) ? presets : [];
-  } catch {
-    return [];
-  }
+  const presets = safeJSONParse<ThemePreset[]>(
+    localStore.get(CUSTOM_THEME_PRESETS_KEY),
+    []
+  );
+  return Array.isArray(presets) ? presets : [];
 }
 
 type Edit = (presets: ThemePreset[]) => ThemePreset[];
@@ -53,14 +52,7 @@ export function useThemePresets(): UseThemePresetsResult {
   const store = useCallback(
     (presets: ThemePreset[]) => {
       show(presets);
-      try {
-        window.localStorage.setItem(
-          CUSTOM_THEME_PRESETS_KEY,
-          JSON.stringify(presets)
-        );
-      } catch (err) {
-        logger.error('Failed to save theme presets:', err);
-      }
+      localStore.set(CUSTOM_THEME_PRESETS_KEY, JSON.stringify(presets));
     },
     [show]
   );

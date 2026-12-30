@@ -9,7 +9,12 @@ const TOKEN = /(\*\*.+?\*\*|`[^`]+`|\[\[.+?\]\]|\[[^\]]+\]\([^)]+\))/;
 const LINK = /^\[(.+)\]\((.+)\)$/;
 const PAGE_ADDRESS = /^\/[^.]*$/;
 
-function TextLink({ href, children }: { href: string; children: ReactNode }) {
+interface TextLinkProps {
+  href: string;
+  children: ReactNode;
+}
+
+function TextLink({ href, children }: TextLinkProps) {
   if (PAGE_ADDRESS.test(href))
     return (
       <Link href={href} className={styles.link}>
@@ -56,13 +61,12 @@ function richPart(part: string, key: number): ReactNode {
   );
 }
 
-export function RichText({
-  text,
-  values
-}: {
+interface RichTextProps {
   text: string;
   values?: TextValues;
-}) {
+}
+
+export function RichText({ text, values }: RichTextProps) {
   const parts = fillText(text, values).split(TOKEN);
   return parts.map((part, index) =>
     index % 2 === 1 ? richPart(part, index) : part

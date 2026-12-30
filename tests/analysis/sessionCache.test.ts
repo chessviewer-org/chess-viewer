@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
-import { buildAnalysisInput } from 'problemist/popeye';
-import { solutionLines } from 'problemist/popeye';
-import { DEFAULT_ANALYSIS_SETTINGS as POPEYE_SETTINGS } from 'problemist/popeye';
+import {
+  buildAnalysisInput,
+  DEFAULT_ANALYSIS_SETTINGS as POPEYE_SETTINGS,
+  solutionLines
+} from 'problemist/popeye';
 import { positionFromFen } from 'problemist/rules';
 
 import { EMPTY_ANALYSIS as EMPTY_POPEYE } from '@/lib/engines/popeye/client';
-import { EMPTY_ANALYSIS as EMPTY_STOCKFISH } from '@/lib/engines/stockfish/client';
+import { EMPTY_ANALYSIS as EMPTY_STOCKFISH } from '@/lib/engines/stockfish/analysisState';
 import { searchLine } from '@/lib/engines/stockfish/output';
 import { EngineSession } from '@/modules/analysis/session/controller';
 import { restorePopeye, retainPopeye } from '@/modules/analysis/session/popeye';

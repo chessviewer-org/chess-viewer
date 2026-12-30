@@ -1,8 +1,7 @@
-import type { KeywordGrammar } from 'problemist/popeye';
-import type { PopeyeKeyword } from 'problemist/popeye';
+import type { KeywordGrammar, PopeyeKeyword } from 'problemist/popeye';
 import { memo, type Ref, useId } from 'react';
 
-import { Code2 } from '@/assets/icons';
+import { Code2 } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 
 import { useKeywordEditor } from './hooks/useKeywordEditor';

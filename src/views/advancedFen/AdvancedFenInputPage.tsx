@@ -1,7 +1,7 @@
-import type React from 'react';
-import { memo } from 'react';
+import { type JSX, memo } from 'react';
 
-import { Eye, Globe, List, Sliders } from '@/assets/icons';
+import { Globe } from '@/assets/icons';
+import { Eye, List, Sliders } from '@/assets/icons/pageIcons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import {
   ADVANCED_FEN_BREADCRUMB_SCHEMA,
@@ -22,16 +22,16 @@ import { NoValidPositions } from './components/NoValidPositions';
 import { PositionsTab } from './components/PositionsTab';
 import { WizardExportSettings } from './components/WizardExportSettings';
 import { WizardVisualSetup } from './components/WizardVisualSetup';
-import { useAdvancedFEN } from './hooks/useAdvancedFEN';
+import { useAdvancedFen } from './hooks/useAdvancedFen';
 import styles from './styles/advanced-fen-layout.module.scss';
-import type { AdvancedFENInitialProps } from './types';
+import type { AdvancedFenInitialProps } from './types';
 
 const { TABS } = ADVANCED_FEN_CONFIG;
 
-const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
-  props: AdvancedFENInitialProps
-): React.JSX.Element {
-  const { state, handlers } = useAdvancedFEN(props);
+const AdvancedFenInputPage = memo(function AdvancedFenInputPage(
+  props: AdvancedFenInitialProps
+): JSX.Element {
+  const { state, handlers } = useAdvancedFen(props);
 
   const groups: PageTabGroup[] = [
     {
@@ -87,7 +87,7 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
               onUpdateFen={handlers.updateFen}
               onRemoveFen={handlers.removeFenInput}
               onToggleFavorite={handlers.toggleFavorite}
-              onPasteFEN={handlers.handlePasteFEN}
+              onPasteFen={handlers.handlePasteFen}
               onImportFile={handlers.handleImportFile}
               onClear={handlers.handleClearPositions}
             />
@@ -150,5 +150,4 @@ const AdvancedFENInputPage = memo(function AdvancedFENInputPage(
   );
 });
 
-AdvancedFENInputPage.displayName = 'AdvancedFENInputPage';
-export default AdvancedFENInputPage;
+export default AdvancedFenInputPage;

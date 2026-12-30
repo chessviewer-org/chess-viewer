@@ -15,6 +15,15 @@ const ROW_ICON_CLASSES: Record<DataRowVariant, string> = {
   danger: styles.iconDanger
 };
 
+interface DataRowProps {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  actionLabel: string;
+  onAction: () => void;
+  variant: DataRowVariant;
+}
+
 export function DataRow({
   icon: Icon,
   title,
@@ -22,14 +31,7 @@ export function DataRow({
   actionLabel,
   onAction,
   variant
-}: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  actionLabel: string;
-  onAction: () => void;
-  variant: DataRowVariant;
-}) {
+}: DataRowProps) {
   return (
     <div className={styles.row}>
       <div className={styles.info}>

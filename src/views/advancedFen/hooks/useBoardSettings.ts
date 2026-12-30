@@ -4,7 +4,7 @@ import { useLocalStorage } from '@/lib/hooks/useLocalStorage';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import { useTheme } from '@/modules/appearance/hooks/useTheme';
 import type {
-  AdvancedFENInitialProps,
+  AdvancedFenInitialProps,
   BoardSizePreset,
   ExportConfigLike,
   ExportFormat,
@@ -22,7 +22,7 @@ import {
 } from '@/views/advancedFen/utils/boardSettings';
 
 export function useBoardSettings(
-  props: AdvancedFENInitialProps,
+  props: AdvancedFenInitialProps,
   currentFen: string,
   validFens: string[],
   fens: string[]

@@ -8,7 +8,7 @@ import {
 
 import { t } from '@/lib/language/translate';
 import type { ActiveHistoryEntry } from '@/lib/types';
-import type { NotificationType } from '@/modules/editor/Fen/components/FENInputField';
+import type { NotificationType } from '@/modules/editor/fen/components/FenInputField';
 import {
   favoriteKeys,
   getPositionKey,

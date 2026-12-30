@@ -8,7 +8,6 @@ export const cellAt = (
   col: number
 ): BoardCell => board[row]?.[col] ?? '';
 
-/** Preserve every unaffected rank so board rendering can skip it. */
 export function setBoardCell(
   board: ChessBoard,
   row: number,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test, type TestContext } from 'node:test';
 import { getFENValidationError, MAX_POSITION_LENGTH } from 'problemist/fairy';
 
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
+import { FenBatchProvider } from '@/modules/editor/fen/FenBatchProvider';
 import {
   MIN_FEN_SLOTS,
   useFenList
@@ -25,7 +25,7 @@ describe('fen list', () => {
 
   const seed = (fens: unknown) =>
     storage.setItem('fenBatchList', JSON.stringify(fens));
-  const mount = () => renderHookWithin(FENBatchProvider, useFenList);
+  const mount = () => renderHookWithin(FenBatchProvider, useFenList);
   const stored = () => storage.getItem('fenBatchList');
 
   test('pads to three slots and offers one more once every slot is filled', () => {

@@ -303,6 +303,7 @@ export function keyEvent(
     shiftKey: boolean;
     altKey: boolean;
     isComposing: boolean;
+    repeat: boolean;
     target: unknown;
   }> = {}
 ): Event {
@@ -316,6 +317,7 @@ export function keyEvent(
       shiftKey: false,
       altKey: false,
       isComposing: false,
+      repeat: false,
       ...modifiers
     }
   );

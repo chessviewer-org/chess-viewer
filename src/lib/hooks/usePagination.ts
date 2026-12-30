@@ -1,4 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  type TouchEvent,
+  useCallback,
+  useRef,
+  useState
+} from 'react';
 
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import { pageIndex, useViewState } from '@/lib/hooks/useViewState';
@@ -11,9 +18,9 @@ export interface PaginationState {
   next: () => void;
   prev: () => void;
   swipeHandlers: {
-    onTouchStart: (e: React.TouchEvent) => void;
-    onTouchMove: (e: React.TouchEvent) => void;
-    onTouchEnd: (e: React.TouchEvent) => void;
+    onTouchStart: (e: TouchEvent) => void;
+    onTouchMove: (e: TouchEvent) => void;
+    onTouchEnd: (e: TouchEvent) => void;
     onTouchCancel: () => void;
   };
 }
@@ -30,10 +37,7 @@ export const useStoredPagination = (
 function usePages(
   itemCount: number,
   perPage: number,
-  [storedPage, setPage]: readonly [
-    number,
-    React.Dispatch<React.SetStateAction<number>>
-  ]
+  [storedPage, setPage]: readonly [number, Dispatch<SetStateAction<number>>]
 ): PaginationState {
   const pageCount = Math.max(1, Math.ceil(itemCount / Math.max(1, perPage)));
   const lastPage = pageCount - 1;
@@ -58,17 +62,17 @@ function usePages(
 
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const onTouchStart = useCallback((e: React.TouchEvent) => {
+  const onTouchStart = useCallback((e: TouchEvent) => {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
     touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
   }, []);
 
-  const onTouchMove = useCallback((e: React.TouchEvent) => {
+  const onTouchMove = useCallback((e: TouchEvent) => {
     if (e.defaultPrevented || e.touches.length !== 1) touchStart.current = null;
   }, []);
 
   const onTouchEnd = useCallback(
-    (e: React.TouchEvent) => {
+    (e: TouchEvent) => {
       const start = touchStart.current;
       touchStart.current = null;
       const touch = e.changedTouches[0];

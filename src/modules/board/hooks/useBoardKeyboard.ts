@@ -1,6 +1,6 @@
 import { indicesToSquare as squareName } from 'problemist';
 import { cellName } from 'problemist/fairy';
-import { useCallback, useMemo, useState } from 'react';
+import { type KeyboardEvent, useCallback, useMemo, useState } from 'react';
 
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { t, tKnown } from '@/lib/language/translate';
@@ -126,7 +126,7 @@ export function useBoardKeyboard({
   }, [board, onPieceRemove, announce, cursorRef]);
 
   const onKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
+    (e: KeyboardEvent<HTMLDivElement>) => {
       if (e.nativeEvent?.isComposing || e.ctrlKey || e.metaKey || e.altKey)
         return;
       const step = ARROW_STEPS[e.key];

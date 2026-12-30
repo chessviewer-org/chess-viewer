@@ -38,8 +38,11 @@ import {
   redoProjectHistory,
   undoProjectHistory
 } from '@/views/latex/utils/projectHistory';
-import { addPositions, importIncoming } from '@/views/latex/utils/projectMerge';
-import { freshIncoming } from '@/views/latex/utils/projectMerge';
+import {
+  addPositions,
+  freshIncoming,
+  importIncoming
+} from '@/views/latex/utils/projectMerge';
 
 import { useProjectPersistence } from './useProjectPersistence';
 
@@ -123,7 +126,6 @@ export function useLatexProject(buildEnabled: boolean): LatexProjectState {
       (error: unknown) => {
         if (cancelled) return;
         logger.error('Could not read the LaTeX project:', error);
-        // Keep the archived id untouched when storage cannot be read.
         setHistory((current) =>
           current.present === original
             ? createProjectHistory({

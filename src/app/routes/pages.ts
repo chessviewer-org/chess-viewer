@@ -30,11 +30,11 @@ export const pages = {
   '/export': page(() => import('@/views/export/ExportPage')),
   '/settings': page(() => import('@/views/settings/SettingsPage')),
   '/fen-history': page(
-    () => import('@/views/history/FENHistoryPage'),
+    () => import('@/views/history/FenHistoryPage'),
     historyCards
   ),
   '/advanced-fen': page(
-    () => import('@/views/advancedFen/AdvancedFENInputPage')
+    () => import('@/views/advancedFen/AdvancedFenInputPage')
   ),
   '/latex': page(
     () => import('@/views/latex/LatexPage'),

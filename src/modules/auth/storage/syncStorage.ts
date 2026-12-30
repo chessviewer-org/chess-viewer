@@ -3,7 +3,6 @@ import { supabase } from '@/modules/auth/core/Supabase';
 
 type SyncSetResult = 'ok' | 'too-large' | 'skipped' | 'error';
 
-// Keep this in sync with public.user_data's value-length constraint.
 const MAX_SYNC_VALUE_LENGTH = 1_000_000;
 const TABLE_MISSING_ERROR = '42P01';
 
@@ -39,7 +38,6 @@ export const syncStorage = {
         throw new Error(`Could not read "${key}"`, { cause: error });
       return data?.value ? { value: data.value } : null;
     })().finally(() => {
-      // Entries live only for the request, so later visits still read fresh data.
       if (pendingReads.get(requestKey) === request)
         pendingReads.delete(requestKey);
     });

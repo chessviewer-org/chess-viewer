@@ -23,13 +23,15 @@ import { DownloadActions, OutputSummary } from './ExportOutput';
 
 const MAX_INPUT_LENGTH = 240;
 
-const BlockedCharsNotice = () => (
-  <p role="status" className={styles.notice}>
-    {t("{characters} can't be used in file or folder names.", {
-      characters: FORBIDDEN_NAME_CHARS
-    })}
-  </p>
-);
+function BlockedCharsNotice() {
+  return (
+    <p role="status" className={styles.notice}>
+      {t("{characters} can't be used in file or folder names.", {
+        characters: FORBIDDEN_NAME_CHARS
+      })}
+    </p>
+  );
+}
 
 interface ExportSettingsStepProps {
   wizard: ReturnType<typeof useExportWizard>;

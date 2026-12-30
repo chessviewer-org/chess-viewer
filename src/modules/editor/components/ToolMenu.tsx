@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { ChevronDown, type LucideIcon } from '@/assets/icons';
 import { useMenuButton } from '@/lib/hooks/useMenuButton';
 import styles from '@/modules/editor/styles/board-tools.module.scss';
+import { classNames } from '@/ui/classNames';
 import selectStyles from '@/ui/styles/custom-select.module.scss';
 
 interface ToolMenuItem {
@@ -53,7 +54,10 @@ export function ToolMenu({
           <span className={styles.label}>{label}</span>
         </span>
         <ChevronDown
-          className={`${selectStyles.selectIcon} ${open ? selectStyles.selectIconOpen : ''}`}
+          className={classNames(
+            selectStyles.selectIcon,
+            open && selectStyles.selectIconOpen
+          )}
           aria-hidden="true"
         />
       </button>

@@ -4,9 +4,14 @@ import {
   EMPTY_FEN,
   generateDiagram
 } from 'problemist';
-import { cellToFenPiece, parseCellCode } from 'problemist/fairy';
-import { fairyLetterSVG, parseNamedCell } from 'problemist/fairy';
-import { isFairyFEN, parseFEN } from 'problemist/fairy';
+import {
+  cellToFenPiece,
+  fairyLetterSVG,
+  isFairyFEN,
+  parseCellCode,
+  parseFEN,
+  parseNamedCell
+} from 'problemist/fairy';
 import { compositionSymbolSVG, isCompositionSymbol } from 'problemist/popeye';
 
 import { standInBoard } from '@/lib/pieces/standInGlyphs';

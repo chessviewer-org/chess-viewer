@@ -1,6 +1,9 @@
-import { cellName, parseCellCode } from 'problemist/fairy';
-import { parseNamedCell } from 'problemist/fairy';
-import { parseFEN } from 'problemist/fairy';
+import {
+  cellName,
+  parseCellCode,
+  parseFEN,
+  parseNamedCell
+} from 'problemist/fairy';
 
 import type { ChessBoard } from '@/lib/types';
 

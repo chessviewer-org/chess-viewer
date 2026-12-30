@@ -13,6 +13,7 @@ import {
   type LatexCaptionStyle
 } from 'problemist/latex';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
 
 import { createDefaultProject, newPositionId, newProjectId } from './positions';
@@ -188,22 +189,17 @@ export function sanitizeProject(raw: unknown): LatexProject {
 }
 
 export function loadProject(): LatexProject {
-  try {
-    const stored = window.localStorage.getItem(LATEX_STORAGE_KEY);
-    if (stored === null) return createDefaultProject();
-    const raw = safeJSONParse<unknown>(stored, null);
-    const sanitized = sanitizeProject(raw);
-    if (isRecord(raw) && raw['id'] === sanitized.id) return sanitized;
-    saveProject(sanitized);
-    return sanitized;
-  } catch {
-    return createDefaultProject();
-  }
+  const stored = localStore.get(LATEX_STORAGE_KEY);
+  if (stored === null) return createDefaultProject();
+  const raw = safeJSONParse<unknown>(stored, null);
+  const project = sanitizeProject(raw);
+  if (!isRecord(raw) || raw['id'] !== project.id) saveProject(project);
+  return project;
 }
 
 function writeCache(value: string): boolean {
   try {
-    window.localStorage.setItem(LATEX_STORAGE_KEY, value);
+    localStorage.setItem(LATEX_STORAGE_KEY, value);
     return true;
   } catch {
     return false;

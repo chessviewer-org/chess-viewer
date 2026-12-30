@@ -10,7 +10,7 @@ import type { PaletteTab } from '@/modules/fairy/SymbolPalette/fairyPaletteModel
 import { PaletteTabs } from '@/modules/fairy/SymbolPalette/PaletteTabs';
 import { AvatarInitial } from '@/ui/AvatarInitial';
 import { CardBadges } from '@/views/history/components/CardBadges';
-import type { FENHistoryEntry } from '@/views/history/components/historyCardTypes';
+import type { FenHistoryEntry } from '@/views/history/components/historyCardTypes';
 import { CommandLine } from '@/views/latex/components/ExportCard/CommandLine';
 
 import { settle } from '@tests/support/appHarness';
@@ -55,14 +55,9 @@ describe('icon', () => {
       'lucide lucide-star'
     ]);
     assert.deepEqual(
-      attributes({ size: 48, color: 'red', strokeWidth: 3, className: 'x' }),
-      ['48', '48', 'red', '3', 'lucide lucide-star x']
+      attributes({ width: 48, stroke: 'red', strokeWidth: 3, className: 'x' }),
+      ['48', '24', 'red', '3', 'lucide lucide-star x']
     );
-  });
-
-  test('an absolute line keeps its width at any size', () => {
-    assert.equal(attributes({ size: 48, absoluteStrokeWidth: true })[3], '1');
-    assert.equal(attributes({ size: 12, absoluteStrokeWidth: true })[3], '4');
   });
 });
 
@@ -123,7 +118,7 @@ describe('analysis download', () => {
 });
 
 describe('history card badges', () => {
-  const entry = (extra: Partial<FENHistoryEntry> = {}): FENHistoryEntry => ({
+  const entry = (extra: Partial<FenHistoryEntry> = {}): FenHistoryEntry => ({
     id: 4,
     fen: '',
     createdAt: 1,
@@ -133,7 +128,7 @@ describe('history card badges', () => {
     ...extra
   });
   function mount(
-    card: FENHistoryEntry,
+    card: FenHistoryEntry,
     { kind = 'standard', showStatus = false, isDraft = false } = {}
   ) {
     const edited: number[] = [];
@@ -178,7 +173,7 @@ describe('history card badges', () => {
   test('a conflict opens the editor of its card', () => {
     const conflicts = [
       { field: 'title', value: 'x', rev: { c: 1, a: 'p', v: {} } }
-    ] as NonNullable<FENHistoryEntry['conflicts']>;
+    ] as NonNullable<FenHistoryEntry['conflicts']>;
     const { edited } = mount(entry({ conflicts }));
     user.click(button('Conflict'));
     assert.deepEqual(edited, [4]);

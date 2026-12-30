@@ -44,5 +44,3 @@ export const DatabaseSearchPanel = memo(function DatabaseSearchPanel({
     </div>
   );
 });
-
-DatabaseSearchPanel.displayName = 'DatabaseSearchPanel';

@@ -124,6 +124,7 @@ describe('Stockfish panel', () => {
   test('follows an engine from its download to the result', async (t) => {
     let now = 1000;
     t.mock.method(performance, 'now', () => now);
+    const timers = t.mock.method(globalThis, 'setInterval');
     const worker = await open(StockfishAnalysisPanel);
     assert.deepEqual([status(), progress()], ['Loading…', null]);
     now += 1000;
@@ -134,6 +135,10 @@ describe('Stockfish panel', () => {
 
     await worker.say('uciok', 'readyok');
     assert.equal(progress(), '0');
+    await waitFor(
+      () => timers.mock.calls.some((call) => call.arguments[1] === 100),
+      'the clock to start'
+    );
     now += 2500;
     await worker.say('info depth 9 multipv 1 score cp 40 pv e2e4 e8e7');
     await waitFor(() => progress() === '25', 'the time used');

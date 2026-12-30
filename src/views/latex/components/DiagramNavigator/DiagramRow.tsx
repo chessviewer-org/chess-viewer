@@ -2,13 +2,14 @@ import { memo, useMemo } from 'react';
 
 import { AlertCircle } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { joinFilled } from '@/lib/utils/joinFilled';
 import { fenProblem } from '@/modules/latex/project/fenCheck';
 import {
   type StudioPosition,
   type StudioSettings
 } from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
-import { PaperBoard } from '@/views/latex/components/PaperBoard';
+import { PaperBoard } from '@/views/latex/components/PaperBoard/PaperBoard';
 import { boardPreviewPosition } from '@/views/latex/utils/boardPreview';
 import { captionContext } from '@/views/latex/utils/previewCaption';
 
@@ -24,10 +25,6 @@ interface DiagramRowProps {
   onSelect: (id: string) => void;
 }
 
-function joined(parts: string[], separator: string): string {
-  return parts.filter(Boolean).join(separator);
-}
-
 export const DiagramRow = memo(function DiagramRow({
   position,
   index,
@@ -41,21 +38,21 @@ export const DiagramRow = memo(function DiagramRow({
   const context = useMemo(() => captionContext(position.fen), [position.fen]);
   const isGame = (position.captionStyle ?? settings.captionStyle) === 'game';
   const credit = isGame
-    ? joined([position.white, position.black], ' – ')
+    ? joinFilled([position.white, position.black], ' – ')
     : position.caption || position.author;
   const title = credit || t('Diagram {number}', { number: index + 1 });
   const counts = context.counts;
   const count = counts
-    ? `(${joined([String(counts.white), String(counts.black), counts.neutral ? String(counts.neutral) : ''], '+')})`
+    ? `(${joinFilled([String(counts.white), String(counts.black), counts.neutral ? String(counts.neutral) : ''], '+')})`
     : '';
   const lines = isGame
-    ? [joined([position.event, position.date], ' · '), position.caption]
+    ? [joinFilled([position.event, position.date], ' · '), position.caption]
     : [
-        joined(
+        joinFilled(
           [position.caption ? position.author : '', position.source],
           ' · '
         ),
-        joined([position.award, position.remark], ' · '),
+        joinFilled([position.award, position.remark], ' · '),
         context.composition.join(' · ')
       ];
   const detail = lines.find(Boolean);

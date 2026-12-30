@@ -1,13 +1,13 @@
 import { memo, type ReactNode, useCallback, useMemo } from 'react';
 
-import { Code2 } from '@/assets/icons';
+import { Code2 } from '@/assets/icons/pageIcons';
 import { ADVANCED_FEN_CONFIG } from '@/lib/chess/chessConstants';
 import { t } from '@/lib/language/translate';
 import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { DisplayOptions } from '@/modules/appearance/BoardStyle/DisplayOptions';
 import { BoardPreviewCanvas } from '@/modules/export/BoardPreviewCanvas';
 import { stageLatexPositions } from '@/modules/latex/latexHandoff';
-import type { useAdvancedFEN } from '@/views/advancedFen/hooks/useAdvancedFEN';
+import type { useAdvancedFen } from '@/views/advancedFen/hooks/useAdvancedFen';
 import columnStyles from '@/views/advancedFen/styles/interactive-board-column.module.scss';
 import type { ExportFormat } from '@/views/advancedFen/types';
 import { FORMAT_ORDER } from '@/views/advancedFen/utils/advancedExportHelpers';
@@ -34,13 +34,12 @@ function formatFormats(formats: ExportFormat[]): string {
   });
 }
 
-function SummaryBadge({
-  label,
-  children
-}: {
+interface SummaryBadgeProps {
   label: string;
   children: ReactNode;
-}) {
+}
+
+function SummaryBadge({ label, children }: SummaryBadgeProps) {
   return (
     <div className={columnStyles.badge}>
       <span className={columnStyles.badgeLabel}>{label}</span>
@@ -49,11 +48,11 @@ function SummaryBadge({
   );
 }
 
-type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
+type AdvancedFenReturn = ReturnType<typeof useAdvancedFen>;
 
 interface InteractiveBoardColumnProps {
-  state: AdvancedFENReturn['state'];
-  handlers: AdvancedFENReturn['handlers'];
+  state: AdvancedFenReturn['state'];
+  handlers: AdvancedFenReturn['handlers'];
 }
 
 export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
@@ -174,5 +173,3 @@ export const InteractiveBoardColumn = memo(function InteractiveBoardColumn({
     </div>
   );
 });
-
-InteractiveBoardColumn.displayName = 'InteractiveBoardColumn';

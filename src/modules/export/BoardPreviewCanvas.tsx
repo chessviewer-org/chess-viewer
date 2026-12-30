@@ -1,5 +1,8 @@
-import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
-import { boardOutlineWidth } from 'problemist';
+import {
+  boardOutlineWidth,
+  DEFAULT_DARK_SQUARE,
+  DEFAULT_LIGHT_SQUARE
+} from 'problemist';
 import { parseFEN } from 'problemist/fairy';
 import {
   type CSSProperties,
@@ -195,5 +198,3 @@ export const BoardPreviewCanvas = memo(
     prev.flipped === next.flipped &&
     prev.marks === next.marks
 );
-
-BoardPreviewCanvas.displayName = 'BoardPreviewCanvas';

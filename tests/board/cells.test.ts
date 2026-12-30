@@ -6,18 +6,16 @@ import {
   boardToFEN,
   cellName,
   cellToFenPiece,
-  isFairyCell,
-  parseCellCode,
-  positionPieceCounts
-} from 'problemist/fairy';
-import { namedCell } from 'problemist/fairy';
-import {
   FAIRY_COLORS,
   FAIRY_PIECE_TYPES,
   FAIRY_ROTATIONS,
-  fairyCode
+  fairyCode,
+  isFairyCell,
+  namedCell,
+  parseCellCode,
+  parseFEN,
+  positionPieceCounts
 } from 'problemist/fairy';
-import { parseFEN } from 'problemist/fairy';
 
 import { moveBoardCell, setBoardCell } from '@/lib/chess/boardUpdates';
 import { getPieceKey } from '@/lib/pieces/pieceArtwork';

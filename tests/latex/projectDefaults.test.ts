@@ -75,8 +75,7 @@ describe('a new LaTeX project', () => {
   });
 
   test('stored numbers and texts are accepted up to their limits', () => {
-    const localStorage = memoryStorage();
-    stubGlobal('window', { localStorage });
+    stubGlobal('localStorage', memoryStorage());
     const load = (settings: object, id = 'x') => {
       localStorage.setItem(
         LATEX_STORAGE_KEY,
@@ -152,7 +151,7 @@ describe('pasted positions', () => {
 
   test('handed over texts are cut and read once', (t) => {
     t.after(restoreStubs);
-    stubGlobal('window', { sessionStorage: memoryStorage() });
+    stubGlobal('sessionStorage', memoryStorage());
     assert.equal(
       stageLatexPositions([
         { fen: FEN, caption: 'c'.repeat(501), solution: 's'.repeat(2001) }
@@ -165,7 +164,7 @@ describe('pasted positions', () => {
       [FEN, false, 500]
     );
     assert.equal(staged?.solution.length, 2000);
-    assert.equal(window.sessionStorage.getItem(LATEX_HANDOFF_KEY), null);
+    assert.equal(sessionStorage.getItem(LATEX_HANDOFF_KEY), null);
     assert.deepEqual(consumeStagedPositions(), []);
   });
 

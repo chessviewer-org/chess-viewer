@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
-import { namedCell } from 'problemist/fairy';
-import { parseFEN, positionContext } from 'problemist/fairy';
+import { namedCell, parseFEN, positionContext } from 'problemist/fairy';
 import { type PopeyeMove } from 'problemist/popeye';
 import { positionFromFen } from 'problemist/rules';
 

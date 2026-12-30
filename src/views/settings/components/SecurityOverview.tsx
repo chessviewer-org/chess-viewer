@@ -1,4 +1,5 @@
-import { Clock, ShieldCheck, ShieldX } from '@/assets/icons';
+import { Clock } from '@/assets/icons';
+import { ShieldCheck, ShieldX } from '@/assets/icons/pageIcons';
 import { type Label, t, tDate } from '@/lib/language/translate';
 import type { MfaStatus } from '@/modules/auth/mfa/types';
 import styles from '@/views/settings/styles/security-overview.module.scss';
@@ -22,13 +23,15 @@ const STATUS_LABELS: Record<MfaStatus, Label> = {
   unknown: 'Could not check'
 };
 
+interface SecurityOverviewProps {
+  status: MfaStatus;
+  lastSignInAt: string | null | undefined;
+}
+
 export function SecurityOverview({
   status,
   lastSignInAt
-}: {
-  status: MfaStatus;
-  lastSignInAt: string | null | undefined;
-}) {
+}: SecurityOverviewProps) {
   const lastSignIn = formatDateTime(lastSignInAt);
 
   return (

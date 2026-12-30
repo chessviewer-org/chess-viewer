@@ -61,5 +61,3 @@ export const DraggablePiece = memo(function DraggablePiece({
     </div>
   );
 });
-
-DraggablePiece.displayName = 'DraggablePiece';

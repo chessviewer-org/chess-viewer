@@ -1,6 +1,10 @@
 import { isFairyFEN, validateFENDetailed } from 'problemist/fairy';
-import type React from 'react';
-import { useCallback } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+  useCallback
+} from 'react';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { SOFTWARE_APP_SCHEMA, WEBSITE_SCHEMA } from '@/config/seo/seoSchemas';
@@ -11,27 +15,28 @@ import {
   type BoardMarksHandle,
   ChessEditor
 } from '@/modules/editor/components/ChessEditor';
-import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
+import { FenToolbar } from '@/modules/editor/fen/components/FenToolbar';
 import type { useHome } from '@/modules/editor/hooks/useHome';
 import { saveExportPageConfig } from '@/modules/export/exportConfig';
 import type { FairySymbolPaletteProps } from '@/modules/fairy/SymbolPalette/FairySymbolPalette';
+import { classNames } from '@/ui/classNames';
 import { NotificationContainer } from '@/ui/NotificationContainer';
 import { Seo } from '@/ui/Seo';
 
 import styles from './styles/workspace.module.scss';
 
 interface DiagramWorkspaceProps {
-  fairyPalette?: React.ComponentType<FairySymbolPaletteProps>;
+  fairyPalette?: ComponentType<FairySymbolPaletteProps>;
   home: ReturnType<typeof useHome>;
   variant?: 'standard' | 'fairy';
-  header?: React.ReactNode;
-  children?: React.ReactNode;
+  header?: ReactNode;
+  children?: ReactNode;
   active?: boolean;
   editorHidden?: boolean;
-  marksRef?: React.Ref<BoardMarksHandle>;
+  marksRef?: Ref<BoardMarksHandle>;
 }
 
-export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
+export function DiagramWorkspace({
   home,
   fairyPalette,
   variant = 'standard',
@@ -40,7 +45,7 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
   active = true,
   editorHidden = false,
   marksRef
-}) => {
+}: DiagramWorkspaceProps) {
   const isFairyPage = variant === 'fairy';
   const setLocation = useNavigate();
 
@@ -93,7 +98,11 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
         </h1>
       )}
       <div
-        className={`page-container ${styles.workspace} ${isFairyPage ? '' : styles.homeWorkspace}`}
+        className={classNames(
+          'page-container',
+          styles.workspace,
+          !isFairyPage && styles.homeWorkspace
+        )}
       >
         <div className={styles.content}>
           {header}
@@ -139,4 +148,4 @@ export const DiagramWorkspace: React.FC<DiagramWorkspaceProps> = ({
       </div>
     </>
   );
-};
+}

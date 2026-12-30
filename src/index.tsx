@@ -12,6 +12,7 @@ import {
 import { inlineDocumentPieces } from '@/app/snapshot/snapshotPieces';
 import { loadLanguage } from '@/lib/language/currentLanguage';
 import { loadAnalyticsBeacon } from '@/lib/platform/analytics';
+import { tabStore } from '@/lib/platform/browserStorage';
 import { duringHydration } from '@/lib/platform/hydration';
 import { restorePanels } from '@/lib/platform/lazyPanel';
 import { logger } from '@/lib/platform/logger';
@@ -51,23 +52,6 @@ const PRERENDER_MISMATCH = [
 
 const PRELOAD_RELOAD_KEY = 'cv_preload_reload';
 
-function readPreloadReload(): boolean {
-  try {
-    return sessionStorage.getItem(PRELOAD_RELOAD_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-function writePreloadReload(pending: boolean) {
-  try {
-    if (pending) sessionStorage.setItem(PRELOAD_RELOAD_KEY, '1');
-    else sessionStorage.removeItem(PRELOAD_RELOAD_KEY);
-  } catch {
-    return;
-  }
-}
-
 function showFatalError(error: unknown) {
   logger.error('ChessViewer failed to start:', error);
   document.documentElement.classList.remove(...PRERENDER_MISMATCH);
@@ -101,16 +85,15 @@ async function mount() {
   else render(app, root);
   for (const event of ['pointerover', 'focusin', 'touchstart'])
     document.addEventListener(event, prefetchOnIntent, { passive: true });
-  writePreloadReload(false);
+  tabStore.remove(PRELOAD_RELOAD_KEY);
 }
 
 mount().catch(showFatalError);
 
 if (import.meta.env.PROD) {
   window.addEventListener('vite:preloadError', () => {
-    if (readPreloadReload()) return;
-    writePreloadReload(true);
-    window.location.reload();
+    if (tabStore.get(PRELOAD_RELOAD_KEY)) return;
+    if (tabStore.set(PRELOAD_RELOAD_KEY, '1')) window.location.reload();
   });
   snapshotOnHide(root);
   loadAnalyticsBeacon();

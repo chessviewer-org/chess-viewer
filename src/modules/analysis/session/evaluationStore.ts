@@ -1,4 +1,6 @@
+import { tabStore } from '@/lib/platform/browserStorage';
 import { done, settle } from '@/lib/platform/objectStore';
+import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { ANALYSIS_RESUME_PREFIX } from '@/lib/utils/stateFingerprint';
 import { storageKeys } from '@/lib/utils/storageKeys';
 
@@ -91,8 +93,7 @@ export async function clearEvaluations(): Promise<void> {
 function clearResumeEntries(): void {
   try {
     for (const key of storageKeys(sessionStorage))
-      if (key.startsWith(ANALYSIS_RESUME_PREFIX))
-        sessionStorage.removeItem(key);
+      if (key.startsWith(ANALYSIS_RESUME_PREFIX)) tabStore.remove(key);
   } catch {
     return;
   }
@@ -140,28 +141,15 @@ export class EvaluationStore<State extends SessionState> {
   }
 
   private readResume(): { key: string; state: State } | null {
-    try {
-      const saved: unknown = JSON.parse(
-        sessionStorage.getItem(this.resumeKey) ?? 'null'
-      );
-      if (!saved || typeof saved !== 'object') return null;
-      const { key, state } = saved as { key?: unknown; state?: unknown };
-      const restored = this.restore(state);
-      return typeof key === 'string' && restored
-        ? { key, state: restored }
-        : null;
-    } catch {
-      return null;
-    }
+    const saved = safeJSONParse<unknown>(tabStore.get(this.resumeKey), null);
+    if (!isRecord(saved) || typeof saved['key'] !== 'string') return null;
+    const state = this.restore(saved['state']);
+    return state && { key: saved['key'], state };
   }
 
   private writeResume(): void {
     if (!this.latest) return;
-    try {
-      sessionStorage.setItem(this.resumeKey, JSON.stringify(this.latest));
-    } catch {
-      return;
-    }
+    tabStore.set(this.resumeKey, JSON.stringify(this.latest));
   }
 
   record(key: string, state: State): void {

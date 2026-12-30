@@ -5,26 +5,20 @@ import {
   baseCells,
   boardToFEN,
   cellName,
-  positionPieceCounts,
-  symbolCell
-} from 'problemist/fairy';
-import {
-  fairyDiscSVG,
-  fairyLetterSVG,
-  namedCell,
-  parseNamedCell
-} from 'problemist/fairy';
-import {
   FAIRY_COLORS,
   FAIRY_PIECE_TYPES,
-  FAIRY_ROTATIONS
-} from 'problemist/fairy';
-import {
+  FAIRY_ROTATIONS,
+  fairyDiscSVG,
+  fairyLetterSVG,
   isFairyFEN,
   MAX_FFEN_LENGTH,
   MAX_POSITION_LENGTH,
+  namedCell,
   normalizePositionFEN,
   parseFEN,
+  parseNamedCell,
+  positionPieceCounts,
+  symbolCell,
   validateFEN,
   validateFENDetailed
 } from 'problemist/fairy';
@@ -247,7 +241,7 @@ describe('Fairy FEN', () => {
 
   describe('fairy diagrams in LaTeX Studio', () => {
     test('draws both additional markers on their own squares without emitting them as LaTeX pieces', () => {
-      const markerFEN = 'AD6/8/8/8/8/8/8/8';
+      const markerFen = 'AD6/8/8/8/8/8/8/8';
       const preview = (fen: string) =>
         generatePositionPreview({ fen, size: 320 }, pieceSetGlyphs('cburnett'));
       const asterisk = preview('A7/8/8/8/8/8/8/8');
@@ -255,9 +249,9 @@ describe('Fairy FEN', () => {
       assert.match(asterisk, /<svg x=.*<(?:path|polygon) /);
       assert.match(dame, /<svg x=.*<circle /);
       assert.notEqual(asterisk, dame);
-      assert.equal((preview(markerFEN).match(/<svg x=/g) ?? []).length, 2);
+      assert.equal((preview(markerFen).match(/<svg x=/g) ?? []).length, 2);
 
-      const latex = diagramPieces(markerFEN);
+      const latex = diagramPieces(markerFen);
       assert.doesNotMatch(latex, /\\pieces/);
       assert.match(latex, /^\\fieldtext\{/);
       assert.match(latex, /\\endgroup\}a8, .*\\endgroup\}b8\}/);

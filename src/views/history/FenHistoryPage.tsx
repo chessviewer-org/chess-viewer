@@ -1,4 +1,3 @@
-import type React from 'react';
 import { memo, useMemo, useRef } from 'react';
 
 import { getRouteSeo } from '@/config/seo/seoRoutes';
@@ -13,14 +12,14 @@ import { PageSidebarLayout } from '@/ui/layout/Sidebar/PageSidebarLayout';
 import { PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { Seo } from '@/ui/Seo';
 
-import { FENHistoryEmptyState } from './components/FENHistoryEmptyState';
-import { FENHistoryGrid } from './components/FENHistoryGrid';
-import { FENHistorySkeleton } from './components/FENHistorySkeleton';
-import { type TabType, useFENHistoryPage } from './hooks/useFENHistoryPage';
+import { FenHistoryEmptyState } from './components/FenHistoryEmptyState';
+import { FenHistoryGrid } from './components/FenHistoryGrid';
+import { FenHistorySkeleton } from './components/FenHistorySkeleton';
+import { type TabType, useFenHistoryPage } from './hooks/useFenHistoryPage';
 import styles from './styles/history-page.module.scss';
 import { getHistoryGroups } from './utils/historyTabs';
 
-const FENHistoryPage: React.FC = memo(() => {
+const FenHistoryPage = memo(function FenHistoryPage() {
   const {
     isHydrated,
     activeTab,
@@ -62,7 +61,7 @@ const FENHistoryPage: React.FC = memo(() => {
     currentData,
     formatDate,
     formatTime
-  } = useFENHistoryPage();
+  } = useFenHistoryPage();
 
   const historyGroups = useMemo(
     () => getHistoryGroups(counts.active, counts.favorites, counts.archive),
@@ -123,11 +122,11 @@ const FENHistoryPage: React.FC = memo(() => {
         )}
 
         {!isHydrated ? (
-          <FENHistorySkeleton />
+          <FenHistorySkeleton />
         ) : currentData.length === 0 ? (
-          <FENHistoryEmptyState activeTab={activeTab} />
+          <FenHistoryEmptyState activeTab={activeTab} />
         ) : (
-          <FENHistoryGrid
+          <FenHistoryGrid
             data={currentData}
             resetKey={`${activeTab}:${JSON.stringify(activeFilters)}`}
             selectedIds={selectedIds}
@@ -190,6 +189,4 @@ const FENHistoryPage: React.FC = memo(() => {
   );
 });
 
-FENHistoryPage.displayName = 'FENHistoryPage';
-
-export default FENHistoryPage;
+export default FenHistoryPage;

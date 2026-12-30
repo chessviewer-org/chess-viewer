@@ -9,8 +9,9 @@ import {
   Star,
   Trash2
 } from '@/assets/icons';
-import { useCopyToClipboard } from '@/lib/hooks/useDOM';
+import { useCopyToClipboard } from '@/lib/hooks/useDom';
 import { t, tCount } from '@/lib/language/translate';
+import { classNames } from '@/ui/classNames';
 import styles from '@/views/advancedFen/styles/positions-tab.module.scss';
 import {
   normalizePositionInput,
@@ -31,7 +32,7 @@ interface PositionCardProps {
   onUpdateFen: (index: number, value: string) => void;
   onRemoveFen: (index: number) => void;
   onToggleFavorite: (fen: string) => void;
-  onPasteFEN: (index: number) => void;
+  onPasteFen: (index: number) => void;
 }
 
 export const PositionCard = memo(function PositionCard({
@@ -46,7 +47,7 @@ export const PositionCard = memo(function PositionCard({
   onUpdateFen,
   onRemoveFen,
   onToggleFavorite,
-  onPasteFEN
+  onPasteFen
 }: PositionCardProps) {
   const format = positionFormat(fen);
   const valid = format !== null && !error;
@@ -71,7 +72,10 @@ export const PositionCard = memo(function PositionCard({
           </span>
           {format && (
             <span
-              className={`${styles.validity} ${error ? styles.validityError : ''}`}
+              className={classNames(
+                styles.validity,
+                error && styles.validityError
+              )}
               role="img"
               aria-label={error ? t('Invalid position') : t('Valid position')}
             />
@@ -115,7 +119,7 @@ export const PositionCard = memo(function PositionCard({
           )}
           <button
             type="button"
-            onClick={() => onPasteFEN(index)}
+            onClick={() => onPasteFen(index)}
             className={styles.tool}
             aria-label={t('Paste into position {number}', {
               number: index + 1

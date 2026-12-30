@@ -1,8 +1,12 @@
-import { positionPieceCounts } from 'problemist/fairy';
-import { parseFEN, positionContext } from 'problemist/fairy';
+import {
+  parseFEN,
+  positionContext,
+  positionPieceCounts
+} from 'problemist/fairy';
 import { compositionCaption } from 'problemist/popeye';
 
 import type { Label } from '@/lib/language/translate';
+import { joinFilled } from '@/lib/utils/joinFilled';
 import { usableFen } from '@/modules/latex/project/fenCheck';
 import {
   type StudioPosition,
@@ -34,10 +38,6 @@ export function captionContext(rawFen: string) {
   };
 }
 
-function joined(parts: string[], separator: string): string {
-  return parts.filter(Boolean).join(separator);
-}
-
 function filled(lines: Line[]): Line[] {
   return lines.filter(([, text]) => text);
 }
@@ -54,7 +54,7 @@ function dedication(position: StudioPosition): Line[] {
 }
 
 function problemTerms(position: StudioPosition, ...extra: string[]): string {
-  return joined([position.condition, position.twins, ...extra], '\n');
+  return joinFilled([position.condition, position.twins, ...extra], '\n');
 }
 
 function diagramAuthors(author: string): Line[] {
@@ -66,7 +66,7 @@ function diagramAuthors(author: string): Line[] {
       const [surname = '', given = ''] = name
         .split(',')
         .map((part) => part.trim());
-      return [`author-${index}`, joined([given, surname], ' ')];
+      return [`author-${index}`, joinFilled([given, surname], ' ')];
     });
 }
 
@@ -89,9 +89,9 @@ function diagramLayout(
         ['heading', heading],
         [
           'source',
-          joined(
+          joinFilled(
             [
-              joined([position.white, position.black], ' – '),
+              joinFilled([position.white, position.black], ' – '),
               position.event,
               position.date
             ],
@@ -99,7 +99,7 @@ function diagramLayout(
           )
         ]
       ],
-      left: joined([position.caption, position.remark], ' — '),
+      left: joinFilled([position.caption, position.remark], ' — '),
       right: count,
       center: '',
       after: '',
@@ -142,7 +142,7 @@ export function captionLayout(
       ? String(number)
       : `No. ${number}`
     : '';
-  const heading = joined([numberText, position.caption], '  ');
+  const heading = joinFilled([numberText, position.caption], '  ');
   const credits: Line[] = [
     ['author', position.author],
     ...lineage(position),
@@ -176,15 +176,15 @@ export function captionLayout(
       return {
         ...blank,
         above: [['heading', heading], ...credits],
-        center: joined([position.stipulation, count], '  '),
+        center: joinFilled([position.stipulation, count], '  '),
         after: terms
       };
     case 'game':
       return {
         above: [
           ['heading', numberText],
-          ['players', joined([position.white, position.black], ' – ')],
-          ['event', joined([position.event, position.date], ', ')],
+          ['players', joinFilled([position.white, position.black], ' – ')],
+          ['event', joinFilled([position.event, position.date], ', ')],
           ['remark', position.remark]
         ],
         left: position.caption,
@@ -203,7 +203,7 @@ export function captionLayout(
     default:
       return {
         ...blank,
-        center: joined(
+        center: joinFilled(
           [
             heading,
             position.author,
@@ -213,7 +213,7 @@ export function captionLayout(
             position.award,
             position.dedication,
             position.remark,
-            joined([position.stipulation, count], '  '),
+            joinFilled([position.stipulation, count], '  '),
             terms
           ],
           '\n'

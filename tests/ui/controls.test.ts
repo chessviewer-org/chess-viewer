@@ -9,7 +9,7 @@ import { Segmented } from '@/ui/form/Segmented';
 import { Switch } from '@/ui/Switch';
 
 import { renderHook } from '@tests/support/dom';
-import { render, screen, user } from '@tests/support/domEnvironment';
+import { layout, render, screen, user } from '@tests/support/domEnvironment';
 
 import { recorder } from './componentSetup';
 
@@ -215,12 +215,12 @@ describe('usePanelFit', () => {
     assert.equal(fitPanel(panel('0px', 380, 0.6).element), 0);
   });
 
-  test('removes its correction when the panel unmounts', async () => {
+  test('removes its correction when the panel unmounts', () => {
     const { element, fit } = panel('400px', 410, 1);
     const hook = renderHook(() =>
       usePanelFit({ current: element }, 'standard')
     );
-    await Promise.resolve();
+    layout(element, { top: 0, left: 0, width: 300, height: 400 });
     assert.equal(fit(), 10);
     hook.unmount();
     assert.equal(element.style.getPropertyValue('--panel-fit'), '');

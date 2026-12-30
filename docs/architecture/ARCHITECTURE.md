@@ -179,9 +179,9 @@ The route registry in `src/app/routes/pages.ts` resolves each page through one c
 | `/`                     | `HomePage`             | yes         | yes     |
 | `/fairy-chess`          | `FairyChessPage`       | yes         | yes     |
 | `/latex`                | `LatexPage`            | yes         | yes     |
-| `/advanced-fen`         | `AdvancedFENInputPage` | yes         | yes     |
+| `/advanced-fen`         | `AdvancedFenInputPage` | yes         | yes     |
 | `/export`               | `ExportPage`           | yes         | yes     |
-| `/fen-history`          | `FENHistoryPage`       | yes         | no      |
+| `/fen-history`          | `FenHistoryPage`       | yes         | no      |
 | `/docs`                 | `DocsPage`             | yes         | yes     |
 | `/docs/<chapter>`       | `DocsPage`             | yes         | yes     |
 | `/about`                | `AboutPage`            | yes         | yes     |
@@ -203,7 +203,7 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 1. **`vite build`** — bundles the app. The `inline-boot-scripts` plugin in `vite.config.js` compiles each `src/app/boot/*.js` file with esbuild and inlines it into `index.html`.
 2. **`scripts/update-csp-hash.mjs`** — hashes every inline script and writes the hashes into the `script-src` directive of `dist/_headers`. No inline script runs without a matching hash.
-3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache.
+3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache. A prerendered page carries its own styles in the HTML and keeps their `<link>` elements disabled, so nothing blocks its first paint and client navigation loads only the files a new page adds. A button or square pressed before hydration is remembered by `src/app/boot/early-clicks.js` and pressed again once the page is ready.
 4. **`scripts/check-bundle.ts`** — fails the build when any page loads more than 145 KB of JavaScript or 30 KB of CSS (gzip).
 
 **SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.

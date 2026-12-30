@@ -38,7 +38,11 @@ function formatEventTime(iso: string): string {
   });
 }
 
-export function SecurityActivity({ refreshSignal }: { refreshSignal: object }) {
+interface SecurityActivityProps {
+  refreshSignal: object;
+}
+
+export function SecurityActivity({ refreshSignal }: SecurityActivityProps) {
   const [events, setEvents] = useState<SecurityEvent[] | 'loading' | 'failed'>(
     'loading'
   );

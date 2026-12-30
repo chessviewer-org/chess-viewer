@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { describe, mock, test, type TestContext } from 'node:test';
+import { afterEach, describe, mock, test, type TestContext } from 'node:test';
 
 import type { ActiveHistoryEntry } from '@/lib/types';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
-import { useFENHistoryPage } from '@/views/history/hooks/useFENHistoryPage';
+import { useFenHistoryPage } from '@/views/history/hooks/useFenHistoryPage';
 
 import {
   downloads,
@@ -19,6 +19,8 @@ import { actAsync, actSync, renderHookWithin } from '@tests/support/dom';
 import { memoryStorage, stubGlobal } from '@tests/support/globals';
 
 describe('history page controller', () => {
+  afterEach(() => sessionStorage.clear());
+
   const FAIRY = '8/8/8/3k4/8/4K3/3C4/8 w - - 0 1';
 
   async function setup(
@@ -48,7 +50,7 @@ describe('history page controller', () => {
       'window',
       Object.assign(events, { history, location, localStorage })
     );
-    const h = renderHookWithin(BoardAppearanceProvider, useFENHistoryPage);
+    const h = renderHookWithin(BoardAppearanceProvider, useFenHistoryPage);
     await settle();
     const escape = () =>
       actSync(() => {
@@ -69,7 +71,7 @@ describe('history page controller', () => {
       first.h.current.setActiveFilters({ tag: 'mate', dateFrom: 5 })
     );
     first.h.unmount();
-    const again = renderHookWithin(BoardAppearanceProvider, useFENHistoryPage);
+    const again = renderHookWithin(BoardAppearanceProvider, useFenHistoryPage);
     assert.equal(again.current.activeTab, 'favorites');
     assert.deepEqual(again.current.activeFilters, { tag: 'mate', dateFrom: 5 });
     actSync(() => again.current.setActiveTab('active'));
@@ -82,7 +84,7 @@ describe('history page controller', () => {
     );
     const cleaned = renderHookWithin(
       BoardAppearanceProvider,
-      useFENHistoryPage
+      useFenHistoryPage
     );
     assert.equal(cleaned.current.activeTab, 'active');
     assert.deepEqual(cleaned.current.activeFilters, { sort: 'oldest' });

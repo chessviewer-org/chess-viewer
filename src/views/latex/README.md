@@ -47,7 +47,7 @@ component files have no compatibility exports.
 - Caption style uses the platform-owned native select popup. Text fields, status
   messages, focus states and disabled controls use the page's existing semantics.
 - The FEN input shared with Standard/Fairy Chess is styled in
-  `src/modules/editor/Fen/styles/`, with toolbar, input and action partials.
+  `src/modules/editor/fen/styles/`, with toolbar, input and action partials.
   Shared app primitives, including PageHeader, SectionTabs, Switch,
   notifications and dialogs, keep their canonical owners in `src/ui/`.
 

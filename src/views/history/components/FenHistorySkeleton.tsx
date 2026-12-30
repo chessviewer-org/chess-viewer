@@ -6,7 +6,7 @@ import styles from '@/views/history/styles/history-grid.module.scss';
 const PLACEHOLDERS = Array.from({ length: 8 }, (_, index) => index);
 const SKELETON_BARS = Array.from({ length: 6 }, (_, index) => index);
 
-export const FENHistorySkeleton = memo(function FENHistorySkeleton() {
+export const FenHistorySkeleton = memo(function FenHistorySkeleton() {
   return (
     <div
       aria-busy="true"

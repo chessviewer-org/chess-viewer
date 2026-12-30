@@ -9,7 +9,7 @@ import type { HistoryFilterState } from '@/modules/history/components/HistoryFil
 import { formatDate, formatTime } from '@/views/history/utils/formatTimestamp';
 
 import { useArchiveDeletion } from './useArchiveDeletion';
-import { useFENHistory } from './useFENHistory';
+import { useFenHistory } from './useFenHistory';
 import { useHistoryColors } from './useHistoryColors';
 import { useHistorySelection } from './useHistorySelection';
 import { useHistoryStats } from './useHistoryStats';
@@ -43,7 +43,7 @@ function historyFilters(stored: unknown): HistoryFilterState {
 const useStoredFilters = (tab: TabType) =>
   useViewState(`cv_history_filters_${tab}`, NO_FILTERS, historyFilters);
 
-export const useFENHistoryPage = () => {
+export function useFenHistoryPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTabState] = useViewState(
     'cv_history_tab',
@@ -68,7 +68,7 @@ export const useFENHistoryPage = () => {
     reactivateArchivedEntries,
     deleteFromArchive,
     archiveHistoryEntries
-  } = useFENHistory(
+  } = useFenHistory(
     filters as HistoryFilters,
     archiveFilters as HistoryFilters
   );
@@ -217,4 +217,4 @@ export const useFENHistoryPage = () => {
     formatDate,
     formatTime
   };
-};
+}

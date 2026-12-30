@@ -1,6 +1,12 @@
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 
-import { Contrast, Monitor, Moon, Palette, Sun } from '@/assets/icons';
+import {
+  Contrast,
+  Monitor,
+  Moon,
+  Palette,
+  Sun
+} from '@/assets/icons/pageIcons';
 import { type Label, t, tLabels } from '@/lib/language/translate';
 import { type ContrastPreference } from '@/lib/preferences/contrastPreference';
 import { type ThemeModePreference } from '@/lib/preferences/themeMode';
@@ -27,7 +33,7 @@ import { SettingsHeading, SettingsPanel, SettingsRow } from './SettingsParts';
 const THEME_MODE_OPTIONS: Array<{
   value: ThemeModePreference;
   label: Label;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }> = [
   {
     value: 'light',
@@ -49,7 +55,7 @@ const THEME_MODE_OPTIONS: Array<{
 const CONTRAST_OPTIONS: Array<{
   value: ContrastPreference;
   label: Label;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }> = [
   {
     value: 'normal',
@@ -152,5 +158,3 @@ export const AppearanceSection = memo(function AppearanceSection() {
     </div>
   );
 });
-
-AppearanceSection.displayName = 'AppearanceSection';

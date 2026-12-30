@@ -320,5 +320,3 @@ export const ChessEditor = memo(function ChessEditor({
     </Provider>
   );
 });
-
-ChessEditor.displayName = 'ChessEditor';

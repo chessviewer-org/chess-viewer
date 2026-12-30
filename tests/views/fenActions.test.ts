@@ -6,10 +6,10 @@ import { useState } from 'react';
 
 import { createHistoryEntry } from '@/lib/history/entries';
 import type { ActiveHistoryEntry } from '@/lib/types';
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
-import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
-import { useFavoriteFen } from '@/modules/editor/Fen/hooks/useFavoriteFen';
-import { useFenDraft } from '@/modules/editor/Fen/hooks/useFenDraft';
+import { FenBatchProvider } from '@/modules/editor/fen/FenBatchProvider';
+import { useAddToBatch } from '@/modules/editor/fen/hooks/useAddToBatch';
+import { useFavoriteFen } from '@/modules/editor/fen/hooks/useFavoriteFen';
+import { useFenDraft } from '@/modules/editor/fen/hooks/useFenDraft';
 
 import { actSync, renderHook, renderHookWithin } from '@tests/support/dom';
 import { OTHER, START, THIRD } from '@tests/support/pageFixtures';
@@ -25,7 +25,7 @@ describe('add to batch', () => {
 
   const mount = (fen: string, handler: typeof notify | undefined = notify) => {
     messages.length = 0;
-    return renderHookWithin(FENBatchProvider, () =>
+    return renderHookWithin(FenBatchProvider, () =>
       useAddToBatch(fen, handler)
     );
   };

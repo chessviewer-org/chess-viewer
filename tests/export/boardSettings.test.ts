@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { flushPendingWrites } from '@/lib/platform/pendingWrites';
 import { BoardAppearanceProvider } from '@/modules/appearance/BoardAppearanceProvider';
 import { useBoardSettings } from '@/views/advancedFen/hooks/useBoardSettings';
-import type { AdvancedFENInitialProps } from '@/views/advancedFen/types';
+import type { AdvancedFenInitialProps } from '@/views/advancedFen/types';
 import { withDefaults } from '@/views/advancedFen/utils/advancedExportHelpers';
 
 import { resetBrowser } from '@tests/support/appHarness';
@@ -17,11 +17,11 @@ const FENS = [FIRST, SECOND];
 
 beforeEach(resetBrowser);
 
-function useSettings(first: string, props: AdvancedFENInitialProps) {
+function useSettings(first: string, props: AdvancedFenInitialProps) {
   const [fen, show] = useState(first);
   return { ...useBoardSettings(props, fen, FENS, FENS), show };
 }
-const mount = (fen: string, props: AdvancedFENInitialProps = {}) =>
+const mount = (fen: string, props: AdvancedFenInitialProps = {}) =>
   renderHookWithin(BoardAppearanceProvider, () => useSettings(fen, props));
 const saved = () => {
   flushPendingWrites();

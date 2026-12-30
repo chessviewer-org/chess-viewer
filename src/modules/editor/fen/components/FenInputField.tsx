@@ -1,22 +1,23 @@
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { isPopeye } from 'problemist/popeye';
-import { memo, useCallback } from 'react';
+import { type KeyboardEvent, memo, useCallback } from 'react';
 
 import { t } from '@/lib/language/translate';
-import { useAddToBatch } from '@/modules/editor/Fen/hooks/useAddToBatch';
+import { useAddToBatch } from '@/modules/editor/fen/hooks/useAddToBatch';
 import {
   type FavoriteStore,
   useFavoriteFen
-} from '@/modules/editor/Fen/hooks/useFavoriteFen';
-import { useFenDraft } from '@/modules/editor/Fen/hooks/useFenDraft';
-import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
+} from '@/modules/editor/fen/hooks/useFavoriteFen';
+import { useFenDraft } from '@/modules/editor/fen/hooks/useFenDraft';
+import styles from '@/modules/editor/fen/styles/fen-toolbar.module.scss';
+import { classNames } from '@/ui/classNames';
 
 import { FenError } from './FenError';
-import { FENInputToolbar } from './FENInputToolbar';
+import { FenInputToolbar } from './FenInputToolbar';
 
 export type NotificationType = 'error' | 'warning' | 'info';
 
-interface FENInputFieldProps extends FavoriteStore {
+interface FenInputFieldProps extends FavoriteStore {
   fen: string;
   onChange: (fen: string) => void;
   onReplace?: (fen: string) => void;
@@ -28,7 +29,7 @@ interface FENInputFieldProps extends FavoriteStore {
   allowBatch?: boolean;
 }
 
-export const FENInputField = memo(function FENInputField({
+export const FenInputField = memo(function FenInputField({
   fen,
   cards,
   setCards,
@@ -38,7 +39,7 @@ export const FENInputField = memo(function FENInputField({
   onPaste,
   onNotification,
   allowBatch = true
-}: FENInputFieldProps) {
+}: FenInputFieldProps) {
   const {
     localFen,
     fenError,
@@ -57,18 +58,15 @@ export const FENInputField = memo(function FENInputField({
   });
   const batch = useAddToBatch(localFen, onNotification);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (
-        e.key === 'Enter' &&
-        (!isPopeye(e.currentTarget.value) || e.ctrlKey || e.metaKey)
-      ) {
-        e.preventDefault();
-        e.currentTarget.blur();
-      }
-    },
-    []
-  );
+  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (
+      e.key === 'Enter' &&
+      (!isPopeye(e.currentTarget.value) || e.ctrlKey || e.metaKey)
+    ) {
+      e.preventDefault();
+      e.currentTarget.blur();
+    }
+  }, []);
 
   const borderColorClass = visibleError
     ? styles.inputWrapperError
@@ -77,7 +75,7 @@ export const FENInputField = memo(function FENInputField({
   return (
     <div className={styles.inputContainer}>
       <div className={`${styles.inputWrapper} ${borderColorClass}`}>
-        <FENInputToolbar
+        <FenInputToolbar
           isFavorite={isFavorite}
           onPaste={onPaste}
           onAddToBatch={allowBatch ? batch.toggle : undefined}
@@ -99,7 +97,10 @@ export const FENInputField = memo(function FENInputField({
             aria-label={t('FEN notation input')}
             aria-describedby={visibleError ? 'fen-error' : undefined}
             aria-invalid={visibleError ? 'true' : 'false'}
-            className={`${styles.textareaField} ${visibleError ? styles.textareaFieldError : ''}`}
+            className={classNames(
+              styles.textareaField,
+              visibleError && styles.textareaFieldError
+            )}
             placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
             maxLength={MAX_POSITION_LENGTH}
             spellCheck="false"
@@ -112,5 +113,3 @@ export const FENInputField = memo(function FENInputField({
     </div>
   );
 });
-
-FENInputField.displayName = 'FENInputField';

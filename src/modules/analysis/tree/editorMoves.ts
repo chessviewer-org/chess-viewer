@@ -1,6 +1,9 @@
 import { serializePosition } from 'problemist/fairy';
-import { boardMove, isOrthodoxBoard } from 'problemist/rules';
-import { directMoveAnimation } from 'problemist/rules';
+import {
+  boardMove,
+  directMoveAnimation,
+  isOrthodoxBoard
+} from 'problemist/rules';
 
 import { moveBoardCell } from '@/lib/chess/boardUpdates';
 import type { PreviewMove } from '@/lib/engines/core/types';
@@ -8,7 +11,6 @@ import type { PreviewMove } from '@/lib/engines/core/types';
 import type { BoardSnapshot, MoveNote } from './model';
 import { describePieceMove } from './notes';
 
-/** Free editing still records legal, in-turn orthodox moves as actual chess moves. */
 export function analysisBoardMove(
   position: BoardSnapshot,
   from: [number, number],

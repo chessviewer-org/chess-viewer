@@ -192,20 +192,17 @@ describe('the side panel', () => {
     );
   });
 
-  test('is fitted to its height', async () => {
+  test('is fitted to its height', () => {
     const original = getComputedStyle;
     stubProperty(globalThis, 'getComputedStyle', ((element: Element) =>
       Object.assign(Object.create(original(element)) as object, {
         minHeight: '100px'
       })) as never);
-    stubProperty(HTMLElement.prototype, 'scrollHeight', 80);
+    stubProperty(HTMLElement.prototype, 'scrollHeight', 101);
     const container = open();
-    await Promise.resolve();
-    const panel = container.querySelector('.editorPanel') as unknown;
-    assert.equal(
-      (panel as HTMLElement).style.getPropertyValue('--panel-fit'),
-      '0px'
-    );
+    const panel = container.querySelector('.editorPanel')!;
+    layout(panel, { top: 0, left: 0, width: 300, height: 100 });
+    assert.equal(panel.style.getPropertyValue('--panel-fit'), '6px');
   });
 
   test('announces the analysis only when it was opened', () => {

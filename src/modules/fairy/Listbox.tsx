@@ -25,7 +25,12 @@ interface ListboxProps {
   onPick: (option: ListboxOption) => void;
 }
 
-function Highlighted({ text, term }: { text: string; term: string }) {
+interface HighlightedProps {
+  text: string;
+  term: string;
+}
+
+function Highlighted({ text, term }: HighlightedProps) {
   const start = text.toLowerCase().indexOf(term);
   if (!term || start < 0) return <>{text}</>;
   return (

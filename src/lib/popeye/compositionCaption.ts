@@ -3,6 +3,7 @@ import {
   compositionCaptionLayout as layoutCaption
 } from 'problemist/popeye';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import {
   calculateRenderSurfaceSize,
   getMaxCanvasArea,
@@ -13,11 +14,7 @@ import {
 export const PRINT_CAPTION_KEY = 'chess-print-caption';
 
 function printCaptionEnabled(): boolean {
-  try {
-    return localStorage.getItem(PRINT_CAPTION_KEY) !== 'false';
-  } catch {
-    return true;
-  }
+  return localStore.get(PRINT_CAPTION_KEY) !== 'false';
 }
 
 export function compositionCaptionLayout(

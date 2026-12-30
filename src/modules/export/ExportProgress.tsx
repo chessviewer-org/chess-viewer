@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 
-import { FileImage, Pause, Play, XCircle } from '@/assets/icons';
+import { XCircle } from '@/assets/icons';
+import { FileImage, Pause, Play } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import {
   type FileSizeEstimates,
@@ -184,5 +185,3 @@ export const ExportProgress = memo(function ExportProgress({
     </ModalShell>
   );
 });
-
-ExportProgress.displayName = 'ExportProgress';

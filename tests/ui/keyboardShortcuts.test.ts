@@ -43,6 +43,16 @@ describe('useEscapeKey', () => {
     h.unmount();
   });
 
+  test('a key held down after closing a dialog does not leave the page', () => {
+    let calls = 0;
+    const h = renderHook(() => useEscapeKey(() => calls++));
+    fakeWindow.dispatchEvent(keyEvent('Escape', { repeat: true }));
+    assert.equal(calls, 0);
+    fakeWindow.dispatchEvent(keyEvent('Escape', { repeat: false }));
+    assert.equal(calls, 1);
+    h.unmount();
+  });
+
   test('removes its listener on unmount', () => {
     const h = renderHook(() => useEscapeKey(() => {}));
     assert.deepStrictEqual(fakeWindow.activeListeners(), ['keydown']);

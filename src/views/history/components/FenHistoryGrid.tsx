@@ -1,13 +1,13 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
-import { type TabType } from '@/views/history/hooks/useFENHistoryPage';
+import { type TabType } from '@/views/history/hooks/useFenHistoryPage';
 import styles from '@/views/history/styles/history-grid.module.scss';
 
-import { type FENHistoryEntry, FENHistoryGridItem } from './FENHistoryGridItem';
+import { type FenHistoryEntry, FenHistoryGridItem } from './FenHistoryGridItem';
 
-interface FENHistoryGridProps {
-  data: FENHistoryEntry[];
+interface FenHistoryGridProps {
+  data: FenHistoryEntry[];
   resetKey: string;
   selectedIds: ReadonlySet<number>;
   activeTab: TabType;
@@ -26,7 +26,7 @@ interface FENHistoryGridProps {
 
 const PAGE_SIZE = 24;
 
-export const FENHistoryGrid = memo(function FENHistoryGrid({
+export const FenHistoryGrid = memo(function FenHistoryGrid({
   data,
   resetKey,
   selectedIds,
@@ -42,7 +42,7 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
   handleToggleFavorite,
   handleSelect,
   handleEdit
-}: FENHistoryGridProps) {
+}: FenHistoryGridProps) {
   const [paging, setPaging] = useState({ key: resetKey, count: PAGE_SIZE });
   const visibleCount = paging.key === resetKey ? paging.count : PAGE_SIZE;
   const visible = useMemo(
@@ -76,7 +76,7 @@ export const FENHistoryGrid = memo(function FENHistoryGrid({
     <>
       <div className={styles.grid}>
         {visible.map((entry) => (
-          <FENHistoryGridItem
+          <FenHistoryGridItem
             key={entry.id}
             entry={entry}
             selected={selectedIds.has(entry.id)}

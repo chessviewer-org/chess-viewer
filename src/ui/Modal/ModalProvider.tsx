@@ -1,5 +1,4 @@
-import type React from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import { useNavigate } from '@/lib/routing/hooks/useRouting';
 import { Modal, type ModalType } from '@/ui/Modal/Modal';
@@ -21,7 +20,11 @@ const AUTH_ROUTES = {
   security: '/settings?tab=security'
 } as const;
 
-export function ModalProvider({ children }: { children: React.ReactNode }) {
+interface ModalProviderProps {
+  children: ReactNode;
+}
+
+export function ModalProvider({ children }: ModalProviderProps) {
   const navigate = useNavigate();
   const openAuthModal = useCallback(
     (tab: 'signin' | 'signup' | 'security') => {

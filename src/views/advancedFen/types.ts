@@ -39,7 +39,7 @@ export interface ExportConfigLike {
   exportQuality: number;
 }
 
-export interface AdvancedFENInitialProps {
+export interface AdvancedFenInitialProps {
   pieceStyle?: string;
   boardSize?: number;
   fileName?: string;

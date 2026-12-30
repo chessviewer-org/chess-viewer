@@ -20,6 +20,27 @@ if (typeof globalThis.addEventListener !== 'function') {
   globalThis.dispatchEvent = bus.dispatchEvent.bind(bus);
 }
 
+function memoryStorage() {
+  const values = new Map();
+  return {
+    get length() {
+      return values.size;
+    },
+    clear: () => values.clear(),
+    getItem: (key) => values.get(key) ?? null,
+    key: (index) => [...values.keys()][index] ?? null,
+    removeItem: (key) => void values.delete(key),
+    setItem: (key, value) => void values.set(key, String(value))
+  };
+}
+
+for (const name of ['localStorage', 'sessionStorage'])
+  Object.defineProperty(globalThis, name, {
+    configurable: true,
+    writable: true,
+    value: memoryStorage()
+  });
+
 const ASSERTION_PREFIX = 'assertions:';
 let assertions = 0;
 for (const [name, original] of Object.entries(assert)) {

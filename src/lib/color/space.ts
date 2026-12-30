@@ -24,14 +24,14 @@ const CVD_MATRICES: Record<
 
 export const CVD_KINDS = ['protan', 'deutan', 'tritan'] as const;
 
-const decode = (v: number) => {
+function decode(v: number) {
   const c = v / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-};
-const encode = (v: number) => {
+}
+function encode(v: number) {
   const c = Math.min(1, Math.max(0, v));
   return 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
-};
+}
 
 export function parseColor(value: string): Rgb | null {
   const text = value.trim();

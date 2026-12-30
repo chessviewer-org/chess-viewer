@@ -1,15 +1,24 @@
-import { parseNamedCell } from 'problemist/fairy';
-import { isFairyFEN, parseFEN } from 'problemist/fairy';
+import { isFairyFEN, parseFEN, parseNamedCell } from 'problemist/fairy';
+import { standInCell } from 'problemist/latex';
 
 import type { BoardCell } from '@/lib/types';
 
 import { getPieceKey } from './pieceArtwork';
-import { standInCell, standInGlyphs } from './standInGlyphs';
+import { standInGlyphs } from './standInGlyphs';
 
 export interface PieceImageRequest {
   readonly positions?: string | readonly string[];
   readonly board?: readonly (readonly BoardCell[])[];
   readonly selectedPiece?: BoardCell | null;
+}
+
+function fairyCells(position: string): BoardCell[] {
+  if (!isFairyFEN(position)) return [];
+  try {
+    return parseFEN(position).flat();
+  } catch {
+    return [];
+  }
 }
 
 function requestedCells({
@@ -23,12 +32,7 @@ function requestedCells({
     for (const position of typeof positions === 'string'
       ? [positions]
       : positions) {
-      if (!isFairyFEN(position)) continue;
-      try {
-        cells.push(...parseFEN(position).flat());
-      } catch {
-        /* Keep validation and error feedback in the owning editor. */
-      }
+      cells.push(...fairyCells(position));
     }
   }
   return cells;

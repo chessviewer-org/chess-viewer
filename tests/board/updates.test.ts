@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { createEmptyBoard, STARTING_FEN } from 'problemist';
-import { cellName, symbolCell } from 'problemist/fairy';
-import { namedCell, parseNamedCell } from 'problemist/fairy';
-import { parseFEN, positionContext, serializePosition } from 'problemist/fairy';
+import {
+  cellName,
+  namedCell,
+  parseFEN,
+  parseNamedCell,
+  positionContext,
+  serializePosition,
+  symbolCell
+} from 'problemist/fairy';
 
 import {
   boardsEqual,

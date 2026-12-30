@@ -1,5 +1,4 @@
-import type { KeyboardEventHandler, RefObject } from 'react';
-import { useState } from 'react';
+import { type KeyboardEventHandler, type RefObject, useState } from 'react';
 
 import { formatLongDate, weekDays } from './calendar';
 import styles from './styles/date-picker.module.scss';

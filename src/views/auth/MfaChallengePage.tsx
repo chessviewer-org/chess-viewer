@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 
-import { KeyRound, Loader2, ShieldAlert } from '@/assets/icons';
+import { Loader2 } from '@/assets/icons';
+import { KeyRound, ShieldAlert } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { useNavigate } from '@/lib/routing/hooks/useRouting';

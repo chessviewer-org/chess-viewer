@@ -23,7 +23,11 @@ const LEVELS = [
   { label: 'Strong', bar: styles.barStrong, text: styles.levelStrong }
 ] as const;
 
-export function PasswordStrengthMeter({ value }: { value: string }) {
+interface PasswordStrengthMeterProps {
+  value: string;
+}
+
+export function PasswordStrengthMeter({ value }: PasswordStrengthMeterProps) {
   if (!value) return null;
 
   const rules = passwordRules();

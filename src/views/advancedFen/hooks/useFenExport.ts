@@ -22,7 +22,7 @@ import {
 } from '@/modules/export/delivery/exportState';
 import type { useNotifications } from '@/ui/hooks/useNotifications';
 import type {
-  AdvancedFENInitialProps,
+  AdvancedFenInitialProps,
   ExportConfigLike,
   ExportFormat,
   ExportState,
@@ -39,7 +39,7 @@ interface FenExportInput {
   fens: string[];
   validFens: string[];
   positionSettings: PositionSettings;
-  initial: AdvancedFENInitialProps;
+  initial: AdvancedFenInitialProps;
   isChained: boolean;
   formats: ExportFormat[];
   exportConfig: ExportConfigLike;

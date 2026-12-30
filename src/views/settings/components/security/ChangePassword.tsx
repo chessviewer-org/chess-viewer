@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { KeyRound, RotateCcw } from '@/assets/icons';
+import { RotateCcw } from '@/assets/icons';
+import { KeyRound } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { supabase } from '@/modules/auth/core/Supabase';

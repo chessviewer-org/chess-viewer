@@ -13,7 +13,10 @@ import {
 import { browserWindow } from '@tests/support/pagesEnv';
 
 describe('fen carousel', () => {
-  afterEach(restoreStubs);
+  afterEach(() => {
+    restoreStubs();
+    sessionStorage.clear();
+  });
 
   const mount = (count: number, onEscape = () => {}) => {
     installElements();

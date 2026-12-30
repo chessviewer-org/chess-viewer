@@ -6,10 +6,10 @@ import type { ChessBoard } from '@/lib/types';
 
 import type { MoveNote } from './model';
 
-const name = (piece: string) => {
+function name(piece: string) {
   const text = cellName(piece);
   return text.charAt(0).toUpperCase() + text.slice(1);
-};
+}
 
 export function describePieceMove(
   board: ChessBoard,

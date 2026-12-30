@@ -1,5 +1,6 @@
 import { Check } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { classNames } from '@/ui/classNames';
 
 import controls from './styles/export-controls.module.scss';
 
@@ -23,16 +24,12 @@ const BOARD_PRESETS = [4, 6, 8] as const;
 const MIN_BOARD_SIZE = 4;
 const MAX_BOARD_SIZE = 8;
 
-const join = (...names: Array<string | undefined>) =>
-  names.filter(Boolean).join(' ');
-
-export function FormatGroup({
-  selected,
-  onToggle
-}: {
+interface FormatGroupProps {
   selected: readonly OptionFormat[];
   onToggle: (format: OptionFormat) => void;
-}) {
+}
+
+export function FormatGroup({ selected, onToggle }: FormatGroupProps) {
   return (
     <div className={controls.group}>
       <h3 className={controls.eyebrow}>{t('Format')}</h3>
@@ -59,15 +56,13 @@ export function FormatGroup({
   );
 }
 
-export function QualityGroup({
-  value,
-  onChange,
-  classes
-}: {
+interface QualityGroupProps {
   value: number;
   onChange: (resolution: 1 | 2 | 3 | 4) => void;
   classes: OptionGroupClasses;
-}) {
+}
+
+export function QualityGroup({ value, onChange, classes }: QualityGroupProps) {
   return (
     <div className={controls.group}>
       <h3 className={controls.eyebrow}>{t('Quality')}</h3>
@@ -77,7 +72,7 @@ export function QualityGroup({
             key={r}
             type="button"
             onClick={() => onChange(r)}
-            className={join(controls.preset, classes.preset)}
+            className={classNames(controls.preset, classes.preset)}
             aria-pressed={value === r}
           >
             <bdi dir="ltr">{r}×</bdi>
@@ -88,6 +83,15 @@ export function QualityGroup({
   );
 }
 
+interface BoardSizeGroupProps {
+  preset: OptionPreset;
+  customInput: string;
+  error: string | null;
+  onSelectPreset: (preset: OptionPreset) => void;
+  onCustomChange: (value: string) => void;
+  classes: OptionGroupClasses;
+}
+
 export function BoardSizeGroup({
   preset,
   customInput,
@@ -95,14 +99,7 @@ export function BoardSizeGroup({
   onSelectPreset,
   onCustomChange,
   classes
-}: {
-  preset: OptionPreset;
-  customInput: string;
-  error: string | null;
-  onSelectPreset: (preset: OptionPreset) => void;
-  onCustomChange: (value: string) => void;
-  classes: OptionGroupClasses;
-}) {
+}: BoardSizeGroupProps) {
   return (
     <div className={controls.group}>
       <h3 className={controls.eyebrow}>{t('Board Size')}</h3>
@@ -112,7 +109,7 @@ export function BoardSizeGroup({
             key={size}
             type="button"
             onClick={() => onSelectPreset(size)}
-            className={join(controls.preset, classes.preset)}
+            className={classNames(controls.preset, classes.preset)}
             aria-pressed={preset === size}
           >
             {t('{size} cm', { size })}
@@ -141,7 +138,7 @@ export function BoardSizeGroup({
           placeholder="cm"
           aria-label={t('Custom board size in centimetres (4 to 8)')}
           aria-invalid={error ? true : undefined}
-          className={join(controls.sizeInput, classes.customSize)}
+          className={classNames(controls.sizeInput, classes.customSize)}
           data-active={preset === 'custom' || undefined}
         />
       </div>

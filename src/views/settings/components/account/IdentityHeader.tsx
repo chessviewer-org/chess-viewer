@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Check, Pencil, User as UserIcon, X } from '@/assets/icons';
+import { Check, Pencil, X } from '@/assets/icons';
+import { User as UserIcon } from '@/assets/icons/pageIcons';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import { t } from '@/lib/language/translate';
 import { plainText } from '@/lib/utils/plainText';
@@ -8,19 +9,21 @@ import styles from '@/views/settings/styles/identity-header.module.scss';
 
 const MAX_DISPLAY_NAME = 60;
 
+interface IdentityHeaderProps {
+  displayName: string;
+  email: string | null;
+  loading: boolean;
+  onSaveName: (name: string) => Promise<void>;
+  isAuthenticated: boolean;
+}
+
 export function IdentityHeader({
   displayName,
   email,
   loading,
   onSaveName,
   isAuthenticated
-}: {
-  displayName: string;
-  email: string | null;
-  loading: boolean;
-  onSaveName: (name: string) => Promise<void>;
-  isAuthenticated: boolean;
-}) {
+}: IdentityHeaderProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(displayName);
   const [saving, setSaving] = useState(false);

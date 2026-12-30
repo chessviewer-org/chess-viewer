@@ -5,7 +5,7 @@ import {
   useCopyToClipboard,
   useOutsideClick,
   useScrollLock
-} from '@/lib/hooks/useDOM';
+} from '@/lib/hooks/useDom';
 
 import { actAsync, renderHook } from '@tests/support/dom';
 import { stubGlobal } from '@tests/support/globals';

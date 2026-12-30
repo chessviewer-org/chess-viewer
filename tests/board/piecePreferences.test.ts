@@ -21,12 +21,8 @@ import '@tests/support/appDataFixtures';
 
 describe('piece preferences', () => {
   function setup() {
-    const storage = memoryStorage();
-    stubGlobal(
-      'window',
-      Object.assign(new EventTarget(), { localStorage: storage })
-    );
-    return storage;
+    stubGlobal('window', new EventTarget());
+    return stubGlobal('localStorage', memoryStorage());
   }
 
   test('piece sets sort by popularity by default and by name on request', () => {

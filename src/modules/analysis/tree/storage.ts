@@ -2,7 +2,6 @@ import { serializePosition, validateFEN } from 'problemist/fairy';
 
 import { type AnalysisTree, MOVE_ANNOTATIONS } from './model';
 
-/** Reject incomplete snapshots before the editor follows their parent/child links. */
 export function restoreAnalysisTree(value: unknown): AnalysisTree | null {
   try {
     if (!value || typeof value !== 'object') return null;

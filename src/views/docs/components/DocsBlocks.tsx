@@ -16,7 +16,11 @@ export type DocBlock =
   | { readonly pre: string }
   | TableBlock;
 
-function DocItems({ items }: { items: readonly string[] }) {
+interface DocItemsProps {
+  items: readonly string[];
+}
+
+function DocItems({ items }: DocItemsProps) {
   return items.map((item) => (
     <li key={item}>
       <RichText text={item} values={DOC_VALUES} />
@@ -53,7 +57,11 @@ function DocTable({ head, rows }: TableBlock) {
   );
 }
 
-function DocBlockView({ block }: { block: DocBlock }) {
+interface DocBlockViewProps {
+  block: DocBlock;
+}
+
+function DocBlockView({ block }: DocBlockViewProps) {
   if (typeof block === 'string')
     return (
       <p>
@@ -81,7 +89,11 @@ function DocBlockView({ block }: { block: DocBlock }) {
   return <DocTable {...block} />;
 }
 
-export function DocBlocks({ blocks }: { blocks: readonly DocBlock[] }) {
+interface DocBlocksProps {
+  blocks: readonly DocBlock[];
+}
+
+export function DocBlocks({ blocks }: DocBlocksProps) {
   return blocks.map((block) => (
     <DocBlockView key={JSON.stringify(block)} block={block} />
   ));

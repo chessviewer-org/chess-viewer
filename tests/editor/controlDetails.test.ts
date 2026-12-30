@@ -6,7 +6,7 @@ import { Check, Copy, Cpu, Link2, Plus } from '@/assets/icons';
 import { CommandBar } from '@/modules/editor/components/CommandBar';
 import { ShareDialog } from '@/modules/editor/components/ShareDialog';
 import { ToolMenu } from '@/modules/editor/components/ToolMenu';
-import { FENInputToolbar } from '@/modules/editor/Fen/components/FENInputToolbar';
+import { FenInputToolbar } from '@/modules/editor/fen/components/FenInputToolbar';
 
 import { settle } from '@tests/support/appHarness';
 import { actSync } from '@tests/support/dom';
@@ -73,7 +73,7 @@ describe('what a control shows', () => {
     const [check, plus] = [drawing(Check), drawing(Plus)];
     const icon = (inBatch: boolean) => {
       render(
-        h(FENInputToolbar, {
+        h(FenInputToolbar, {
           inBatch,
           isFavorite: false,
           onAddToBatch: noop,

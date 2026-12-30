@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
 import { parseFEN, validateFEN } from 'problemist/fairy';
-import { buildAnalysisInput } from 'problemist/popeye';
 import {
   analysisProblemError,
+  buildAnalysisInput,
   decodePreviewMove,
+  DEFAULT_ANALYSIS_SETTINGS,
   solutionLines
 } from 'problemist/popeye';
-import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
 
 import { analysisSettings } from '@/lib/engines/popeye/settings';
 

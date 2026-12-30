@@ -15,8 +15,8 @@ import {
 } from '@/ui/SectionTabs/SectionTabs';
 import { Seo } from '@/ui/Seo';
 
-import { DiagramNavigator } from './components/DiagramNavigator';
-import { ProjectBar } from './components/ProjectBar';
+import { DiagramNavigator } from './components/DiagramNavigator/DiagramNavigator';
+import { ProjectBar } from './components/ProjectBar/ProjectBar';
 import { useLatexProject } from './hooks/useLatexProject';
 import { useStudioFiles } from './hooks/useStudioFiles';
 import { useStudioHistoryKeys } from './hooks/useStudioHistoryKeys';
@@ -34,7 +34,7 @@ const { Component: DiagramEditor } = diagramEditor;
 const { Component: DocumentWorkspace } = documentWorkspace;
 const { Component: ExportWorkspace } = exportWorkspace;
 
-const LatexPage = () => {
+function LatexPage() {
   const { view, updateView, resetView } = useStudioView();
   const { tab, editing } = view;
   const { project, build, invalidCount, isFull, canUndo, canRedo, actions } =
@@ -217,6 +217,6 @@ const LatexPage = () => {
       />
     </div>
   );
-};
+}
 
 export default LatexPage;

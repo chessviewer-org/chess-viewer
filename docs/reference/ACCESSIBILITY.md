@@ -72,7 +72,7 @@ A complete keyboard alternative to drag-and-drop, in `useBoardKeyboard`
 - `aria-describedby` and `aria-invalid` on the FEN input field
 - `role="progressbar"` with `aria-valuenow`/`aria-valuemin`/`aria-valuemax` on the export progress bar, and labelled pause/resume and cancel buttons
 - `aria-label` on primary action buttons
-- Focus trap in modal components via the shared `useFocusTrap` hook (`src/lib/hooks/useDOM.ts`): moves focus into the dialog on open, cycles Tab/Shift+Tab within it, and restores focus to the previously focused element on close
+- Focus trap in modal components via the shared `useFocusTrap` hook (`src/lib/hooks/useDom.ts`): moves focus into the dialog on open, cycles Tab/Shift+Tab within it, and restores focus to the previously focused element on close
 - Explicit `<label htmlFor>`/`id` associations on the auth forms (sign in, sign up, MFA verification)
 - The navigation bar stays at the top of the window at every scroll position. `scroll-padding-block-start` on `html` reserves its height, so a focused control or an anchor target never ends up behind it (WCAG 2.4.11)
 - Keyboard handling in Navbar: Escape closes mobile menu, scroll lock when menu is open. The collapsed mobile menu is `inert` + `aria-hidden` while closed, so its links/buttons are not in the tab order or the accessibility tree when hidden (WCAG 2.4.3 / 4.1.2)

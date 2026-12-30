@@ -52,6 +52,9 @@ describe('navigation', () => {
   function browser(animated = true, reduceMotion = false) {
     const events: string[] = [];
     let scrollY = 320;
+    stubGlobal('localStorage', {
+      getItem: () => (reduceMotion ? '"reduce"' : null)
+    });
     stubGlobal('window', {
       location: {
         href: 'https://chess.test/about?tab=faq',
@@ -62,7 +65,6 @@ describe('navigation', () => {
         scrollY = y;
         events.push('scroll');
       },
-      localStorage: { getItem: () => (reduceMotion ? '"reduce"' : null) },
       matchMedia: () => ({ matches: false })
     });
     stubGlobal(

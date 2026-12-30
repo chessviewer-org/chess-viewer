@@ -6,7 +6,7 @@ import { t } from '@/lib/language/translate';
 import { logger } from '@/lib/platform/logger';
 import { withViewTransition } from '@/lib/platform/viewTransition';
 import { useNotifications } from '@/ui/hooks/useNotifications';
-import type { AdvancedFENInitialProps } from '@/views/advancedFen/types';
+import type { AdvancedFenInitialProps } from '@/views/advancedFen/types';
 import {
   FORMAT_ORDER,
   resolveFileName
@@ -26,7 +26,7 @@ const goBack = () => window.history.back();
 
 const MAX_IMPORT_BYTES = 1024 * 1024;
 
-export function useAdvancedFEN(props: AdvancedFENInitialProps = {}) {
+export function useAdvancedFen(props: AdvancedFenInitialProps = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const notifier = useNotifications();
   const list = useFenList();
@@ -159,7 +159,7 @@ export function useAdvancedFEN(props: AdvancedFENInitialProps = {}) {
       removeNotification: notifier.removeNotification,
       removeFenInput,
       updateFen: list.updateFen,
-      handlePasteFEN: list.pasteFen,
+      handlePasteFen: list.pasteFen,
       handleImportFile: (file: File) => void importPositions(file),
       handleClearPositions: () => {
         setCurrentIndex(0);

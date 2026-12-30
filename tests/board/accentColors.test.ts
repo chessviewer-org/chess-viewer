@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
 
 import { hintColor, threatColor } from '@/lib/color/accent';
 
@@ -31,4 +32,12 @@ for (const [light, dark, hint, threat] of BOARDS)
 
 test('unreadable square colours give the default arrows', () => {
   assert.deepEqual([hintColor('nope'), threatColor()], ['#f5c400', '#e53935']);
+});
+
+test('the ready-made arrows of the default board are the calculated ones', () => {
+  const board = [DEFAULT_LIGHT_SQUARE, DEFAULT_DARK_SQUARE];
+  const calculated = board.map((colour) => colour.toUpperCase());
+  assert.notDeepEqual(calculated, board);
+  assert.equal(hintColor(...board), hintColor(...calculated));
+  assert.equal(threatColor(...board), threatColor(...calculated));
 });

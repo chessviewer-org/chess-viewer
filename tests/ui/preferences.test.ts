@@ -13,7 +13,7 @@ import {
   captureConsole,
   deferred,
   nextTask,
-  stubProperty
+  stubGlobal
 } from '@tests/support/globals';
 import { fakeWindow, storage } from '@tests/support/uiStateEnv';
 
@@ -72,10 +72,10 @@ describe('usePreferenceSetting', () => {
     const h = renderHook(() =>
       usePreferenceSetting<'a' | 'b'>(KEY, EVENT, read)
     );
-    stubProperty(fakeWindow, 'localStorage', failingStorage(new Error('full')));
+    stubGlobal('localStorage', failingStorage(new Error('full')));
     actSync(() => h.current[1]('b'));
     assert.equal(h.current[0], 'b');
-    assert.deepStrictEqual(errors(), ['pref save failed: Error: full']);
+    assert.deepStrictEqual(errors(), ['Could not save pref: Error: full']);
   });
 });
 

@@ -1,5 +1,4 @@
-import type React from 'react';
-import { memo, useMemo, useRef, useState } from 'react';
+import { type JSX, memo, useMemo, useRef, useState } from 'react';
 
 import { Trash2, Upload } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
@@ -19,7 +18,7 @@ interface PositionsTabProps {
   onUpdateFen: (index: number, value: string) => void;
   onRemoveFen: (index: number) => void;
   onToggleFavorite: (fen: string) => void;
-  onPasteFEN: (index: number) => void;
+  onPasteFen: (index: number) => void;
   onImportFile: (file: File) => void;
   onClear: () => void;
 }
@@ -33,10 +32,10 @@ export const PositionsTab = memo(function PositionsTab({
   onUpdateFen,
   onRemoveFen,
   onToggleFavorite,
-  onPasteFEN,
+  onPasteFen,
   onImportFile,
   onClear
-}: PositionsTabProps): React.JSX.Element {
+}: PositionsTabProps): JSX.Element {
   const fileRef = useRef<HTMLInputElement>(null);
   const [clearArmed, setClearArmed] = useState(false);
   const slots = useMemo(() => {
@@ -113,12 +112,10 @@ export const PositionsTab = memo(function PositionsTab({
             onUpdateFen={onUpdateFen}
             onRemoveFen={onRemoveFen}
             onToggleFavorite={onToggleFavorite}
-            onPasteFEN={onPasteFEN}
+            onPasteFen={onPasteFen}
           />
         ))}
       </div>
     </>
   );
 });
-
-PositionsTab.displayName = 'PositionsTab';

@@ -22,7 +22,7 @@ import {
 
 type Card = ActiveHistoryEntry;
 
-export function useFENHistory(
+export function useFenHistory(
   historyFilters: HistoryFilters,
   archiveFilters: HistoryFilters
 ) {

@@ -67,8 +67,7 @@ describe('history database upgrade', () => {
   test('a newer database on disk gives no database and the next open tries again', async () => {
     database.seed(name, 9, { [CARDS]: { keyPath: 'id', rows: [] } });
     assert.equal(await openNamed(name), null);
-    database.deleteDatabase(name);
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await settle(indexedDB.deleteDatabase(name));
     assert.ok(await openNamed(name));
     await closeDatabase(name);
   });
@@ -88,8 +87,7 @@ describe('history database upgrade', () => {
   test('reopens after another tab replaces the database', async () => {
     const first = await openNamed(name);
     assert.equal(await openNamed(name), first);
-    database.deleteDatabase(name);
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await settle(indexedDB.deleteDatabase(name));
     const second = await openNamed(name);
     assert.ok(second);
     assert.notEqual(second, first);

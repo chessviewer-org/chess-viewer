@@ -1,5 +1,8 @@
-import { sanitizeHexColor } from 'problemist';
-import { DEFAULT_DARK_SQUARE, DEFAULT_LIGHT_SQUARE } from 'problemist';
+import {
+  DEFAULT_DARK_SQUARE,
+  DEFAULT_LIGHT_SQUARE,
+  sanitizeHexColor
+} from 'problemist';
 import { type ReactNode, useCallback, useMemo } from 'react';
 
 import { BOARD_COLOR_KEYS } from '@/lib/chess/chessConstants';

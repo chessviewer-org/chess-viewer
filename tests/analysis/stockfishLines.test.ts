@@ -2,15 +2,20 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { STARTING_FEN } from 'problemist';
 import { parseFEN } from 'problemist/fairy';
-import { orthodoxMoveAnimation } from 'problemist/rules';
-import { parseUciMove, play } from 'problemist/rules';
-import { boardMove, flipTurn, moveDestinations } from 'problemist/rules';
-import { directMoveAnimation } from 'problemist/rules';
+import {
+  boardMove,
+  directMoveAnimation,
+  flipTurn,
+  moveDestinations,
+  orthodoxMoveAnimation,
+  parseUciMove,
+  play
+} from 'problemist/rules';
 
 import { hintColor, threatColor } from '@/lib/color/accent';
 import { lineArrows, moveArrow } from '@/lib/engines/core/arrows';
 import { recommendedHash } from '@/lib/engines/core/device';
-import { type AnalysisState } from '@/lib/engines/stockfish/client';
+import type { AnalysisState } from '@/lib/engines/stockfish/analysisState';
 import { buildSearchInput } from '@/lib/engines/stockfish/input';
 import { parseInfo, searchLine } from '@/lib/engines/stockfish/output';
 import { DEFAULT_ANALYSIS_SETTINGS } from '@/lib/engines/stockfish/settings';

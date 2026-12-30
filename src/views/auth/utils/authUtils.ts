@@ -1,4 +1,6 @@
 import { t } from '@/lib/language/translate';
+import { tabStore } from '@/lib/platform/browserStorage';
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function emailProblem(email: string): string {
@@ -36,13 +38,13 @@ export function parseRecoveryFragment(hash: string): RecoveryFragment | null {
 }
 
 export function isPasswordRecoveryPending(): boolean {
-  return sessionStorage.getItem(RECOVERY_KEY) === '1';
+  return tabStore.get(RECOVERY_KEY) === '1';
 }
 
 export function markPasswordRecovery(): void {
-  sessionStorage.setItem(RECOVERY_KEY, '1');
+  tabStore.set(RECOVERY_KEY, '1');
 }
 
 export function clearPasswordRecovery(): void {
-  sessionStorage.removeItem(RECOVERY_KEY);
+  tabStore.remove(RECOVERY_KEY);
 }

@@ -5,6 +5,7 @@ import { getPieceKey } from '@/lib/pieces/pieceArtwork';
 import type { BoardCell } from '@/lib/types';
 import { DraggablePiece } from '@/modules/board/components/DraggablePiece';
 import { PALETTE_PIECES } from '@/modules/board/drag/dragDropConstants';
+import { classNames } from '@/ui/classNames';
 
 import { usePaletteKeyboard } from './hooks/usePaletteKeyboard';
 import styles from './styles/piece-palette.module.scss';
@@ -78,7 +79,10 @@ export const PiecePalette = memo(function PiecePalette({
           aria-label={t('Place {piece}', { piece: tKnown(p.name) })}
           aria-pressed={isSelected}
           title={tKnown(p.name)}
-          className={`${styles.pieceButton} ${isSelected ? styles.selected : ''}`}
+          className={classNames(
+            styles.pieceButton,
+            isSelected && styles.selected
+          )}
         >
           <DraggablePiece
             piece={p.piece}
@@ -106,5 +110,3 @@ export const PiecePalette = memo(function PiecePalette({
     </div>
   );
 });
-
-PiecePalette.displayName = 'PiecePalette';

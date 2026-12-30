@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 
-import { ShieldCheck } from '@/assets/icons';
+import { ShieldCheck } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 import { TwoFactor } from '@/modules/auth/mfa/components/TwoFactor';
@@ -72,5 +72,3 @@ export const SecuritySection = memo(function SecuritySection() {
     </div>
   );
 });
-
-SecuritySection.displayName = 'SecuritySection';

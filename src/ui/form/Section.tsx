@@ -1,5 +1,7 @@
 import { memo, type ReactNode } from 'react';
 
+import { classNames } from '@/ui/classNames';
+
 import fieldStyles from './styles/fields.module.scss';
 import styles from './styles/section.module.scss';
 
@@ -21,7 +23,7 @@ export const Section = memo(function Section({
   children
 }: SectionProps) {
   return (
-    <section className={`${styles.section} ${className}`}>
+    <section className={classNames(styles.section, className)}>
       <header className={styles.header}>
         {icon && (
           <span className={styles.icon} aria-hidden="true">

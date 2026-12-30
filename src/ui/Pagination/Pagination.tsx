@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import { ChevronLeft, ChevronRight } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
+import { classNames } from '@/ui/classNames';
 
 import { getSlots } from './getSlots';
 import styles from './styles/pagination.module.scss';
@@ -14,7 +15,7 @@ interface PaginationProps {
   className?: string;
 }
 
-const Pagination = memo(function Pagination({
+export const Pagination = memo(function Pagination({
   page,
   pageCount,
   onChange,
@@ -27,7 +28,7 @@ const Pagination = memo(function Pagination({
   const goNext = () => onChange((page + 1) % pageCount);
 
   return (
-    <nav aria-label={label} className={`${styles.root} ${className}`}>
+    <nav aria-label={label} className={classNames(styles.root, className)}>
       <button
         type="button"
         onClick={goPrev}
@@ -80,6 +81,3 @@ const Pagination = memo(function Pagination({
     </nav>
   );
 });
-
-Pagination.displayName = 'Pagination';
-export { Pagination };

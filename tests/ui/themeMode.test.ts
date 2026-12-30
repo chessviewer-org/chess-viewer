@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, test, type TestContext } from 'node:test';
+import { beforeEach, describe, test, type TestContext } from 'node:test';
 
 import {
   REDUCED_MOTION_CHANGE_EVENT,
@@ -28,6 +28,7 @@ import {
   captureConsole,
   deferred,
   nextTask,
+  stubGlobal,
   stubProperty
 } from '@tests/support/globals';
 import {
@@ -152,6 +153,14 @@ describe('useThemeMode', () => {
 });
 
 describe('useThemeModeSync', () => {
+  beforeEach(() => {
+    stubGlobal('requestIdleCallback', (run: () => void) => {
+      run();
+      return 0;
+    });
+    stubGlobal('cancelIdleCallback', () => {});
+  });
+
   test('adopts a valid cloud preference and announces it', async (t) => {
     t.mock.method(syncStorage, 'get', async () => ({ value: '"light"' }));
     const events: string[] = [];

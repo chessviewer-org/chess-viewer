@@ -83,5 +83,3 @@ export const DroppableSquare = memo(function DroppableSquare({
     </div>
   );
 });
-
-DroppableSquare.displayName = 'DroppableSquare';

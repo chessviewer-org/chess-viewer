@@ -9,9 +9,9 @@ import {
   Star
 } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
-import styles from '@/modules/editor/Fen/styles/fen-toolbar.module.scss';
+import styles from '@/modules/editor/fen/styles/fen-toolbar.module.scss';
 
-interface FENInputToolbarProps {
+interface FenInputToolbarProps {
   isFavorite: boolean;
   onPaste?: (() => void) | undefined;
   onAddToBatch?: (() => void) | undefined;
@@ -23,11 +23,11 @@ interface FENInputToolbarProps {
   onClearBoard: () => void;
 }
 
-const GroupDivider = () => (
-  <span className={styles.groupDivider} aria-hidden="true" />
-);
+function GroupDivider() {
+  return <span className={styles.groupDivider} aria-hidden="true" />;
+}
 
-export const FENInputToolbar = memo(function FENInputToolbar({
+export const FenInputToolbar = memo(function FenInputToolbar({
   isFavorite,
   onPaste,
   onAddToBatch,
@@ -35,7 +35,7 @@ export const FENInputToolbar = memo(function FENInputToolbar({
   onToggleFavorite,
   onStartPosition,
   onClearBoard
-}: FENInputToolbarProps) {
+}: FenInputToolbarProps) {
   const AddIcon = inBatch ? Check : Plus;
   return (
     <div className={styles.inputToolbarContainer}>
@@ -134,5 +134,3 @@ export const FENInputToolbar = memo(function FENInputToolbar({
     </div>
   );
 });
-
-FENInputToolbar.displayName = 'FENInputToolbar';

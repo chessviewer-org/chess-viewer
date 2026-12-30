@@ -1,6 +1,7 @@
 import { memo, useId } from 'react';
 
-import { Archive, Check, Download, Lightbulb } from '@/assets/icons';
+import { Check, Download } from '@/assets/icons';
+import { Archive, Lightbulb } from '@/assets/icons/pageIcons';
 import { tRich } from '@/lib/language/richPhrase';
 import { t } from '@/lib/language/translate';
 import {
@@ -9,14 +10,14 @@ import {
   QualityGroup
 } from '@/modules/export/ExportOptionGroups';
 import controls from '@/modules/export/styles/export-controls.module.scss';
-import type { useAdvancedFEN } from '@/views/advancedFen/hooks/useAdvancedFEN';
+import type { useAdvancedFen } from '@/views/advancedFen/hooks/useAdvancedFen';
 import styles from '@/views/advancedFen/styles/wizard-export-settings.module.scss';
 
-type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
+type AdvancedFenReturn = ReturnType<typeof useAdvancedFen>;
 
 interface WizardExportSettingsProps {
-  state: AdvancedFENReturn['state'];
-  handlers: AdvancedFENReturn['handlers'];
+  state: AdvancedFenReturn['state'];
+  handlers: AdvancedFenReturn['handlers'];
 }
 
 export const WizardExportSettings = memo(function WizardExportSettings({
@@ -161,5 +162,3 @@ export const WizardExportSettings = memo(function WizardExportSettings({
     </div>
   );
 });
-
-WizardExportSettings.displayName = 'WizardExportSettings';

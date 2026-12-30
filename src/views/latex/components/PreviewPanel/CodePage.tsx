@@ -10,13 +10,15 @@ export interface CodeLine {
   text: string;
 }
 
+interface CodePageProps {
+  lines: CodeLine[];
+  gutter: number;
+}
+
 export const CodePage = memo(function CodePage({
   lines,
   gutter
-}: {
-  lines: CodeLine[];
-  gutter: number;
-}) {
+}: CodePageProps) {
   return (
     <pre
       tabIndex={0}

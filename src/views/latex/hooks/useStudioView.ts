@@ -6,6 +6,7 @@ import {
   recordOf,
   useViewState
 } from '@/lib/hooks/useViewState';
+import { tabStore } from '@/lib/platform/browserStorage';
 import { isRecord, safeJSONParse } from '@/lib/utils/json';
 import { LATEX_HANDOFF_KEY } from '@/modules/latex/latexHandoff';
 
@@ -42,15 +43,11 @@ const DEFAULT_STUDIO_VIEW: StudioView = {
 };
 
 function hasIncomingDiagrams(): boolean {
-  try {
-    const incoming = safeJSONParse<unknown>(
-      sessionStorage.getItem(LATEX_HANDOFF_KEY),
-      null
-    );
-    return Array.isArray(incoming) && incoming.length > 0;
-  } catch {
-    return false;
-  }
+  const incoming = safeJSONParse<unknown>(
+    tabStore.get(LATEX_HANDOFF_KEY),
+    null
+  );
+  return Array.isArray(incoming) && incoming.length > 0;
 }
 
 function restoreStudioView(stored: unknown): StudioView {

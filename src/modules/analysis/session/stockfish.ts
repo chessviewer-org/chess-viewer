@@ -6,10 +6,8 @@ import {
   isText,
   restoredBase
 } from '@/lib/engines/core/restore';
-import {
-  type AnalysisState,
-  StockfishClient
-} from '@/lib/engines/stockfish/client';
+import { type AnalysisState } from '@/lib/engines/stockfish/analysisState';
+import { StockfishClient } from '@/lib/engines/stockfish/client';
 import type { AnalysisSettings } from '@/lib/engines/stockfish/settings';
 
 import type { EngineAdapter } from './controller';
@@ -26,8 +24,6 @@ export function retainStockfish(
   incoming: AnalysisState
 ): AnalysisState {
   if (incoming.status === 'error') return incoming;
-  // Keep a coherent stronger evaluation, not a mix of old and new PV ranks.
-  // This mirrors CevalCtrl.preferLatestEval's rank-count and node-count preference.
   if (
     previous.lines.length > 0 &&
     (incoming.lines.length < previous.lines.length ||

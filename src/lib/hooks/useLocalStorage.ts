@@ -1,4 +1,6 @@
 import {
+  type Dispatch,
+  type SetStateAction,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -7,10 +9,10 @@ import {
   useSyncExternalStore
 } from 'react';
 
+import { localStore } from '@/lib/platform/browserStorage';
 import { isHydrating } from '@/lib/platform/hydration';
 import { logger } from '@/lib/platform/logger';
 import { trackPendingWrite } from '@/lib/platform/pendingWrites';
-import { reportStorageFailure } from '@/lib/platform/storageHealth';
 import {
   mirrorWorkspaceValue,
   readWorkspaceValue
@@ -22,29 +24,16 @@ import { useLatestRef } from './useLatestRef';
 const subscribeNever = () => () => {};
 const clientSnapshot = () => false;
 
-function readStoredItem(storageKey: string): string | null {
-  try {
-    return window.localStorage.getItem(storageKey);
-  } catch (error: unknown) {
-    logger.error(`Error loading ${storageKey} from localStorage:`, error);
-    return null;
-  }
-}
-
-function writeToStorage<T>(storageKey: string, value: T) {
+function writeToStorage(key: string, value: unknown) {
   const serialized = JSON.stringify(value);
-  mirrorWorkspaceValue(storageKey, serialized);
-  try {
-    window.localStorage.setItem(storageKey, serialized);
-  } catch (error: unknown) {
-    reportStorageFailure(`Error saving ${storageKey} to localStorage`, error);
-  }
+  mirrorWorkspaceValue(key, serialized);
+  localStore.set(key, serialized);
 }
 
 export function useLocalStorage<T>(
   key: string,
   initialValue: T
-): [T, React.Dispatch<React.SetStateAction<T>>] {
+): [T, Dispatch<SetStateAction<T>>] {
   const pendingRef = useRef<{
     value: T;
     timer: ReturnType<typeof setTimeout>;
@@ -57,7 +46,7 @@ export function useLocalStorage<T>(
   );
   const changedRef = useRef(false);
   const [loaded, setLoaded] = useState(() => {
-    const item = hydrating ? null : readStoredItem(key);
+    const item = hydrating ? null : localStore.get(key);
     return { key: hydrating ? null : key, missing: item === null, item };
   });
   const [storedValue, setStoredValue] = useState<T>(() =>
@@ -67,7 +56,7 @@ export function useLocalStorage<T>(
   );
   let value = storedValue;
   if (!hydrating && loaded.key !== key) {
-    const item = readStoredItem(key);
+    const item = localStore.get(key);
     setLoaded({ key, missing: item === null, item });
     value = item === null ? initialValue : safeJSONParse<T>(item, initialValue);
     setStoredValue(value);
@@ -81,11 +70,7 @@ export function useLocalStorage<T>(
       (item) => {
         if (!active || item === null || changedRef.current) return;
         setStoredValue(safeJSONParse<T>(item, latest.current.initialValue));
-        try {
-          window.localStorage.setItem(key, item);
-        } catch (error: unknown) {
-          reportStorageFailure(`Error restoring ${key}`, error);
-        }
+        localStore.set(key, item);
       },
       (error: unknown) => logger.error(`Error reading ${key}:`, error)
     );
@@ -94,7 +79,6 @@ export function useLocalStorage<T>(
     };
   }, [key, latest]);
 
-  // Flush before the next page reads settings (Preact 11 defers passive cleanup).
   useLayoutEffect(() => {
     const flush = () => {
       const pending = pendingRef.current;

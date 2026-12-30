@@ -60,7 +60,6 @@ function preserveTextBoundaries(clone: HTMLElement) {
 
 export function serialize(root: HTMLElement) {
   const clone = root.cloneNode(true) as HTMLElement;
-  // A reload restores positions, never a dialog or an interrupted movement.
   clone
     .querySelectorAll('[data-overlay], [data-move-animation]')
     .forEach((layer) => layer.remove());

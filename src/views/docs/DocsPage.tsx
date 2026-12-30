@@ -4,19 +4,21 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
-  Code2,
   Cpu,
   Download,
-  HelpCircle,
   History,
-  Layers,
-  List,
   type LucideIcon,
   MousePointer,
-  Settings,
+  Settings
+} from '@/assets/icons';
+import {
+  Code2,
+  HelpCircle,
+  Layers,
+  List,
   Sparkles,
   Zap
-} from '@/assets/icons';
+} from '@/assets/icons/pageIcons';
 import { getRouteSeo } from '@/config/seo/seoRoutes';
 import { docsBreadcrumbSchema } from '@/config/seo/seoSchemas';
 import { useHistoryState, useSearch } from '@/lib/routing/hooks/useAddress';
@@ -69,7 +71,11 @@ const ICONS: Record<ChapterId, LucideIcon> = {
   troubleshooting: HelpCircle
 };
 
-function ChapterLinks({ active }: { active: ChapterId }) {
+interface ChapterLinksProps {
+  active: ChapterId;
+}
+
+function ChapterLinks({ active }: ChapterLinksProps) {
   const text = handbook.read();
   return (
     <nav aria-label={text.page.chapters}>
@@ -99,7 +105,11 @@ function ChapterLinks({ active }: { active: ChapterId }) {
   );
 }
 
-function ChapterFooter({ index }: { index: number }) {
+interface ChapterFooterProps {
+  index: number;
+}
+
+function ChapterFooter({ index }: ChapterFooterProps) {
   const text = handbook.read();
   const previous = CHAPTER_IDS[index - 1];
   const next = CHAPTER_IDS[index + 1];
@@ -127,15 +137,13 @@ function ChapterFooter({ index }: { index: number }) {
   );
 }
 
-function ChapterTopic({
-  id,
-  title,
-  body
-}: {
+interface ChapterTopicProps {
   id: string;
   title: string;
   body: readonly DocBlock[];
-}) {
+}
+
+function ChapterTopic({ id, title, body }: ChapterTopicProps) {
   return (
     <section aria-labelledby={id} className={sectionStyles.infoCard}>
       <h2

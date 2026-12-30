@@ -1,11 +1,5 @@
-import {
-  BookOpen,
-  Bug,
-  Code2,
-  GitPullRequest,
-  Languages,
-  Scale
-} from '@/assets/icons';
+import { BookOpen, Bug, Languages } from '@/assets/icons';
+import { Code2, GitPullRequest, Scale } from '@/assets/icons/pageIcons';
 import { REPO_ISSUES_URL, REPO_URL } from '@/config/projectLinks';
 import { ExternalLinkButton, InfoCard } from '@/ui/layout/Sidebar/SectionParts';
 import { RichText } from '@/ui/RichText';

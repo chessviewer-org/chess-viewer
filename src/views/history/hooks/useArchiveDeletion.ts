@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { localStore } from '@/lib/platform/browserStorage';
+
 const SKIP_CONFIRM_KEY = 'fen-history-skip-delete-confirm';
 
 export function useArchiveDeletion(
@@ -9,7 +11,7 @@ export function useArchiveDeletion(
   const [showModal, setShowModal] = useState(false);
   const [targetIds, setTargetIds] = useState<number[]>([]);
   const [doNotAskAgain, setDoNotAskAgain] = useState(
-    () => localStorage.getItem(SKIP_CONFIRM_KEY) === 'true'
+    () => localStore.get(SKIP_CONFIRM_KEY) === 'true'
   );
 
   function request(ids: number[]) {
@@ -32,7 +34,7 @@ export function useArchiveDeletion(
 
   function changeDoNotAskAgain(checked: boolean) {
     setDoNotAskAgain(checked);
-    localStorage.setItem(SKIP_CONFIRM_KEY, checked.toString());
+    localStore.set(SKIP_CONFIRM_KEY, String(checked));
   }
 
   return {

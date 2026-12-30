@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { MAX_POSITION_LENGTH } from 'problemist/fairy';
 import { createElement as h } from 'react';
 
-import { FenError } from '@/modules/editor/Fen/components/FenError';
-import { FENInputField } from '@/modules/editor/Fen/components/FENInputField';
-import { FenToolbar } from '@/modules/editor/Fen/components/FenToolbar';
-import { FENBatchProvider } from '@/modules/editor/Fen/FENBatchProvider';
+import { FenError } from '@/modules/editor/fen/components/FenError';
+import { FenInputField } from '@/modules/editor/fen/components/FenInputField';
+import { FenToolbar } from '@/modules/editor/fen/components/FenToolbar';
+import { FenBatchProvider } from '@/modules/editor/fen/FenBatchProvider';
 
 import { settle } from '@tests/support/appHarness';
 import { actAsync } from '@tests/support/dom';
@@ -19,12 +19,12 @@ let calls: string[][] = [];
 
 const store = { cards: [], setCards: () => {} };
 const inBatch = (child: ReturnType<typeof h>) =>
-  render(h(FENBatchProvider, null, child));
+  render(h(FenBatchProvider, null, child));
 const field = () => screen.getByRole('textbox', { name: 'FEN notation input' });
 
 function open(fen: string, extra: { allowBatch?: boolean } = {}) {
   inBatch(
-    h(FENInputField, {
+    h(FenInputField, {
       ...store,
       fen,
       onChange: (next: string) => calls.push(['change', next]),

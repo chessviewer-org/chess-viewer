@@ -1,4 +1,4 @@
-import { HardDrive } from '@/assets/icons';
+import { HardDrive } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/settings/styles/storage-usage.module.scss';
 

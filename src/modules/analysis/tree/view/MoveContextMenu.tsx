@@ -18,6 +18,16 @@ export interface MoveMenuAnchor {
   trigger: HTMLButtonElement;
 }
 
+interface MoveContextMenuProps {
+  anchor: MoveMenuAnchor;
+  tree: AnalysisTree;
+  onClose: () => void;
+  onEdit: (action: HistoryAction) => void;
+  onVariation: (id: number) => void;
+  canRestore: boolean;
+  onRestore: () => void;
+}
+
 export function MoveContextMenu({
   anchor,
   tree,
@@ -26,15 +36,7 @@ export function MoveContextMenu({
   onVariation,
   canRestore,
   onRestore
-}: {
-  anchor: MoveMenuAnchor;
-  tree: AnalysisTree;
-  onClose: () => void;
-  onEdit: (action: HistoryAction) => void;
-  onVariation: (id: number) => void;
-  canRestore: boolean;
-  onRestore: () => void;
-}) {
+}: MoveContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const node = nodeAt(tree, anchor.id);
   const close = () => {

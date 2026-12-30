@@ -10,7 +10,7 @@ import {
 
 import { moveFocus } from '@/lib/platform/menuNavigation';
 
-import { useOutsideClick } from './useDOM';
+import { useOutsideClick } from './useDom';
 import { useDropdownPlacement } from './useDropdownPlacement';
 
 interface MenuButtonOptions {

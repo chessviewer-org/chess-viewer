@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useScrollLock } from '@/lib/hooks/useDOM';
+import { useScrollLock } from '@/lib/hooks/useDom';
 import { useValueChange } from '@/lib/hooks/useValueChange';
 import { usePath } from '@/lib/routing/hooks/useRouting';
 

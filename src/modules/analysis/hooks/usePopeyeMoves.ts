@@ -1,6 +1,9 @@
-import { parseCellCode } from 'problemist/fairy';
-import { parseNamedCell } from 'problemist/fairy';
-import { positionContext, serializePosition } from 'problemist/fairy';
+import {
+  parseCellCode,
+  parseNamedCell,
+  positionContext,
+  serializePosition
+} from 'problemist/fairy';
 import type { PopeyeMove } from 'problemist/popeye';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 

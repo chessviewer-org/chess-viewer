@@ -185,7 +185,7 @@ requests for the same piece share one promise.
 
 ## Batch Export
 
-`AdvancedFENInputPage` iterates up to 10 FEN strings through the single-export pipeline:
+`AdvancedFenInputPage` iterates up to 10 FEN strings through the single-export pipeline:
 
 1. Each position is exported in every selected format (PNG, JPEG, SVG)
 2. `useAdvancedFEN.ts` packs the files with `zipFiles()`; PNG and JPEG are stored without recompression, SVG is deflated

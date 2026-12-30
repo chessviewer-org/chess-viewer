@@ -1,4 +1,4 @@
-import { Eye } from '@/assets/icons';
+import { Eye } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/advancedFen/styles/no-valid-positions.module.scss';
 

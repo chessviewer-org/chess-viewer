@@ -1,7 +1,7 @@
 import { STARTING_FEN } from 'problemist';
 import { memo } from 'react';
 
-import { LayoutGrid } from '@/assets/icons';
+import { LayoutGrid } from '@/assets/icons/pageIcons';
 import { PIECE_SORT_OPTIONS } from '@/lib/chess/chessConstants';
 import { t } from '@/lib/language/translate';
 import { BoardThemePicker } from '@/modules/appearance/ColorPicker/components/BoardThemePicker';
@@ -79,5 +79,3 @@ export const BoardSection = memo(function BoardSection() {
     </div>
   );
 });
-
-BoardSection.displayName = 'BoardSection';

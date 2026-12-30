@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 
-import { LogIn, User as UserIcon, UserPlus } from '@/assets/icons';
+import { LogIn, UserPlus } from '@/assets/icons';
+import { User as UserIcon } from '@/assets/icons/pageIcons';
 import { t, tDate } from '@/lib/language/translate';
 import { useAuth } from '@/modules/auth/core/hooks/useAuth';
 import { useModal } from '@/ui/Modal/hooks/useModal';
@@ -108,5 +109,3 @@ export const AccountSection = memo(function AccountSection() {
     </div>
   );
 });
-
-AccountSection.displayName = 'AccountSection';

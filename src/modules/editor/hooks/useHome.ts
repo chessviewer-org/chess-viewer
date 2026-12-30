@@ -8,7 +8,7 @@ import { useCopyBoardImage } from './useCopyBoardImage';
 import { useHomeBoardState } from './useHomeBoardState';
 import type { PositionReplacement } from './useInteractiveBoard';
 
-export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
+export function useHome(variant: 'standard' | 'fairy' = 'standard') {
   const board = useHomeBoardState(variant);
 
   const { cards, cardsRef, hydratedRef, setCards, save } = useHistoryStore();
@@ -73,4 +73,4 @@ export const useHome = (variant: 'standard' | 'fairy' = 'standard') => {
     handleNotification,
     handleCopyImage
   };
-};
+}

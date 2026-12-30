@@ -7,6 +7,7 @@ import { t } from '@/lib/language/translate';
 import styles from '@/modules/appearance/ColorPicker/styles/color-picker.module.scss';
 import { useSquarePatternSetting } from '@/modules/appearance/hooks/useSquarePattern';
 import { useThemePresets } from '@/modules/appearance/hooks/useThemePresets';
+import { classNames } from '@/ui/classNames';
 import { Pagination } from '@/ui/Pagination/Pagination';
 import { Switch } from '@/ui/Switch';
 
@@ -144,7 +145,10 @@ export const BoardThemePicker = memo(function BoardThemePicker({
         />
       ) : (
         <div
-          className={`${styles.saveTarget} ${saveTarget !== null ? styles.saveTargetCard : ''}`}
+          className={classNames(
+            styles.saveTarget,
+            saveTarget !== null && styles.saveTargetCard
+          )}
         >
           {saveTarget !== null && (
             <div className={styles.saveTargetHeader}>
@@ -197,5 +201,3 @@ export const BoardThemePicker = memo(function BoardThemePicker({
     </div>
   );
 });
-
-BoardThemePicker.displayName = 'BoardThemePicker';

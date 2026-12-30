@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Eye, EyeOff, Loader2 } from '@/assets/icons';
+import { Loader2 } from '@/assets/icons';
+import { Eye, EyeOff } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/views/auth/styles/auth-forms.module.scss';
 
@@ -33,7 +34,12 @@ function useFieldError(error: string) {
   };
 }
 
-function FieldError({ id, error }: { id: string; error: string }) {
+interface FieldErrorProps {
+  id: string;
+  error: string;
+}
+
+function FieldError({ id, error }: FieldErrorProps) {
   return error ? (
     <p id={`${id}-error`} className={styles.fieldError}>
       {error}

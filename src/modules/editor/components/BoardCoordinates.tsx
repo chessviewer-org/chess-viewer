@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef } from 'react';
 
 import styles from '@/modules/editor/styles/chess-editor.module.scss';
 
-export function BoardCoordinates({ flipped }: { flipped: boolean }) {
+interface BoardCoordinatesProps {
+  flipped: boolean;
+}
+
+export function BoardCoordinates({ flipped }: BoardCoordinatesProps) {
   const filesRef = useRef<HTMLDivElement>(null);
   const ranks = flipped
     ? ['1', '2', '3', '4', '5', '6', '7', '8']
@@ -19,8 +23,6 @@ export function BoardCoordinates({ flipped }: { flipped: boolean }) {
     const align = () => {
       const range = document.createRange();
       range.selectNodeContents(label);
-      // A font's text bounds can extend above a line-height:1 line box.
-      // Compensate that measured overhang so both coordinate edges share one gap.
       const overhang =
         label.getBoundingClientRect().top - range.getBoundingClientRect().top;
       container.style.setProperty(

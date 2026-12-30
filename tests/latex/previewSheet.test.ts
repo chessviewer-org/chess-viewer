@@ -8,7 +8,7 @@ import {
   DEFAULT_SETTINGS,
   type StudioSettings
 } from '@/modules/latex/project/projectModel';
-import { PreviewPanel } from '@/views/latex/components/PreviewPanel';
+import { PreviewPanel } from '@/views/latex/components/PreviewPanel/PreviewPanel';
 import { previewSheet } from '@/views/latex/utils/layoutFit';
 
 import { cleanup, render, screen } from '@tests/support/domEnvironment';

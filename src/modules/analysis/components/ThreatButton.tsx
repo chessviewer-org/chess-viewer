@@ -1,4 +1,4 @@
-import { Target } from '@/assets/icons';
+import { Target } from '@/assets/icons/pageIcons';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 
 interface Props {

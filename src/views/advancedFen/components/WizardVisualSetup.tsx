@@ -1,14 +1,14 @@
 import { memo } from 'react';
 
 import { BoardStylePanel } from '@/modules/appearance/BoardStyle/BoardStylePanel';
-import type { useAdvancedFEN } from '@/views/advancedFen/hooks/useAdvancedFEN';
+import type { useAdvancedFen } from '@/views/advancedFen/hooks/useAdvancedFen';
 import styles from '@/views/advancedFen/styles/advanced-fen-layout.module.scss';
 
-type AdvancedFENReturn = ReturnType<typeof useAdvancedFEN>;
+type AdvancedFenReturn = ReturnType<typeof useAdvancedFen>;
 
 interface WizardVisualSetupProps {
-  state: AdvancedFENReturn['state'];
-  handlers: AdvancedFENReturn['handlers'];
+  state: AdvancedFenReturn['state'];
+  handlers: AdvancedFenReturn['handlers'];
 }
 
 export const WizardVisualSetup = memo(function WizardVisualSetup({
@@ -27,5 +27,3 @@ export const WizardVisualSetup = memo(function WizardVisualSetup({
     </div>
   );
 });
-
-WizardVisualSetup.displayName = 'WizardVisualSetup';

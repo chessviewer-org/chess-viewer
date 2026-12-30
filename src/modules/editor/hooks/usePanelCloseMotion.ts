@@ -27,7 +27,6 @@ export function usePanelCloseMotion(analysisOpen: boolean, closing: boolean) {
     const fade = search?.getClientRects().length
       ? search.animate([{ opacity: 0 }, { opacity: 1 }], timing)
       : undefined;
-    // Ease the height of the stacked panel so content below it moves gradually.
     const resize =
       Math.abs(from - to) >= 1
         ? panel.animate(

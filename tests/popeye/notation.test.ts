@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { positionPieceCounts } from 'problemist/fairy';
-import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from 'problemist/fairy';
-import { namedCell, parseNamedCell } from 'problemist/fairy';
 import {
+  FAIRY_ATTRIBUTES,
+  FAIRY_WALKS,
+  namedCell,
   normalizePositionFEN,
   parseFEN,
+  parseNamedCell,
   positionContext,
+  positionPieceCounts,
   serializePosition,
   validateFEN
 } from 'problemist/fairy';
-import { compositionCaption } from 'problemist/popeye';
 import {
+  compositionCaption,
   parsePopeye,
   popeyeStipulation,
   serializePopeye

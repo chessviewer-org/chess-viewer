@@ -36,12 +36,10 @@ describe('LaTeX project', () => {
     test('reports a failed write and allows retrying the current project', () => {
       let fail = true;
       const writes: Array<[string, string]> = [];
-      stubGlobal('window', {
-        localStorage: {
-          setItem(key: string, value: string) {
-            if (fail) throw new Error('Temporary storage failure');
-            writes.push([key, value]);
-          }
+      stubGlobal('localStorage', {
+        setItem(key: string, value: string) {
+          if (fail) throw new Error('Temporary storage failure');
+          writes.push([key, value]);
         }
       });
       const project = createDefaultProject();
