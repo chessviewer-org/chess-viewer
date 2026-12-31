@@ -8,6 +8,7 @@ import { BulkActions } from '@/views/latex/components/BulkActions';
 import { MarkField } from '@/views/latex/components/controls/MarkField';
 import { DiagramProperties } from '@/views/latex/components/DiagramEditor/DiagramProperties';
 import { MetadataFields } from '@/views/latex/components/DiagramEditor/MetadataFields';
+import { ProblemSection } from '@/views/latex/components/DiagramEditor/ProblemSection';
 import { DocumentOptions } from '@/views/latex/components/SettingsPanel/DocumentOptions';
 import { PackagePicker } from '@/views/latex/components/SettingsPanel/PackagePicker';
 
@@ -217,6 +218,43 @@ describe('the credits of a diagram', () => {
     assert.equal(chosen(), 'Problem');
     assert.equal(document.querySelectorAll('[data-compact]').length, 1);
   });
+});
+
+test('the problem fields show and change their own value', () => {
+  const filled = {
+    twins: 'b) bKe8→e7',
+    condition: 'Circe',
+    dedication: 'Dedicated to a friend',
+    after: 'after A. Kraemer',
+    version: 'Version by the author'
+  };
+  const patches: unknown[] = [];
+  render(
+    h(ProblemSection, {
+      position: { ...createPosition(FEN), ...filled },
+      patch: (change: object) => void patches.push(change)
+    })
+  );
+  const fields = [...document.querySelectorAll('input')];
+  assert.deepEqual(
+    fields.map((field) => field.value),
+    Object.values(filled)
+  );
+  for (const name of [
+    'Twins',
+    'Fairy condition',
+    'Dedication',
+    'After',
+    'Version'
+  ])
+    user.type(screen.getByRole('textbox', { name }), `new ${name}`);
+  assert.deepEqual(patches, [
+    { twins: 'new Twins' },
+    { condition: 'new Fairy condition' },
+    { dedication: 'new Dedication' },
+    { after: 'new After' },
+    { version: 'new Version' }
+  ]);
 });
 
 describe('the sections of a diagram', () => {
