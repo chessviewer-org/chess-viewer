@@ -98,6 +98,15 @@ export default function FairyChessPage() {
         <div className={styles.studio}>
           <PageHeader
             title={t('Fairy Chess Studio')}
+            tabs={
+              <SectionTabs
+                id={tabsId}
+                label={t('Studio sections')}
+                tabs={tLabels(TABS)}
+                value={tab}
+                onChange={setTab}
+              />
+            }
             actions={
               <>
                 <PageAction
@@ -113,12 +122,14 @@ export default function FairyChessPage() {
                   items={[
                     {
                       id: 'inp',
+                      extension: 'inp',
                       label: 'Popeye',
                       detail: t('Save the problem as a Popeye input file'),
                       onSelect: () => void saveFile('inp')
                     },
                     {
                       id: 'olv',
+                      extension: 'olv',
                       label: 'Olive',
                       detail: t('Save the problem as an Olive file'),
                       onSelect: () => void saveFile('olv')
@@ -147,13 +158,6 @@ export default function FairyChessPage() {
               onClose={problems.close}
             />
           )}
-          <SectionTabs
-            id={tabsId}
-            label={t('Studio sections')}
-            tabs={tLabels(TABS)}
-            value={tab}
-            onChange={setTab}
-          />
         </div>
       }
     >

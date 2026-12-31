@@ -30,7 +30,8 @@ test('LaTeX Studio has its dialogs ready before they are opened', async ({
     await route.continue();
   });
   const atOnce = { timeout: SLOW_FILE / 2 };
-  await page.getByRole('button', { name: 'Saved projects' }).click();
+  await page.getByRole('button', { name: 'Projects' }).click();
+  await page.getByRole('menuitem', { name: 'Saved projects' }).click();
   await expect(page.getByRole('dialog')).toBeVisible(atOnce);
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Document' }).click();

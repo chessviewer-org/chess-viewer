@@ -662,8 +662,8 @@ export const handbook: Handbook = {
               'Soldaki liste tüm diyagramları baskı sırasıyla gösterir; yazar, koşul veya FEN ile aranabilir.',
               '**Ekle** metinden veya dosyadan konum eklemek için bir pencere açar. İçindeki **Geçmişten** kayıtlı konumları ekler.',
               'Sağdaki düzenleyici FEN’i, bu diyagramın alt yazı stilini, koşulu, ödülü, yazarı (`Surname, First name`; birden çoksa `;` ile ayrılır) ve kaynağı ayarlar. **Tüm diyagramlarda kullan** bunları her diyagrama kopyalar.',
-              '**Notlar ve çözüm** alt yazıyı, notu ve Çözümler bölümünde basılan çözümü içerir.',
-              '“Açıklamalı tahta” düzeninde **Vurgular ve oklar** `e4 d5` gibi kareleri, daire içine alınan kareleri ve `e2-e4 g1-f3` gibi okları alır.',
+              '**Çözüm** alt yazıyı, notu ve Çözümler bölümünde basılan çözümü içerir.',
+              '“Açıklamalı tahta” düzeninde **İşaretler** `e4 d5` gibi kareleri, daire içine alınan kareleri ve `e2-e4 g1-f3` gibi okları alır.',
               'Düzenleyicinin üstündeki oklar önceki veya sonraki diyagrama geçer, sırasını değiştirir, çoğaltır veya siler.'
             ]
           }
@@ -685,7 +685,7 @@ export const handbook: Handbook = {
       'captions-and-metadata': {
         title: 'Problem künyesi, oyun alt yazıları ve çözümler',
         body: [
-          'Problem bilgisi olarak koşul, ödül, besteci ve kaynağı kullanın. Genişletilmiş alanlarda ithaf, esin kaynağı, sürüm, koşullar ve ikizler bulunur. Oyun tarzı alt yazılarda Beyaz, Siyah, etkinlik ve tarih alanları vardır. Alt yazı, not ve çözüm metni için **Notlar ve çözüm**, çözümleri sonda basmak için **Çözümler bölümü** seçeneğini kullanın.',
+          'Problem bilgisi olarak koşul, ödül, besteci ve kaynağı kullanın. Genişletilmiş alanlarda ithaf, esin kaynağı, sürüm, koşullar ve ikizler bulunur. Oyun tarzı alt yazılarda Beyaz, Siyah, etkinlik ve tarih alanları vardır. Alt yazı, not ve çözüm metni için **Çözüm**, çözümleri sonda basmak için **Çözümler bölümü** seçeneğini kullanın.',
           'Her diyagram belgenin alt yazı stilini koruyabilir veya kendi stilini kullanabilir. **Tüm diyagramlarda kullan** seçeneğini yalnızca kaynak diyagramın künyesini kontrol ettikten sonra kullanın. Diyagramların sırasını öne/arkaya taşıma ile değiştirin; liste sırası baskı sırasıdır.'
         ]
       },
@@ -803,7 +803,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Proje tarayıcınıza otomatik kaydedilir ve sonraki ziyaretinizde yerindedir.',
-              '**Kaydet** projeyi `.json` dosyası olarak indirir, **Aç** geri yükler. **Yeni** boş proje başlatır.',
+              '**Projeler → Projeyi kaydet** projeyi `.json` dosyası olarak indirir, **Proje aç** geri yükler. **Yeni proje** boş proje başlatır.',
               '**Geri al** diyagram silmeyi, yeni proje başlatmayı veya dosya açmayı geri alır.'
             ]
           }
@@ -812,7 +812,7 @@ export const handbook: Handbook = {
       'project-library': {
         title: 'Kayıtlı projeler, kitaplık ve proje JSON dosyası',
         body: [
-          '**Projeler** bu cihazdaki kayıtlı projeleri listeler. Projeler arasında oradan geçin veya kitaplıkta silip geri yükleyin. **Yeni** ayrı bir proje başlatır. **Projeyi kaydet** düzenlenebilir JSON dışa aktarır; **Proje aç** proje JSON dosyasını ayrı proje olarak alır. `.tex` çıktısı yayın içindir ve proje yedeğinin yerini tutmaz.',
+          '**Projeler → Kayıtlı projeler** bu cihazdaki kayıtlı projeleri listeler. Projeler arasında oradan geçin veya kitaplıkta silip geri yükleyin. **Yeni proje** ayrı bir proje başlatır. **Projeyi kaydet** düzenlenebilir JSON dışa aktarır; **Proje aç** proje JSON dosyasını ayrı proje olarak alır. `.tex` çıktısı yayın içindir ve proje yedeğinin yerini tutmaz.',
           'Taşımanız veya kurtarmanız gereken her yayın için proje JSON dosyası saklayın. Kitaplık tarayıcıya özeldir; giriş yapmak bu projeleri başka cihaza taşımaz.'
         ]
       },
@@ -1304,7 +1304,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Kullandığınız tarayıcı profilini ve site adresini kontrol edin. Hesapla eşitlenen geçmiş için hesabı kontrol edin. Konumun kaybolduğuna karar vermeden önce Geçmiş’te süzgeçleri temizleyin, **Favoriler** ve **Arşiv** listelerine bakın.',
-              'Kayıtlı projeye dönmek için LaTeX Stüdyosu’nda **Projeler** açın veya projeyi JSON dosyasından geri yükleyin. Tarayıcı verilerini temizlemeden önce projeleri ayrıca dışa aktarın.',
+              'Kayıtlı projeye dönmek için LaTeX Stüdyosu’nda **Projeler → Kayıtlı projeler** açın veya projeyi JSON dosyasından geri yükleyin. Tarayıcı verilerini temizlemeden önce projeleri ayrıca dışa aktarın.',
               'Geçmiş eşitleme çakışmasında ilgili kartın **Çakışma** rozetini açın. İkisi de işe yarıyorsa iki konumu da saklayın. Bkz. [yedekleme ve kurtarma seçenekleri](/docs/settings).'
             ]
           }

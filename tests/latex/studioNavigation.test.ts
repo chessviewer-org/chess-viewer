@@ -4,6 +4,7 @@ import { describe, test } from 'node:test';
 import { settle, visit, waitFor } from '@tests/support/appHarness';
 import { screen, user } from '@tests/support/domEnvironment';
 
+import { projectItem } from './projectMenu';
 import { diagramRows, studioWithTwoDiagrams } from './studioFlowSetup';
 
 const button = (name: string) => screen.getAllByRole('button', { name })[0]!;
@@ -67,12 +68,12 @@ describe('walking through the diagrams', () => {
 
 test('an opened project starts at its diagrams', async () => {
   await studioWithTwoDiagrams();
-  user.click(button('New project'));
+  user.click(projectItem('New project'));
   await settle(100);
   user.click(screen.getByRole('tab', { name: 'Document' }));
   await settle();
   assert.equal(tab(), 'Document');
-  user.click(button('Saved projects'));
+  user.click(projectItem('Saved projects'));
   await waitFor(
     () => screen.queryByRole('button', { name: 'Open' }),
     'the saved project'

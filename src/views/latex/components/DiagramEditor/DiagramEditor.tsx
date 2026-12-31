@@ -1,6 +1,6 @@
 import { parseFEN, positionPieceCounts } from 'problemist/fairy';
 import { LATEX_PACKAGE_META } from 'problemist/latex';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import { useViewState } from '@/lib/hooks/useViewState';
 import { t } from '@/lib/language/translate';
@@ -25,18 +25,13 @@ import { effectiveCaptionStyle } from '@/views/latex/utils/captionStyles';
 import { readFenFromClipboard } from '@/views/latex/utils/clipboardFen';
 
 import { ApplyToAllButton } from './ApplyToAllButton';
+import { DiagramProperties } from './DiagramProperties';
 import { EditorToolbar } from './EditorToolbar';
 import { MarksSection } from './MarksSection';
 import { MetadataFields } from './MetadataFields';
 import { NotesSection } from './NotesSection';
 import { ProblemSection } from './ProblemSection';
 import styles from './styles/diagram-editor.module.scss';
-
-const WIDE_QUERY = '(min-width: 1024px)';
-
-function isWide(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches;
-}
 
 interface DiagramEditorProps {
   position: StudioPosition;
@@ -66,7 +61,6 @@ export const DiagramEditor = memo(function DiagramEditor({
   const number = index + 1;
   const meta = LATEX_PACKAGE_META[settings.latexPackage];
   const isDiagram = settings.latexPackage === 'diagram';
-  const [wide] = useState(isWide);
   const [boardView, setBoardView] = useViewState(
     'cv_latex_board',
     'edit',
@@ -120,56 +114,56 @@ export const DiagramEditor = memo(function DiagramEditor({
     );
   };
 
-  const pieceCounter = counts && (
-    <p className={styles.pieceCounts}>
-      {t('White {white} · Black {black}', {
-        white: counts.white,
-        black: counts.black
-      })}
-      {counts.neutral > 0 &&
-        ` · ${t('Neutral {neutral}', { neutral: counts.neutral })}`}
-    </p>
-  );
   const properties = (
-    <div className={styles.properties}>
-      <section className={styles.group} aria-labelledby="caption-title">
-        <div className={styles.groupHead}>
-          <h3 id="caption-title">{t('Caption')}</h3>
-          <ApplyToAllButton canShare={total > 1} onApplyToAll={applyShared} />
-        </div>
-        <MetadataFields
-          position={position}
-          settings={settings}
-          style={style}
-          patch={patch}
-        />
-        {meta.supportsFlip && (
-          <Switch
-            label={t('Black at the bottom')}
-            checked={position.flipped}
-            onChange={(flipped) => patch({ flipped })}
+    <DiagramProperties
+      position={position}
+      isGame={isGame}
+      captionInNotes={!isDiagram || isGame}
+      marksSupported={meta.supportsMarks}
+      warnings={warnings}
+      sections={{
+        caption: (
+          <MetadataFields
+            position={position}
+            settings={settings}
+            style={style}
+            patch={patch}
+          >
+            <div className={styles.captionActions}>
+              {meta.supportsFlip && (
+                <Switch
+                  label={t('Black at the bottom')}
+                  checked={position.flipped}
+                  onChange={(flipped) => patch({ flipped })}
+                />
+              )}
+              <ApplyToAllButton
+                canShare={total > 1}
+                onApplyToAll={applyShared}
+              />
+            </div>
+          </MetadataFields>
+        ),
+        problem: <ProblemSection position={position} patch={patch} />,
+        notes: (
+          <NotesSection
+            position={position}
+            isDiagram={isDiagram}
+            isGame={isGame}
+            solutionsPrinted={settings.solutions}
+            patch={patch}
           />
-        )}
-      </section>
-      {!isGame && (
-        <ProblemSection position={position} open={wide} patch={patch} />
-      )}
-      <NotesSection
-        position={position}
-        open={wide}
-        isDiagram={isDiagram}
-        isGame={isGame}
-        solutionsPrinted={settings.solutions}
-        patch={patch}
-      />
-      <MarksSection
-        position={position}
-        open={wide}
-        supported={meta.supportsMarks}
-        warnings={warnings}
-        patch={patch}
-      />
-    </div>
+        ),
+        marks: (
+          <MarksSection
+            position={position}
+            supported={meta.supportsMarks}
+            warnings={warnings}
+            patch={patch}
+          />
+        )
+      }}
+    />
   );
 
   return (
@@ -185,6 +179,7 @@ export const DiagramEditor = memo(function DiagramEditor({
         nextId={nextId}
         positionId={id}
         actions={actions}
+        counts={counts}
         onBack={onBack}
         view={boardView}
         onViewChange={setBoardView}
@@ -203,14 +198,13 @@ export const DiagramEditor = memo(function DiagramEditor({
         />
       </div>
 
-      <div className={styles.workspace}>
+      <div className={styles.workspace} data-view={boardView}>
         {boardView === 'edit' ? (
           <StudioBoard
             key={id}
             fen={position.fen}
             flipped={meta.supportsFlip && position.flipped}
             onChange={(fen) => actions.commitPosition(id, fen)}
-            footer={pieceCounter}
             sideContent={properties}
           />
         ) : (
@@ -223,7 +217,6 @@ export const DiagramEditor = memo(function DiagramEditor({
                 alt={t('Diagram {number} as printed', { number })}
                 className={styles.board}
               />
-              {pieceCounter}
             </div>
             {properties}
           </>

@@ -188,6 +188,25 @@ describe('LaTeX preview', () => {
       }
     });
 
+    test('fill more of the square in thumbnails only', () => {
+      const boxes = (thumbnail: boolean) => {
+        const svg = decoded(
+          previewDataUri(
+            createPosition(FEN),
+            { ...OPTIONS, size: 120, thumbnail },
+            GLYPHS
+          )
+        );
+        return [
+          svg.split('<svg x="-3" y="-3" width="51" height="51" viewBox="')
+            .length,
+          svg.split('<svg width="45" height="45" viewBox="').length
+        ];
+      };
+      assert.deepEqual(boxes(true), [4, 1]);
+      assert.deepEqual(boxes(false), [1, 6]);
+    });
+
     test('thicken piece outlines only on small boards', () => {
       const position = createPosition(FEN);
       const thumb = decoded(
@@ -195,7 +214,7 @@ describe('LaTeX preview', () => {
       );
       assert.match(
         thumb,
-        /<\/title><style>svg svg svg \[stroke="#000"\]\{stroke-width:2\.08px\}<\/style>/
+        /<\/title><style>svg svg svg \[stroke="#000"\]\{stroke-width:3\.12px\}<\/style>/
       );
       assert.doesNotMatch(
         decoded(

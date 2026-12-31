@@ -2,7 +2,7 @@ import { LATEX_MAX_POSITIONS, LATEX_PACKAGE_META } from 'problemist/latex';
 import { memo, useId, useRef, useState } from 'react';
 
 import { Plus, Search, X } from '@/assets/icons';
-import { t, tCount } from '@/lib/language/translate';
+import { t } from '@/lib/language/translate';
 import type { LatexProject } from '@/modules/latex/project/projectModel';
 import { Checkbox } from '@/ui/Checkbox';
 import { BulkActions } from '@/views/latex/components/BulkActions';
@@ -111,13 +111,6 @@ export const DiagramNavigator = memo(function DiagramNavigator({
         </div>
       </div>
 
-      <BulkActions
-        ids={checked}
-        room={LATEX_MAX_POSITIONS - project.positions.length}
-        canFlip={LATEX_PACKAGE_META[project.settings.latexPackage].supportsFlip}
-        actions={actions}
-        onClear={() => setCheckedIds([])}
-      />
       <div className={styles.listHeading}>
         <Checkbox
           checked={
@@ -142,15 +135,23 @@ export const DiagramNavigator = memo(function DiagramNavigator({
           disabled={matches.length === 0}
         />
         <span role="status" aria-live="polite">
-          {query
-            ? t('{count} found', { count: matches.length })
-            : tCount(
-                '{count} diagram',
-                '{count} diagrams',
-                project.positions.length
-              )}
+          {checked.length > 0
+            ? t('{count} selected', { count: checked.length })
+            : query && t('{count} found', { count: matches.length })}
         </span>
+        {checked.length > 0 && (
+          <button type="button" onClick={() => setCheckedIds([])}>
+            {t('Clear selection')}
+          </button>
+        )}
       </div>
+      <BulkActions
+        ids={checked}
+        room={LATEX_MAX_POSITIONS - project.positions.length}
+        canFlip={LATEX_PACKAGE_META[project.settings.latexPackage].supportsFlip}
+        actions={actions}
+        onClear={() => setCheckedIds([])}
+      />
       <div className={styles.listArea}>
         {project.positions.length === 0 ? (
           <div className={styles.empty}>
@@ -197,7 +198,6 @@ export const DiagramNavigator = memo(function DiagramNavigator({
           page={page}
           pageCount={pageCount}
           label={t('Diagram list')}
-          alwaysVisible
           onChange={goToPage}
         />
       </div>

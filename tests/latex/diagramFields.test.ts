@@ -21,7 +21,6 @@ describe('diagram notes', () => {
     render(
       h(NotesSection, {
         position,
-        open: true,
         isDiagram,
         isGame,
         solutionsPrinted: false,
@@ -63,7 +62,6 @@ describe('diagram marks', () => {
     render(
       h(MarksSection, {
         position,
-        open: true,
         supported: true,
         warnings: { squares: [], rings: [], arrows: [] },
         patch: (change: Partial<StudioPosition>) => void patches.push(change)

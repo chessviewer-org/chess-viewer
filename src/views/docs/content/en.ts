@@ -660,8 +660,8 @@ export const handbook = {
               'The list on the left shows every diagram in print order, with search by author, stipulation or FEN.',
               '**Add** opens a dialog for positions from text or file. Inside it, **From history** adds saved positions.',
               'The editor on the right sets the FEN, the caption style for this diagram, the stipulation, award, author (`Surname, First name`, several separated by `;`) and source. **Use for all diagrams** copies them to every diagram.',
-              '**Notes and solution** holds the caption, a remark and the solution, which is printed in the Solutions section.',
-              'With the Annotated board layout, **Highlights and arrows** takes squares such as `e4 d5`, circled squares and arrows such as `e2-e4 g1-f3`.',
+              '**Solution** holds the caption, a remark and the solution, which is printed in the Solutions section.',
+              'With the Annotated board layout, **Marks** takes squares such as `e4 d5`, circled squares and arrows such as `e2-e4 g1-f3`.',
               'The arrows above the editor move to the previous or next diagram, reorder it, duplicate it or delete it.'
             ]
           }
@@ -683,7 +683,7 @@ export const handbook = {
       'captions-and-metadata': {
         title: 'Problem credits, game captions, and solutions',
         body: [
-          'Use problem metadata for stipulation, award, composer and source. The expanded fields include dedication, after, version, conditions and twins. Game-style captions have White, Black, event and date fields. Use **Notes and solution** for a caption, remark and solution text; turn on **Solutions section** to print solutions at the end.',
+          'Use problem metadata for stipulation, award, composer and source. The expanded fields include dedication, after, version, conditions and twins. Game-style captions have White, Black, event and date fields. Use **Solution** for a caption, remark and solution text; turn on **Solutions section** to print solutions at the end.',
           'Each diagram can keep the document caption style or override it independently. Use **Use for all diagrams** only after checking the source diagram’s credits. Reorder diagrams with Move earlier/later; the list order is the print order.'
         ]
       },
@@ -801,7 +801,7 @@ export const handbook = {
           {
             bullets: [
               'The project is saved in your browser automatically and is still there on your next visit.',
-              '**Save** downloads it as a `.json` file and **Open** loads one back. **New** starts an empty project.',
+              '**Projects → Save project** downloads it as a `.json` file and **Open project** loads one back. **New project** starts an empty project.',
               '**Undo** reverses deleting a diagram, starting a new project or opening a file.'
             ]
           }
@@ -810,7 +810,7 @@ export const handbook = {
       'project-library': {
         title: 'Saved projects, library, and project JSON',
         body: [
-          '**Projects** lists saved projects on this device. Switch projects there, or use Delete and Restore inside the library. **New** starts a separate project. **Save project** exports editable JSON; **Open project** imports a project JSON as a separate project. A `.tex` export is publishing output and cannot replace a project backup.',
+          '**Projects → Saved projects** lists saved projects on this device. Switch projects there, or use Delete and Restore inside the library. **New project** starts a separate project. **Save project** exports editable JSON; **Open project** imports a project JSON as a separate project. A `.tex` export is publishing output and cannot replace a project backup.',
           'Keep a project JSON for each publication you need to move or recover. The library is local to the browser; signing in does not put those saved projects on another device.'
         ]
       },
@@ -1305,7 +1305,7 @@ export const handbook = {
           {
             bullets: [
               'Check the browser profile and site address you used. For signed-in history, check the account. In History clear filters and inspect **Favorites** and **Archive** before concluding a position is gone.',
-              'Open **Projects** in LaTeX Studio to switch back to a saved project, or restore it from a project JSON file. Export projects separately before clearing browser data.',
+              'Open **Projects → Saved projects** in LaTeX Studio to switch back to a saved project, or restore it from a project JSON file. Export projects separately before clearing browser data.',
               'For a history sync conflict, open the affected card’s **Conflict** badge. Keep both positions when both are useful. See [backup and recovery options](/docs/settings).'
             ]
           }

@@ -5,11 +5,12 @@ import { settle, visit, waitFor } from '@tests/support/appHarness';
 import { clipboard, screen, user } from '@tests/support/domEnvironment';
 import { stubProperty } from '@tests/support/globals';
 
+import { projectItem } from './projectMenu';
 import {
+  diagramCount,
   diagramRows,
   LOYD,
   openAddDialog,
-  selectionCount,
   START,
   studioWithTwoDiagrams
 } from './studioFlowSetup';
@@ -109,7 +110,7 @@ describe('typing into the add dialog', () => {
     assert.equal(submit().textContent, 'Add diagram');
     user.click(submit());
     await waitFor(() => !screen.queryByRole('dialog'), 'the closed dialog');
-    assert.equal(selectionCount(), '1 diagram');
+    assert.equal(diagramCount(), '1 / 100');
     assert.equal(savedView()?.editing, true);
   });
 
@@ -127,7 +128,7 @@ describe('typing into the add dialog', () => {
     );
     assert.equal(submit().textContent, 'Add 98 diagrams');
     user.click(submit());
-    await waitFor(() => selectionCount() === '100 diagrams', 'a full project');
+    await waitFor(() => diagramCount() === '100 / 100', 'a full project');
   });
 
   test('history is offered only when there is some', async () => {
@@ -165,19 +166,19 @@ describe('the studio around the diagrams', () => {
 
   test('New is offered once there is something to keep', async () => {
     const box = await open();
-    assert.equal(button('New project').disabled, true);
+    assert.equal(projectItem('New project').disabled, true);
     user.type(box, LOYD);
     await waitFor(() => !submit().disabled, 'the position');
     user.click(submit());
     await waitFor(() => !screen.queryByRole('dialog'), 'the closed dialog');
-    assert.equal(button('New project').disabled, false);
+    assert.equal(projectItem('New project').disabled, false);
     user.click(screen.getByRole('tab', { name: 'Document' }));
     await settle();
     assert.equal(savedView()?.tab, 'document');
-    user.click(button('New project'));
+    user.click(projectItem('New project'));
     await settle(50);
     assert.equal(savedView(), null);
-    assert.equal(button('New project').disabled, true);
+    assert.equal(projectItem('New project').disabled, true);
   });
 
   test('nothing is reported as left out while every diagram is valid', async () => {

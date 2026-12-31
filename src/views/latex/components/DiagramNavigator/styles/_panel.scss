@@ -6,15 +6,15 @@
 
   min-width: 0;
   overflow: clip;
-  align-self: start;
   border: 1px solid var(--color-border);
   border-radius: radius(sm);
   color: var(--color-text-primary);
   background: var(--color-surface);
 
   @media (min-width: 1024px) {
-    position: sticky;
-    top: calc(var(--navbar-height) + 1rem);
+    display: flex;
+    flex-direction: column;
+    contain: size;
   }
 
   @media (max-width: 1023px) {

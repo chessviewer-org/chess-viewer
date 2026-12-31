@@ -6,7 +6,7 @@ import { actSync } from '@tests/support/dom';
 import { clipboard, screen, user } from '@tests/support/domEnvironment';
 import { stubProperty } from '@tests/support/globals';
 
-import { LOYD, openAddDialog, selectionCount, START } from './studioFlowSetup';
+import { diagramCount, LOYD, openAddDialog, START } from './studioFlowSetup';
 
 const dialog = () => screen.getByRole('dialog');
 const status = () => dialog().querySelector('[role="status"]')!.textContent;
@@ -79,6 +79,6 @@ describe('submitting the add dialog', () => {
     await waitFor(() => !submit().disabled, 'the position');
     assert.equal(send(), true);
     await waitFor(() => !screen.queryByRole('dialog'), 'the closed dialog');
-    assert.equal(selectionCount(), '1 diagram');
+    assert.equal(diagramCount(), '1 / 100');
   });
 });

@@ -1,4 +1,5 @@
 @use '@/styles/abstracts' as *;
+@use '@/views/latex/styles/controls';
 
 .root {
   --palette-gap: 5px;
@@ -9,22 +10,24 @@
 
 .boardColumn {
   display: grid;
-  grid-template-columns: 1ch minmax(0, 1fr);
+  grid-template-columns: 0.875rem minmax(0, 1fr);
   column-gap: space(2);
   align-content: start;
+  align-self: start;
   width: 100%;
-  max-width: 24rem;
+  max-width: 32rem;
   min-width: 0;
   margin-inline: auto;
-  font: 600 #{font-size('2xs')} / 1 var(--font-data);
-  color: color(text-muted);
+  color: color(text-secondary);
+  font-size: clamp(0.75rem, var(--square-size, 0px) * 0.26, 0.9375rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 
-  @container (min-width: 54rem) {
+  @container (min-width: #{controls.$studio-side}) {
     position: sticky;
     top: calc(var(--navbar-height) + #{space(4)});
-    grid-template-columns: 1ch calc(8 * var(--studio-square));
     max-width: none;
-    margin-inline: 0;
   }
 }
 
@@ -32,54 +35,48 @@
   display: grid;
   grid-template-rows: repeat(8, 1fr);
   align-items: center;
-  text-align: right;
+  text-align: end;
 }
 
 .board {
   aspect-ratio: 1;
   min-width: 0;
   outline: 1px solid var(--color-border);
-}
-
-.files,
-.footer {
-  grid-column: 2;
-  min-width: 0;
+  outline-offset: -1px;
 }
 
 .files {
+  grid-column: 2;
   display: grid;
+  min-width: 0;
   grid-template-columns: repeat(8, 1fr);
-  padding-block: space(1.5);
+  padding-top: space(1.5);
   text-align: center;
-}
-
-.footer:empty {
-  display: none;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: space(4);
-  width: 100%;
-  max-width: 24rem;
+  gap: var(--studio-gap);
   min-width: 0;
-  margin-inline: auto;
 
-  @container (min-width: 54rem) {
+  @container (min-width: #{controls.$studio-side}) {
+    align-self: start;
+    min-height: calc(8 * var(--studio-square));
+  }
+
+  @container (min-width: #{controls.$studio-wide}) {
     --palette-justify: start;
     --fairy-columns: 12;
-    max-width: none;
-    margin-inline: 0;
   }
 }
 
 .palette {
   display: grid;
   gap: space(2.5);
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: space(4);
+  border: 1px solid var(--color-border);
+  border-radius: radius(sm);
+  padding: space(3);
 }
 
 .paletteBar {
@@ -96,6 +93,12 @@
   font-weight: 700;
   letter-spacing: 0.075em;
   text-transform: uppercase;
+  white-space: nowrap;
+
+  @container (max-width: 60rem) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
 }
 
 .paletteTabs {
@@ -104,7 +107,7 @@
 }
 
 .controls .pieces > * {
-  @container (min-width: 54rem) {
+  @container (min-width: #{controls.$studio-wide}) {
     grid-template-columns: repeat(2, max-content);
     justify-content: space-between;
   }
@@ -146,10 +149,11 @@
 
 .empty {
   display: grid;
+  align-self: start;
   place-items: center;
   aspect-ratio: 1;
   width: 100%;
-  max-width: 24rem;
+  max-width: 32rem;
   margin: 0 auto;
   border: 1px dashed var(--color-border);
   border-radius: radius(sm);

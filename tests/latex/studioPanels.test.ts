@@ -84,6 +84,7 @@ describe('the toolbar of a diagram', () => {
           duplicate: log('duplicate'),
           remove: log('remove')
         } as never,
+        counts: null,
         onBack: noop,
         view: 'edit',
         onViewChange: log('view'),
@@ -151,12 +152,11 @@ test('sharing details is confirmed until the button is left', () => {
   assert.equal(share.textContent, 'Use for all diagrams');
 });
 
-test('notes open by themselves for a solution and say where it is printed', () => {
-  const show = (props: object, solution = ' ') => {
+test('notes offer the fields of the layout and say where the solution is printed', () => {
+  const show = (props: object) => {
     render(
       h(NotesSection, {
-        position: { ...createPosition(LOYD), solution },
-        open: false,
+        position: createPosition(LOYD),
         isDiagram: false,
         isGame: false,
         solutionsPrinted: false,
@@ -166,7 +166,6 @@ test('notes open by themselves for a solution and say where it is printed', () =
     );
     const area = document.querySelector('textarea')!;
     const result = {
-      open: document.querySelector('details')!.hasAttribute('open'),
       rows: Number(area.getAttribute('rows')),
       labels: [...document.querySelectorAll('label')].map(
         (label) => label.textContent
@@ -177,15 +176,11 @@ test('notes open by themselves for a solution and say where it is printed', () =
     return result;
   };
   assert.deepEqual(show({}), {
-    open: false,
-    rows: 5,
+    rows: 3,
     labels: ['Caption', 'Remark', 'Solution'],
     hint: 'Turn on Solutions under Document to print it.'
   });
-  assert.equal(show({}, '1.Qh5').open, true);
-  assert.equal(show({ open: true }).open, true);
   const printed = show({ isDiagram: true, solutionsPrinted: true });
-  assert.equal(printed.rows, 3);
   assert.deepEqual(printed.labels, ['Remark', 'Solution']);
   assert.equal(printed.hint, 'Printed in the Solutions section.');
 });

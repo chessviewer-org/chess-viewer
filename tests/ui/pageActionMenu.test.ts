@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
+import { createElement as h } from 'react';
+
+import { PageActionMenu } from '@/ui/PageHeader/PageActionMenu';
 
 import { resetBrowser, settle, visit } from '@tests/support/appHarness';
-import { cleanup, screen, user } from '@tests/support/domEnvironment';
+import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
 
 beforeEach(resetBrowser);
 afterEach(cleanup);
@@ -29,5 +32,42 @@ describe('the Save menu', () => {
     assert.equal(document.activeElement, trigger());
     await key('ArrowUp');
     assert.equal(focused(), 'Olive .olv');
+  });
+
+  test('skips an item that is off and names one without an extension plainly', async () => {
+    const chosen: string[] = [];
+    const item = (id: string, disabled = false) => ({
+      id,
+      label: `${id} project`,
+      disabled,
+      onSelect: () => chosen.push(id)
+    });
+    render(
+      h(PageActionMenu, {
+        icon: 'I',
+        label: 'Save',
+        hint: 'Projects',
+        items: [item('New', true), item('Open'), item('Keep')]
+      })
+    );
+    user.click(trigger());
+    await settle();
+    assert.deepEqual(
+      screen
+        .getAllByRole('menuitem')
+        .map((entry) => [entry.textContent, entry.getAttribute('aria-label')]),
+      [
+        ['New project', 'New project'],
+        ['Open project', 'Open project'],
+        ['Keep project', 'Keep project']
+      ]
+    );
+    assert.equal(focused(), 'Open project');
+    await key('ArrowUp');
+    assert.equal(focused(), 'Keep project');
+    user.click(document.activeElement!);
+    await settle();
+    assert.deepEqual(chosen, ['Keep']);
+    assert.equal(expanded(), 'false');
   });
 });

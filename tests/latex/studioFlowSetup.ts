@@ -33,8 +33,8 @@ export function diagramRows() {
     .map((button) => button.textContent);
 }
 
-export function selectionCount() {
-  return screen.getByText(/^\d+ diagrams?$/).textContent;
+export function diagramCount() {
+  return document.querySelector('.navigator .count')?.textContent;
 }
 
 export async function openAddDialog() {

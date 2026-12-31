@@ -662,8 +662,8 @@ export const handbook: Handbook = {
               'Die Liste links zeigt alle Diagramme in Druckreihenfolge und lässt sich nach Autor, Forderung oder FEN durchsuchen.',
               '**Hinzufügen** öffnet einen Dialog für Stellungen aus Text oder Datei. Dort fügt **Aus dem Verlauf** gespeicherte Stellungen hinzu.',
               'Rechts bearbeitest du FEN, Beschriftungsstil dieses Diagramms, Forderung, Auszeichnung, Autor (`Surname, First name`, mehrere durch `;` getrennt) und Quelle. **Für alle Diagramme verwenden** überträgt sie auf alle Diagramme.',
-              '**Notizen und Lösung** enthält Beschriftung, Bemerkung und die Lösung, die im Lösungsteil gedruckt wird.',
-              'Im Layout „Kommentiertes Brett“ nimmt **Markierungen und Pfeile** Felder wie `e4 d5`, eingekreiste Felder und Pfeile wie `e2-e4 g1-f3` an.',
+              '**Lösung** enthält Beschriftung, Bemerkung und die Lösung, die im Lösungsteil gedruckt wird.',
+              'Im Layout „Kommentiertes Brett“ nimmt **Marken** Felder wie `e4 d5`, eingekreiste Felder und Pfeile wie `e2-e4 g1-f3` an.',
               'Mit den Pfeilen über dem Editor gehst du zum vorigen oder nächsten Diagramm, verschiebst, verdoppelst oder löschst es.'
             ]
           }
@@ -685,7 +685,7 @@ export const handbook: Handbook = {
       'captions-and-metadata': {
         title: 'Problemangaben, Partiebeschriftungen und Lösungen',
         body: [
-          'Zu einem Problem gehören Forderung, Auszeichnung, Autor und Quelle. Die erweiterten Felder umfassen Widmung, „nach“, Version, Bedingungen und Zwillinge. Partiebeschriftungen haben Felder für Weiß, Schwarz, Turnier und Datum. Text für Beschriftung, Bemerkung und Lösung steht unter **Notizen und Lösung**; schalte **Lösungsteil** ein, um Lösungen am Ende zu drucken.',
+          'Zu einem Problem gehören Forderung, Auszeichnung, Autor und Quelle. Die erweiterten Felder umfassen Widmung, „nach“, Version, Bedingungen und Zwillinge. Partiebeschriftungen haben Felder für Weiß, Schwarz, Turnier und Datum. Text für Beschriftung, Bemerkung und Lösung steht unter **Lösung**; schalte **Lösungsteil** ein, um Lösungen am Ende zu drucken.',
           'Jedes Diagramm übernimmt den Beschriftungsstil des Dokuments oder hat einen eigenen. Nutze **Für alle Diagramme verwenden** erst, wenn die Angaben des Ausgangsdiagramms stimmen. Ordne Diagramme mit „nach vorn“ und „nach hinten“; die Liste entspricht der Druckreihenfolge.'
         ]
       },
@@ -807,7 +807,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Das Projekt wird automatisch im Browser gespeichert und ist beim nächsten Besuch noch da.',
-              '**Speichern** lädt es als `.json`-Datei herunter, **Öffnen** öffnet eine solche Datei. **Neu** beginnt ein leeres Projekt.',
+              '**Projekte → Projekt speichern** lädt es als `.json`-Datei herunter, **Projekt öffnen** öffnet eine solche Datei. **Neues Projekt** beginnt ein leeres Projekt.',
               '**Rückgängig** nimmt das Löschen eines Diagramms, ein neues Projekt oder das Öffnen einer Datei zurück.'
             ]
           }
@@ -816,7 +816,7 @@ export const handbook: Handbook = {
       'project-library': {
         title: 'Gespeicherte Projekte, Bibliothek und Projekt-JSON',
         body: [
-          '**Projekte** listet die auf diesem Gerät gespeicherten Projekte auf. Dort wechselst, löschst und stellst du sie wieder her. **Neu** beginnt ein eigenes Projekt. **Projekt speichern** exportiert bearbeitbares JSON; **Projekt öffnen** importiert es als eigenes Projekt. Eine `.tex`-Datei dient der Veröffentlichung und ersetzt keine Projektsicherung.',
+          '**Projekte → Gespeicherte Projekte** listet die auf diesem Gerät gespeicherten Projekte auf. Dort wechselst, löschst und stellst du sie wieder her. **Neues Projekt** beginnt ein eigenes Projekt. **Projekt speichern** exportiert bearbeitbares JSON; **Projekt öffnen** importiert es als eigenes Projekt. Eine `.tex`-Datei dient der Veröffentlichung und ersetzt keine Projektsicherung.',
           'Bewahre für jede Veröffentlichung, die du mitnehmen oder wiederherstellen willst, ein Projekt-JSON auf. Die Bibliothek gehört zum Browser; die Anmeldung bringt Projekte nicht auf ein anderes Gerät.'
         ]
       },
@@ -1320,7 +1320,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Prüfe Browserprofil und Adresse der Website, bei synchronisiertem Verlauf auch das Konto. Setze im Verlauf die Filter zurück und sieh unter **Favoriten** und **Archiv** nach, bevor du eine Stellung verloren gibst.',
-              'Öffne **Projekte** im LaTeX-Studio, um zu einem gespeicherten Projekt zurückzukehren, oder stelle es aus einer JSON-Datei wieder her. Exportiere Projekte einzeln, bevor du Browserdaten löschst.',
+              'Öffne **Projekte → Gespeicherte Projekte** im LaTeX-Studio, um zu einem gespeicherten Projekt zurückzukehren, oder stelle es aus einer JSON-Datei wieder her. Exportiere Projekte einzeln, bevor du Browserdaten löschst.',
               'Bei einem Synchronisierungskonflikt öffne das Kennzeichen **Konflikt** der Karte. Behalte beide Stellungen, wenn beide nützlich sind. Siehe [Sicherung und Wiederherstellung](/docs/settings).'
             ]
           }

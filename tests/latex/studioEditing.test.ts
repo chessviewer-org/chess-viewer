@@ -5,9 +5,9 @@ import { settle, waitFor } from '@tests/support/appHarness';
 import { clipboard, screen, user } from '@tests/support/domEnvironment';
 
 import {
+  diagramCount,
   diagramRows,
   LOYD,
-  selectionCount,
   START,
   studioWithTwoDiagrams
 } from './studioFlowSetup';
@@ -43,7 +43,7 @@ describe('LaTeX Studio diagram editor', () => {
     press('Move earlier');
     await waitFor(() => numbered()[0] === '1Sam Loy', 'the earlier position');
     press('Duplicate diagram');
-    await waitFor(() => selectionCount() === '3 diagrams', 'the copy');
+    await waitFor(() => diagramCount() === '3 / 100', 'the copy');
     assert.equal(fen(), LOYD);
     press('Next diagram');
     await waitFor(() => fen() === START, 'the last diagram');
@@ -148,10 +148,7 @@ describe('LaTeX Studio diagram editor', () => {
     press('Clear selection');
     await settle();
     assert.equal(screen.queryByText('1 selected'), null);
-    assert.equal(
-      screen.queryByRole('button', { name: 'Delete selected' }),
-      null
-    );
+    assert.equal(screen.queryByRole('button', { name: 'Delete' }), null);
   });
 });
 
@@ -169,10 +166,10 @@ describe('LaTeX Studio output', () => {
     for (const count of [4, 8, 16, 32]) {
       user.click(screen.getByRole('checkbox', { name: 'Select all' }));
       await settle();
-      press('Duplicate selected');
+      press('Duplicate');
       await waitFor(
-        () => selectionCount() === `${count} diagrams`,
-        `${count} diagrams`
+        () => diagramCount() === `${count} / 100`,
+        `${count} / 100`
       );
       press('Clear selection');
       await settle();

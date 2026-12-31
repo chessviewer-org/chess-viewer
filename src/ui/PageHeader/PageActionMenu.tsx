@@ -8,7 +8,10 @@ import styles from './styles/page-header.module.scss';
 interface PageActionMenuItem {
   id: string;
   label: string;
-  detail: string;
+  detail?: string;
+  extension?: string;
+  icon?: ReactNode;
+  disabled?: boolean;
   onSelect: () => void;
 }
 
@@ -17,20 +20,22 @@ interface PageActionMenuProps {
   label: string;
   hint: string;
   items: readonly PageActionMenuItem[];
+  wide?: boolean;
 }
 
 export function PageActionMenu({
   icon,
   label,
   hint,
-  items
+  items,
+  wide
 }: PageActionMenuProps) {
   const { open, close, dropdownRef, host, trigger, menu } = useMenuButton({
     itemCount: items.length
   });
 
   return (
-    <div {...host} className={styles.menuHost}>
+    <div {...host} className={styles.menuHost} data-wide={wide || undefined}>
       <button
         {...trigger}
         type="button"
@@ -45,26 +50,41 @@ export function PageActionMenu({
       {open && (
         <div ref={dropdownRef} className={styles.menuDropdown}>
           <div {...menu} aria-label={hint} className={styles.menuList}>
-            {items.map(({ id, label: name, detail, onSelect }) => (
-              <button
-                key={id}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                className={styles.menuItem}
-                aria-label={`${name} .${id}`}
-                title={detail}
-                onClick={() => {
-                  onSelect();
-                  close();
-                }}
-              >
-                <span className={styles.label}>{name}</span>{' '}
-                <span className={styles.menuExtension} dir="ltr">
-                  .{id}
-                </span>
-              </button>
-            ))}
+            {items.map(
+              ({
+                id,
+                label: name,
+                detail,
+                extension,
+                icon: mark,
+                disabled,
+                onSelect
+              }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="menuitem"
+                  tabIndex={-1}
+                  className={styles.menuItem}
+                  aria-label={extension ? `${name} .${extension}` : name}
+                  disabled={disabled}
+                  title={detail}
+                  onClick={() => {
+                    onSelect();
+                    close();
+                  }}
+                >
+                  {mark}
+                  <span>{name}</span>
+                  {extension && ' '}
+                  {extension && (
+                    <span className={styles.menuExtension} dir="ltr">
+                      .{extension}
+                    </span>
+                  )}
+                </button>
+              )
+            )}
           </div>
         </div>
       )}
