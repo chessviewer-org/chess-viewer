@@ -10,6 +10,7 @@ declare const styles: {
   readonly menuHost: string;
   readonly menuItem: string;
   readonly menuList: string;
+  readonly sections: string;
   readonly title: string;
 };
 export default styles;

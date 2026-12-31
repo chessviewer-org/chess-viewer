@@ -8,7 +8,7 @@ import {
 } from '@/modules/latex/project/projectModel';
 
 import { generatePositionPreview as generateDiagram } from './fairyPreview';
-import type { PreviewGlyphs } from './previewPieces';
+import { enlargePreviewPieces, type PreviewGlyphs } from './previewPieces';
 
 const ARROW_TOKEN = /^([a-h][1-8])[-–>]?([a-h][1-8])$/;
 const SQUARE_SEPARATOR = /[\s,;]+/;
@@ -129,5 +129,5 @@ export function previewDataUri(
     },
     glyphs
   );
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumbnail ? enlargePreviewPieces(svg) : svg)}`;
 }

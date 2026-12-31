@@ -9,7 +9,7 @@
   background: var(--color-bg);
 
   &:focus-within {
-    outline: 2px solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -45,7 +45,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-accent);
     outline-offset: 2px;
   }
 }
@@ -60,7 +60,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-accent);
     outline-offset: 3px;
   }
 }

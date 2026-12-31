@@ -668,8 +668,8 @@ export const handbook: Handbook = {
               'Soldakı siyahı bütün diaqramları çap sırası ilə göstərir; müəllif, tapşırıq və ya FEN üzrə axtarış var.',
               '**Əlavə et** mətndən və ya fayldan mövqe əlavə etmək üçün pəncərə açır. Oradakı **Tarixçədən** saxlanılmış mövqeləri əlavə edir.',
               'Sağdakı redaktorda FEN, bu diaqramın imza üslubu, tapşırıq, mükafat, müəllif (`Surname, First name`, bir neçəsi `;` ilə ayrılır) və mənbə yazılır. **Bütün diaqramlarda istifadə et** onları bütün diaqramlara köçürür.',
-              '**Qeydlər və həll** bölməsində alt yazı, qeyd və həll var; həll Həllər bölməsində çap olunur.',
-              '“İşarəli lövhə” tərtibatında **İşarələr və oxlar** `e4 d5` kimi xanaları, dairəyə alınan xanaları və `e2-e4 g1-f3` kimi oxları qəbul edir.',
+              '**Həll** bölməsində alt yazı, qeyd və həll var; həll Həllər bölməsində çap olunur.',
+              '“İşarəli lövhə” tərtibatında **İşarələr** `e4 d5` kimi xanaları, dairəyə alınan xanaları və `e2-e4 g1-f3` kimi oxları qəbul edir.',
               'Redaktorun üstündəki oxlar əvvəlki və ya növbəti diaqrama keçir, onun yerini dəyişir, çoxaldır və ya silir.'
             ]
           }
@@ -692,7 +692,7 @@ export const handbook: Handbook = {
       'captions-and-metadata': {
         title: 'Məsələ məlumatı, partiya imzaları və həllər',
         body: [
-          'Məsələ məlumatında tapşırıq, mükafat, müəllif və mənbə yazılır. Genişlənmiş sahələrdə ithaf, “əsasında”, versiya, şərtlər və əkizlər var. Partiya imzasında ağ, qara, turnir və tarix sahələri olur. Alt yazı, qeyd və həll mətni üçün **Qeydlər və həll** bölməsindən istifadə edin; həlləri sonda çap etmək üçün **Həllər bölməsi** seçimini açın.',
+          'Məsələ məlumatında tapşırıq, mükafat, müəllif və mənbə yazılır. Genişlənmiş sahələrdə ithaf, “əsasında”, versiya, şərtlər və əkizlər var. Partiya imzasında ağ, qara, turnir və tarix sahələri olur. Alt yazı, qeyd və həll mətni üçün **Həll** bölməsindən istifadə edin; həlləri sonda çap etmək üçün **Həllər bölməsi** seçimini açın.',
           'Hər diaqram sənədin imza üslubunu saxlaya və ya özününkünü işlədə bilər. **Bütün diaqramlarda istifadə et** düyməsini yalnız əsas diaqramın məlumatını yoxlayandan sonra basın. Diaqramların yerini irəli/geri düymələri ilə dəyişin; siyahının sırası çap sırasıdır.'
         ]
       },
@@ -810,7 +810,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Layihə brauzerinizdə avtomatik saxlanılır və növbəti gəlişinizdə yerindədir.',
-              '**Yadda saxla** onu `.json` faylı kimi yükləyir, **Aç** geri açır. **Yeni** boş layihə başladır.',
+              '**Layihələr → Layihəni saxla** onu `.json` faylı kimi yükləyir, **Layihə aç** geri açır. **Yeni layihə** boş layihə başladır.',
               '**Geri al** diaqramın silinməsini, yeni layihəni və ya fayl açmağı geri qaytarır.'
             ]
           }
@@ -819,7 +819,7 @@ export const handbook: Handbook = {
       'project-library': {
         title: 'Saxlanılmış layihələr, kitabxana və layihə JSON-u',
         body: [
-          '**Layihələr** bu cihazda saxlanılmış layihələri göstərir. Oradan layihələr arasında keçin, kitabxanada silin və ya bərpa edin. **Yeni** ayrı layihə başladır. **Layihəni saxla** redaktə olunan JSON export edir; **Layihə aç** layihə JSON-unu ayrı layihə kimi import edir. `.tex` exportu nəşr üçündür və layihənin ehtiyat nüsxəsini əvəz etmir.',
+          '**Layihələr → Saxlanmış layihələr** bu cihazda saxlanılmış layihələri göstərir. Oradan layihələr arasında keçin, kitabxanada silin və ya bərpa edin. **Yeni layihə** ayrı layihə başladır. **Layihəni saxla** redaktə olunan JSON export edir; **Layihə aç** layihə JSON-unu ayrı layihə kimi import edir. `.tex` exportu nəşr üçündür və layihənin ehtiyat nüsxəsini əvəz etmir.',
           'Köçürmək və ya bərpa etmək istədiyiniz hər nəşr üçün layihə JSON-u saxlayın. Kitabxana brauzerə bağlıdır; hesaba girmək bu layihələri başqa cihaza keçirmir.'
         ]
       },
@@ -1315,7 +1315,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'İstifadə etdiyiniz brauzer profilini və sayt ünvanını yoxlayın. Hesabla sinxronlanan tarixçə üçün hesabı yoxlayın. Mövqenin itdiyini düşünməzdən əvvəl Tarixçədə filtrləri silin, **Seçilmişlər** və **Arxiv** siyahılarına baxın.',
-              'Saxlanılmış layihəyə qayıtmaq üçün LaTeX Studio-da **Layihələr** açın və ya onu layihənin JSON faylından bərpa edin. Brauzer məlumatını silməzdən əvvəl layihələri ayrıca export edin.',
+              'Saxlanılmış layihəyə qayıtmaq üçün LaTeX Studio-da **Layihələr → Saxlanmış layihələr** açın və ya onu layihənin JSON faylından bərpa edin. Brauzer məlumatını silməzdən əvvəl layihələri ayrıca export edin.',
               'Tarixçə sinxronizasiyasında ziddiyyət olarsa, həmin kartın **Ziddiyyət** nişanını açın. Hər iki mövqe lazımdırsa, ikisini də saxlayın. Bax: [ehtiyat nüsxə və bərpa seçimləri](/docs/settings).'
             ]
           }

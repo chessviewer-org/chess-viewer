@@ -14,12 +14,8 @@ html:has(.page) {
 .content {
   display: flex;
   flex-direction: column;
-  gap: space(5);
-  padding-block: space(6);
-
-  @media (min-width: 640px) {
-    padding-block: space(8);
-  }
+  gap: space(3);
+  padding-block: space(4);
 }
 
 .tabPanel {
@@ -39,11 +35,18 @@ html:has(.page) {
   }
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  }
+}
+
+.diagramsWorkspace {
+  @media (min-width: 1024px) {
+    grid-auto-rows: minmax(34rem, auto);
+    align-items: stretch;
   }
 
-  @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  @media (min-width: 1536px) {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   }
 }
 
@@ -60,7 +63,6 @@ html:has(.page) {
 
 .emptyEditor {
   display: none;
-  min-height: 24rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -112,7 +114,7 @@ html:has(.page) {
       outline: none;
       box-shadow:
         0 0 0 2px var(--color-bg),
-        0 0 0 4px var(--color-accent);
+        0 0 0 calc(2px + var(--focus-width)) var(--color-accent);
     }
 
     svg {

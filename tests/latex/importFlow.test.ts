@@ -4,11 +4,12 @@ import { describe, test } from 'node:test';
 import { settle, visit, waitFor } from '@tests/support/appHarness';
 import { downloads, screen, user } from '@tests/support/domEnvironment';
 
+import { projectItem } from './projectMenu';
 import {
+  diagramCount,
   diagramRows,
   LOYD,
   openAddDialog,
-  selectionCount,
   START,
   studioWithTwoDiagrams
 } from './studioFlowSetup';
@@ -69,10 +70,7 @@ describe('LaTeX Studio PGN import', () => {
     user.click(screen.getByRole('button', { name: 'Main line' }));
     await settle(400);
     user.click(screen.getByRole('button', { name: 'Add 4 diagrams' }));
-    await waitFor(
-      () => selectionCount() === '4 diagrams',
-      'the game positions'
-    );
+    await waitFor(() => diagramCount() === '4 / 100', 'the game positions');
     assert.equal(screen.queryByRole('dialog'), null);
   });
 
@@ -108,10 +106,7 @@ describe('LaTeX Studio PGN import', () => {
     await visit('/latex');
     await openAddDialog();
     user.click(screen.getByRole('button', { name: 'Starting position' }));
-    await waitFor(
-      () => selectionCount() === '1 diagram',
-      'the starting diagram'
-    );
+    await waitFor(() => diagramCount() === '1 / 100', 'the starting diagram');
     assert.deepEqual(diagramRows(), [
       '1Diagram 1(16+16)White to moveNo credits yet'
     ]);
@@ -124,7 +119,7 @@ describe('LaTeX Studio diagram search', () => {
   }
 
   function listStatus() {
-    return screen.getByText(/^(\d+ found|\d+ diagrams?)$/).textContent;
+    return screen.getByText(/^\d+ found$/).textContent;
   }
 
   test('filters by author and selects only the results', async () => {
@@ -141,7 +136,8 @@ describe('LaTeX Studio diagram search', () => {
     user.keyDown(searchBox(), 'Escape');
     await settle();
     assert.equal(searchBox().value, '');
-    assert.equal(listStatus(), '2 diagrams');
+    assert.equal(screen.queryByText(/^\d+ found$/), null);
+    assert.equal(diagramRows().length, 2);
     assert.equal(
       screen.getByRole('checkbox', { name: 'Select all' }).checked,
       false
@@ -184,7 +180,7 @@ describe('LaTeX Studio document settings', () => {
   async function savedSettings() {
     user.click(screen.getByRole('tab', { name: 'Export' }));
     await settle(100);
-    user.click(screen.getByRole('button', { name: 'Save project' }));
+    user.click(projectItem('Save project'));
     await waitFor(() => downloads.length === 1, 'the project download');
     return (
       JSON.parse(await downloads[0]!.blob!.text()) as {

@@ -1,4 +1,3 @@
-import { ChevronDown } from '@/assets/icons';
 import { type Label, t, tKnown } from '@/lib/language/translate';
 import type { StudioPosition } from '@/modules/latex/project/projectModel';
 import { TextField } from '@/ui/form/Fields';
@@ -17,31 +16,21 @@ const FIELDS: readonly [ProblemField, Label, string][] = [
 
 interface Props {
   position: StudioPosition;
-  open: boolean;
   patch: (change: Partial<StudioPosition>) => void;
 }
 
-export function ProblemSection({ position, open, patch }: Props) {
+export function ProblemSection({ position, patch }: Props) {
   return (
-    <details
-      open={open || FIELDS.some(([key]) => position[key] !== '')}
-      className={styles.disclosure}
-    >
-      <summary className={styles.summary}>
-        {t('Twins, conditions and dedication')}
-        <ChevronDown className={styles.disclosureIcon} aria-hidden="true" />
-      </summary>
-      <div className={styles.notes}>
-        {FIELDS.map(([key, label, placeholder]) => (
-          <TextField
-            key={key}
-            label={t(label)}
-            value={position[key]}
-            onChange={(value) => patch({ [key]: value })}
-            placeholder={tKnown(placeholder)}
-          />
-        ))}
-      </div>
-    </details>
+    <div className={`${styles.fields} ${styles.problemFields}`}>
+      {FIELDS.map(([key, label, placeholder]) => (
+        <TextField
+          key={key}
+          label={t(label)}
+          value={position[key]}
+          onChange={(value) => patch({ [key]: value })}
+          placeholder={tKnown(placeholder)}
+        />
+      ))}
+    </div>
   );
 }

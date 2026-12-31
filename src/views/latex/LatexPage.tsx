@@ -92,6 +92,31 @@ function LatexPage() {
         <ProjectBar
           project={project}
           onOpenProject={openProject}
+          tabs={
+            <SectionTabs
+              id={tabsId}
+              label={t('Studio sections')}
+              value={tab}
+              onChange={(tab) => updateView({ tab })}
+              tabs={[
+                {
+                  id: 'diagrams',
+                  label: t('Diagrams'),
+                  badge: <TabCount value={project.positions.length} />
+                },
+                { id: 'document', label: t('Document') },
+                {
+                  id: 'export',
+                  label: t('Export'),
+                  badge: invalidCount > 0 && (
+                    <TabWarning
+                      label={t('{count} left out', { count: invalidCount })}
+                    />
+                  )
+                }
+              ]}
+            />
+          }
           canUndo={canUndo}
           canRedo={canRedo}
           onUndo={actions.undo}
@@ -100,30 +125,6 @@ function LatexPage() {
           onOpen={(file) => void files.handleOpen(file)}
           canNew={project.positions.length > 0}
           onNew={files.handleNew}
-        />
-
-        <SectionTabs
-          id={tabsId}
-          label={t('Studio sections')}
-          value={tab}
-          onChange={(tab) => updateView({ tab })}
-          tabs={[
-            {
-              id: 'diagrams',
-              label: t('Diagrams'),
-              badge: <TabCount value={project.positions.length} />
-            },
-            { id: 'document', label: t('Document') },
-            {
-              id: 'export',
-              label: t('Export'),
-              badge: invalidCount > 0 && (
-                <TabWarning
-                  label={t('{count} left out', { count: invalidCount })}
-                />
-              )
-            }
-          ]}
         />
 
         <div

@@ -112,7 +112,6 @@ test('the caption of a game and of a diagram suggest different texts', () => {
     render(
       h(NotesSection, {
         position: createPosition('8/8/8/8/8/8/8/K6k w - - 0 1'),
-        open: true,
         isDiagram,
         isGame,
         solutionsPrinted: true,

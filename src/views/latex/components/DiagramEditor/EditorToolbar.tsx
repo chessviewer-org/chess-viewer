@@ -1,3 +1,4 @@
+import type { positionPieceCounts } from 'problemist/fairy';
 import { LATEX_MAX_POSITIONS } from 'problemist/latex';
 import { memo } from 'react';
 
@@ -22,6 +23,7 @@ interface EditorToolbarProps {
   nextId: string | null;
   positionId: string;
   actions: LatexProjectActions;
+  counts: ReturnType<typeof positionPieceCounts> | null;
   onBack: () => void;
   view: BoardView;
   onViewChange: (view: BoardView) => void;
@@ -39,6 +41,7 @@ export const EditorToolbar = memo(function EditorToolbar({
   nextId,
   positionId,
   actions,
+  counts,
   onBack,
   view,
   onViewChange
@@ -71,6 +74,16 @@ export const EditorToolbar = memo(function EditorToolbar({
           </button>
         ))}
       </div>
+      {counts && (
+        <p className={styles.pieceCounts}>
+          {t('White {white} · Black {black}', {
+            white: counts.white,
+            black: counts.black
+          })}
+          {counts.neutral > 0 &&
+            ` · ${t('Neutral {neutral}', { neutral: counts.neutral })}`}
+        </p>
+      )}
       <div className={styles.tools}>
         <div
           className={styles.toolGroup}

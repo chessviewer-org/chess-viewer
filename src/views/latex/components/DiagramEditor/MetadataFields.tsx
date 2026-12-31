@@ -1,4 +1,5 @@
 import type { LatexCaptionStyle } from 'problemist/latex';
+import type { ReactNode } from 'react';
 
 import { t } from '@/lib/language/translate';
 import type {
@@ -21,9 +22,16 @@ interface Props {
   settings: StudioSettings;
   style: LatexCaptionStyle;
   patch: (change: Partial<StudioPosition>) => void;
+  children?: ReactNode;
 }
 
-export function MetadataFields({ position, settings, style, patch }: Props) {
+export function MetadataFields({
+  position,
+  settings,
+  style,
+  patch,
+  children
+}: Props) {
   const { latexPackage } = settings;
   const options = captionStyleLabels(latexPackage);
   const labelOf = (value: LatexCaptionStyle) =>
@@ -46,27 +54,30 @@ export function MetadataFields({ position, settings, style, patch }: Props) {
 
   return (
     <>
-      <CustomSelect
-        compact
-        label={t('Caption style')}
-        value={
-          position.captionStyle
-            ? effectiveCaptionStyle(latexPackage, position.captionStyle)
-            : DOCUMENT_DEFAULT
-        }
-        onChange={(value) =>
-          patch({ captionStyle: value === DOCUMENT_DEFAULT ? null : value })
-        }
-        options={[
-          {
-            value: DOCUMENT_DEFAULT,
-            label: t('Document default ({name})', {
-              name: labelOf(settings.captionStyle)
-            })
-          },
-          ...options.map(({ value, label }) => ({ value, label }))
-        ]}
-      />
+      <div className={styles.captionHead}>
+        <CustomSelect
+          compact
+          label={t('Caption style')}
+          value={
+            position.captionStyle
+              ? effectiveCaptionStyle(latexPackage, position.captionStyle)
+              : DOCUMENT_DEFAULT
+          }
+          onChange={(value) =>
+            patch({ captionStyle: value === DOCUMENT_DEFAULT ? null : value })
+          }
+          options={[
+            {
+              value: DOCUMENT_DEFAULT,
+              label: t('Document default ({name})', {
+                name: labelOf(settings.captionStyle)
+              })
+            },
+            ...options.map(({ value, label }) => ({ value, label }))
+          ]}
+        />
+        {children}
+      </div>
 
       <div className={styles.fields}>
         {style === 'game' ? (

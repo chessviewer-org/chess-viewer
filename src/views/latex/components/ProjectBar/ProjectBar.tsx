@@ -1,8 +1,15 @@
-import { type ChangeEvent, memo, Suspense, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  type ReactNode,
+  Suspense,
+  useRef,
+  useState
+} from 'react';
 
 import { Download, Library, Plus, Redo2, Undo2, Upload } from '@/assets/icons';
 import { t } from '@/lib/language/translate';
 import type { LatexProject } from '@/modules/latex/project/projectModel';
+import { PageActionMenu } from '@/ui/PageHeader/PageActionMenu';
 import { PageAction, PageHeader } from '@/ui/PageHeader/PageHeader';
 import { projectsDialog } from '@/views/latex/studioPanels';
 
@@ -10,6 +17,7 @@ const { Component: ProjectsDialog } = projectsDialog;
 
 interface ProjectBarProps {
   project: LatexProject;
+  tabs: ReactNode;
   onOpenProject: (project: LatexProject) => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -21,8 +29,9 @@ interface ProjectBarProps {
   onNew: () => void;
 }
 
-export const ProjectBar = memo(function ProjectBar({
+export function ProjectBar({
   project,
+  tabs,
   onOpenProject,
   canUndo,
   canRedo,
@@ -46,44 +55,55 @@ export const ProjectBar = memo(function ProjectBar({
   return (
     <PageHeader
       title={t('LaTeX Studio')}
+      tabs={tabs}
       actions={
         <>
           <PageAction
             icon={<Undo2 aria-hidden="true" />}
             label={t('Undo')}
+            compact
             disabled={!canUndo}
             onClick={onUndo}
           />
           <PageAction
             icon={<Redo2 aria-hidden="true" />}
             label={t('Redo')}
+            compact
             disabled={!canRedo}
             onClick={onRedo}
           />
-          <PageAction
+          <PageActionMenu
             icon={<Library aria-hidden="true" />}
             label={t('Projects')}
-            aria-label={t('Saved projects')}
-            onClick={() => setLibraryOpen(true)}
-          />
-          <PageAction
-            icon={<Upload aria-hidden="true" />}
-            label={t('Open')}
-            aria-label={t('Open project')}
-            onClick={() => fileRef.current?.click()}
-          />
-          <PageAction
-            icon={<Download aria-hidden="true" />}
-            label={t('Save')}
-            aria-label={t('Save project')}
-            onClick={onSave}
-          />
-          <PageAction
-            icon={<Plus aria-hidden="true" />}
-            label={t('New')}
-            aria-label={t('New project')}
-            disabled={!canNew}
-            onClick={onNew}
+            hint={t('Projects')}
+            wide
+            items={[
+              {
+                id: 'new',
+                icon: <Plus aria-hidden="true" />,
+                label: t('New project'),
+                disabled: !canNew,
+                onSelect: onNew
+              },
+              {
+                id: 'open',
+                icon: <Upload aria-hidden="true" />,
+                label: t('Open project'),
+                onSelect: () => fileRef.current?.click()
+              },
+              {
+                id: 'save',
+                icon: <Download aria-hidden="true" />,
+                label: t('Save project'),
+                onSelect: onSave
+              },
+              {
+                id: 'library',
+                icon: <Library aria-hidden="true" />,
+                label: t('Saved projects'),
+                onSelect: () => setLibraryOpen(true)
+              }
+            ]}
           />
           <input
             ref={fileRef}
@@ -110,4 +130,4 @@ export const ProjectBar = memo(function ProjectBar({
       }
     />
   );
-});
+}

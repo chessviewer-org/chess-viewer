@@ -11,11 +11,12 @@ import {
   user
 } from '@tests/support/domEnvironment';
 
+import { projectItem } from './projectMenu';
 import {
+  diagramCount,
   diagramRows,
   LOYD,
   openAddDialog,
-  selectionCount,
   START,
   studioWithTwoDiagrams
 } from './studioFlowSetup';
@@ -27,7 +28,7 @@ describe('LaTeX Studio diagrams', () => {
       screen.getByRole('tab', { name: /^Diagrams/ }).textContent,
       'Diagrams2'
     );
-    assert.equal(selectionCount(), '2 diagrams');
+    assert.equal(diagramCount(), '2 / 100');
     assert.deepEqual(diagramRows(), [
       '1Sam Loyd#2(2+1)White to moveChess Monthly 1857',
       '2Diagram 2(16+16)White to moveNo credits yet'
@@ -76,15 +77,12 @@ describe('LaTeX Studio diagrams', () => {
       START
     );
     user.click(screen.getByRole('button', { name: 'Delete diagram' }));
-    await waitFor(() => selectionCount() === '1 diagram', 'one diagram left');
+    await waitFor(() => diagramCount() === '1 / 100', 'one diagram left');
     assert.deepEqual(diagramRows(), [
       '1Sam Loyd#2(2+1)White to moveChess Monthly 1857'
     ]);
     user.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(
-      () => selectionCount() === '2 diagrams',
-      'the restored diagram'
-    );
+    await waitFor(() => diagramCount() === '2 / 100', 'the restored diagram');
     assert.equal(diagramRows().length, 2);
   });
 
@@ -92,28 +90,22 @@ describe('LaTeX Studio diagrams', () => {
     await studioWithTwoDiagrams();
     user.click(screen.getByRole('checkbox', { name: 'Select all' }));
     await settle();
-    assert.equal(
-      screen.getByRole('button', { name: 'Flip selected' }).disabled,
-      true
-    );
+    assert.equal(screen.getByRole('button', { name: 'Flip' }).disabled, true);
     for (const action of [
       'Edit credits',
       'Move to start',
       'Move to end',
-      'Delete selected'
+      'Delete'
     ])
       assert.equal(
         screen.getByRole('button', { name: action }).disabled,
         false
       );
-    user.click(screen.getByRole('button', { name: 'Duplicate selected' }));
-    await waitFor(() => selectionCount() === '4 diagrams', 'the duplicates');
+    user.click(screen.getByRole('button', { name: 'Duplicate' }));
+    await waitFor(() => diagramCount() === '4 / 100', 'the duplicates');
     user.click(screen.getByRole('button', { name: 'Clear selection' }));
     await settle();
-    assert.equal(
-      screen.queryByRole('button', { name: 'Delete selected' }),
-      null
-    );
+    assert.equal(screen.queryByRole('button', { name: 'Delete' }), null);
   });
 });
 
@@ -125,7 +117,7 @@ describe('LaTeX Studio export', () => {
     const main = document.querySelector('main')!.textContent;
     assert.match(main, /Diagrams2Lines\d+KB\d+File name\.tex/);
     assert.match(main, /pdflatex chess-diagrams\.tex/);
-    user.click(screen.getByRole('button', { name: 'Save project' }));
+    user.click(projectItem('Save project'));
     await waitFor(() => downloads.length === 1, 'the project download');
     const blob = downloads[0]!.blob;
     assert.ok(blob, downloads[0]!.href);
@@ -204,13 +196,10 @@ describe('LaTeX Studio adding and bulk editing', () => {
     await studioWithTwoDiagrams();
     user.click(screen.getByRole('checkbox', { name: 'Select all' }));
     await settle();
-    user.click(screen.getByRole('button', { name: 'Delete selected' }));
-    await waitFor(() => selectionCount() === '0 diagrams', 'the deletion');
+    user.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => diagramCount() === '0 / 100', 'the deletion');
     assert.deepEqual(diagramRows(), []);
-    assert.equal(
-      screen.queryByRole('button', { name: 'Delete selected' }),
-      null
-    );
+    assert.equal(screen.queryByRole('button', { name: 'Delete' }), null);
   });
 });
 
@@ -218,7 +207,7 @@ describe('LaTeX Studio diagram editor', () => {
   async function savedProject() {
     user.click(screen.getByRole('tab', { name: 'Export' }));
     await settle(100);
-    user.click(screen.getByRole('button', { name: 'Save project' }));
+    user.click(projectItem('Save project'));
     await waitFor(() => downloads.length === 1, 'the project download');
     return JSON.parse(await downloads[0]!.blob!.text()) as {
       positions: StudioPosition[];
@@ -237,6 +226,7 @@ describe('LaTeX Studio diagram editor', () => {
 
   test('marks are only offered by the annotated board style', async () => {
     await studioWithTwoDiagrams();
+    user.click(screen.getByRole('tab', { name: 'Marks' }));
     assert.match(
       document.querySelector('main')!.textContent,
       /Available with the Annotated board style under Document\./
@@ -249,6 +239,7 @@ describe('LaTeX Studio diagram editor', () => {
 
   test('reports ignored squares and arrows and keeps the marks', async () => {
     await annotatedStudio();
+    user.click(screen.getByRole('tab', { name: 'Marks' }));
     user.type(screen.getByLabelText('Highlighted squares'), 'e4 z9');
     user.type(screen.getByLabelText('Circled squares'), 'f7');
     user.type(screen.getByLabelText('Arrows'), 'e2-e4 e9-e1');

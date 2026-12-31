@@ -32,7 +32,6 @@ interface StudioBoardProps {
   fen: string;
   flipped: boolean;
   onChange: (fen: string) => void;
-  footer?: ReactNode;
   sideContent?: ReactNode;
 }
 
@@ -45,7 +44,6 @@ export function StudioBoard({
   fen,
   flipped,
   onChange,
-  footer,
   sideContent
 }: StudioBoardProps) {
   const { pieceStyle } = useBoardAppearance();
@@ -131,7 +129,6 @@ export function StudioBoard({
               <span key={file}>{file}</span>
             ))}
           </div>
-          <div className={styles.footer}>{footer}</div>
         </div>
         <div className={styles.controls}>
           <section className={styles.palette} aria-label={t('Piece Palette')}>

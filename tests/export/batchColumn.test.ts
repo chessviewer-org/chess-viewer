@@ -76,7 +76,7 @@ describe('beside the batch preview', () => {
     await batch('Board Style & Preview', LOYD, START);
     user.click(button('Open all 2 in LaTeX Studio'));
     await waitFor(
-      () => screen.queryByText('2 diagrams'),
+      () => screen.queryByRole('checkbox', { name: 'Select diagram 2' }),
       'the diagrams in the studio'
     );
     assert.equal(location.pathname, '/latex');

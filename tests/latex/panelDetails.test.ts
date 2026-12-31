@@ -6,8 +6,8 @@ import { createPosition } from '@/modules/latex/project/positions';
 import { DEFAULT_SETTINGS } from '@/modules/latex/project/projectModel';
 import { BulkActions } from '@/views/latex/components/BulkActions';
 import { MarkField } from '@/views/latex/components/controls/MarkField';
+import { DiagramProperties } from '@/views/latex/components/DiagramEditor/DiagramProperties';
 import { MetadataFields } from '@/views/latex/components/DiagramEditor/MetadataFields';
-import { ProblemSection } from '@/views/latex/components/DiagramEditor/ProblemSection';
 import { DocumentOptions } from '@/views/latex/components/SettingsPanel/DocumentOptions';
 import { PackagePicker } from '@/views/latex/components/SettingsPanel/PackagePicker';
 
@@ -41,16 +41,24 @@ describe('the actions on selected diagrams', () => {
     assert.equal(document.querySelectorAll('.root').length, 0);
     cleanup();
     show();
-    assert.equal(screen.getByRole('status').textContent, '2 selected');
+    assert.deepEqual(
+      screen.getAllByRole('button').map((item) => item.textContent),
+      [
+        'Edit credits',
+        'Duplicate',
+        'Flip',
+        'Move to start',
+        'Move to end',
+        'Delete'
+      ]
+    );
     assert.equal(screen.queryByRole('dialog'), null);
   });
 
   test('copy only what fits and flip only what can be flipped', () => {
     const locked = (props: object) => {
       show(props);
-      const found = ['Duplicate selected', 'Flip selected'].map(
-        (name) => button(name).disabled
-      );
+      const found = ['Duplicate', 'Flip'].map((name) => button(name).disabled);
       cleanup();
       return found;
     };
@@ -61,12 +69,11 @@ describe('the actions on selected diagrams', () => {
   test('do one thing each', () => {
     const calls = show();
     for (const name of [
-      'Duplicate selected',
-      'Flip selected',
+      'Duplicate',
+      'Flip',
       'Move to start',
       'Move to end',
-      'Delete selected',
-      'Clear selection'
+      'Delete'
     ])
       user.click(button(name));
     const ids = ['a', 'b'];
@@ -76,7 +83,6 @@ describe('the actions on selected diagrams', () => {
       [ids, { type: 'start' }],
       [ids, { type: 'end' }],
       [ids, { type: 'remove' }],
-      'clear',
       'clear'
     ]);
   });
@@ -213,24 +219,73 @@ describe('the credits of a diagram', () => {
   });
 });
 
-test('the problem details open by themselves when one is filled in', () => {
-  const open = (props: object, position: object = {}) => {
+describe('the sections of a diagram', () => {
+  const NONE = { squares: [], rings: [], arrows: [] };
+  const show = (props: object = {}, position: object = {}) =>
     render(
-      h(ProblemSection, {
+      h(DiagramProperties, {
         position: createPosition(FEN, position),
-        open: false,
-        patch: () => {},
+        isGame: false,
+        captionInNotes: false,
+        marksSupported: true,
+        warnings: NONE,
+        sections: {
+          caption: 'caption fields',
+          problem: 'problem fields',
+          notes: 'notes fields',
+          marks: 'marks fields'
+        },
         ...props
       })
     );
-    const state = document.querySelector('details')!.hasAttribute('open');
+  const tabs = () =>
+    screen.getAllByRole('tab').map(({ textContent }) => textContent);
+  const panel = () => screen.getByRole('tabpanel').textContent;
+
+  afterEach(() => sessionStorage.clear());
+
+  test('are shown one at a time and the open one is remembered', () => {
+    show();
+    assert.equal(panel(), 'caption fields');
+    user.click(screen.getByRole('tab', { name: 'Problem' }));
+    assert.equal(panel(), 'problem fields');
     cleanup();
-    return state;
-  };
-  assert.deepEqual(
-    [open({}), open({ open: true }), open({}, { version: 'x' })],
-    [false, true, true]
-  );
+    show();
+    assert.equal(panel(), 'problem fields');
+    cleanup();
+    show({ isGame: true });
+    assert.equal(panel(), 'caption fields');
+    assert.deepEqual(tabs(), ['Caption', 'Solution', 'Marks']);
+  });
+
+  test('count what is filled in behind each tab', () => {
+    const filled = {
+      twins: 'b) wPd2',
+      version: 'x',
+      caption: 'x',
+      remark: ' ',
+      solution: '1.Qh5',
+      arrows: 'e2-e4'
+    };
+    show();
+    assert.deepEqual(tabs(), ['Caption', 'Problem', 'Solution', 'Marks']);
+    cleanup();
+    show({}, filled);
+    assert.deepEqual(tabs(), ['Caption', 'Problem2', 'Solution1', 'Marks1']);
+    cleanup();
+    show({ captionInNotes: true, marksSupported: false }, filled);
+    assert.deepEqual(tabs().slice(2), ['Solution2', 'Marks']);
+  });
+
+  test('warn about marks that are ignored', () => {
+    const warnings = { squares: ['z9'], rings: [], arrows: ['e2'] };
+    const label = 'Ignored: z9, e2';
+    show({ warnings });
+    assert.ok(screen.getByRole('img', { name: label }));
+    cleanup();
+    show({ warnings, marksSupported: false });
+    assert.equal(screen.queryByRole('img', { name: label }), null);
+  });
 });
 
 test('a fairy position locks every package but the problem one', () => {

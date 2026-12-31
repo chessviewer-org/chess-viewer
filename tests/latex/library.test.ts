@@ -9,6 +9,8 @@ import {
 } from '@tests/support/appHarness';
 import { cleanup, screen, user } from '@tests/support/domEnvironment';
 
+import { projectItem } from './projectMenu';
+
 beforeEach(resetBrowser);
 afterEach(cleanup);
 
@@ -45,7 +47,7 @@ function rows() {
 }
 
 async function openLibrary() {
-  user.click(screen.getByRole('button', { name: 'Saved projects' }));
+  user.click(projectItem('Saved projects'));
   await waitFor(
     () =>
       !screen
@@ -58,7 +60,7 @@ async function openLibrary() {
 describe('LaTeX project library', () => {
   test('a new project keeps the previous one in the library', async () => {
     await studioWithTwoDiagrams();
-    user.click(screen.getByRole('button', { name: 'New project' }));
+    user.click(projectItem('New project'));
     await settle(100);
     assert.equal(diagramsTab(), 'Diagrams0');
     await openLibrary();
@@ -70,7 +72,7 @@ describe('LaTeX project library', () => {
 
   test('deleting a saved project can be undone before the dialog closes', async () => {
     await studioWithTwoDiagrams();
-    user.click(screen.getByRole('button', { name: 'New project' }));
+    user.click(projectItem('New project'));
     await settle(100);
     await openLibrary();
     user.click(screen.getByRole('button', { name: 'Delete Untitled project' }));
@@ -91,7 +93,7 @@ describe('LaTeX project library', () => {
 
   test('opens a saved project in place of the current one', async () => {
     await studioWithTwoDiagrams();
-    user.click(screen.getByRole('button', { name: 'New project' }));
+    user.click(projectItem('New project'));
     await settle(100);
     await openLibrary();
     user.click(screen.getByRole('button', { name: 'Open' }));

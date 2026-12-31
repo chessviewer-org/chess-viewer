@@ -204,8 +204,8 @@ describe('the drawn preview', () => {
         withPreviewPieces('<title></title>', size, { ...GLYPHS, units })
       )?.[1];
     assert.equal(style(256), undefined);
-    assert.equal(style(255), '0.85');
-    assert.equal(style(80, 100), '6.00');
+    assert.equal(style(255), '1.27');
+    assert.equal(style(80, 100), '9.00');
   });
 
   test('artwork units come from its width', () => {

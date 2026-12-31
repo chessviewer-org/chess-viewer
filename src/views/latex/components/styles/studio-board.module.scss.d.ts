@@ -6,7 +6,6 @@ declare const styles: {
   readonly files: string;
   readonly palette: string;
   readonly tool: string;
-  readonly footer: string;
   readonly paletteBar: string;
   readonly paletteTabs: string;
   readonly boardColumn: string;

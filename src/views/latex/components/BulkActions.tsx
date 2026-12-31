@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Copy, Pencil, Repeat2, Trash2 } from '@/assets/icons';
+import { ChevronFirst, ChevronLast } from '@/assets/icons/pageIcons';
 import { type Label, t, tLabels } from '@/lib/language/translate';
 import { TEXT_LIMIT } from '@/modules/latex/project/projectModel';
 import { CustomSelect } from '@/ui/CustomSelect';
@@ -19,6 +21,15 @@ const FIELDS: Array<{ value: keyof SharedFields; label: Label }> = [
   { value: 'event', label: 'Event' },
   { value: 'date', label: 'Date' }
 ];
+interface Tool {
+  label: Label;
+  icon: typeof Copy;
+  onClick: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  turned?: boolean;
+}
+
 interface Props {
   ids: string[];
   room: number;
@@ -32,55 +43,60 @@ export function BulkActions({ ids, room, canFlip, actions, onClear }: Props) {
   const [field, setField] = useState<keyof SharedFields>('author');
   const [value, setValue] = useState('');
   if (ids.length === 0) return null;
+  const tools: Tool[] = [
+    { label: 'Edit credits', icon: Pencil, onClick: () => setEditing(true) },
+    {
+      label: 'Duplicate',
+      icon: Copy,
+      disabled: ids.length > room,
+      onClick: () => actions.editSelected(ids, { type: 'duplicate' })
+    },
+    {
+      label: 'Flip',
+      icon: Repeat2,
+      disabled: !canFlip,
+      onClick: () => actions.editSelected(ids, { type: 'flip' })
+    },
+    {
+      label: 'Move to start',
+      icon: ChevronFirst,
+      turned: true,
+      onClick: () => actions.editSelected(ids, { type: 'start' })
+    },
+    {
+      label: 'Move to end',
+      icon: ChevronLast,
+      turned: true,
+      onClick: () => actions.editSelected(ids, { type: 'end' })
+    },
+    {
+      label: 'Delete',
+      icon: Trash2,
+      danger: true,
+      onClick: () => {
+        actions.editSelected(ids, { type: 'remove' });
+        onClear();
+      }
+    }
+  ];
   return (
     <div className={styles.root} aria-label={t('Selected diagram actions')}>
-      <div className={styles.heading}>
-        <span role="status">
-          {t('{count} selected', { count: ids.length })}
-        </span>
-        <button type="button" onClick={onClear}>
-          {t('Clear selection')}
-        </button>
-      </div>
       <div className={styles.buttons}>
-        <button type="button" onClick={() => setEditing(true)}>
-          {t('Edit credits')}
-        </button>
-        <button
-          type="button"
-          disabled={ids.length > room}
-          onClick={() => actions.editSelected(ids, { type: 'duplicate' })}
-        >
-          {t('Duplicate selected')}
-        </button>
-        <button
-          type="button"
-          disabled={!canFlip}
-          onClick={() => actions.editSelected(ids, { type: 'flip' })}
-        >
-          {t('Flip selected')}
-        </button>
-        <button
-          type="button"
-          onClick={() => actions.editSelected(ids, { type: 'start' })}
-        >
-          {t('Move to start')}
-        </button>
-        <button
-          type="button"
-          onClick={() => actions.editSelected(ids, { type: 'end' })}
-        >
-          {t('Move to end')}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            actions.editSelected(ids, { type: 'remove' });
-            onClear();
-          }}
-        >
-          {t('Delete selected')}
-        </button>
+        {tools.map(
+          ({ label, icon: Icon, onClick, disabled, danger, turned }) => (
+            <button
+              key={label}
+              type="button"
+              disabled={disabled}
+              data-danger={danger}
+              data-turned={turned}
+              onClick={onClick}
+            >
+              <Icon aria-hidden="true" />
+              <span>{t(label)}</span>
+            </button>
+          )
+        )}
       </div>
       {editing &&
         createPortal(

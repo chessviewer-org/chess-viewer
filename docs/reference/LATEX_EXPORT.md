@@ -39,8 +39,8 @@ LaTeX Studio is a standalone page that turns one or many positions into LaTeX fo
 - Selected-diagram operations across search results and list pages: change one credit field, duplicate, flip where supported, move to the beginning/end or delete; each operation is one Undo step
 - Stockfish and Popeye analysis can be sent to the diagram solution from their engine panels, including the engine name and current board orientation
 - Live preview on a white paper sheet and syntax-coloured code, copy, `.tex` download and the exact `tlmgr` and `pdflatex` commands
-- Every project is kept in IndexedDB (`chessviewer-latex`, store `projects`) and listed under **Projects**; the open project is also cached in `localStorage` (`cv_latex_project`) so the page starts instantly. **New** starts another project without touching the previous one, **Open** adds a `.json` file (up to 16 MiB — the largest file a full project can produce — size checked before reading, every field sanitised) as a new project, and full Undo/Redo covers document edits, diagram edits, imports, ordering, duplication and deletion
-- Layout: three tabs — Diagrams, Document and Export — with Undo, Redo, Projects, Open, Save and New in the page header
+- Every project is kept in IndexedDB (`chessviewer-latex`, store `projects`) and listed under **Projects → Saved projects**; the open project is also cached in `localStorage` (`cv_latex_project`) so the page starts instantly. **New project** starts another project without touching the previous one, **Open project** adds a `.json` file (up to 16 MiB — the largest file a full project can produce — size checked before reading, every field sanitised) as a new project, and full Undo/Redo covers document edits, diagram edits, imports, ordering, duplication and deletion
+- Layout: three tabs — Diagrams, Document and Export — with Undo, Redo and the Projects menu (new, open, save and saved projects) in the page header
 - The install command lists every TeX Live package a fresh TinyTeX needs for the chosen style and output, and the layout check also covers snippets against a standard article text width
 
 ### Editing and analysis workflow

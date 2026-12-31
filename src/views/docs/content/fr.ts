@@ -668,8 +668,8 @@ export const handbook: Handbook = {
               'La liste de gauche montre les diagrammes dans l’ordre d’impression, avec recherche par auteur, énoncé ou FEN.',
               '**Ajouter** ouvre une fenêtre pour des positions issues d’un texte ou d’un fichier. **Depuis l’historique** y ajoute des positions enregistrées.',
               'L’éditeur de droite règle la FEN, le style de légende du diagramme, l’énoncé, la récompense, l’auteur (`Surname, First name`, plusieurs séparés par `;`) et la source. **Utiliser pour tous les diagrammes** les copie sur tous les diagrammes.',
-              '**Notes et solution** contient la légende, une remarque et la solution, imprimée dans la section des solutions.',
-              'Avec la mise en page « Échiquier annoté », **Surbrillances et flèches** accepte des cases comme `e4 d5`, des cases encerclées et des flèches comme `e2-e4 g1-f3`.',
+              '**Solution** contient la légende, une remarque et la solution, imprimée dans la section des solutions.',
+              'Avec la mise en page « Échiquier annoté », **Marques** accepte des cases comme `e4 d5`, des cases encerclées et des flèches comme `e2-e4 g1-f3`.',
               'Les flèches au-dessus de l’éditeur passent au diagramme précédent ou suivant, le déplacent, le dupliquent ou le suppriment.'
             ]
           }
@@ -692,7 +692,7 @@ export const handbook: Handbook = {
       'captions-and-metadata': {
         title: 'Crédits des problèmes, légendes des parties et solutions',
         body: [
-          'Pour un problème : énoncé, récompense, auteur et source. Les champs étendus comprennent dédicace, d’après, version, conditions et jumeaux. Les légendes de partie ont Blancs, Noirs, tournoi et date. Légende, remarque et solution se saisissent dans **Notes et solution** ; activez **Section Solutions** pour imprimer les solutions à la fin.',
+          'Pour un problème : énoncé, récompense, auteur et source. Les champs étendus comprennent dédicace, d’après, version, conditions et jumeaux. Les légendes de partie ont Blancs, Noirs, tournoi et date. Légende, remarque et solution se saisissent dans **Solution** ; activez **Section Solutions** pour imprimer les solutions à la fin.',
           'Chaque diagramme garde le style de légende du document ou en choisit un autre. N’utilisez **Utiliser pour tous les diagrammes** qu’après avoir vérifié les crédits du diagramme source. Réordonnez avec « avant » et « après » ; l’ordre de la liste est celui de l’impression.'
         ]
       },
@@ -814,7 +814,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Le projet est enregistré automatiquement dans le navigateur et vous attend à la prochaine visite.',
-              '**Enregistrer** le télécharge en fichier `.json` et **Ouvrir** le recharge. **Nouveau** commence un projet vide.',
+              '**Projets → Enregistrer le projet** le télécharge en fichier `.json` et **Ouvrir un projet** le recharge. **Nouveau projet** commence un projet vide.',
               '**Annuler** revient sur la suppression d’un diagramme, un nouveau projet ou l’ouverture d’un fichier.'
             ]
           }
@@ -823,7 +823,7 @@ export const handbook: Handbook = {
       'project-library': {
         title: 'Projets enregistrés, bibliothèque et JSON',
         body: [
-          '**Projets** liste les projets de cet appareil. Changez-y de projet, supprimez-en ou restaurez-en. **Nouveau** commence un projet distinct. **Enregistrer le projet** exporte un JSON modifiable ; **Ouvrir un projet** l’importe comme projet distinct. Un fichier `.tex` sert à publier et ne remplace pas une sauvegarde du projet.',
+          '**Projets → Projets enregistrés** liste les projets de cet appareil. Changez-y de projet, supprimez-en ou restaurez-en. **Nouveau projet** commence un projet distinct. **Enregistrer le projet** exporte un JSON modifiable ; **Ouvrir un projet** l’importe comme projet distinct. Un fichier `.tex` sert à publier et ne remplace pas une sauvegarde du projet.',
           'Gardez un JSON pour chaque publication à déplacer ou à récupérer. La bibliothèque est propre au navigateur ; se connecter ne transfère pas ces projets sur un autre appareil.'
         ]
       },
@@ -1319,7 +1319,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Vérifiez le profil du navigateur, l’adresse du site et, pour un historique synchronisé, le compte. Avant de conclure à une perte, effacez les filtres de l’historique et regardez dans **Favoris** et **Archives**.',
-              'Ouvrez **Projets** dans le studio LaTeX pour revenir à un projet enregistré, ou restaurez-le depuis un fichier JSON. Exportez les projets séparément avant d’effacer les données du navigateur.',
+              'Ouvrez **Projets → Projets enregistrés** dans le studio LaTeX pour revenir à un projet enregistré, ou restaurez-le depuis un fichier JSON. Exportez les projets séparément avant d’effacer les données du navigateur.',
               'En cas de conflit de synchronisation, ouvrez le badge **Conflit** de la carte. Gardez les deux positions si elles sont utiles. Voir [sauvegarde et récupération](/docs/settings).'
             ]
           }
