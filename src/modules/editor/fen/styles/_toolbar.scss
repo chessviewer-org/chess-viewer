@@ -61,7 +61,7 @@
     background: color-mix(in srgb, var(--color-accent) 20%, transparent);
   }
   &:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-accent);
     outline-offset: 2px;
   }
   @include viewport-down($bp-sm) {

@@ -16,6 +16,11 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+:where(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: 1px;
+}
+
 *:focus:not(:focus-visible) {
   outline: none !important;
 }

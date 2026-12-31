@@ -28,10 +28,7 @@
     }
   }
 
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px alpha(accent, 40%);
-  }
+  @include focus-ring($offset: 2px);
 
   &:disabled {
     cursor: not-allowed;

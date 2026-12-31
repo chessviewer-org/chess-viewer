@@ -39,7 +39,7 @@
     outline: none;
     box-shadow:
       0 0 0 2px color(bg),
-      0 0 0 4px color(accent);
+      0 0 0 calc(2px + var(--focus-width)) color(accent);
   }
 
   &:disabled {

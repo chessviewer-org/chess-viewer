@@ -13,7 +13,6 @@
 
   &:has(:focus-visible) {
     opacity: 1;
-    box-shadow: 0 0 0 2px color(accent);
   }
 
   @include hover {

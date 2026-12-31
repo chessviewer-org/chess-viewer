@@ -83,7 +83,7 @@ $short-height: 30rem;
     }
   }
 
-  @include focus-ring($shadow: shadow(md));
+  @include focus-ring($offset: 2px, $shadow: shadow(md));
 
   &:disabled {
     opacity: 0.5;

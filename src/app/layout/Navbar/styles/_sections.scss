@@ -44,7 +44,7 @@
       }
     }
 
-    @include focus-ring;
+    @include focus-ring($inset: true);
 
     &[aria-expanded='true'] {
       color: var(--color-accent);
@@ -154,7 +154,7 @@
         }
       }
 
-      @include focus-ring;
+      @include focus-ring($inset: true);
 
       &[aria-current='page'] {
         color: var(--color-accent);

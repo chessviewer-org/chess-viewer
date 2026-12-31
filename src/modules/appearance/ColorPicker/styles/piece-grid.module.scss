@@ -19,7 +19,7 @@ $name-line-height: 1.25;
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px color(accent);
+    box-shadow: 0 0 0 var(--focus-width) color(accent);
   }
 }
 
@@ -51,7 +51,7 @@ $name-line-height: 1.25;
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px color(accent);
+    box-shadow: 0 0 0 var(--focus-width) color(accent);
   }
 
   &[aria-pressed='true'] {

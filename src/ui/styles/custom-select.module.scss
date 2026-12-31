@@ -29,7 +29,7 @@
   }
 
   &:focus-visible {
-    outline: color(accent) solid 2px;
+    outline: color(accent) solid var(--focus-width);
     outline-offset: 2px;
   }
 }
@@ -92,6 +92,7 @@
 
 .selectOption {
   @include transition;
+  @include focus-ring($inset: true);
   display: flex;
   align-items: center;
   justify-content: space-between;

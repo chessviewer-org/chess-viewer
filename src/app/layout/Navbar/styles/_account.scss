@@ -11,6 +11,7 @@
   @include text(sm);
   font-weight: 500;
   color: $color;
+  @include focus-ring($inset: true);
 
   @include hover-capable {
     &:hover {
@@ -73,7 +74,7 @@
     }
   }
 
-  @include focus-ring;
+  @include focus-ring($inset: true);
 
   &[aria-expanded='true'] {
     color: var(--color-accent);

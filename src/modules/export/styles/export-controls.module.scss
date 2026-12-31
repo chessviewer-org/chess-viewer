@@ -33,9 +33,7 @@
   font-weight: 600;
   color: color(text-secondary);
 
-  &:focus {
-    outline: none;
-  }
+  @include focus-ring($inset: true);
 
   &:not(:last-child) {
     border-inline-end: 1px solid color(border);
@@ -76,9 +74,7 @@
   font-weight: 600;
   color: color(text-secondary);
 
-  &:focus-visible {
-    border-color: var(--color-focus-ring);
-  }
+  @include focus-ring;
 
   &[aria-pressed='true'] {
     background-color: alpha(accent, 10%);
@@ -102,9 +98,7 @@
   text-align: center;
   color: color(text-secondary);
 
-  &:focus-visible {
-    border-color: var(--color-focus-ring);
-  }
+  @include focus-ring;
 
   &[data-active] {
     background-color: alpha(accent, 10%);
@@ -137,8 +131,4 @@
   border-color: color(accent);
   background-color: color(accent);
   color: color(bg);
-}
-
-.format:focus-visible .formatBox {
-  border-color: var(--color-focus-ring);
 }

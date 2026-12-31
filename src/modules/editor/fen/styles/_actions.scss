@@ -34,8 +34,8 @@
     border-color 150ms ease-out,
     color 150ms ease-out;
   &:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
+    outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: calc(-1 * var(--focus-width));
   }
   &:disabled {
     cursor: not-allowed;
