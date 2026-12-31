@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './site';
+import { expect, pageSettled, test } from './site';
 
 interface Frames {
   states: string[];
@@ -23,7 +23,9 @@ async function reloadAndWatch(page: Page, selector: string) {
       if (document.body && document.fonts.status === 'loaded') {
         const box = shown?.getBoundingClientRect();
         const state = box
-          ? [box.x, box.y, box.width, box.height].map(Math.round).join(' ')
+          ? [box.x + scrollX, box.y + scrollY, box.width, box.height]
+              .map(Math.round)
+              .join(' ')
           : 'missing';
         if (frames.states.at(-1) !== state) frames.states.push(state);
       }
@@ -121,3 +123,19 @@ test('LaTeX Studio brings its export page back after a reload', async ({
   expect(states).not.toContain('missing');
   expect(shift).toBe(0);
 });
+
+for (const path of ['/', '/fairy-chess'])
+  test(`${path} stays where it was scrolled to after a reload`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.goto(path);
+    await pageSettled(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+    await page.waitForTimeout(SAVED);
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('html.app-ready')).toBeAttached();
+    await pageSettled(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(300);
+  });
