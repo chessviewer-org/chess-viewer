@@ -10,6 +10,7 @@ import {
 } from '@/lib/engines/popeye/moves';
 
 import { restoreStubs, stubGlobal } from '@tests/support/globals';
+import { runPopeye } from '@tests/support/popeye';
 
 class FakeWorker {
   static created: FakeWorker[] = [];
@@ -61,6 +62,41 @@ describe('PopeyeMoveResolver', () => {
     assert.equal(FakeWorker.created.length, 2);
     FakeWorker.created[1]!.finish('');
     await black;
+  });
+
+  test('a move that gives check says so, for both sides', async () => {
+    install();
+    const texts = async (side: 'w' | 'b', fen: string) => {
+      const asked = new PopeyeMoveResolver().legalMoves(fen, side);
+      const { output, moves } = await runPopeye(buildMoveInput(fen, side));
+      const worker = FakeWorker.created.at(-1)!;
+      worker.emit({ type: 'ready' });
+      worker.emit({ type: 'output', text: output, moves });
+      worker.emit({ type: 'done' });
+      return (await asked).map(({ text }) => text);
+    };
+    const white = await texts(
+      'w',
+      'BeginProblem\nCondition Circe\nPieces White Ke1 Rh1\nPieces Black Kh8 Sh5\nEndProblem'
+    );
+    assert.deepEqual(
+      white.filter((text) => text.endsWith('+')),
+      ['Rh1*h5[+bSg8] +']
+    );
+    assert.ok(white.includes('Rh1-h4'));
+    const black = await texts('b', '7k/8/8/7r/8/8/8/5K2 b - - 0 1');
+    assert.deepEqual(
+      black.filter((text) => text.endsWith('+')),
+      ['Rh5-h1 +', 'Rh5-f5 +']
+    );
+    assert.ok(black.includes('Rh5-h2'));
+  });
+
+  test('pieces without rules are refused before the engine starts', () => {
+    assert.throws(
+      () => buildMoveInput('4k3/8/8/8/8/8/8/*1Q3K3 w - - 0 1', 'w'),
+      /Use named fairy pieces for solving/
+    );
   });
 
   test('a partial or failed search is reported instead of trusted', async () => {

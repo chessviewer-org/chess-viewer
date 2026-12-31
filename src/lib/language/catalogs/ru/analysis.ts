@@ -12,7 +12,14 @@ export const analysis = {
   Hash: 'Хеш',
   '{count} megabytes': '{count} МБ',
   'Popeye solutions': 'Решения Popeye',
+  'Solutions return after the reply.': 'Решения вернутся после ответного хода.',
+  'Every move of the problem has been played.': 'Все ходы задачи сыграны.',
+  refutes: 'опровергает',
   'No solutions found': 'Решений не найдено',
+  'Visible solutions': 'Показывать решений',
+  'Solution pages': 'Страницы решений',
+  'First page': 'Первая страница',
+  'Last page': 'Последняя страница',
   'Search limited. More solutions may exist.':
     'Поиск ограничен. Могут быть и другие решения.',
   'Showing the first {count} tries. The download has all of them.':
@@ -24,7 +31,6 @@ export const analysis = {
   'Include threats in solutions': 'Включать угрозы в решения',
   'Choose the complete move.': 'Выберите полный ход.',
   'Choose move': 'Выберите ход',
-  Solutions: 'Решения',
   'Show defensive variations': 'Показывать варианты защиты',
   'Popeye manual': 'Руководство Popeye',
   'Send analysis to LaTeX solution': 'Отправить анализ в решение LaTeX',
@@ -108,6 +114,12 @@ export const analysis = {
   'Popeye returned an unreadable move. Run the analysis again.':
     'Popeye вернул нечитаемый ход. Запустите анализ снова.',
   'Popeye could not run this problem.': 'Popeye не смог обработать эту задачу.',
+  '{count} replies': {
+    one: '{count} ответ',
+    few: '{count} ответа',
+    many: '{count} ответов',
+    other: '{count} ответа'
+  },
   '{count} solutions': {
     one: '{count} решение',
     few: '{count} решения',

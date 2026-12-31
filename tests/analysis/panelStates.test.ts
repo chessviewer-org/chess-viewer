@@ -1,119 +1,29 @@
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, test } from 'node:test';
-import { parseFEN, positionContext } from 'problemist/fairy';
+import { describe, test } from 'node:test';
 import { DEFAULT_ANALYSIS_SETTINGS } from 'problemist/popeye';
-import { type ComponentType, createElement as h } from 'react';
 
-import type { BoardArrow } from '@/lib/engines/core/arrows';
 import {
   DEFAULT_ANALYSIS_SETTINGS as STOCKFISH_SETTINGS,
   modelById
 } from '@/lib/engines/stockfish/settings';
-import type { BaseAnalysisProps } from '@/modules/analysis/components/panelProps';
 import { PopeyeAnalysisPanel } from '@/modules/analysis/components/PopeyeAnalysisPanel';
 import { StockfishAnalysisPanel } from '@/modules/analysis/components/StockfishAnalysisPanel';
-import { createAnalysisTree } from '@/modules/analysis/tree/operations';
 import { consumeStagedPositions } from '@/modules/latex/latexHandoff';
 
 import { settle, waitFor } from '@tests/support/appHarness';
-import {
-  cleanup,
-  downloads,
-  render,
-  screen,
-  user
-} from '@tests/support/domEnvironment';
-import { restoreStubs, stubGlobal } from '@tests/support/globals';
+import { downloads, screen, user } from '@tests/support/domEnvironment';
 import { runPopeye } from '@tests/support/popeye';
 
-const FEN = '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';
-
-class ScriptedWorker {
-  static started: ScriptedWorker[] = [];
-  readonly sent: unknown[] = [];
-  port: MessagePort | null = null;
-  onmessage: ((event: { data: unknown }) => void) | null = null;
-  onerror: ((event: Event) => void) | null = null;
-
-  constructor() {
-    ScriptedWorker.started.push(this);
-  }
-
-  postMessage(message: unknown, transfer: MessagePort[] = []) {
-    this.sent.push(message);
-    this.port ??= transfer[0] ?? null;
-  }
-
-  async say(...messages: unknown[]) {
-    for (const data of messages) this.onmessage?.({ data });
-    await settle();
-  }
-
-  terminate() {
-    this.port?.close();
-  }
-}
-
-let notices: unknown[] = [];
-let arrows: readonly BoardArrow[] = [];
-
-async function open(
-  Panel: ComponentType<BaseAnalysisProps>,
-  fen = FEN
-): Promise<ScriptedWorker> {
-  const props = {
-    active: true,
-    rulesEnabled: true,
-    onRulesChange: () => {},
-    fen,
-    id: 'panel',
-    onClose: () => {},
-    closing: false,
-    entering: false,
-    onNotify: (...notice: unknown[]) => notices.push(notice),
-    onPlay: () => {},
-    onArrows: (next: readonly BoardArrow[]) => {
-      arrows = next;
-    },
-    history: {
-      tree: createAnalysisTree({
-        board: parseFEN(fen),
-        metadata: positionContext(fen)
-      }),
-      onSelect: () => {},
-      onEdit: () => {},
-      canRestore: false,
-      onRestore: () => {}
-    },
-    pieceStyle: 'cburnett',
-    lightSquare: '#fff',
-    darkSquare: '#000',
-    flipped: false
-  } as unknown as BaseAnalysisProps;
-  render(h(Panel, props));
-  return waitFor(() => ScriptedWorker.started[0], 'the engine to start');
-}
-
-const button = (name: string) =>
-  screen.getByRole('button', { name }) as unknown as HTMLButtonElement;
-const progress = () =>
-  screen.getByRole('progressbar').getAttribute('aria-valuenow');
-const status = () => screen.getAllByRole('status')[0]!.textContent;
-const enabled = (...names: string[]) =>
-  names.map((name) => !button(name).disabled);
-
-beforeEach(() => {
-  notices = [];
-  arrows = [];
-  ScriptedWorker.started = [];
-  localStorage.clear();
-  stubGlobal('Worker', ScriptedWorker);
-});
-afterEach(async () => {
-  cleanup();
-  await settle();
-  restoreStubs();
-});
+import {
+  arrows,
+  button,
+  enabled,
+  FEN,
+  open,
+  progress,
+  ScriptedWorker,
+  status
+} from './scriptedPanel';
 
 describe('Stockfish panel', () => {
   const ACTIONS = [

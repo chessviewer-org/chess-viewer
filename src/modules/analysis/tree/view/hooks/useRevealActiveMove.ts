@@ -3,14 +3,15 @@ import { type RefObject, useLayoutEffect } from 'react';
 export function useRevealActiveMove(
   containerRef: RefObject<HTMLElement | null>,
   active: boolean,
-  current: number
+  current: number,
+  start: number
 ) {
   useLayoutEffect(() => {
     if (!active) return;
     const container = containerRef.current;
     if (!container) return;
     const reveal = () => {
-      if (current === 0) {
+      if (current === start) {
         container.scrollTop = 0;
         return;
       }
@@ -47,5 +48,5 @@ export function useRevealActiveMove(
     const observer = new ResizeObserver(reveal);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [containerRef, active, current]);
+  }, [containerRef, active, current, start]);
 }

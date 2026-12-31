@@ -3,6 +3,7 @@ import { afterEach, before, beforeEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
 import { Star } from '@/assets/icons';
+import { playedGame } from '@/modules/analysis/tree/nodes';
 import { HistoryControls } from '@/modules/analysis/tree/view/HistoryControls';
 import { PageTabs } from '@/ui/layout/Sidebar/PageTabs';
 import { FAQItem } from '@/ui/layout/Sidebar/SectionParts';
@@ -65,7 +66,11 @@ describe('analysis move buttons', () => {
   test('lead to the start, the neighbours and the end of the game', () => {
     const { tree, e4, e5, nf3 } = branchedGame();
     const show = (current: number) =>
-      h(HistoryControls, { tree: { ...tree, current }, onSelect: record });
+      h(HistoryControls, {
+        tree: { ...tree, current },
+        game: playedGame({ ...tree, current }),
+        onSelect: record
+      });
     const view = render(show(e5));
     for (const name of [
       'Go to starting position',

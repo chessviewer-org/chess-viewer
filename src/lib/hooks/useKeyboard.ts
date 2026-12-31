@@ -19,7 +19,21 @@ export interface EditorKeyboardActions {
   onRedo?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
   onEscape?: (() => void) | undefined;
+  onStart?: (() => void) | undefined;
+  onPrevious?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  onEnd?: (() => void) | undefined;
 }
+
+const HISTORY_KEYS: Record<
+  string,
+  'onStart' | 'onPrevious' | 'onNext' | 'onEnd'
+> = {
+  ArrowUp: 'onStart',
+  ArrowLeft: 'onPrevious',
+  ArrowRight: 'onNext',
+  ArrowDown: 'onEnd'
+};
 
 interface EditorKeyboardOptions {
   enabled?: boolean;
@@ -71,6 +85,13 @@ export function useEditorKeyboard(
         }
         if (e.key === 'Escape') {
           a.onEscape?.();
+          return;
+        }
+        const step = HISTORY_KEYS[e.key];
+        const go = step && !e.shiftKey ? a[step] : undefined;
+        if (go) {
+          e.preventDefault();
+          go();
         }
       }
     };

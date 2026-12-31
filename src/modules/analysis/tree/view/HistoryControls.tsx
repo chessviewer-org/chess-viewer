@@ -5,14 +5,12 @@ import { ChevronFirst, ChevronLast } from '@/assets/icons/pageIcons';
 import { t } from '@/lib/language/translate';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
 import type { AnalysisTree } from '@/modules/analysis/tree/model';
-import {
-  mainlineEndNode,
-  nextLineNode
-} from '@/modules/analysis/tree/navigation';
-import { currentNode, parentNode } from '@/modules/analysis/tree/nodes';
+import { historyTargets } from '@/modules/analysis/tree/navigation';
+import type { PlayedGame } from '@/modules/analysis/tree/nodes';
 
 interface Props {
   tree: AnalysisTree;
+  game: PlayedGame;
   onSelect: (id: number) => void;
 }
 
@@ -46,9 +44,8 @@ function StepButton({
   );
 }
 
-export function HistoryControls({ tree, onSelect }: Props) {
-  const previous = parentNode(tree, currentNode(tree))?.id;
-  const last = mainlineEndNode(tree);
+export function HistoryControls({ tree, game, onSelect }: Props) {
+  const { start, previous, next, end } = historyTargets(tree, game);
   return (
     <nav
       dir="ltr"
@@ -56,7 +53,7 @@ export function HistoryControls({ tree, onSelect }: Props) {
       aria-label={t('Navigate analysis moves')}
     >
       <StepButton
-        target={previous === undefined ? undefined : 0}
+        target={start}
         label={t('Go to starting position')}
         title={t('Starting position')}
         onSelect={onSelect}
@@ -70,15 +67,11 @@ export function HistoryControls({ tree, onSelect }: Props) {
       >
         <ChevronLeft />
       </StepButton>
-      <StepButton
-        target={nextLineNode(tree)}
-        label={t('Next move')}
-        onSelect={onSelect}
-      >
+      <StepButton target={next} label={t('Next move')} onSelect={onSelect}>
         <ChevronRight />
       </StepButton>
       <StepButton
-        target={tree.current === last ? undefined : last}
+        target={end}
         label={t('Go to end of main line')}
         title={t('End of main line')}
         onSelect={onSelect}

@@ -75,7 +75,8 @@ describe('useRevealActiveMove', () => {
         useRevealActiveMove(
           { current: container as HTMLElement },
           p.active,
-          p.current
+          p.current,
+          0
         ),
       { active, current }
     );

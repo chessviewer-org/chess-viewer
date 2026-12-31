@@ -1,12 +1,8 @@
-import {
-  parseCellCode,
-  parseNamedCell,
-  positionContext,
-  serializePosition
-} from 'problemist/fairy';
+import { positionContext, serializePosition } from 'problemist/fairy';
 import type { PopeyeMove } from 'problemist/popeye';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
+import { cellColor } from '@/lib/chess/cellColor';
 import type { Notify } from '@/lib/engines/core/types';
 import type {
   PopeyeMoveResolver,
@@ -14,23 +10,32 @@ import type {
 } from '@/lib/engines/popeye/moves';
 import { tKnown } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
+import { passTurn, sidesAllowed } from '@/modules/analysis/tree/turns';
+
+import { usePopeyeDestinations } from './usePopeyeDestinations';
 
 interface Props {
   previousMove?: PreviousMove | undefined;
   active: boolean;
+  turnOpen: boolean;
   fen: string;
+  solverFen: string;
   board: ChessBoard;
   onCommit: (move: PopeyeMove, fen: string) => void;
   onNotify?: Notify | undefined;
+  square?: readonly [number, number] | null;
 }
 
 export function usePopeyeMoves({
   previousMove,
   active,
+  turnOpen,
   fen,
+  solverFen,
   board,
   onCommit,
-  onNotify
+  onNotify,
+  square = null
 }: Props) {
   const resolver = useRef<PopeyeMoveResolver | null>(null);
   const request = useRef<object>({});
@@ -40,6 +45,11 @@ export function usePopeyeMoves({
   } | null>(null);
   const [pending, setPending] = useState(false);
   const [choices, setChoices] = useState<PopeyeMove[]>([]);
+
+  const loadResolver = useCallback(async () => {
+    const { PopeyeMoveResolver } = await import('@/lib/engines/popeye/moves');
+    return (resolver.current ??= new PopeyeMoveResolver());
+  }, []);
 
   const cancel = useCallback(() => {
     request.current = {};
@@ -55,44 +65,52 @@ export function usePopeyeMoves({
 
   const commit = useCallback(
     (move: PopeyeMove) => {
-      const next = serializePosition(move.board, positionContext(fen));
+      const next = serializePosition(
+        move.board,
+        passTurn({ board, metadata: positionContext(fen) }, move)
+      );
       setPrevious({ fen: next, move: move.intent });
       setChoices([]);
       onCommit(move, next);
     },
-    [fen, onCommit]
+    [fen, board, onCommit]
   );
 
   const move = useCallback(
-    async (fromRow: number, fromCol: number, toRow: number, toCol: number) => {
+    async (
+      fromRow: number,
+      fromCol: number,
+      toRow: number,
+      toCol: number,
+      onIllegal?: () => void
+    ) => {
       if (!active) return;
       cancel();
       const version = request.current;
       const piece = board[fromRow]?.[fromCol];
       if (!piece) return;
-      const code = parseNamedCell(piece) ?? parseCellCode(piece);
-      const color = code?.color ?? (piece === piece.toUpperCase() ? 'w' : 'b');
-      const source = serializePosition(board, positionContext(fen));
+      const color = cellColor(piece);
+      const sides = sidesAllowed(color, positionContext(fen), turnOpen);
+      if (sides.length === 0) {
+        onIllegal?.();
+        return;
+      }
       const context = previous?.fen === fen ? previous.move : previousMove;
       setPending(true);
       try {
-        const { PopeyeMoveResolver } =
-          await import('@/lib/engines/popeye/moves');
+        const moves = await loadResolver();
         if (request.current !== version) return;
-        resolver.current ??= new PopeyeMoveResolver();
-        const moves = resolver.current;
-        const resolve = (side: 'w' | 'b') =>
-          moves.resolve(
-            source,
-            side,
-            fromRow * 8 + fromCol,
-            toRow * 8 + toCol,
-            context
+        const candidates: PopeyeMove[] = [];
+        for (const side of sides)
+          candidates.push(
+            ...(await moves.resolve(
+              solverFen,
+              side,
+              fromRow * 8 + fromCol,
+              toRow * 8 + toCol,
+              context
+            ))
           );
-        const candidates =
-          color === 'n'
-            ? [...(await resolve('w')), ...(await resolve('b'))]
-            : await resolve(color);
         if (request.current !== version) return;
         const unique = [
           ...new Map(
@@ -103,13 +121,17 @@ export function usePopeyeMoves({
           ).values()
         ];
         const [only, ...others] = unique;
-        if (only && others.length === 0) commit(only);
+        if (!only) onIllegal?.();
+        else if (others.length === 0) commit(only);
         else setChoices(unique);
       } catch (error) {
         if (
-          request.current === version &&
-          !(error instanceof DOMException && error.name === 'AbortError')
+          request.current !== version ||
+          (error instanceof DOMException && error.name === 'AbortError')
         )
+          return;
+        if (onIllegal) onIllegal();
+        else
           onNotify?.(
             tKnown(
               error instanceof Error
@@ -122,15 +144,40 @@ export function usePopeyeMoves({
         if (request.current === version) setPending(false);
       }
     },
-    [active, fen, board, previous, previousMove, cancel, commit, onNotify]
+    [
+      active,
+      turnOpen,
+      fen,
+      solverFen,
+      board,
+      previous,
+      previousMove,
+      cancel,
+      commit,
+      loadResolver,
+      onNotify
+    ]
   );
+
+  const lastMove = previous?.fen === fen ? previous.move : previousMove;
+  const destinations = usePopeyeDestinations({
+    square,
+    turnOpen,
+    fen,
+    solverFen,
+    board,
+    previousMove: lastMove,
+    isBusy: pending,
+    loadResolver
+  });
 
   return {
     move,
+    destinations,
     pending,
     choices,
     choose: commit,
     cancel,
-    previousMove: previous?.fen === fen ? previous.move : previousMove
+    previousMove: lastMove
   };
 }

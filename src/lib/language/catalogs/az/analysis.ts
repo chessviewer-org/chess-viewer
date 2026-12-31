@@ -12,7 +12,16 @@ export const analysis = {
   Hash: 'Hash',
   '{count} megabytes': '{count} meqabayt',
   'Popeye solutions': 'Popeye həlləri',
+  'Solutions return after the reply.':
+    'Cavab gedişindən sonra həllər qayıdacaq.',
+  'Every move of the problem has been played.':
+    'Məsələnin bütün gedişləri oynanılıb.',
+  refutes: 'təkzib edir',
   'No solutions found': 'Həll tapılmadı',
+  'Visible solutions': 'Görünən həllər',
+  'Solution pages': 'Həll səhifələri',
+  'First page': 'İlk səhifə',
+  'Last page': 'Son səhifə',
   'Search limited. More solutions may exist.':
     'Axtarış məhduddur. Başqa həllər də ola bilər.',
   'Showing the first {count} tries. The download has all of them.':
@@ -24,7 +33,6 @@ export const analysis = {
   'Include threats in solutions': 'Həllərə hədələri daxil et',
   'Choose the complete move.': 'Tam gedişi seçin.',
   'Choose move': 'Gediş seçin',
-  Solutions: 'Həllər',
   'Show defensive variations': 'Müdafiə variantlarını göstər',
   'Popeye manual': 'Popeye təlimatı',
   'Send analysis to LaTeX solution': 'Analizi LaTeX həllinə göndər',
@@ -109,6 +117,10 @@ export const analysis = {
   'Popeye returned an unreadable move. Run the analysis again.':
     'Popeye oxunmayan gediş qaytardı. Analizi yenidən işə salın.',
   'Popeye could not run this problem.': 'Popeye bu məsələni işlədə bilmədi.',
+  '{count} replies': {
+    one: '{count} cavab',
+    other: '{count} cavab'
+  },
   '{count} solutions': { one: '{count} həll', other: '{count} həll' },
   '{count} seconds': { one: '{count} saniyə', other: '{count} saniyə' },
   '{count} tries': { one: '{count} cəhd', other: '{count} cəhd' }

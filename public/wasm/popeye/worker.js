@@ -1,6 +1,7 @@
 import createPopeye from './py.mjs';
 import { executeProgram } from './program.js';
 
+const MAX_POSITIONS = 16_384;
 let buffered = '';
 let moves = [];
 let positionCount = 0;
@@ -34,8 +35,8 @@ try {
       exact,
       exchange
     ) => {
-      if (++positionCount > 4096)
-        throw new Error('Position output limit reached. Narrow the search.');
+      if (++positionCount > MAX_POSITIONS)
+        throw new Error('Position limit reached.');
       moves.push({
         text,
         board,
@@ -71,6 +72,10 @@ try {
       );
     } catch (error) {
       flush();
+      if (positionCount > MAX_POSITIONS) {
+        postMessage({ type: 'limit' });
+        return;
+      }
       postMessage({
         type: 'error',
         text:

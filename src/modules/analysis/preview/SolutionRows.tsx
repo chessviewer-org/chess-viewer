@@ -15,6 +15,7 @@ interface Props {
   label: string;
   solutions: SolutionLine[];
   limit: number;
+  first?: number;
   emptyText: string;
   onPlay: (moves: readonly PreviewMove[], selectedIndex: number) => void;
   pieceStyle: string;
@@ -29,6 +30,7 @@ export const SolutionRows = memo(function SolutionRows({
   label,
   solutions,
   limit,
+  first = 0,
   emptyText,
   onPlay,
   pieceStyle,
@@ -40,8 +42,8 @@ export const SolutionRows = memo(function SolutionRows({
   const containerRef = useRef<HTMLDivElement>(null);
   const [wrapped, setWrapped] = useState<Record<number, boolean>>({});
   const visible = useMemo(
-    () => (variant === 'principal' ? solutions.slice(0, limit) : solutions),
-    [variant, solutions, limit]
+    () => solutions.slice(first, first + limit),
+    [solutions, first, limit]
   );
   const { hoveredMove, placement, show, hide } = useMovePreview(
     active,
@@ -77,7 +79,8 @@ export const SolutionRows = memo(function SolutionRows({
   return (
     <>
       <div ref={containerRef} className={styles.solutions} aria-label={label}>
-        {Array.from({ length: Math.max(limit, visible.length) }, (_, index) => {
+        {Array.from({ length: limit }, (_, row) => {
+          const index = first + row;
           const solution =
             variant === 'principal'
               ? solutions.find((s) => s.id === index + 1)

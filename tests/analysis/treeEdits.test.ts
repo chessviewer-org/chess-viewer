@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
-  mainlineEndNode,
-  nextLineNode
+  historyTargets,
+  isMainlineNode
 } from '@/modules/analysis/tree/navigation';
+import { playedGame } from '@/modules/analysis/tree/nodes';
 import {
   analysisNodeFen,
-  appendAnalysisPosition,
   createAnalysisTree,
   nextAnalysisNode,
   selectAnalysisNode,
@@ -25,6 +25,14 @@ import {
 } from './analysisFixtures';
 
 describe('analysis tree', () => {
+  test('only first children all the way up are the main line', () => {
+    const { tree, e4, nf3, c5, nc3 } = branchedGame();
+    assert.deepEqual(
+      [0, e4, nf3, c5, nc3, 99].map((id) => isMainlineNode(tree, id)),
+      [true, true, true, false, false, false]
+    );
+  });
+
   test('deleting a move removes its descendants, preserves sibling variation and repairs navigation', () => {
     const { tree, e4, e5, nf3, c5, nc3 } = branchedGame();
     const changed = editAnalysisTree(selectAnalysisNode(tree, nf3), {
@@ -129,19 +137,21 @@ describe('analysis tree', () => {
       ]
     ] as [[number, number], [number, number]][])
       tree = playEditor(tree, from, to);
-    const compact = (game: typeof tree) =>
-      historyRows(game, game.nodes[0]!.children[0]!).map((row) =>
+    const compact = (history: typeof tree) => {
+      const { root, tree: game } = playedGame(history);
+      return historyRows(game, game.nodes[root]!.children[0]!).map((row) =>
         row.kind === 'moves'
           ? {
               number: row.number,
-              white: row.white?.note.text,
-              black: row.black?.note.text
+              first: row.first?.note.text,
+              second: row.second?.note.text
             }
           : row.kind
       );
+    };
     assert.deepEqual(compact(tree), [
-      { number: 1, white: 'd4', black: 'd5' },
-      { number: 2, white: 'Nc3', black: 'Nc6' }
+      { number: 1, first: 'd4', second: 'd5' },
+      { number: 2, first: 'Nc3', second: 'Nc6' }
     ]);
     tree = createAnalysisTree(initial());
     for (const [from, to] of [
@@ -172,11 +182,7 @@ describe('analysis tree', () => {
     ] as [[number, number], [number, number]][])
       tree = playEditor(tree, from, to);
     assert.deepEqual(compact(tree), [
-      { number: 1, white: 'd4', black: 'd5' },
-      'edit',
-      { number: 2, white: 'Nc3', black: undefined },
-      'edit',
-      { number: 2, white: undefined, black: 'e5' }
+      { number: 2, first: undefined, second: 'e5' }
     ]);
   });
 
@@ -188,26 +194,25 @@ describe('analysis tree', () => {
       assert.equal(row.kind, 'moves');
       return row;
     };
-    assert.equal(moveRow(0).black!.note.text, 'e5');
+    assert.equal(moveRow(0).second!.note.text, 'e5');
     assert.deepEqual(rows[1], { kind: 'branch', start: c5 });
-    assert.equal(moveRow(2).white!.note.text, 'Nf3');
-    const setup = appendAnalysisPosition(
-      createAnalysisTree(snapshot('8/8/8/8/8/8/8/8 w - - 0 1')),
-      initial()
-    );
-    assert.deepEqual(historyRows(setup, setup.current), []);
+    assert.equal(moveRow(2).first!.note.text, 'Nf3');
   });
 
   test('analysis next/end follow the main line while nested promotion makes the full selected path main', () => {
     const { tree, e4, e5, nf3, c5, nc3 } = branchedGame();
     const atFork = selectAnalysisNode(tree, e4);
+    const playedEnd = (history: typeof tree) => {
+      const start = selectAnalysisNode(history, 0);
+      return historyTargets(start, playedGame(start)).end;
+    };
     assert.equal(
-      nextLineNode(atFork),
+      historyTargets(atFork, playedGame(atFork)).next,
       e5,
       'last visited side line must not replace the main continuation'
     );
     assert.equal(
-      mainlineEndNode(selectAnalysisNode(tree, nc3)),
+      playedEnd(selectAnalysisNode(tree, nc3)),
       nf3,
       'End returns to the end of the main line from a side line'
     );
@@ -216,7 +221,7 @@ describe('analysis tree', () => {
     nested = editAnalysisTree(nested, { type: 'promote', id: d4 });
     assert.equal(nested.nodes[e4]!.children[0], c5);
     assert.equal(nested.nodes[c5]!.children[0], d4);
-    assert.equal(mainlineEndNode(nested), d4);
+    assert.equal(playedEnd(nested), d4);
     assert.ok(nested.nodes[nc3]);
     assert.ok(nested.nodes[nf3]);
     assertNavigable(nested);

@@ -5,6 +5,7 @@ import { parseFEN } from 'problemist/fairy';
 
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
+import type { BoardMoveOutcome } from '@/modules/analysis/tree/editorMoves';
 import type { MoveNote } from '@/modules/analysis/tree/model';
 import { type BoardMarks, NO_MARKS } from '@/modules/board/boardMarks';
 import type { BoardKeyboardApi } from '@/modules/board/components/InteractiveBoard';
@@ -184,6 +185,7 @@ describe('useDisplayedDrop', () => {
     removes: unknown[][];
     commits: unknown[][];
     popeye: unknown[][];
+    asked: string[][];
     shown: PreviewMove[];
     cleared: number;
   }
@@ -196,6 +198,7 @@ describe('useDisplayedDrop', () => {
       removes: [],
       commits: [],
       popeye: [],
+      asked: [],
       shown: [],
       cleared: 0
     };
@@ -204,6 +207,10 @@ describe('useDisplayedDrop', () => {
       board: parseFEN(KINGS),
       variant: 'standard' as const,
       enforcing: false,
+      turnOpen: true,
+      askPromotion: (options: readonly BoardMoveOutcome[]) => {
+        spy.asked.push(options.map(({ note }) => note.text));
+      },
       handlePieceDrop: (...args: unknown[]) => {
         spy.drops.push(args);
         return PREVIEW;
@@ -321,13 +328,46 @@ describe('useDisplayedDrop', () => {
     assert.deepStrictEqual([spy.drops, spy.commits], [[], []]);
   });
 
+  describe('with the rules off in fairy', () => {
+    const board = parseFEN(KINGS);
+    board[3]![3] = 'wC';
+
+    test('Popeye is asked when the site cannot judge the move itself', () => {
+      const { h, spy } = mount({ variant: 'fairy', board });
+      assert.equal(h.current.drop('K', 7, 0, 6, 0, false), undefined);
+      assert.deepStrictEqual(spy.popeye[0]!.slice(0, 4), [7, 0, 6, 0]);
+      assert.deepStrictEqual([spy.drops, spy.shown], [[], []]);
+      (spy.popeye[0]![4] as () => void)();
+      assert.deepStrictEqual(spy.drops, [['K', 7, 0, 6, 0, false]]);
+      assert.deepStrictEqual(spy.shown, [PREVIEW]);
+    });
+
+    test('known pieces, palette drops and Standard never wait for Popeye', () => {
+      const known = mount({ variant: 'fairy' });
+      known.h.current.drop('K', 7, 0, 6, 0, false);
+      const palette = mount({ variant: 'fairy', board });
+      palette.h.current.drop('Q', undefined, undefined, 3, 4, true);
+      const standard = mount({ board });
+      standard.h.current.drop('wC', 3, 3, 4, 4, false);
+      for (const { spy } of [known, palette, standard])
+        assert.deepStrictEqual([spy.popeye.length, spy.drops.length], [0, 1]);
+    });
+  });
+
   test('removal is only allowed when rules are not enforced', () => {
     const free = mount();
     free.h.current.remove(7, 0);
     assert.deepStrictEqual(free.spy.removes, [[7, 0]]);
-    const strict = mount({ enforcing: true });
+    const told: unknown[][] = [];
+    const strict = mount({
+      enforcing: true,
+      onNotify: (...args: unknown[]) => void told.push(args)
+    });
     strict.h.current.remove(7, 0);
     assert.deepStrictEqual(strict.spy.removes, []);
+    assert.deepStrictEqual(told, [
+      ['Turn off "Enforce chess rules" to remove pieces.', 'info']
+    ]);
   });
 
   test('drop follows the latest enforcement setting', () => {
@@ -338,6 +378,8 @@ describe('useDisplayedDrop', () => {
       board: parseFEN(KINGS),
       variant: 'standard',
       enforcing: true,
+      turnOpen: true,
+      askPromotion: () => {},
       handlePieceDrop: () => PREVIEW,
       handlePieceRemove: () => {},
       commitPosition: () => {},

@@ -1,14 +1,31 @@
 import { useCallback, useMemo } from 'react';
 
 import { boardsEqual } from '@/lib/chess/boardUpdates';
+import { cellAt } from '@/lib/chess/boardUpdates';
+import { cellColor } from '@/lib/chess/cellColor';
 import type { PreviewMove } from '@/lib/engines/core/types';
 import { useEditorKeyboard } from '@/lib/hooks/useKeyboard';
+import type { ChessBoard } from '@/lib/types';
+import {
+  type HistoryStep,
+  historyTargets
+} from '@/modules/analysis/tree/navigation';
+import { playedGame } from '@/modules/analysis/tree/nodes';
 import { resolveBoardClick } from '@/modules/board/clickSelection';
 
 import type { useAnalysisPanel } from './useAnalysisPanel';
 import type { useEditorBoard } from './useEditorBoard';
 import type { useEditorSelection } from './useEditorSelection';
 import type { useMoveAnimation } from './useMoveAnimation';
+
+const isSameSide = (
+  board: ChessBoard,
+  a: readonly [number, number],
+  b: readonly [number, number]
+) => {
+  const [first, second] = [cellAt(board, ...a), cellAt(board, ...b)];
+  return !!first && !!second && cellColor(first) === cellColor(second);
+};
 
 interface Params {
   editor: ReturnType<typeof useEditorBoard>;
@@ -25,7 +42,7 @@ export function useEditorCommands({
   analysis,
   onFlip
 }: Params) {
-  const { history, board, drop, remove } = editor;
+  const { history, tree, board, enforcing, hints, drop, remove } = editor;
   const {
     selection,
     setSelection,
@@ -85,6 +102,16 @@ export function useEditorCommands({
     (row: number, col: number) => {
       clearHeld();
       const result = resolveBoardClick(board, selection, row, col);
+      const from = result.drop?.from;
+      if (
+        enforcing &&
+        from &&
+        isSameSide(board, from, [row, col]) &&
+        !hints.some(({ to }) => to[0] === row && to[1] === col)
+      ) {
+        setSelection({ source: 'board', square: [row, col] });
+        return;
+      }
       setSelection(result.selection);
       if (!result.drop) return;
       const played = drop(
@@ -97,7 +124,16 @@ export function useEditorCommands({
       );
       if (played?.animation) showAnimation(played);
     },
-    [board, selection, drop, clearHeld, setSelection, showAnimation]
+    [
+      board,
+      enforcing,
+      hints,
+      selection,
+      drop,
+      clearHeld,
+      setSelection,
+      showAnimation
+    ]
   );
 
   const escape = useCallback(() => {
@@ -105,15 +141,39 @@ export function useEditorCommands({
     clearTool();
   }, [clearSelection, clearTool]);
 
+  const historyActions = useMemo(() => {
+    if (!analysis.open) return {};
+    const go = (step: HistoryStep) => () => {
+      const target = historyTargets(tree, playedGame(tree))[step];
+      if (target !== undefined) jumpToNode(target);
+    };
+    return {
+      onStart: go('start'),
+      onPrevious: go('previous'),
+      onNext: go('next'),
+      onEnd: go('end')
+    };
+  }, [analysis.open, tree, jumpToNode]);
+
   const keyboardActions = useMemo(
     () => ({
+      ...historyActions,
       onFlip,
       onUndo: undo,
       onRedo: redo,
       onDelete: deleteSelected,
       onEscape: analysis.open ? analysis.close : escape
     }),
-    [onFlip, undo, redo, deleteSelected, escape, analysis.open, analysis.close]
+    [
+      historyActions,
+      onFlip,
+      undo,
+      redo,
+      deleteSelected,
+      escape,
+      analysis.open,
+      analysis.close
+    ]
   );
   useEditorKeyboard(keyboardActions);
 

@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h } from 'react';
 
-import { setBoardCell } from '@/lib/chess/boardUpdates';
-import {
-  appendAnalysisPosition,
-  selectAnalysisNode
-} from '@/modules/analysis/tree/operations';
+import { selectAnalysisNode } from '@/modules/analysis/tree/operations';
 import { HistoryLine } from '@/modules/analysis/tree/view/HistoryLines';
 
 import { cleanup, render, screen, user } from '@tests/support/domEnvironment';
@@ -82,19 +78,5 @@ describe('move history lines', () => {
         .map((group) => group.textContent),
       ['1…c52.Nc32.f42…d62…e63.g33.d4cxd4', '2.f4', '2…e63.g3']
     );
-  });
-
-  test('an edit inside a side line stands without a number', () => {
-    const { tree: game, nc3 } = branchedGame();
-    const { position } = game.nodes[nc3]!;
-    let tree = appendAnalysisPosition(
-      selectAnalysisNode(game, nc3),
-      { ...position, board: setBoardCell(position.board, 4, 7, 'Q') },
-      { kind: 'edit', text: '+Qh4', description: 'Added a queen' }
-    );
-    tree = playEditor(tree, [1, 3], [2, 3]);
-    show(undefined, tree);
-    const [variation] = screen.getAllByRole('group', { name: 'Variation' });
-    assert.equal(variation!.textContent, '1…c52.Nc3+Qh42…d6');
   });
 });

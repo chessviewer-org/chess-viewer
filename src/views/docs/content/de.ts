@@ -270,7 +270,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Das [Märchenschach-Studio](/fairy-chess) löst Forderung, Bedingungen und Optionen aus dem Tab **Problem** mit Popeye 4.103. Das Ergebnis ist eine Zahl von Lösungen, keine Stockfish-Bewertung.',
-              'Stelle Suchzeit, Speicher, Lösungsgrenze, Drohungen und Verteidigungsvarianten ein. Klappe eine Lösung auf, um ihre Züge zu sehen; fahre darüber für eine Vorschau auf einem kleinen Brett oder wähle einen Zug für das Hauptbrett.',
+              'Stelle Suchzeit, Speicher, sichtbare Lösungen (1–5), Drohungen und Verteidigungsvarianten ein. Blättere mit den Pfeilen unter der Liste durch die übrigen. Klappe eine Lösung auf, um ihre Züge zu sehen; fahre darüber für eine Vorschau auf einem kleinen Brett oder wähle einen Zug für das Hauptbrett.',
               'Benannte Märchenfiguren und Bedingungen folgen Notation und Regeln von Popeye. Ein unbenanntes Symbol nur zu drehen, legt seine Gangart nicht fest. Eine zeitlich begrenzte Suche findet womöglich nur einen Teil der Lösungen.'
             ]
           }
@@ -295,7 +295,7 @@ export const handbook: Handbook = {
               [
                 'Ergebnisse',
                 '1–3 Kandidatenvarianten; Standard 3.',
-                '1–50 Lösungen je Zwilling; Standard 3. Mit der Option Try verdecken Verführungen nie eine Lösung. Drohungen und Verteidigungsvarianten sind standardmäßig an.'
+                'Alle Lösungen jedes Zwillings, ohne Obergrenze. Drohungen und Verteidigungsvarianten sind standardmäßig an.'
               ],
               [
                 'Threads',
@@ -341,7 +341,7 @@ export const handbook: Handbook = {
         title: 'Popeye-Fortsetzungen und Grenzen des Lösers',
         body: [
           'Beim regelgerechten Märchenschach stammen die Züge aus den von Popeye aufgezeichneten Lösungen, einschließlich Schlagfällen, Wiedergeburten und anderer mehrstufiger Effekte. Haben mehrere Züge dasselbe Start- und Zielfeld, wähle im Dialog die gewünschte Fortsetzung. Lass die Regeln aus, um das Diagramm frei zu ändern.',
-          'Zwillinge haben eigene Bezeichnungen. Zeit, Lösungsgrenze oder ein Abbruch können Lösungen unentdeckt lassen. Nach 4096 aufgezeichneten Stellungen oder 512 KB Ausgabe endet ein Lauf mit einem Fehler; schränke die Forderung ein oder senke die Ergebnisgrenze.'
+          'Zwillinge haben eigene Bezeichnungen. Das Zeitlimit oder ein Abbruch können Lösungen unentdeckt lassen. Ein Lauf endet auch nach 16.384 aufgezeichneten Stellungen oder 512 KB Ausgabe und behält die gefundenen Lösungen; schränke die Forderung ein, um den Rest zu sehen.'
         ]
       },
       'variations-and-download': {
@@ -1165,6 +1165,14 @@ export const handbook: Handbook = {
                 '[[Ctrl]] + [[Y]] oder [[Ctrl]] + [[Shift]] + [[Z]]',
                 'Wiederholen'
               ],
+              [
+                '[[←]] und [[→]] bei offener Analyse',
+                'Vorheriger und nächster Zug'
+              ],
+              [
+                '[[↑]] und [[↓]] bei offener Analyse',
+                'Anfang und Ende der Variante'
+              ],
               ['[[F]]', 'Brett drehen'],
               ['[[Delete]] oder [[Backspace]]', 'Gewählte Figur entfernen'],
               ['[[Esc]]', 'Auswahl aufheben oder Dialog schließen']
@@ -1264,7 +1272,7 @@ export const handbook: Handbook = {
             bullets: [
               'Prüfe den Schalter im Panel und warte beim ersten Mal, bis die Engine geladen ist. Versuche es bei einem Ladefehler mit stabiler Verbindung erneut.',
               'Stockfish braucht eine orthodoxe, analysierbare Stellung. Prüfe Könige, Bauern, Zugrecht und Zugangaben. Öffne eine Märchenkomposition im Märchenschach-Studio und wende das Problem an, bevor du Popeye startest.',
-              'Prüfe bei unvollständiger Popeye-Suche Zeit- und Lösungsgrenze. Ein Fehler ist etwas anderes als eine abgeschlossene Suche ohne Lösung. Beginne mit einer einfachen Forderung und füge Bedingungen und Optionen einzeln hinzu, um die Ursache zu finden.',
+              'Prüfe bei unvollständiger Popeye-Suche das Zeitlimit. Ein Fehler ist etwas anderes als eine abgeschlossene Suche ohne Lösung. Beginne mit einer einfachen Forderung und füge Bedingungen und Optionen einzeln hinzu, um die Ursache zu finden.',
               'Ist das Gerät überfordert, beginne mit kürzerer Zeit, weniger Varianten oder weniger Speicher. Siehe [Engine-Einstellungen und Ausgabe](/docs/engines).'
             ]
           }

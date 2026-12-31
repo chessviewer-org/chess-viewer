@@ -18,7 +18,13 @@ $palettes: (
     success: 75 180 140,
     error: 220 70 90,
     warning: 230 170 50,
-    info: 100 130 230
+    info: 100 130 230,
+    move-brilliant: 52 205 92,
+    move-good: 150 196 84,
+    move-interesting: 240 125 226,
+    move-dubious: 92 184 238,
+    move-mistake: 242 146 60,
+    move-blunder: 246 116 116
   ),
   light: (
     bg: 248 249 252,
@@ -37,7 +43,13 @@ $palettes: (
     success: 35 145 100,
     error: 195 45 60,
     warning: 180 130 20,
-    info: 50 90 180
+    info: 50 90 180,
+    move-brilliant: 16 115 40,
+    move-good: 72 112 22,
+    move-interesting: 160 38 146,
+    move-dubious: 16 102 155,
+    move-mistake: 158 76 6,
+    move-blunder: 185 32 36
   )
 );
 

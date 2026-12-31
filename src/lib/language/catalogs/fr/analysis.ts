@@ -13,7 +13,16 @@ export const analysis = {
   Hash: 'Hash',
   '{count} megabytes': '{count} mégaoctets',
   'Popeye solutions': 'Solutions de Popeye',
+  'Solutions return after the reply.':
+    'Les solutions reviennent après la réponse.',
+  'Every move of the problem has been played.':
+    'Tous les coups du problème ont été joués.',
+  refutes: 'réfute',
   'No solutions found': 'Aucune solution trouvée',
+  'Visible solutions': 'Solutions visibles',
+  'Solution pages': 'Pages de solutions',
+  'First page': 'Première page',
+  'Last page': 'Dernière page',
   'Search limited. More solutions may exist.':
     'Recherche limitée. D’autres solutions peuvent exister.',
   'Showing the first {count} tries. The download has all of them.':
@@ -25,7 +34,6 @@ export const analysis = {
   'Include threats in solutions': 'Inclure les menaces dans les solutions',
   'Choose the complete move.': 'Choisissez le coup complet.',
   'Choose move': 'Choisir le coup',
-  Solutions: 'Solutions',
   'Show defensive variations': 'Afficher les variantes défensives',
   'Popeye manual': 'Manuel de Popeye',
   'Send analysis to LaTeX solution': 'Envoyer l’analyse vers la solution LaTeX',
@@ -112,6 +120,11 @@ export const analysis = {
     'Popeye a renvoyé un coup illisible. Relancez l’analyse.',
   'Popeye could not run this problem.':
     'Popeye n’a pas pu traiter ce problème.',
+  '{count} replies': {
+    one: '{count} réponse',
+    many: '{count} réponses',
+    other: '{count} réponses'
+  },
   '{count} solutions': {
     one: '{count} solution',
     many: '{count} solutions',

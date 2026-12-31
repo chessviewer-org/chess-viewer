@@ -16,16 +16,16 @@ search time or download progress. Engine settings are saved locally.
 
 ![Popeye solving a fairy problem, with a move preview](../assets/screenshot-fairy-analysis.png)
 
-| Editor             | Engine                  | Result                                                                                             | Settings                                                                             |
-| ------------------ | ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Standard           | Stockfish 18 or 19 Lite | White-side evaluation, depth and candidate lines                                                   | Model, search time, hash memory, threads, line count and board move rules            |
-| Fairy Chess Studio | Popeye 4.103            | Stipulation and a bounded number of solutions, including optional threats and defensive variations | Search time, memory, solution limit, threat display, variations and board move rules |
+| Editor             | Engine                  | Result                                                                              | Settings                                                                                      |
+| ------------------ | ----------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Standard           | Stockfish 18 or 19 Lite | White-side evaluation, depth and candidate lines                                    | Model, search time, hash memory, threads, line count and board move rules                     |
+| Fairy Chess Studio | Popeye 4.103            | Stipulation and every solution, including optional threats and defensive variations | Search time, memory, visible solutions (1–5), threat display, variations and board move rules |
 
 Hover over a result move to preview its position. Selecting a move shows it on
 the main board. Standard Stockfish moves can be played from the line. Fairy
 continuations come from Popeye's own move journal so multi-stage moves and
 rebirths use the solver's actual positions. Popeye does not produce a
-centipawn evaluation. A time or solution limit can leave more solutions
+centipawn evaluation. A time or output limit can leave more solutions
 undiscovered; the UI reports this rather than claiming the list is complete.
 
 ## Moves and variations

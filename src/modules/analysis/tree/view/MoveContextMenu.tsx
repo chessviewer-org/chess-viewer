@@ -116,6 +116,7 @@ export function MoveContextMenu({
         tabIndex={-1}
         type="button"
         disabled={node.id === 0}
+        data-danger
         onClick={() => run({ type: 'delete', id: node.id })}
       >
         {t('Delete move and continuation')}
@@ -125,6 +126,7 @@ export function MoveContextMenu({
         tabIndex={-1}
         type="button"
         disabled={node.id === 0}
+        data-danger
         onClick={() => run({ type: 'deleteBefore', id: node.id })}
       >
         {t('Delete moves before this')}
@@ -134,6 +136,7 @@ export function MoveContextMenu({
         tabIndex={-1}
         type="button"
         disabled={node.children.length === 0}
+        data-danger
         onClick={() => run({ type: 'deleteAfter', id: node.id })}
       >
         {t('Delete moves after this')}

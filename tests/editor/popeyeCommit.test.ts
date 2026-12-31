@@ -86,7 +86,13 @@ describe('the board of the editor', () => {
     assert.equal(asked.length, 1);
     assert.equal(released, 1);
     assert.deepEqual(editor.board, moved);
-    assert.equal(fen, serializePosition(moved, positionContext(KINGS)));
+    assert.equal(
+      fen,
+      serializePosition(
+        moved,
+        positionContext(KINGS.replace('w - - 0', 'b - - 1'))
+      )
+    );
     assert.equal(select.selection, null);
     assert.equal(animation.animated?.move, move);
     const { note } = editor.tree.nodes[editor.tree.current]!;
@@ -95,6 +101,27 @@ describe('the board of the editor', () => {
       ['move', 'Ka1-a2', 'Popeye move: Ka1-a2']
     );
     assert.deepEqual(editor.popeyeMoves.previousMove, move.intent);
+  });
+
+  test('a mate checked by Popeye is written as a mate', async (t) => {
+    const start = '7k/8/5K2/8/8/8/6Q1/8 w - - 0 1';
+    const board = parseFEN('7k/6Q1/5K2/8/8/8/8/8 w - - 0 1');
+    t.mock.method(PopeyeMoveResolver.prototype, 'resolve', async () => [
+      {
+        ...move,
+        text: 'Qg2-g7 +',
+        board,
+        intent: { ...move.intent, from: 54, to: 14 }
+      }
+    ]);
+    const h = mount('fairy');
+    actSync(() => h.current.setFen(start));
+    await actAsync(async () => {
+      h.current.editor.drop('Q', 6, 6, 1, 6, false);
+      await settle();
+    });
+    const { tree } = h.current.editor;
+    assert.equal(tree.nodes[tree.current]!.note.text, 'Qg2-g7 #');
   });
 
   test('a position given from outside is shown at once', () => {
