@@ -81,12 +81,15 @@ describe('fitting a panel to its board', () => {
     for (const run of runs) run();
   };
 
-  test('costs nothing before the first layout and nothing when all fits', () => {
+  test('costs nothing before the first layout and settles in one frame when all fits', () => {
     const { panel, reads } = panelOf(400, () => 400);
     renderHook(() => usePanelFit({ current: panel }, 'key'));
     assert.equal(reads(), 0);
     resized();
-    assert.deepEqual([reads(), fit(panel), frames.size], [1, '', 0]);
+    assert.deepEqual([reads(), fit(panel), frames.size], [2, '', 1]);
+    nextFrame();
+    resized();
+    assert.deepEqual([reads(), fit(panel), frames.size], [3, '', 0]);
   });
 
   test('fits before the first paint and watches again a frame later', () => {
@@ -101,6 +104,20 @@ describe('fitting a panel to its board', () => {
     assert.equal(frames.size, 0);
     resized();
     assert.equal(frames.size, 1);
+  });
+
+  test('stops watching at every change, so one frame never reports it twice', () => {
+    let content = 400;
+    const { panel } = panelOf(400, (fit) => content - (fit || 0));
+    renderHook(() => usePanelFit({ current: panel }, 'key'));
+    resized();
+    assert.deepEqual([observed.length, disconnected], [1, 1]);
+    nextFrame();
+    content = 430;
+    resized();
+    assert.deepEqual([observed.length, disconnected], [2, 2]);
+    nextFrame();
+    assert.deepEqual([observed.length, fit(panel)], [3, '30px']);
   });
 
   test('drops a fit that is left over from another layout', () => {
@@ -132,15 +149,20 @@ describe('fitting a panel to its board', () => {
     const h = renderHook(() => usePanelFit({ current: panel }, 'key'));
     assert.deepEqual(observed, [panel, part]);
     resized();
-    assert.equal(frames.size, 0);
+    nextFrame();
+    resized();
+    assert.deepEqual([frames.size, disconnected], [0, 1]);
     content = 420;
     resized();
-    resized();
-    assert.equal(frames.size, 1);
+    assert.deepEqual([frames.size, disconnected, fit(panel)], [1, 2, '']);
     nextFrame();
     assert.equal(fit(panel), '20px');
+    assert.deepEqual(observed, [panel, part, panel, part, panel, part]);
+    resized();
+    assert.equal(frames.size, 0);
+    content = 430;
     resized();
     h.unmount();
-    assert.deepEqual([frames.size, disconnected, fit(panel)], [0, 1, '']);
+    assert.deepEqual([frames.size, disconnected, fit(panel)], [0, 4, '']);
   });
 });

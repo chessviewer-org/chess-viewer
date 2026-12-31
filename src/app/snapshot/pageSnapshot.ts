@@ -73,11 +73,22 @@ export function snapshotPanels(): string[] {
   return panels.split(',');
 }
 
+function keepingPageHeight(update: () => void) {
+  const { body, documentElement } = document;
+  body.style.setProperty('min-height', `${documentElement.scrollHeight}px`);
+  update();
+  body.getBoundingClientRect();
+  body.style.removeProperty('min-height');
+}
+
 export function restoreSnapshot(root: HTMLElement): boolean {
   const snapshot = document.getElementById(SNAPSHOT_ID);
   if (!snapshot) return false;
-  root.replaceChildren(...snapshot.childNodes);
-  snapshot.remove();
+  keepingPageHeight(() => {
+    root.replaceChildren(...snapshot.childNodes);
+    snapshot.remove();
+    document.documentElement.classList.remove('prerender-restored');
+  });
   return true;
 }
 

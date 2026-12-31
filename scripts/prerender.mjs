@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
+import { chromium } from '@playwright/test';
 import puppeteer from 'puppeteer';
 
 import { PRERENDERED_ROUTES } from './prerendered-routes.mjs';
@@ -65,6 +66,20 @@ function startServer(template) {
   return new Promise((resolve) => server.listen(PORT, () => resolve(server)));
 }
 
+async function browserPath() {
+  const own = await Promise.try(() => puppeteer.executablePath()).catch(
+    () => ''
+  );
+  const found = [own, chromium.executablePath()].find((path) =>
+    existsSync(path)
+  );
+  if (!found)
+    throw new Error(
+      'No browser to prerender with — run `pnpm exec puppeteer browsers install chrome`.'
+    );
+  return found;
+}
+
 async function inlineStylesheets(page) {
   const paths = await page.$$eval('head link[rel="stylesheet"]', (links) =>
     links.map((link) => new URL(link.href).pathname)
@@ -93,8 +108,10 @@ async function prerender() {
     );
   }
 
+  const executablePath = await browserPath();
   const server = await startServer(template);
   const browser = await puppeteer.launch({
+    executablePath,
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
