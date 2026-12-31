@@ -12,8 +12,8 @@
   border-radius: radius(full);
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color(accent);
+    outline: var(--focus-width) solid color(accent);
+    outline-offset: 2px;
   }
 
   &[aria-pressed='true'] {

@@ -72,7 +72,7 @@
   gap: space(2);
   border-radius: radius(lg);
   color: color(text-primary);
-  @include focus-ring;
+  @include focus-ring($inset: true);
   cursor: pointer;
 
   &:is(:hover, :focus-visible) .logoText {
@@ -148,13 +148,12 @@
     }
   }
 
-  @include focus-ring;
+  @include focus-ring($inset: true);
 
   &[aria-current='page'] {
     color: var(--color-accent);
   }
-  &[aria-current='page']::after,
-  &:focus-visible::after {
+  &[aria-current='page']::after {
     transform: scaleX(1);
   }
   @media (hover: hover) {

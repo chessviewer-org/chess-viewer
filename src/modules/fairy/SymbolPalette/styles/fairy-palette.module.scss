@@ -81,7 +81,8 @@ $marker-column: 5.5rem;
   }
 
   &:focus-visible {
-    border-color: var(--color-focus-ring);
+    outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: 1px;
   }
 }
 
@@ -232,7 +233,7 @@ $marker-column: 5.5rem;
   touch-action: pan-y;
   border-radius: radius(sm);
   &:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-accent);
     outline-offset: 2px;
   }
 }

@@ -181,10 +181,7 @@
   font-weight: 700;
   color: color(bg);
 
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color(accent);
-  }
+  @include focus-ring($offset: 2px);
 
   @include hover {
     background-color: color(accent-hover);

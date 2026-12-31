@@ -139,9 +139,7 @@
     outline: none;
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px alpha(accent, 40%);
-  }
+  @include focus-ring($offset: 2px);
 
   @include hover {
     background-color: color(accent-hover);
@@ -167,7 +165,7 @@
   }
 
   &:focus-visible {
-    box-shadow: 0 0 0 2px alpha(accent, 40%);
+    box-shadow: 0 0 0 var(--focus-width) color(accent);
   }
 
   @include hover {

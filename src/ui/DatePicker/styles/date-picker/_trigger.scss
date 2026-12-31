@@ -28,7 +28,7 @@
   }
 
   &:focus-visible {
-    outline: color(accent) solid 2px;
+    outline: color(accent) solid var(--focus-width);
     outline-offset: 2px;
   }
 

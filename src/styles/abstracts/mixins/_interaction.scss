@@ -3,14 +3,18 @@
 
 @mixin focus-ring(
   $color: f.color(accent),
-  $width: 2px,
+  $width: var(--focus-width),
   $offset: 0,
   $offset-color: f.color(bg),
   $inset: false,
   $shadow: null,
   $state: focus-visible
 ) {
-  $ring: 0 0 0 ($width + $offset) $color;
+  $spread: $width;
+  @if $offset != 0 {
+    $spread: calc(#{$width} + #{$offset});
+  }
+  $ring: 0 0 0 $spread $color;
   @if $inset {
     $ring: inset $ring;
   }

@@ -33,7 +33,7 @@
     outline: none;
     box-shadow:
       0 0 0 2px var(--color-bg),
-      0 0 0 4px var(--color-accent);
+      0 0 0 calc(2px + var(--focus-width)) var(--color-accent);
   }
 
   svg {
@@ -86,7 +86,7 @@
 
     &:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px var(--color-accent);
+      box-shadow: 0 0 0 var(--focus-width) var(--color-accent);
     }
 
     @include m.hover-capable {

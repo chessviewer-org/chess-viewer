@@ -39,7 +39,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px color(accent);
+    box-shadow: inset 0 0 0 var(--focus-width) color(accent);
   }
 }
 
@@ -125,7 +125,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px color(accent);
+    box-shadow: inset 0 0 0 var(--focus-width) color(accent);
   }
 }
 

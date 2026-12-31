@@ -21,9 +21,7 @@
   color: color(bg);
   box-shadow: shadow(md);
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px color(accent);
-  }
+  @include focus-ring($offset: 2px);
 
   @include hover {
     background-color: alpha(accent, 90%);
@@ -34,9 +32,7 @@
 .btnSecondary {
   color: color(text-secondary);
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px color(accent);
-  }
+  @include focus-ring($offset: 2px);
 
   @include hover {
     background-color: color(surface-hover);
@@ -50,7 +46,7 @@
   box-shadow: shadow(md);
 
   &:focus-visible {
-    box-shadow: 0 0 0 2px color(error);
+    box-shadow: 0 0 0 var(--focus-width) color(error);
   }
 
   @include hover {
