@@ -198,6 +198,25 @@ describe('reload snapshot', () => {
     assert.equal(root.textContent, 'Restored');
     assert.equal(document.getElementById('root-snapshot'), null);
   });
+
+  test('keeps the page as tall as it was until the restored markup is laid out', () => {
+    const { body, documentElement } = document;
+    documentElement.classList.add('prerender-restored');
+    add(add(body, 'div', { id: 'root-snapshot' }), 'p', {}, 'Restored');
+    stubProperty(documentElement, 'scrollHeight', 1246);
+    const measured: unknown[] = [];
+    stubProperty(body, 'getBoundingClientRect', () =>
+      measured.push([
+        body.style.getPropertyValue('min-height'),
+        root.textContent,
+        document.getElementById('root-snapshot'),
+        documentElement.classList.contains('prerender-restored')
+      ])
+    );
+    restoreSnapshot(root);
+    assert.deepEqual(measured, [['1246px', 'Restored', null, false]]);
+    assert.equal(body.style.getPropertyValue('min-height'), '');
+  });
 });
 
 describe('snapshot markup', () => {
