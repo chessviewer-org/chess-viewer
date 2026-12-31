@@ -120,6 +120,34 @@ describe('useEditorKeyboard', () => {
     assert.equal(escape.defaultPrevented, false);
   });
 
+  test('arrow keys walk the game only where it can be walked', () => {
+    const { h, calls, actions, send, record } = mount();
+    const keys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+    assert.deepEqual(
+      keys.map((key) => send(key).defaultPrevented),
+      [false, false, false, false]
+    );
+    h.rerender({
+      actions: {
+        ...actions,
+        onStart: record('start'),
+        onPrevious: record('previous'),
+        onNext: record('next'),
+        onEnd: record('end')
+      },
+      enabled: true
+    });
+    assert.deepEqual(
+      keys.map((key) => send(key).defaultPrevented),
+      [true, true, true, true]
+    );
+    send('ArrowLeft', { shiftKey: true });
+    send('ArrowLeft', { altKey: true });
+    send('ArrowLeft', { ctrlKey: true });
+    send('ArrowLeft', { target: new FakeElement('input') });
+    assert.deepEqual(calls, ['start', 'previous', 'next', 'end']);
+  });
+
   test('ignores combinations that are not shortcuts', () => {
     const { calls, send } = mount();
     send('f', { ctrlKey: true });

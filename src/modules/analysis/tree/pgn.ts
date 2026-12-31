@@ -1,9 +1,12 @@
+import { flipTurn } from 'problemist/rules';
+
 import type { SolutionLine } from '@/lib/engines/core/types';
 
 import type { AnalysisNode, AnalysisTree, MoveAnnotation } from './model';
-import { branchesBeside, lineFrom, nodeAt } from './nodes';
+import { branchesBeside, lineFrom, nodeAt, playedGame } from './nodes';
 import { analysisNodeFen } from './operations';
 import { turnBefore } from './presentation';
+import { moverOf, sideToMove } from './turns';
 
 const NAGS: Record<MoveAnnotation, string> = {
   '!': '$1',
@@ -40,9 +43,9 @@ function moveTokens(
   node: AnalysisNode,
   needsNumber: boolean
 ): string[] {
-  const { side, number } = turnBefore(tree, node);
+  const { slot, number } = turnBefore(tree, node);
   const tokens: string[] = [];
-  if (side === 'white') tokens.push(`${number}.`);
+  if (slot === 'first') tokens.push(`${number}.`);
   else if (needsNumber) tokens.push(`${number}...`);
   tokens.push(node.note.text);
   if (node.annotation) tokens.push(NAGS[node.annotation]);
@@ -58,13 +61,8 @@ function lineTokens(
   const tokens: string[] = [];
   let needsNumber = true;
   for (const node of lineFrom(tree, start)) {
-    if (node.note.kind === 'move') {
-      tokens.push(...moveTokens(tree, node, needsNumber));
-      needsNumber = false;
-    } else {
-      tokens.push(comment(`Position edit: ${node.note.description}`));
-      needsNumber = true;
-    }
+    tokens.push(...moveTokens(tree, node, needsNumber));
+    needsNumber = false;
     if (engine && node.id === engineAt) {
       tokens.push(engine);
       needsNumber = true;
@@ -90,11 +88,23 @@ function wrap(tokens: readonly string[]): string {
   return rows.join('\n');
 }
 
+function startFen(tree: AnalysisTree, root: AnalysisNode): string {
+  const fen = analysisNodeFen(root);
+  const { board, metadata } = root.position;
+  const [first] = root.children;
+  const mover =
+    first === undefined
+      ? undefined
+      : moverOf(board, nodeAt(tree, first).note.move);
+  return !mover || mover === sideToMove(metadata) ? fen : flipTurn(fen);
+}
+
 export function analysisPgn(
-  tree: AnalysisTree,
+  history: AnalysisTree,
   engine?: PgnEngineResult
 ): string {
-  const root = nodeAt(tree, 0);
+  const { root: start, tree } = playedGame(history);
+  const root = nodeAt(tree, start);
   const engineText = engine && engineComment(engine);
   const first = root.children[0];
   const headers = [
@@ -106,11 +116,11 @@ export function analysisPgn(
     tag('Black', '?'),
     tag('Result', '*'),
     tag('SetUp', '1'),
-    tag('FEN', analysisNodeFen(root)),
+    tag('FEN', startFen(tree, root)),
     ...(engine ? [tag('Annotator', engine.name)] : [])
   ];
   const tokens = [
-    ...(engineText && tree.current === 0 ? [engineText] : []),
+    ...(engineText && tree.current === start ? [engineText] : []),
     ...(first === undefined
       ? []
       : lineTokens(tree, first, tree.current, engineText)),

@@ -33,6 +33,7 @@ interface Props {
     | 'onPieceRemove'
     | 'onKeyboardApi'
     | 'onKeyboardInteraction'
+    | 'arrowKeysLeave'
   >;
 }
 

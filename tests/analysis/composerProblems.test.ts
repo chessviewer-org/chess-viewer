@@ -8,14 +8,15 @@ import {
 } from 'problemist/popeye';
 
 import { boardsEqual } from '@/lib/chess/boardUpdates';
+import { ALL_POPEYE_SOLUTIONS } from '@/lib/engines/core/limits';
 import { popeyeStatus } from '@/modules/analysis/session/engineStatus';
 import {
   popeyeLines,
-  searchLimit,
   sortPopeyeLines
 } from '@/modules/analysis/session/popeyeLines';
 import { safeLineArrows } from '@/modules/analysis/session/safeArrows';
 
+import { helpmates, placePieces } from '@tests/support/mateOracle';
 import { solvePopeye } from '@tests/support/popeye';
 import { POPEYE_PROBLEMS } from '@tests/support/popeyeProblems';
 
@@ -26,12 +27,17 @@ const problem = (...lines: string[]) =>
 
 const HELPMATE = ['Pieces White Kf6 Qg1 Rb2', 'Pieces Black Kh8 Pa7'];
 
+const helpmatesWithin = (black: string) => {
+  const board = placePieces('Kf6 Qg1 Rb2', black);
+  return helpmates(board, 2).length + helpmates(board, 4).length;
+};
+
 async function solve(source: string) {
   const stipulation = compositionStipulation(source);
   const { output, moves } = await solvePopeye(
     buildAnalysisInput(source, stipulation, {
       ...DEFAULT_ANALYSIS_SETTINGS,
-      solutions: searchLimit(source, 3)
+      solutions: ALL_POPEYE_SOLUTIONS
     })
   );
   const { shown: lines, counts } = sortPopeyeLines(
@@ -60,12 +66,18 @@ describe('what a composer reads from the real Popeye', () => {
     const { lines, status, arrows } = await solve(
       problem('Stipulation h#2', 'Twin Move h8 a8', ...HELPMATE)
     );
+    const first = helpmatesWithin('Kh8 Pa7');
+    const second = helpmatesWithin('Ka8 Pa7');
+    assert.deepEqual([first, second], [412, 39]);
     assert.deepEqual(
       lines.map(({ twin }) => twin),
-      ['a)', 'a)', 'a)', 'b) bKh8-->a8', 'b) bKh8-->a8', 'b) bKh8-->a8']
+      [
+        ...Array.from({ length: first }, () => 'a)'),
+        ...Array.from({ length: second }, () => 'b) bKh8-->a8')
+      ]
     );
-    assert.equal(status, '6 solutions · 0.1 s');
-    assert.deepEqual(arrows, ['10-30', '10-20']);
+    assert.equal(status, '451 solutions · 0.1 s');
+    assert.deepEqual(arrows, ['10-30', '10-20', '07-17']);
   });
 
   test('a zero position is never solved itself and gets no arrows', async () => {
@@ -77,7 +89,10 @@ describe('what a composer reads from the real Popeye', () => {
         ...HELPMATE
       )
     );
-    assert.equal(lines.length, 6);
+    assert.equal(
+      lines.length,
+      helpmatesWithin('Kh8 Pb7') + helpmatesWithin('Ka8 Pa7')
+    );
     assert.deepEqual(arrows, []);
   });
 
@@ -115,7 +130,7 @@ describe('what a composer reads from the real Popeye', () => {
         'Pieces Black Ka8 Pa7'
       )
     );
-    assert.deepEqual(counts, { solutions: 6, tries: 0, setPlay: 1 });
+    assert.deepEqual(counts, { solutions: 9, tries: 0, setPlay: 1 });
     const set = lines.find(({ key }) => key.startsWith('1...'));
     assert.deepEqual(
       [set?.twin, set?.key, set?.variations.map(({ text }) => text.trim())],
@@ -128,13 +143,13 @@ describe('what a composer reads from the real Popeye', () => {
     const count = async (...head: string[]) =>
       (await solve(problem(...head, ...pieces))).counts;
     assert.deepEqual(await count('Stipulation h#2', 'Option SetPlay'), {
-      solutions: 3,
+      solutions: 33,
       tries: 0,
-      setPlay: 3
+      setPlay: 6
     });
     for (const options of [[], ['Option SetPlay']])
       assert.deepEqual(await count('Stipulation h#1.5', ...options), {
-        solutions: 3,
+        solutions: 6,
         tries: 0,
         setPlay: 0
       });

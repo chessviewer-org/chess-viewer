@@ -32,7 +32,7 @@ function VariationDraft({ tree, move, onCancel }: VariationDraftProps) {
     >
       <span className={styles.historyDraftNumber}>
         {turn.number}
-        {turn.side === 'black' ? '…' : '.'}
+        {turn.slot === 'second' ? '…' : '.'}
       </span>
       <span className={styles.historyDraftText} role="status">
         {t('Play a move to start this line')}
@@ -68,27 +68,23 @@ function InlineHistoryLine({
         const turn = turnBefore(tree, node);
         const previous = nodes[index - 1];
         const interrupted =
-          previous?.note.kind !== 'move' ||
-          branchesBeside(tree, previous).length > 0;
+          !previous || branchesBeside(tree, previous).length > 0;
         const prefix =
-          node.note.kind === 'move' &&
-          (turn.side === 'white' || index === 0 || interrupted)
-            ? `${turn.number}${turn.side === 'black' ? '…' : '.'}`
+          turn.slot === 'first' || interrupted
+            ? `${turn.number}${turn.slot === 'second' ? '…' : '.'}`
             : undefined;
         return (
           <Fragment key={node.id}>
-            {node.note.kind !== 'position' && (
-              <HistoryMove
-                inline={node.note.kind === 'move'}
-                prefix={prefix}
-                evaluation={evaluation}
-                tree={tree}
-                node={node}
-                onSelect={onSelect}
-                openMenuId={openMenuId}
-                onMenu={onMenu}
-              />
-            )}
+            <HistoryMove
+              inline
+              prefix={prefix}
+              evaluation={evaluation}
+              tree={tree}
+              node={node}
+              onSelect={onSelect}
+              openMenuId={openMenuId}
+              onMenu={onMenu}
+            />
             {branchesBeside(tree, node).map((branch) => (
               <div
                 key={branch}
@@ -160,32 +156,22 @@ export function HistoryLine({
               onCancelDraft={onCancelDraft}
             />
           </div>
-        ) : row.kind === 'edit' ? (
-          <HistoryMove
-            evaluation={evaluation}
-            key={row.node.id}
-            tree={tree}
-            node={row.node}
-            onSelect={onSelect}
-            openMenuId={openMenuId}
-            onMenu={onMenu}
-          />
         ) : (
           <div
-            key={row.white?.id ?? row.black?.id}
+            key={row.first?.id ?? row.second?.id}
             className={styles.historyRow}
             data-move-number={row.number}
           >
             <span className={styles.historyNumber}>
               {row.number}
-              {row.white ? '.' : '…'}
+              {row.first ? '.' : '…'}
             </span>
             <div>
-              {row.white && (
+              {row.first && (
                 <HistoryMove
                   evaluation={evaluation}
                   tree={tree}
-                  node={row.white}
+                  node={row.first}
                   onSelect={onSelect}
                   openMenuId={openMenuId}
                   onMenu={onMenu}
@@ -193,11 +179,11 @@ export function HistoryLine({
               )}
             </div>
             <div>
-              {row.black && (
+              {row.second && (
                 <HistoryMove
                   evaluation={evaluation}
                   tree={tree}
-                  node={row.black}
+                  node={row.second}
                   onSelect={onSelect}
                   openMenuId={openMenuId}
                   onMenu={onMenu}

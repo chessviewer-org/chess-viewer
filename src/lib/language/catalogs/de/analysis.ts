@@ -13,7 +13,16 @@ export const analysis = {
   Hash: 'Hash',
   '{count} megabytes': '{count} Megabyte',
   'Popeye solutions': 'Popeye-Lösungen',
+  'Solutions return after the reply.':
+    'Lösungen erscheinen nach der Antwort wieder.',
+  'Every move of the problem has been played.':
+    'Alle Züge des Problems sind gespielt.',
+  refutes: 'widerlegt',
   'No solutions found': 'Keine Lösungen gefunden',
+  'Visible solutions': 'Sichtbare Lösungen',
+  'Solution pages': 'Lösungsseiten',
+  'First page': 'Erste Seite',
+  'Last page': 'Letzte Seite',
   'Search limited. More solutions may exist.':
     'Suche begrenzt. Es kann weitere Lösungen geben.',
   'Showing the first {count} tries. The download has all of them.':
@@ -25,7 +34,6 @@ export const analysis = {
   'Include threats in solutions': 'Drohungen in Lösungen einschließen',
   'Choose the complete move.': 'Wähle den vollständigen Zug.',
   'Choose move': 'Zug wählen',
-  Solutions: 'Lösungen',
   'Show defensive variations': 'Verteidigungsvarianten anzeigen',
   'Popeye manual': 'Popeye-Handbuch',
   'Send analysis to LaTeX solution': 'Analyse an die LaTeX-Lösung senden',
@@ -111,6 +119,10 @@ export const analysis = {
     'Popeye lieferte einen unlesbaren Zug. Starte die Analyse erneut.',
   'Popeye could not run this problem.':
     'Popeye konnte dieses Problem nicht ausführen.',
+  '{count} replies': {
+    one: '{count} Antwort',
+    other: '{count} Antworten'
+  },
   '{count} solutions': { one: '{count} Lösung', other: '{count} Lösungen' },
   '{count} seconds': { one: '{count} Sekunde', other: '{count} Sekunden' },
   '{count} tries': { one: '{count} Verführung', other: '{count} Verführungen' }

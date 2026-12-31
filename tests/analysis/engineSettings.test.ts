@@ -111,12 +111,13 @@ describe('Popeye settings', () => {
       null,
       'text',
       { seconds: 31, memoryMb: 33, solutions: 0, variations: 1, threats: '' },
-      { solutions: 51 },
+      { solutions: 6 },
+      { solutions: 1_000_000 },
       { solutions: 2.5 },
-      { solutions: '4' }
+      { solutions: 'x' }
     ])
       assert.deepEqual(popeyeSettings(broken), defaults);
-    for (const solutions of [1, 50]) {
+    for (const solutions of [1, 5]) {
       const saved = {
         seconds: 5,
         memoryMb: 128,

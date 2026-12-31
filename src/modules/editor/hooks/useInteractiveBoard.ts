@@ -14,8 +14,10 @@ import {
   createAnalysisTree,
   syncAnalysisPosition
 } from '@/modules/analysis/tree/operations';
+import { inPopeyeNotation } from '@/modules/analysis/tree/popeyeNotation';
 import { restoreAnalysisTree } from '@/modules/analysis/tree/storage';
 import { type HistoryAction } from '@/modules/analysis/tree/treeEdits';
+import { isTurnOpen } from '@/modules/analysis/tree/turns';
 import {
   EMPTY_METADATA,
   positionOf,
@@ -124,14 +126,22 @@ export function useInteractiveBoard(
       toCol: number,
       isFromPalette: boolean
     ) => {
-      const outcome = resolveDrop(
+      const dropped = resolveDrop(
         { board, metadata },
         piece,
         [fromRow, fromCol],
         [toRow, toCol],
-        isFromPalette
+        isFromPalette,
+        isTurnOpen(currentNode(tree))
       );
-      if (!outcome) return undefined;
+      if (!dropped) return undefined;
+      const outcome =
+        variant === 'fairy' &&
+        dropped.preview &&
+        fromRow !== undefined &&
+        fromCol !== undefined
+          ? inPopeyeNotation(board, dropped, [fromRow, fromCol], [toRow, toCol])
+          : dropped;
       commitMove(
         outcome.position.board,
         outcome.position.metadata,
@@ -139,7 +149,7 @@ export function useInteractiveBoard(
       );
       return outcome.preview;
     },
-    [board, metadata, commitMove]
+    [board, metadata, tree, variant, commitMove]
   );
 
   const handlePieceRemove = useCallback(

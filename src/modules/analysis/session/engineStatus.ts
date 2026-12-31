@@ -39,9 +39,17 @@ export interface SolutionCounts {
   solutions: number;
   tries: number;
   setPlay: number;
+  replies?: number | undefined;
 }
 
-function countLabel({ solutions, tries, setPlay }: SolutionCounts): string {
+function countLabel({
+  solutions,
+  tries,
+  setPlay,
+  replies
+}: SolutionCounts): string {
+  if (replies !== undefined)
+    return tCount('{count} reply', '{count} replies', replies);
   const parts = [tCount('{count} solution', '{count} solutions', solutions)];
   if (tries > 0) parts.push(tCount('{count} try', '{count} tries', tries));
   if (setPlay > 0) parts.push(t('{count} set play', { count: setPlay }));
@@ -64,8 +72,10 @@ export function popeyeStatus(
     case 'error':
       return t('Check problem');
     case 'timeout':
-      return t('Time limit reached');
-    default:
-      return enabled ? t('Ready') : t('Paused');
+    case 'stopped':
+      if (counts.solutions > 0)
+        return `${countLabel(counts)} · ${seconds(state.elapsedMs)}`;
+      if (state.status === 'timeout') return t('Time limit reached');
   }
+  return enabled ? t('Ready') : t('Paused');
 }

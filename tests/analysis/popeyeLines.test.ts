@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
-  hasPopeyeOption,
+  hasSetPlay,
   popeyeLines,
-  searchLimit,
   SHOWN_TRIES,
-  sortPopeyeLines,
-  TRY_SEARCH_LIMIT
+  sortPopeyeLines
 } from '@/modules/analysis/session/popeyeLines';
 
 const source = (...lines: string[]) =>
@@ -17,17 +15,30 @@ const source = (...lines: string[]) =>
 
 describe('reading the lines of Popeye', () => {
   test('options are read from the problem, not from its texts', () => {
-    assert.equal(hasPopeyeOption(source('Option SetPlay Try'), 'Try'), true);
-    assert.equal(hasPopeyeOption(source('option setplay'), 'SetPlay'), true);
-    assert.equal(hasPopeyeOption(source('Option setp'), 'SetPlay'), true);
-    assert.equal(hasPopeyeOption(source('Option SetPlay'), 'Try'), false);
-    assert.equal(hasPopeyeOption(source('Title Try this'), 'Try'), false);
-    assert.equal(hasPopeyeOption('8/8/8/8/8/8/8/K6k w - - 0 1', 'Try'), false);
+    assert.equal(hasSetPlay(source('Option SetPlay Try')), true);
+    assert.equal(hasSetPlay(source('option setplay')), true);
+    assert.equal(hasSetPlay(source('Option setp')), true);
+    assert.equal(hasSetPlay(source('Option Try')), false);
+    assert.equal(hasSetPlay(source('Title SetPlay')), false);
+    assert.equal(hasSetPlay('8/8/8/8/8/8/8/K6k w - - 0 1'), false);
   });
 
-  test('tries do not use up the solutions that were asked for', () => {
-    assert.equal(searchLimit(source('Option Try'), 3), TRY_SEARCH_LIMIT);
-    assert.equal(searchLimit(source('Option SetPlay'), 3), 3);
+  test('set play stands beside the only key', () => {
+    const output = '      1...Ka8-b8\n   1.Qh3-d7 !\n      1...a7-a5';
+    assert.deepEqual(
+      popeyeLines(output, []).map(({ key, variations }) => [
+        key,
+        variations.map(({ text }) => text.trim())
+      ]),
+      [
+        ['1...Ka8-b8', []],
+        ['1.Qh3-d7 !', ['1...a7-a5']]
+      ]
+    );
+  });
+
+  test('fifty tries are shown', () => {
+    assert.equal(SHOWN_TRIES, 50);
   });
 
   test('defences after a key stay below it, set play stands alone', () => {

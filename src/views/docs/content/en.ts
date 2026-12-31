@@ -268,7 +268,7 @@ export const handbook = {
           {
             bullets: [
               '[Fairy Chess Studio](/fairy-chess) uses Popeye 4.103 to solve the stipulation, conditions and options from its **Problem** tab. Its result is a solution count, not a Stockfish evaluation score.',
-              'Set search time, memory, solution limit, threats and defensive variations. Expand a solution to inspect its moves; hover to preview a position on a small board, or select a move to show it on the main board.',
+              'Set search time, memory, visible solutions (1–5), threats and defensive variations. Page through the rest with the arrows under the list. Expand a solution to inspect its moves; hover to preview a position on a small board, or select a move to show it on the main board.',
               'Named fairy walks and conditions use Popeye notation and rules. Merely rotating an unnamed symbol does not define its movement. A time-limited search may report only part of the solution set.'
             ]
           }
@@ -293,7 +293,7 @@ export const handbook = {
               [
                 'Results',
                 '1–3 candidate lines; default 3.',
-                '1–50 solutions for each twin; default 3. With the Try option, tries never hide a solution. Threats and defensive variations are on by default.'
+                'Every solution of each twin, with no limit on their number. Threats and defensive variations are on by default.'
               ],
               [
                 'Threads',
@@ -339,7 +339,7 @@ export const handbook = {
         title: 'Popeye continuations and solver limits',
         body: [
           'For enforced fairy play, move choices come from Popeye’s recorded solution moves, including captures, rebirths and other multi-stage effects. When more than one recorded move has the same starting and ending square, choose the intended continuation in the move dialog. Leave enforcement off to build or change the diagram freely.',
-          'Twins have separate labels. Time, maximum solutions, or an interrupted run can leave solutions undiscovered. A run also stops with an error after 4,096 recorded positions or 512 KB of solver output; narrow the stipulation or reduce the result limit and try again.'
+          'Twins have separate labels. The time limit or an interrupted run can leave solutions undiscovered. A run also stops after 16,384 recorded positions or 512 KB of solver output and keeps the solutions found so far; narrow the stipulation to see the rest.'
         ]
       },
       'variations-and-download': {
@@ -1153,6 +1153,11 @@ export const handbook = {
             rows: [
               ['[[Ctrl]] + [[Z]]', 'Undo'],
               ['[[Ctrl]] + [[Y]] or [[Ctrl]] + [[Shift]] + [[Z]]', 'Redo'],
+              ['[[←]] and [[→]], with analysis open', 'Previous and next move'],
+              [
+                '[[↑]] and [[↓]], with analysis open',
+                'Start and end of the line'
+              ],
               ['[[F]]', 'Flip the board'],
               ['[[Delete]] or [[Backspace]]', 'Remove the selected piece'],
               ['[[Esc]]', 'Cancel the current selection or close a dialog']
@@ -1252,7 +1257,7 @@ export const handbook = {
             bullets: [
               'Check the panel’s power switch and allow the engine files to finish downloading on first use. Try again on a stable connection if loading fails.',
               'Stockfish expects an orthodox position suitable for analysis. Check the kings, pawns, whose turn it is and the move metadata. For a fairy composition open Fairy Chess Studio and apply the problem before starting Popeye.',
-              'For an incomplete Popeye search, check its time and solution limits. A parser or solver error is different from a completed search with no solutions. Start with a simple stipulation, then add conditions and options one at a time to isolate an input problem.',
+              'For an incomplete Popeye search, check its time limit. A parser or solver error is different from a completed search with no solutions. Start with a simple stipulation, then add conditions and options one at a time to isolate an input problem.',
               'If the device struggles, start with a shorter time, fewer candidate lines or less memory. See [engine settings and output](/docs/engines).'
             ]
           }

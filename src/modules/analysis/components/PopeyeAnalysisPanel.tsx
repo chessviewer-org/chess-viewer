@@ -3,11 +3,14 @@ import {
   DEFAULT_ANALYSIS_SETTINGS,
   POPEYE_VERSION
 } from 'problemist/popeye';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 
+import { ALL_POPEYE_SOLUTIONS } from '@/lib/engines/core/limits';
 import { EMPTY_ANALYSIS } from '@/lib/engines/popeye/client';
+import { listsReplies, replyOutput } from '@/lib/engines/popeye/continuation';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import { analysisSettings } from '@/lib/engines/popeye/settings';
+import { useValueChange } from '@/lib/hooks/useValueChange';
 import { t } from '@/lib/language/translate';
 import { SolutionRows } from '@/modules/analysis/preview/SolutionRows';
 import { popeyeStatus } from '@/modules/analysis/session/engineStatus';
@@ -22,12 +25,16 @@ import {
 } from '@/modules/analysis/session/popeye';
 import {
   popeyeLines,
-  searchLimit,
+  refutationsFirst,
+  renumbered,
+  renumberedLines,
   SHOWN_TRIES,
   sortPopeyeLines
 } from '@/modules/analysis/session/popeyeLines';
 import { safeLineArrows } from '@/modules/analysis/session/safeArrows';
 import styles from '@/modules/analysis/styles/analysis.module.scss';
+import { problemProgress } from '@/modules/analysis/tree/continuation';
+import { nextNumber } from '@/modules/analysis/tree/presentation';
 
 import { DownloadAnalysisButton } from './DownloadAnalysisButton';
 import { EngineMessage, RetryButton } from './EngineMessages';
@@ -35,12 +42,14 @@ import { EnginePanel } from './EnginePanel';
 import type { BaseAnalysisProps } from './panelProps';
 import { PopeyeSettingsForm } from './PopeyeSettingsForm';
 import { SendToLatexButton } from './SendToLatexButton';
+import { SolutionPager } from './SolutionPager';
 import { ThreatButton } from './ThreatButton';
 
-const PADDED_ROWS = 10;
+const SHOWN_ARROWS = 3;
 
 interface Props extends BaseAnalysisProps {
   previousMove?: PreviousMove | undefined;
+  solverFen?: string;
 }
 
 export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
@@ -51,6 +60,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
   onPlay,
   fen,
   previousMove,
+  solverFen,
   id,
   onClose,
   closing,
@@ -74,38 +84,51 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
     DEFAULT_ANALYSIS_SETTINGS,
     analysisSettings
   );
-  const stipulation = useMemo(() => {
+  const { tree } = history;
+  const progress = useMemo(() => problemProgress(tree), [tree]);
+  const continuation =
+    progress.state === 'continued' ? progress.continuation : undefined;
+  const isStopped =
+    progress.state === 'waiting' || progress.state === 'finished';
+  const original = useMemo(() => {
     try {
       return compositionStipulation(fen);
     } catch {
       return '#2';
     }
   }, [fen]);
-  const {
-    seconds,
-    memoryMb,
-    solutions: solutionLimit,
-    variations,
-    threats
-  } = settings;
-  const searchSettings = useMemo(
+  const stipulation = continuation?.label ?? original;
+  const { seconds, memoryMb, variations, threats, solutions: rows } = settings;
+  const request = useMemo(
     () => ({
+      fen: solverFen ?? fen,
+      stipulation,
+      continuation,
+      settings: {
+        seconds,
+        memoryMb,
+        variations,
+        threats,
+        solutions: ALL_POPEYE_SOLUTIONS
+      },
+      previousMove
+    }),
+    [
+      fen,
+      solverFen,
+      stipulation,
+      continuation,
       seconds,
       memoryMb,
-      solutions: searchLimit(fen, solutionLimit),
       variations,
-      threats
-    }),
-    [fen, seconds, memoryMb, solutionLimit, variations, threats]
+      threats,
+      previousMove
+    ]
   );
-  const request = useMemo(
-    () => ({ fen, stipulation, settings: searchSettings, previousMove }),
-    [fen, stipulation, searchSettings, previousMove]
-  );
-  const state = useEngineSession({
+  const session = useEngineSession({
     request,
     active,
-    enabled,
+    enabled: enabled && !isStopped,
     retry: restart,
     initial: EMPTY_ANALYSIS,
     retain: retainPopeye,
@@ -114,28 +137,63 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
     onNotify
   });
 
+  const state = isStopped ? EMPTY_ANALYSIS : session;
   const elapsed = useElapsedTime(state.status === 'running', state.elapsedMs);
 
-  const solvedOutput = state.status === 'error' ? '' : state.output;
-  const { shown: solutions, counts } = useMemo(
+  const isReply = !!continuation && listsReplies(continuation);
+  const answer = isReply
+    ? replyOutput(state.output, t('refutes'))
+    : state.output;
+  const solvedOutput = state.status === 'error' ? '' : answer;
+  const shift = nextNumber(tree, continuation?.turn) - 1;
+  const output = renumbered(answer, shift);
+  const { shown, counts } = useMemo(
     () =>
-      sortPopeyeLines(popeyeLines(solvedOutput, state.moves), fen, stipulation),
-    [solvedOutput, state.moves, fen, stipulation]
-  );
-  const rows = Math.min(settings.solutions, PADDED_ROWS);
-  const arrows = useMemo(
-    () =>
-      safeLineArrows(
-        fen,
-        solutions
-          .slice(0, settings.solutions)
-          .map((solution) => solution.moves[0])
+      sortPopeyeLines(
+        popeyeLines(solvedOutput, state.moves),
+        solverFen ?? fen,
+        stipulation
       ),
-    [fen, solutions, settings.solutions]
+    [solvedOutput, state.moves, fen, solverFen, stipulation]
   );
+  const solutions = useMemo(
+    () => renumberedLines(isReply ? refutationsFirst(shown) : shown, shift),
+    [shown, isReply, shift]
+  );
+  const [place, setPlace] = useState(0);
+  useValueChange(fen, () => setPlace(0));
+  const page = Math.floor(
+    Math.min(place, Math.max(solutions.length - 1, 0)) / rows
+  );
+  const first = page * rows;
+  const arrows = useMemo(() => {
+    const keys = new Map(
+      solutions
+        .slice(first, first + rows)
+        .map(({ moves: [move] }) => [move?.text, move])
+    );
+    return safeLineArrows(fen, [...keys.values()])
+      .slice(0, SHOWN_ARROWS)
+      .map((arrow, rank) => ({ ...arrow, rank }));
+  }, [fen, solutions, first, rows]);
   const busy = state.status === 'loading' || state.status === 'running';
-  const status = popeyeStatus(state, counts, elapsed, enabled);
-  const timeUsed = Math.min(100, elapsed / (settings.seconds * 10));
+  const status = popeyeStatus(
+    state,
+    isReply ? { ...counts, replies: solutions.length } : counts,
+    elapsed,
+    enabled
+  );
+  const emptyText =
+    progress.state === 'finished'
+      ? t('Every move of the problem has been played.')
+      : progress.state === 'waiting'
+        ? t('Solutions return after the reply.')
+        : busy
+          ? t('Searching…')
+          : state.status === 'complete'
+            ? t('No solutions found')
+            : '—';
+  const timeUsed = Math.min(100, elapsed / (seconds * 10));
 
   return (
     <EnginePanel
@@ -143,7 +201,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       rulesEnabled={rulesEnabled}
       onRulesChange={onRulesChange}
       busy={busy}
-      lineCount={rows}
+      lineCount={solutions.length > rows ? rows + 1 : rows}
       history={history}
       id={id}
       onClose={onClose}
@@ -153,7 +211,7 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
       onArrows={onArrows}
       enabled={enabled}
       onEnabledChange={setEnabled}
-      progress={state.status === 'loading' ? undefined : timeUsed}
+      progress={state.status === 'running' ? timeUsed : undefined}
       score={stipulation}
       scoreLabel={t('Stipulation {stipulation}', { stipulation })}
       scoreTitle={t('Problem stipulation: {stipulation}', { stipulation })}
@@ -167,13 +225,13 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
             label={t('Download solutions as text')}
             extension="txt"
             type="text/plain"
-            disabled={!state.output.trim()}
+            disabled={!output.trim()}
             content={() =>
               popeyeReport({
                 engine: `Popeye ${POPEYE_VERSION}`,
                 position: fen,
                 stipulation,
-                output: state.output
+                output
               })
             }
           />
@@ -181,15 +239,15 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
             fen={fen}
             flipped={flipped}
             caption={'Popeye ' + POPEYE_VERSION}
-            solution={state.output.trim()}
+            solution={output.trim()}
             disabled={busy || solutions.length === 0}
             onNotify={onNotify}
           />
           <ThreatButton
             label={t('Include threats')}
             title={t('Include threats in solutions')}
-            pressed={settings.threats}
-            onClick={() => changeSetting('threats', !settings.threats)}
+            pressed={threats}
+            onClick={() => changeSetting('threats', !threats)}
           />
         </>
       }
@@ -205,19 +263,20 @@ export const PopeyeAnalysisPanel = memo(function PopeyeAnalysisPanel({
           label={t('Popeye solutions')}
           solutions={solutions}
           limit={rows}
-          emptyText={
-            busy
-              ? t('Searching…')
-              : state.status === 'complete'
-                ? t('No solutions found')
-                : '—'
-          }
+          first={first}
+          emptyText={emptyText}
           pieceStyle={pieceStyle}
           lightSquare={lightSquare}
           darkSquare={darkSquare}
           flipped={flipped}
         />
       )}
+      <SolutionPager
+        page={page}
+        perPage={rows}
+        total={solutions.length}
+        onChange={(next) => setPlace(next * rows)}
+      />
       <EngineMessage
         message={state.message}
         isError={state.status === 'error'}

@@ -9,7 +9,7 @@ import {
   type MoveAnnotation
 } from '@/modules/analysis/tree/model';
 
-import { ANNOTATION_LABELS } from './annotationLabels';
+import { ANNOTATION_LABELS, ANNOTATION_TONES } from './annotationLabels';
 import { MENU_EDGE, MENU_GAP } from './hooks/useMoveMenuPosition';
 
 interface Props {
@@ -98,7 +98,14 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
         onKeyDown={onTriggerKey}
       >
         <span>{t('Annotation')}</span>
-        {current && <span className={styles.moveMenuValue}>{current}</span>}
+        {current && (
+          <span
+            className={styles.moveMenuValue}
+            data-tone={ANNOTATION_TONES[current]}
+          >
+            {current}
+          </span>
+        )}
         <ChevronRight className={styles.moveMenuChevron} aria-hidden="true" />
       </button>
       {open && (
@@ -119,7 +126,12 @@ export function AnnotateSubmenu({ current, disabled, onSelect }: Props) {
               tabIndex={-1}
               onClick={() => onSelect(annotation)}
             >
-              <span className={styles.moveAnnotationSymbol}>{annotation}</span>
+              <span
+                className={styles.moveAnnotationSymbol}
+                data-tone={ANNOTATION_TONES[annotation]}
+              >
+                {annotation}
+              </span>
               <span>{t(ANNOTATION_LABELS[annotation])}</span>
               {current === annotation && (
                 <Check className={styles.moveMenuCheck} aria-hidden="true" />

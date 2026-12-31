@@ -50,6 +50,7 @@ interface Props {
   analysisMounted: boolean;
   analysisProps: AnalysisProps;
   previousMove: PreviousMove | undefined;
+  solverFen: string;
   pieceStyle: string;
   pieceImages: Record<string, HTMLImageElement>;
   pieceError: string | null | undefined;
@@ -69,6 +70,7 @@ export function EditorSidePanel({
   analysisMounted,
   analysisProps,
   previousMove,
+  solverFen,
   pieceStyle,
   pieceImages,
   pieceError,
@@ -109,6 +111,7 @@ export function EditorSidePanel({
               <PopeyeAnalysisPanel
                 {...analysisProps}
                 previousMove={previousMove}
+                solverFen={solverFen}
               />
             ) : (
               <StockfishAnalysisPanel {...analysisProps} />

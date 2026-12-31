@@ -161,6 +161,7 @@ describe('the side panel', () => {
         analysisMounted: false,
         analysisProps,
         previousMove: undefined,
+        solverFen: '',
         pieceStyle: 'cburnett',
         pieceImages: {},
         pieceError: null,

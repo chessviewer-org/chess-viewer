@@ -6,10 +6,12 @@ import { directMoveAnimation } from 'problemist/rules';
 
 import type { PreviewMove } from '@/lib/engines/core/types';
 import type { ChessBoard } from '@/lib/types';
+import { selectAnalysisNode } from '@/modules/analysis/tree/operations';
 import { useEditorCommands } from '@/modules/editor/hooks/useEditorCommands';
 import { useEditorSelection } from '@/modules/editor/hooks/useEditorSelection';
 import { useMoveAnimation } from '@/modules/editor/hooks/useMoveAnimation';
 
+import { branchedGame } from '@tests/analysis/analysisFixtures';
 import { actSync, renderHook } from '@tests/support/dom';
 import { FakeElement, fakeWindow, fire } from '@tests/support/editorEnv';
 
@@ -22,6 +24,8 @@ describe('useEditorCommands', () => {
     board: kingBoard,
     animation: directMoveAnimation(before, [7, 0], [6, 0])!
   });
+  const { tree, e5 } = branchedGame();
+  const game = selectAnalysisNode(tree, e5);
   interface Calls {
     log: string[];
     played: unknown[][];
@@ -32,6 +36,8 @@ describe('useEditorCommands', () => {
     options: {
       board?: ChessBoard;
       analysisOpen?: boolean;
+      enforcing?: boolean;
+      hints?: Array<{ to: [number, number]; capture: boolean }>;
       dropResult?: PreviewMove | undefined;
     } = {}
   ) => {
@@ -50,6 +56,9 @@ describe('useEditorCommands', () => {
                 jumpTo: (id: number) => calls.log.push(`jump ${id}`),
                 playLine: (...args: unknown[]) => calls.played.push(args)
               },
+              tree: game,
+              enforcing: options.enforcing ?? false,
+              hints: options.hints ?? [],
               board,
               drop: (...args: unknown[]) => {
                 calls.drops.push(args);
@@ -82,6 +91,68 @@ describe('useEditorCommands', () => {
     actSync(() => {
       fire(fakeWindow, type, { target, isComposing: false, ...props });
     });
+
+  describe('a click on another piece of the same side', () => {
+    const board = parseFEN('6nk/8/8/8/8/8/8/KR6 w - - 0 1');
+    const click = (
+      options: Parameters<typeof mount>[0],
+      ...[row, col]: [number, number]
+    ) => {
+      const { h, calls } = mount({ board, ...options });
+      actSync(() => h.current.commands.selectSquare(7, 0));
+      actSync(() => h.current.commands.selectSquare(row, col));
+      return [h.current.select.selectedSquare, calls.drops.length];
+    };
+
+    test('selects it while the rules are on', () => {
+      assert.deepEqual(click({ enforcing: true }, 7, 1), [[7, 1], 0]);
+      assert.deepEqual(click({ enforcing: true }, 0, 6), [null, 1]);
+      assert.deepEqual(click({ enforcing: true }, 6, 0), [null, 1]);
+    });
+
+    test('plays when the condition allows that capture', () => {
+      const hints = [{ to: [7, 1] as [number, number], capture: true }];
+      assert.deepEqual(click({ enforcing: true, hints }, 7, 1), [null, 1]);
+    });
+
+    test('selects it when only the row or the column is allowed', () => {
+      for (const to of [
+        [7, 3],
+        [5, 1]
+      ] as Array<[number, number]>)
+        assert.deepEqual(
+          click({ enforcing: true, hints: [{ to, capture: false }] }, 7, 1),
+          [[7, 1], 0]
+        );
+    });
+
+    test('releases the piece the keyboard holds', () => {
+      const { h } = mount({ board });
+      let released = 0;
+      h.current.select.registerKeyboardApi({
+        clearHeld: () => void released++
+      } as unknown as Parameters<
+        typeof h.current.select.registerKeyboardApi
+      >[0]);
+      actSync(() => h.current.commands.selectSquare(7, 0));
+      assert.equal(released, 1);
+    });
+
+    test('replaces the piece while the rules are off', () => {
+      assert.deepEqual(click({}, 7, 1), [null, 1]);
+    });
+  });
+
+  test('with analysis open the arrow keys walk the game', () => {
+    const { h, calls } = mount({ analysisOpen: true });
+    const keys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+    for (const name of keys) key('keydown', { key: name });
+    assert.deepEqual(calls.log, ['jump 0', 'jump 1', 'jump 3', 'jump 3']);
+    calls.log.length = 0;
+    h.rerender({ analysisOpen: false });
+    for (const name of keys) key('keydown', { key: name });
+    assert.deepEqual(calls.log, []);
+  });
 
   test('keyboard shortcuts drive undo, redo and flip', () => {
     const { h, calls } = mount();

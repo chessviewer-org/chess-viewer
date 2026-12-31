@@ -115,6 +115,16 @@ describe('analysis download', () => {
     assert.equal(analysisPgn(tree), `${header(E4)}\n\n1... e5 *\n`);
   });
 
+  test('a first move by the side not on move turns the PGN position over', () => {
+    const black = START_FEN.replace(' w ', ' b ');
+    const tree = play(
+      createAnalysisTree(snapshot(START_FEN)),
+      'e5',
+      'rnbqkbnr/pppp1ppp/8/4p3/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 2'
+    );
+    assert.equal(analysisPgn(tree), `${header(black)}\n\n1... e5 *\n`);
+  });
+
   test('engine lines follow the current move and renumber the next one', () => {
     let tree = play(createAnalysisTree(snapshot(START_FEN)), 'e4', E4);
     tree = play(tree, 'e5', E5);
@@ -142,7 +152,7 @@ describe('analysis download', () => {
     );
   });
 
-  test('a position edit becomes a comment and the next move is renumbered', () => {
+  test('a position edit starts the PGN from the edited position', () => {
     let tree = play(createAnalysisTree(snapshot(START_FEN)), 'e4', E4);
     tree = appendAnalysisPosition(tree, snapshot(E5), {
       kind: 'edit',
@@ -150,10 +160,7 @@ describe('analysis download', () => {
       description: 'Pawn {moved}'
     });
     tree = play(tree, 'Nf3', NF3);
-    assert.match(
-      analysisPgn(tree),
-      /\n\n1\. e4 \{Position edit: Pawn {2}moved\} 2\. Nf3 \*\n$/
-    );
+    assert.equal(analysisPgn(tree), `${header(E5)}\n\n2. Nf3 *\n`);
   });
 
   test('tag values are escaped and no movetext line passes 80 columns', () => {
@@ -186,30 +193,21 @@ describe('analysis download', () => {
     assert.deepEqual(rows(90), [3, 91, 1]);
   });
 
-  test('Black is numbered again after a comment and after a side line', () => {
-    let tree = createAnalysisTree(snapshot(E5));
-    tree = appendAnalysisPosition(tree, snapshot(E4), {
-      kind: 'edit',
-      text: 'edit',
-      description: 'back'
-    });
-    const edit = tree.current;
-    tree = play(tree, 'e5', E5);
-    assert.match(
-      analysisPgn(tree),
-      /\n\n\{Position edit: back\} 1\.\.\. e5 \*\n$/
-    );
-    tree = createAnalysisTree(snapshot(START_FEN));
+  test('Black is numbered again after a side line', () => {
+    let tree = createAnalysisTree(snapshot(START_FEN));
     tree = play(tree, 'e4', E4);
     const e4 = tree.current;
     tree = play(selectAnalysisNode(tree, 0), 'e4', E4);
-    tree = play(selectAnalysisNode(tree, 0), 'Nf3', NF3);
+    tree = play(
+      selectAnalysisNode(tree, 0),
+      'Nf3',
+      'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1'
+    );
     tree = play(selectAnalysisNode(tree, e4), 'e5', E5);
     assert.match(
       analysisPgn(tree),
       /\n\n1\. e4 \( 1\. Nf3 \) 1\.\.\. e5 \*\n$/
     );
-    assert.equal(edit, 1);
   });
 
   test('the Popeye report keeps the position, goal and engine output', () => {

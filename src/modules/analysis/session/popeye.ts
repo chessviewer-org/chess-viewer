@@ -11,6 +11,10 @@ import {
   restoredBase
 } from '@/lib/engines/core/restore';
 import { type AnalysisState, PopeyeClient } from '@/lib/engines/popeye/client';
+import {
+  buildContinuationInput,
+  type Continuation
+} from '@/lib/engines/popeye/continuation';
 import type { PreviousMove } from '@/lib/engines/popeye/moves';
 import { declareInvisible, showInvisible } from '@/lib/popeye/invisible';
 
@@ -22,6 +26,7 @@ interface PopeyeRequest {
   stipulation: string;
   settings: AnalysisSettings;
   previousMove: PreviousMove | undefined;
+  continuation?: Continuation | undefined;
 }
 
 export function retainPopeye(
@@ -67,10 +72,13 @@ export function createPopeyeAdapter(
   const client = new PopeyeClient(publish);
   return {
     prepare: () => client.warm(),
-    start: ({ fen, stipulation, settings, previousMove }) => {
+    start: ({ fen, stipulation, settings, previousMove, continuation }) => {
+      const source = declareInvisible(fen);
       client.start(
         showInvisible(
-          buildAnalysisInput(declareInvisible(fen), stipulation, settings)
+          continuation
+            ? buildContinuationInput(source, continuation, settings)
+            : buildAnalysisInput(source, stipulation, settings)
         ),
         settings,
         previousMove

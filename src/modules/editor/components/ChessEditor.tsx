@@ -37,9 +37,9 @@ import { EditorBoardStage } from './EditorBoardStage';
 import { EditorSidePanel } from './EditorSidePanel';
 import { PositionDetails } from './PositionDetails';
 
-const { Component: PopeyeMoveChoices } = lazyPanel('move-choices', () =>
-  import('@/modules/analysis/components/PopeyeMoveChoices').then(
-    (module) => module.PopeyeMoveChoices
+const { Component: MoveChoices } = lazyPanel('move-choices', () =>
+  import('@/modules/analysis/components/MoveChoices').then(
+    (module) => module.MoveChoices
   )
 );
 
@@ -122,7 +122,8 @@ export const ChessEditor = memo(function ChessEditor({
     analysis,
     onFlip
   });
-  const { drop, remove, pieceImages, popeyeMoves, history } = editor;
+  const { drop, remove, pieceImages, popeyeMoves, moveChoices, history } =
+    editor;
   const { clearSelection } = select;
   const activeTool =
     analysis.open || (enforcing && select.tool === 'erase')
@@ -240,7 +241,8 @@ export const ChessEditor = memo(function ChessEditor({
               destinations: editor.hints,
               onPieceRemove: remove,
               onKeyboardApi: select.registerKeyboardApi,
-              onKeyboardInteraction: select.clearPointerSelection
+              onKeyboardInteraction: select.clearPointerSelection,
+              arrowKeysLeave: analysis.open
             }}
           />
           <EditorSidePanel
@@ -252,6 +254,7 @@ export const ChessEditor = memo(function ChessEditor({
             analysisMounted={analysis.mounted}
             analysisProps={analysisProps}
             previousMove={popeyeMoves.previousMove}
+            solverFen={editor.solverFen}
             pieceStyle={pieceStyle}
             pieceImages={pieceImages}
             pieceError={editor.pieceError}
@@ -289,12 +292,11 @@ export const ChessEditor = memo(function ChessEditor({
           <div className={styles.editorDbContent}>{databaseSearch}</div>
         </div>
 
-        {popeyeMoves.choices.length > 1 && (
+        {moveChoices.moves.length > 1 && (
           <Suspense fallback={null}>
-            <PopeyeMoveChoices
-              moves={popeyeMoves.choices}
-              onPick={popeyeMoves.choose}
-              onCancel={popeyeMoves.cancel}
+            <MoveChoices
+              moves={moveChoices.moves}
+              onCancel={moveChoices.cancel}
             />
           </Suspense>
         )}

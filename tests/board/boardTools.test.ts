@@ -40,6 +40,18 @@ const grid = () => screen.getByRole('grid');
 const square = (row: number, col: number) =>
   grid().querySelector(`[data-row="${row}"][data-col="${col}"]`)!;
 
+const pointer = (target: EventTarget) =>
+  actSync(() =>
+    target.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  );
+
+const keyUp = (key: string) =>
+  actSync(() =>
+    grid().dispatchEvent(
+      Object.assign(new Event('keyup', { bubbles: true }), { key })
+    )
+  );
+
 describe('board tools', () => {
   afterEach(cleanup);
 
@@ -90,6 +102,32 @@ describe('board tools', () => {
     for (const key of ['Delete', 'Backspace'])
       assert.equal(user.keyDown(grid(), key), false, key);
     assert.deepEqual(removed, []);
+  });
+
+  test('arrow keys pass a board that was not entered with Tab', () => {
+    const cursor = () => grid().getAttribute('aria-activedescendant');
+    const { update } = show({ arrowKeysLeave: true });
+    grid().focus();
+    assert.equal(user.keyDown(grid(), 'ArrowLeft'), true);
+    keyUp('Tab');
+    pointer(square(7, 0));
+    assert.equal(user.keyDown(grid(), 'ArrowLeft'), true);
+    assert.equal(cursor(), null);
+    update({ arrowKeysLeave: false });
+    assert.equal(user.keyDown(grid(), 'ArrowLeft'), false);
+    assert.equal(cursor(), 'sq-0-0');
+  });
+
+  test('a board entered with Tab keeps the arrow keys after a dialog', () => {
+    show({ arrowKeysLeave: true });
+    grid().focus();
+    keyUp('ArrowRight');
+    assert.equal(user.keyDown(grid(), 'ArrowRight'), true);
+    keyUp('Tab');
+    actSync(() => (document.activeElement as HTMLElement).blur());
+    grid().focus();
+    assert.equal(user.keyDown(grid(), 'ArrowRight'), false);
+    assert.equal(grid().getAttribute('aria-activedescendant'), 'sq-0-0');
   });
 
   test('marks made with a tool stay when the position changes', () => {

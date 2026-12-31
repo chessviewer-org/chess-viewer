@@ -22,13 +22,17 @@ interface EmptySolutionRowProps {
 
 export function EmptySolutionRow({ index, text }: EmptySolutionRowProps) {
   return (
-    <div className={styles.solution} data-solution-slot={index + 1}>
+    <div className={styles.solution} data-solution-slot={index + 1} data-empty>
       <div
         className={styles.solutionHeader}
         data-solution-row=""
         aria-hidden={text === null}
       >
-        {text !== null && <span className={styles.lineText}>{text}</span>}
+        {text !== null && (
+          <span className={styles.lineText} data-native>
+            {text}
+          </span>
+        )}
       </div>
     </div>
   );
