@@ -270,7 +270,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '[Fairy şahmat studiyası](/fairy-chess) **Məsələ** vərəqindəki tapşırıq, şərt və seçimləri Popeye 4.103 ilə həll edir. Nəticə həllərin sayıdır, Stockfish qiyməti deyil.',
-              'Axtarış vaxtını, yaddaşı, həll limitini, hədələri və müdafiə variantlarını təyin edin. Gedişlərə baxmaq üçün həlli açın; kiçik lövhədə görmək üçün kursoru gətirin, əsas lövhədə göstərmək üçün gedişi seçin.',
+              'Axtarış vaxtını, yaddaşı, görünən həllərin sayını (1–5), hədələri və müdafiə variantlarını təyin edin. Qalan həlləri siyahının altındakı oxlarla vərəqləyin. Gedişlərə baxmaq üçün həlli açın; kiçik lövhədə görmək üçün kursoru gətirin, əsas lövhədə göstərmək üçün gedişi seçin.',
               'Adlı fairy fiqurlar və şərtlər Popeye yazılışı və qaydaları ilə işləyir. Adsız simvolu sadəcə döndərmək onun gedişini müəyyən etmir. Vaxtı məhdud axtarış həllərin yalnız bir hissəsini göstərə bilər.'
             ]
           }
@@ -295,7 +295,7 @@ export const handbook: Handbook = {
               [
                 'Nəticələr',
                 '1–3 namizəd variant; ilkin 3.',
-                'Hər əkiz üçün 1–50 həll; ilkin 3. Try seçimi ilə cəhdlər heç bir həlli gizlətmir. Hədələr və müdafiə variantları ilkin olaraq açıqdır.'
+                'Hər əkizin bütün həlləri, say məhdudiyyəti olmadan. Hədələr və müdafiə variantları ilkin olaraq açıqdır.'
               ],
               [
                 'Axınlar',
@@ -341,7 +341,7 @@ export const handbook: Handbook = {
         title: 'Popeye davamları və həlletmə limitləri',
         body: [
           'Qaydalı fairy oyununda gediş seçimləri Popeye-ın yazdığı həll gedişlərindən gəlir; vurma, yenidən doğulma və digər çoxmərhələli təsirlər də daxildir. Bir neçə gedişin başlanğıc və son xanası eynidirsə, istədiyinizi pəncərədə seçin. Diaqramı sərbəst qurmaq üçün qaydaları söndürülmüş saxlayın.',
-          'Əkizlərin ayrı etiketi olur. Vaxt, həll limiti və ya yarımçıq axtarış bəzi həllərin tapılmamasına səbəb ola bilər. Axtarış 4096 yazılmış mövqedən və ya 512 KB çıxışdan sonra da xəta ilə dayanır; tapşırığı daraldın və ya nəticə limitini azaldıb yenidən yoxlayın.'
+          'Əkizlərin ayrı etiketi olur. Vaxt limiti və ya yarımçıq axtarış bəzi həllərin tapılmamasına səbəb ola bilər. Axtarış 16 384 yazılmış mövqedən və ya 512 KB çıxışdan sonra da dayanır, tapılmış həllər qalır; qalanını görmək üçün tapşırığı daraldın.'
         ]
       },
       'variations-and-download': {
@@ -1168,6 +1168,11 @@ export const handbook: Handbook = {
                 '[[Ctrl]] + [[Y]] və ya [[Ctrl]] + [[Shift]] + [[Z]]',
                 'Yenidən et'
               ],
+              [
+                '[[←]] və [[→]], analiz açıq olanda',
+                'Əvvəlki və növbəti gediş'
+              ],
+              ['[[↑]] və [[↓]], analiz açıq olanda', 'Xəttin başı və sonu'],
               ['[[F]]', 'Lövhəni çevir'],
               ['[[Delete]] və ya [[Backspace]]', 'Seçilmiş fiquru sil'],
               ['[[Esc]]', 'Cari seçimi ləğv et və ya pəncərəni bağla']
@@ -1267,7 +1272,7 @@ export const handbook: Handbook = {
             bullets: [
               'Paneldəki açarı yoxlayın və ilk istifadədə mühərrik fayllarının yüklənməsini gözləyin. Yükləmə alınmasa, sabit internetlə yenidən cəhd edin.',
               'Stockfish analizə yararlı klassik mövqe gözləyir. Şahları, piyadaları, növbəni və gediş məlumatını yoxlayın. Fairy kompozisiya üçün Fairy Chess Studio-nu açın və Popeye-ı başlatmazdan əvvəl məsələni tətbiq edin.',
-              'Popeye axtarışı natamamdırsa, vaxt və həll limitlərini yoxlayın. Yazılış və ya həlledici xətası həlli olmayan tamamlanmış axtarışdan fərqlidir. Sadə tapşırıqla başlayın, sonra problemi tapmaq üçün şərt və seçimləri bir-bir əlavə edin.',
+              'Popeye axtarışı natamamdırsa, vaxt limitini yoxlayın. Yazılış və ya həlledici xətası həlli olmayan tamamlanmış axtarışdan fərqlidir. Sadə tapşırıqla başlayın, sonra problemi tapmaq üçün şərt və seçimləri bir-bir əlavə edin.',
               'Cihaz çətinlik çəkirsə, daha qısa vaxt, az variant və ya az yaddaşla başlayın. Bax: [mühərrik ayarları və çıxışı](/docs/engines).'
             ]
           }

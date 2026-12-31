@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 import { parseFEN, positionContext } from 'problemist/fairy';
-import type { PopeyeMove } from 'problemist/popeye';
 import { type ComponentProps, createElement as h } from 'react';
 
 import type { BoardArrow } from '@/lib/engines/core/arrows';
 import { EnginePanel } from '@/modules/analysis/components/EnginePanel';
 import { EngineSettings } from '@/modules/analysis/components/EngineSettings';
-import { PopeyeMoveChoices } from '@/modules/analysis/components/PopeyeMoveChoices';
+import { MoveChoices } from '@/modules/analysis/components/MoveChoices';
 import { createAnalysisTree } from '@/modules/analysis/tree/operations';
 
 import { actSync } from '@tests/support/dom';
@@ -254,16 +253,18 @@ describe('engine settings', () => {
   });
 });
 
-describe('choosing between Popeye moves', () => {
-  const moves = ['e8=Q', 'e8=S'].map((text) => ({ text })) as PopeyeMove[];
+describe('choosing between moves', () => {
+  const picked: string[] = [];
+  const moves = ['e8=Q', 'e8=S'].map((text) => ({
+    text,
+    play: () => void picked.push(text)
+  }));
 
   test('opens only for a real choice and returns the picked move', () => {
-    const picked: string[] = [];
-    const mount = (options: PopeyeMove[]) =>
+    const mount = (options: typeof moves) =>
       render(
-        h(PopeyeMoveChoices, {
+        h(MoveChoices, {
           moves: options,
-          onPick: ({ text }: PopeyeMove) => picked.push(text),
           onCancel: () => picked.push('cancel')
         })
       );
@@ -290,9 +291,8 @@ describe('choosing between Popeye moves', () => {
   test('Escape is taken before anything inside the dialog sees it', () => {
     const seen: string[] = [];
     render(
-      h(PopeyeMoveChoices, {
+      h(MoveChoices, {
         moves,
-        onPick: () => {},
         onCancel: () => seen.push('cancel')
       })
     );

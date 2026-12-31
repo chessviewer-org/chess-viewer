@@ -64,6 +64,8 @@ function mountEditor(enforcing = false) {
       board: board.board,
       variant: 'standard',
       enforcing: rules,
+      turnOpen: true,
+      askPromotion: noop,
       handlePieceDrop: board.handlePieceDrop,
       handlePieceRemove: board.handlePieceRemove,
       commitPosition: board.commitPosition,

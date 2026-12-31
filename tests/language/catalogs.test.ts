@@ -86,7 +86,7 @@ for (const [code, catalog] of Object.entries(CATALOGS))
       const counted = Object.entries(catalog).filter(
         (entry): entry is [string, PluralForms] => typeof entry[1] !== 'string'
       );
-      assert.equal(counted.length, 11);
+      assert.equal(counted.length, 12);
       for (const [phrase, forms] of counted) {
         assert.deepEqual(
           Object.keys(forms).sort(),

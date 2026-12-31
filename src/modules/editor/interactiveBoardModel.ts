@@ -1,9 +1,11 @@
 import { parseFEN, positionContext, validateFEN } from 'problemist/fairy';
 
 import { setBoardCell } from '@/lib/chess/boardUpdates';
-import type { PreviewMove } from '@/lib/engines/core/types';
 import type { BoardCell } from '@/lib/types';
-import { analysisBoardMove } from '@/modules/analysis/tree/editorMoves';
+import {
+  analysisBoardMove,
+  type BoardMoveOutcome
+} from '@/modules/analysis/tree/editorMoves';
 import type { BoardSnapshot, MoveNote } from '@/modules/analysis/tree/model';
 import { describePiecePlacement } from '@/modules/analysis/tree/notes';
 
@@ -15,23 +17,22 @@ export function positionOf(fen: string): BoardSnapshot | null {
     : null;
 }
 
-interface DropOutcome {
-  position: BoardSnapshot;
-  note: MoveNote | undefined;
-  preview: PreviewMove | undefined;
-}
+type DropOutcome =
+  | BoardMoveOutcome
+  | { position: BoardSnapshot; note: MoveNote | undefined; preview: undefined };
 
 export function resolveDrop(
   current: BoardSnapshot,
   piece: BoardCell,
   from: [number | undefined, number | undefined],
   to: [number, number],
-  isFromPalette: boolean
+  isFromPalette: boolean,
+  opening = false
 ): DropOutcome | null {
   const { board, metadata } = current;
   const [fromRow, fromCol] = from;
   if (!isFromPalette && fromRow !== undefined && fromCol !== undefined)
-    return analysisBoardMove(current, [fromRow, fromCol], to);
+    return analysisBoardMove(current, [fromRow, fromCol], to, opening);
 
   const [toRow, toCol] = to;
   const next = setBoardCell(board, toRow, toCol, piece);

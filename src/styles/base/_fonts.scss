@@ -25,10 +25,15 @@ $inter-subsets: (
 );
 
 @each $subset, $range in $inter-subsets {
+  $display: swap;
+  @if $subset == 'latin-az' {
+    $display: optional;
+  }
+
   @font-face {
     font-family: 'Inter Variable';
     font-style: normal;
-    font-display: if($subset == 'latin-az', optional, swap);
+    font-display: $display;
     font-weight: 400 700;
     src: url('/fonts/inter/inter-#{$subset}-wght-normal.woff2')
       format('woff2-variations');

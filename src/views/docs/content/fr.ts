@@ -270,7 +270,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               'Le [Studio d’échecs féeriques](/fairy-chess) résout l’énoncé, les conditions et les options de l’onglet **Problème** avec Popeye 4.103. Le résultat est un nombre de solutions, pas une évaluation Stockfish.',
-              'Réglez le temps, la mémoire, la limite de solutions, les menaces et les variantes défensives. Déroulez une solution pour voir ses coups ; survolez pour un aperçu sur un petit échiquier, ou sélectionnez un coup pour l’afficher sur le grand.',
+              'Réglez le temps, la mémoire, le nombre de solutions visibles (1–5), les menaces et les variantes défensives. Parcourez les autres avec les flèches sous la liste. Déroulez une solution pour voir ses coups ; survolez pour un aperçu sur un petit échiquier, ou sélectionnez un coup pour l’afficher sur le grand.',
               'Les pièces nommées et les conditions suivent la notation et les règles de Popeye. Tourner un symbole sans nom ne définit pas sa marche. Une recherche limitée dans le temps peut ne trouver qu’une partie des solutions.'
             ]
           }
@@ -295,7 +295,7 @@ export const handbook: Handbook = {
               [
                 'Résultats',
                 '1 à 3 variantes candidates ; 3 par défaut.',
-                '1 à 50 solutions par jumeau ; 3 par défaut. Avec l’option Try, les essais ne masquent jamais une solution. Menaces et variantes défensives sont activées par défaut.'
+                'Toutes les solutions de chaque jumeau, sans limite de nombre. Menaces et variantes défensives sont activées par défaut.'
               ],
               [
                 'Threads',
@@ -341,7 +341,7 @@ export const handbook: Handbook = {
         title: 'Suites Popeye et limites du solveur',
         body: [
           'En jeu féerique réglementé, les coups proposés viennent des solutions enregistrées par Popeye, y compris prises, renaissances et autres effets en plusieurs étapes. Si plusieurs coups ont les mêmes cases de départ et d’arrivée, choisissez la suite voulue dans la fenêtre. Laissez les règles désactivées pour modifier librement le diagramme.',
-          'Les jumeaux ont des étiquettes distinctes. Le temps, la limite de solutions ou une interruption peuvent laisser des solutions inconnues. Une recherche s’arrête aussi sur une erreur après 4 096 positions enregistrées ou 512 Ko de sortie ; précisez l’énoncé ou réduisez la limite, puis recommencez.'
+          'Les jumeaux ont des étiquettes distinctes. La limite de temps ou une interruption peuvent laisser des solutions inconnues. Une recherche s’arrête aussi après 16 384 positions enregistrées ou 512 Ko de sortie et garde les solutions trouvées ; précisez l’énoncé pour voir le reste.'
         ]
       },
       'variations-and-download': {
@@ -1172,6 +1172,8 @@ export const handbook: Handbook = {
             rows: [
               ['[[Ctrl]] + [[Z]]', 'Annuler'],
               ['[[Ctrl]] + [[Y]] ou [[Ctrl]] + [[Shift]] + [[Z]]', 'Rétablir'],
+              ['[[←]] et [[→]], analyse ouverte', 'Coup précédent et suivant'],
+              ['[[↑]] et [[↓]], analyse ouverte', 'Début et fin de la ligne'],
               ['[[F]]', 'Retourner l’échiquier'],
               ['[[Delete]] ou [[Backspace]]', 'Retirer la pièce choisie'],
               ['[[Esc]]', 'Annuler la sélection ou fermer une fenêtre']
@@ -1271,7 +1273,7 @@ export const handbook: Handbook = {
             bullets: [
               'Vérifiez l’interrupteur du panneau et laissez les fichiers du moteur se télécharger à la première utilisation. En cas d’échec, réessayez avec une connexion stable.',
               'Stockfish attend une position orthodoxe analysable. Vérifiez les Rois, les pions, le trait et les informations de coup. Pour une composition féerique, ouvrez le studio d’échecs féeriques et appliquez le problème avant de lancer Popeye.',
-              'Si une recherche Popeye est incomplète, vérifiez ses limites de temps et de solutions. Une erreur n’est pas une recherche terminée sans solution. Partez d’un énoncé simple, puis ajoutez conditions et options une à une pour isoler la cause.',
+              'Si une recherche Popeye est incomplète, vérifiez sa limite de temps. Une erreur n’est pas une recherche terminée sans solution. Partez d’un énoncé simple, puis ajoutez conditions et options une à une pour isoler la cause.',
               'Si l’appareil peine, commencez avec moins de temps, de variantes ou de mémoire. Voir [paramètres et résultats des moteurs](/docs/engines).'
             ]
           }

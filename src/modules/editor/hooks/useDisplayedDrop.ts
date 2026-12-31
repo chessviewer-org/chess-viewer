@@ -5,6 +5,11 @@ import { useCallback } from 'react';
 import type { Notify, PreviewMove } from '@/lib/engines/core/types';
 import { t } from '@/lib/language/translate';
 import type { ChessBoard } from '@/lib/types';
+import {
+  type BoardMoveOutcome,
+  promotionMoves
+} from '@/modules/analysis/tree/editorMoves';
+import { inPopeyeNotation } from '@/modules/analysis/tree/popeyeNotation';
 import type { useInteractiveBoard } from '@/modules/editor/hooks/useInteractiveBoard';
 
 type InteractiveBoard = ReturnType<typeof useInteractiveBoard>;
@@ -13,11 +18,32 @@ const RULES_BLOCK_ADD =
   'Turn off "Enforce chess rules" to add pieces from the palette.';
 const RULES_BLOCK_REMOVE = 'Turn off "Enforce chess rules" to remove pieces.';
 
+const needsSolver = (fen: string, board: ChessBoard) =>
+  board.some((rank, row) =>
+    rank.some(
+      (cell, col) =>
+        cell && boardMove(fen, board, [row, col], [row, col]) === 'free'
+    )
+  );
+
+const triesCastling = (
+  fen: string,
+  board: ChessBoard,
+  from: [number, number],
+  to: [number, number]
+) =>
+  /^k$/i.test(board[from[0]]?.[from[1]] ?? '') &&
+  from[0] === to[0] &&
+  Math.abs(from[1] - to[1]) === 2 &&
+  !boardMove(fen, board, from, to);
+
 interface Params {
   fen: string;
   board: ChessBoard;
   variant: 'standard' | 'fairy';
   enforcing: boolean;
+  turnOpen: boolean;
+  askPromotion: (options: readonly BoardMoveOutcome[]) => void;
   handlePieceDrop: InteractiveBoard['handlePieceDrop'];
   handlePieceRemove: InteractiveBoard['handlePieceRemove'];
   commitPosition: InteractiveBoard['commitPosition'];
@@ -25,7 +51,8 @@ interface Params {
     fromRow: number,
     fromCol: number,
     toRow: number,
-    toCol: number
+    toCol: number,
+    onIllegal?: () => void
   ) => unknown;
   showAnimation: (move: PreviewMove) => void;
   clearAnimation: () => void;
@@ -37,6 +64,8 @@ export function useDisplayedDrop({
   board,
   variant,
   enforcing,
+  turnOpen,
+  askPromotion,
   handlePieceDrop,
   handlePieceRemove,
   commitPosition,
@@ -48,29 +77,59 @@ export function useDisplayedDrop({
   const drop = useCallback<InteractiveBoard['handlePieceDrop']>(
     (piece, fromRow, fromCol, toRow, toCol, fromPalette) => {
       clearAnimation();
-      if (!enforcing)
-        return handlePieceDrop(
-          piece,
-          fromRow,
-          fromCol,
-          toRow,
-          toCol,
-          fromPalette
-        );
+      const current = { board, metadata: positionContext(fen) };
+      const isMove =
+        !fromPalette &&
+        fromRow !== undefined &&
+        fromCol !== undefined &&
+        (fromRow !== toRow || fromCol !== toCol);
+      if (!enforcing) {
+        const place = () =>
+          handlePieceDrop(piece, fromRow, fromCol, toRow, toCol, fromPalette);
+        if (!isMove) return place();
+        const from: [number, number] = [fromRow, fromCol];
+        const to: [number, number] = [toRow, toCol];
+        if (
+          variant === 'standard' ||
+          !(needsSolver(fen, board) || triesCastling(fen, board, from, to))
+        ) {
+          const options = promotionMoves(current, from, to, turnOpen);
+          if (options.length === 0) return place();
+          askPromotion(
+            variant === 'fairy'
+              ? options.map((option) =>
+                  inPopeyeNotation(board, option, from, to)
+                )
+              : options
+          );
+          return undefined;
+        }
+        void movePopeyePiece(fromRow, fromCol, toRow, toCol, () => {
+          const placed = place();
+          if (placed) showAnimation(placed);
+        });
+        return undefined;
+      }
 
       if (fromPalette) {
         onNotify?.(t(RULES_BLOCK_ADD), 'info');
         return undefined;
       }
 
-      const isMove =
-        fromRow !== undefined &&
-        fromCol !== undefined &&
-        (fromRow !== toRow || fromCol !== toCol);
       if (!isMove) return undefined;
 
       if (variant === 'fairy') {
         void movePopeyePiece(fromRow, fromCol, toRow, toCol);
+        return undefined;
+      }
+
+      const options = promotionMoves(
+        current,
+        [fromRow, fromCol],
+        [toRow, toCol]
+      );
+      if (options.length > 0) {
+        askPromotion(options);
         return undefined;
       }
 
@@ -102,6 +161,8 @@ export function useDisplayedDrop({
     },
     [
       enforcing,
+      turnOpen,
+      askPromotion,
       variant,
       movePopeyePiece,
       fen,

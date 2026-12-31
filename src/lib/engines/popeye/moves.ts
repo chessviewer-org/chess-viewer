@@ -68,6 +68,15 @@ export function matchingMoves(
   );
 }
 
+function withChecks(moves: readonly PopeyeMove[], output: string) {
+  const checks = new Set(
+    [...output.matchAll(/^\s*1\.(.+) \+(?: |$)/gm)].map(([, text]) => text)
+  );
+  return moves.map((move) =>
+    checks.has(move.text) ? { ...move, text: `${move.text} +` } : move
+  );
+}
+
 export class PopeyeMoveResolver {
   private client: PopeyeClient | null = null;
   private reject: ((error: Error) => void) | null = null;
@@ -87,12 +96,23 @@ export class PopeyeMoveResolver {
     to: number,
     previousMove?: PreviousMove
   ): Promise<PopeyeMove[]> {
+    return matchingMoves(
+      await this.legalMoves(fen, side, previousMove),
+      from,
+      to
+    );
+  }
+
+  async legalMoves(
+    fen: string,
+    side: 'w' | 'b',
+    previousMove?: PreviousMove
+  ): Promise<PopeyeMove[]> {
     this.cancel();
     const key = JSON.stringify([fen, side, previousMove]);
-    if (this.cached?.key === key)
-      return matchingMoves(this.cached.moves, from, to);
+    if (this.cached?.key === key) return this.cached.moves;
     const input = buildMoveInput(fen, side);
-    const moves = await new Promise<PopeyeMove[]>((resolve, reject) => {
+    return new Promise<PopeyeMove[]>((resolve, reject) => {
       this.reject = reject;
       const client = new PopeyeClient((state) => {
         if (
@@ -101,8 +121,9 @@ export class PopeyeMoveResolver {
         ) {
           this.reject = null;
           this.client = null;
-          this.cached = { key, moves: state.moves };
-          resolve(state.moves);
+          const moves = withChecks(state.moves, state.output);
+          this.cached = { key, moves };
+          resolve(moves);
         } else if (
           ['error', 'timeout', 'stopped', 'complete'].includes(state.status)
         ) {
@@ -120,6 +141,5 @@ export class PopeyeMoveResolver {
         previousMove
       );
     });
-    return matchingMoves(moves, from, to);
   }
 }

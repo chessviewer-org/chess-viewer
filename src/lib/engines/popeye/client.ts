@@ -86,15 +86,18 @@ export class PopeyeClient {
     this.spare = null;
   }
 
-  stop(status: 'stopped' | 'timeout' = 'stopped') {
+  private end(status: AnalysisStatus, message: string) {
     this.dispose();
-    this.publish({
+    this.publish({ status, message });
+  }
+
+  stop(status: 'stopped' | 'timeout' = 'stopped') {
+    this.end(
       status,
-      message:
-        status === 'timeout'
-          ? 'Time limit reached. The search is incomplete.'
-          : 'Stopped. The search is incomplete.'
-    });
+      status === 'timeout'
+        ? 'Time limit reached. The search is incomplete.'
+        : 'Stopped. The search is incomplete.'
+    );
   }
 
   start(
@@ -106,10 +109,12 @@ export class PopeyeClient {
     this.startedAt = 0;
     this.state = { ...EMPTY_ANALYSIS, status: 'loading' };
     this.update(this.state);
-    const fail = (message: string) => {
-      this.dispose();
-      this.publish({ status: 'error', message });
-    };
+    const fail = (message: string) => this.end('error', message);
+    const stopAtLimit = () =>
+      this.end(
+        'stopped',
+        'Output limit reached. Narrow the problem and run it again.'
+      );
     try {
       const spare = this.spare;
       this.spare = null;
@@ -153,11 +158,7 @@ export class PopeyeClient {
           });
         } else if (data.type === 'output' && typeof data.text === 'string') {
           if (this.state.output.length + data.text.length > MAX_OUTPUT) {
-            this.stop();
-            this.publish({
-              message:
-                'Output limit reached. Narrow the problem and run it again.'
-            });
+            stopAtLimit();
           } else {
             const decoded = Array.isArray(data.moves)
               ? data.moves.map(decodePreviewMove)
@@ -174,6 +175,8 @@ export class PopeyeClient {
               moves: [...this.state.moves, ...moves]
             });
           }
+        } else if (data.type === 'limit') {
+          stopAtLimit();
         } else if (data.type === 'done') {
           this.dispose();
           const problem = analysisProblemError(this.state.output);

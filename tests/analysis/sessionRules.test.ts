@@ -249,16 +249,16 @@ describe('numbering moves that carry no position', () => {
     return turnBefore(tree, tree.nodes[tree.current]!);
   };
 
-  for (const [fen, count, side, number] of [
-    ['w - - 0 1', 1, 'white', 1],
-    ['w - - 0 1', 2, 'black', 1],
-    ['w - - 0 1', 3, 'white', 2],
-    ['b - - 0 7', 1, 'black', 7],
-    ['b - - 0 7', 2, 'white', 8],
-    ['b - - 0 7', 5, 'black', 9],
-    ['w', 2, 'black', 1]
+  for (const [fen, count, slot, number] of [
+    ['w - - 0 1', 1, 'first', 1],
+    ['w - - 0 1', 2, 'second', 1],
+    ['w - - 0 1', 3, 'first', 2],
+    ['b - - 0 7', 1, 'second', 7],
+    ['b - - 0 7', 2, 'first', 8],
+    ['b - - 0 7', 5, 'second', 9],
+    ['w', 2, 'second', 1]
   ] as const)
-    test(`move ${count} after "${fen}" is ${side}'s number ${number}`, () => {
-      assert.deepEqual(node(fen, count), { side, number });
+    test(`move ${count} after "${fen}" is the ${slot} of number ${number}`, () => {
+      assert.deepEqual(node(fen, count), { slot, number });
     });
 });

@@ -4,7 +4,7 @@ import {
 } from 'problemist/popeye';
 
 import {
-  MAX_POPEYE_SOLUTIONS,
+  MAX_VISIBLE_SOLUTIONS,
   MEMORY_SIZES,
   SEARCH_TIMES
 } from '@/lib/engines/core/limits';
@@ -15,7 +15,7 @@ export function analysisSettings(value: unknown): AnalysisSettings {
     key in saved ? saved[key as keyof typeof saved] : undefined;
   const seconds = pick('seconds');
   const memoryMb = pick('memoryMb');
-  const solutions = pick('solutions');
+  const solutions = Number(pick('solutions'));
   return {
     seconds: SEARCH_TIMES.some((n) => n === seconds)
       ? Number(seconds)
@@ -24,10 +24,9 @@ export function analysisSettings(value: unknown): AnalysisSettings {
       ? Number(memoryMb)
       : DEFAULT_ANALYSIS_SETTINGS.memoryMb,
     solutions:
-      typeof solutions === 'number' &&
       Number.isInteger(solutions) &&
       solutions >= 1 &&
-      solutions <= MAX_POPEYE_SOLUTIONS
+      solutions <= MAX_VISIBLE_SOLUTIONS
         ? solutions
         : DEFAULT_ANALYSIS_SETTINGS.solutions,
     variations:

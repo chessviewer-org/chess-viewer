@@ -82,7 +82,7 @@ footer says whether the two agree. The tab has two cards.
   `Imitator d4` or `PromOnly Q R`.
 - **Options**: solving options such as `SetPlay`, `Try`, `Defence 1` or
   `WhiteToPlay`, searchable across all 38 Popeye options and edited the same
-  way. The engine panel adds its own solution limit, variation and threat
+  way. The engine panel adds its own variation and threat
   settings when it solves.
 
 **Publication** — author, title, source, remark and twins. Write one twin per

@@ -36,6 +36,7 @@ export interface InteractiveBoardProps {
   tool?: BoardTool | null | undefined;
   onMarksChange?: ((count: number) => void) | undefined;
   arrows?: readonly BoardArrow[] | undefined;
+  arrowKeysLeave?: boolean;
   destinations?:
     | ReadonlyArray<{ to: [number, number]; capture: boolean }>
     | undefined;

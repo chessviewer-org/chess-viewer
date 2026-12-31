@@ -12,6 +12,7 @@ import type {
 } from './model';
 import { currentNode, nodeAt, parentNode } from './nodes';
 import { describePositionEdit } from './notes';
+import { passTurn } from './turns';
 
 export function createAnalysisTree(position: BoardSnapshot): AnalysisTree {
   return {
@@ -113,9 +114,10 @@ export function playAnalysisLine(
   if (!moves[selectedIndex]) return tree;
   let next = tree;
   for (const move of moves.slice(0, selectedIndex + 1)) {
+    const before = currentNode(next).position;
     const metadata = move.fen
       ? positionContext(move.fen)
-      : currentNode(next).position.metadata;
+      : passTurn(before, move);
     next = appendAnalysisPosition(
       next,
       { board: move.board, metadata },

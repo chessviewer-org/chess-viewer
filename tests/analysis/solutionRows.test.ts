@@ -69,6 +69,14 @@ describe('solution rows', () => {
     ]);
   });
 
+  test('an explanation is written in letters, never in piece symbols', () => {
+    const text = show({ emptyText: 'No solutions found' }).querySelector(
+      '.lineText'
+    )!;
+    assert.equal(text.textContent, 'No solutions found');
+    assert.equal(text.getAttribute('data-native'), 'true');
+  });
+
   test('engine lines stand at their rank, solutions in their order', () => {
     const solutions = [line(3, [move('Kb1')]), line(1, [move('Ka2')])];
     assert.deepEqual(
@@ -99,19 +107,19 @@ describe('solution rows', () => {
     );
   });
 
-  test('more solutions than the limit are all shown, engine lines never', () => {
-    const solutions = [1, 2, 3].map((id) => line(id, [move(`K${id}`)]));
-    assert.deepEqual(
-      slots(show({ solutions, limit: 2 })).map(([, text]) => text),
-      ['K1', 'K2', 'K3']
+  test('a page shows its own solutions under their own numbers', () => {
+    const solutions = [1, 2, 3].map((id) =>
+      line(id, [move(`K${id}`)], { twin: 'a' })
     );
+    assert.deepEqual(slots(show({ solutions, limit: 2 })), [
+      ['1', 'aK1'],
+      ['2', 'K2']
+    ]);
     cleanup();
-    assert.deepEqual(
-      slots(show({ variant: 'principal', solutions, limit: 2 })).map(
-        ([, text]) => text
-      ),
-      ['K1', 'K2']
-    );
+    assert.deepEqual(slots(show({ solutions, limit: 2, first: 2 })), [
+      ['3', 'K3'],
+      ['4', '']
+    ]);
   });
 
   test('each engine line wraps on its own', () => {

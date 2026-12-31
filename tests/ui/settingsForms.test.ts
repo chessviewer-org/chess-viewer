@@ -213,20 +213,25 @@ describe('PopeyeSettingsForm', () => {
         .getAttribute('aria-valuetext'),
       '30 seconds'
     );
-    assert.equal(
-      screen.getByRole('slider', { name: /^Solutions/ }).getAttribute('min'),
-      '1'
+    const visible = screen.getByRole('slider', { name: /^Visible solutions/ });
+    assert.deepEqual(
+      [
+        visible.getAttribute('min'),
+        visible.getAttribute('max'),
+        (visible as unknown as HTMLInputElement).value
+      ],
+      ['1', '5', '3']
     );
+    user.type(visible, '5');
     user.type(screen.getByRole('slider', { name: /^Time/ }), '0');
     user.type(screen.getByRole('slider', { name: /^Hash/ }), '3');
-    user.type(screen.getByRole('slider', { name: /^Solutions/ }), '7');
     user.click(
       screen.getByRole('checkbox', { name: 'Show defensive variations' })
     );
     assert.deepEqual(calls, [
+      ['solutions', 5],
       ['seconds', 5],
       ['memoryMb', 128],
-      ['solutions', 7],
       ['variations', false]
     ]);
     assert.equal(

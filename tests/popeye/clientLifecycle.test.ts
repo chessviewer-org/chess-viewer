@@ -103,6 +103,32 @@ describe('Popeye client lifecycle', () => {
     assert.ok(workers[0]!.terminated);
   });
 
+  test('no time has passed before the first search', () => {
+    const { client, states } = session();
+    client.stop();
+    assert.deepEqual(
+      states.map(({ status, elapsedMs }) => [status, elapsedMs]),
+      [['stopped', 0]]
+    );
+  });
+
+  test('a position limit keeps what was found and tells that more may exist', () => {
+    const { client, workers, states } = session();
+    client.start('problem', DEFAULT_ANALYSIS_SETTINGS);
+    workers[0]!.emit({ type: 'ready' });
+    workers[0]!.emit({ type: 'output', text: '1.Qg6-g7 #' });
+    workers[0]!.emit({ type: 'limit' });
+    assert.deepEqual(
+      [states.at(-1)?.status, states.at(-1)?.message, states.at(-1)?.output],
+      [
+        'stopped',
+        'Output limit reached. Narrow the problem and run it again.',
+        '1.Qg6-g7 #'
+      ]
+    );
+    assert.ok(workers[0]!.terminated);
+  });
+
   test('a failing spare is replaced and a worker that cannot start is reported', () => {
     const { client, workers } = session();
     client.warm();

@@ -1,5 +1,11 @@
 @use '@/styles/abstracts' as *;
 
+@each $tone in brilliant, good, interesting, dubious, mistake, blunder {
+  [data-tone='#{$tone}'] {
+    --move-tone: var(--color-move-#{$tone});
+  }
+}
+
 .moveMenu,
 .moveSubmenu {
   position: fixed;
@@ -34,8 +40,11 @@
       background: var(--color-surface-hover);
     }
     &:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: -2px;
+      outline: var(--focus-width) solid var(--color-accent);
+      outline-offset: calc(-1 * var(--focus-width));
+    }
+    &[data-danger] {
+      color: var(--color-error);
     }
     &:disabled {
       color: var(--color-text-muted);
@@ -53,8 +62,8 @@
 }
 .moveMenuValue {
   margin-inline-start: auto;
-  font-family: var(--font-data);
-  color: var(--color-accent);
+  font-weight: 700;
+  color: var(--move-tone);
 }
 .moveMenuChevron {
   @include mirror-in-rtl;
@@ -92,7 +101,7 @@
   min-height: 1.25rem;
   place-items: center;
   border-radius: radius(sm);
-  background: var(--color-surface-hover);
-  font-family: var(--font-data);
-  font-weight: 600;
+  background: color-mix(in srgb, var(--move-tone) 12%, transparent);
+  color: var(--move-tone);
+  font-weight: 700;
 }

@@ -73,12 +73,14 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   tool,
   onMarksChange,
   arrows,
+  arrowKeysLeave = false,
   destinations,
   onPieceRemove,
   onKeyboardApi,
   onKeyboardInteraction
 }: InteractiveBoardProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const isKeyboardFocus = useRef(false);
   const onSquareSelectRef = useRef(onSquareSelect);
   useLayoutEffect(() => {
     onSquareSelectRef.current = onSquareSelect;
@@ -223,6 +225,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const onGridKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.nativeEvent?.isComposing) return;
     if (
+      arrowKeysLeave &&
+      !isKeyboardFocus.current &&
+      cursor === null &&
+      event.key.startsWith('Arrow')
+    )
+      return;
+    if (
       tool === 'arrow' &&
       ((event.key === 'Escape' && (event.repeat || cancelArrow())) ||
         event.key === 'Delete' ||
@@ -257,6 +266,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         data-tool={tool ?? undefined}
         onClick={onGridClick}
         onKeyDown={onGridKeyDown}
+        onPointerDown={() => {
+          isKeyboardFocus.current = false;
+        }}
+        onKeyUp={(event) => {
+          if (event.key === 'Tab') isKeyboardFocus.current = true;
+        }}
         onBlur={() => {
           onBlur();
           if (tool === 'arrow') cancelArrow();

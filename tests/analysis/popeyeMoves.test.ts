@@ -20,7 +20,7 @@ describe('usePopeyeMoves', () => {
   const candidate = (board: ChessBoard, to: number): PopeyeMove => ({
     text: 'move',
     board,
-    intent: { from: 52, to, capture: 0, via: 0, exchange: false }
+    intent: { from: to + 16, to, capture: 0, via: 0, exchange: false }
   });
   const E4 = candidate(afterE4, 36);
   const D4 = candidate(afterD4, 35);
@@ -51,6 +51,7 @@ describe('usePopeyeMoves', () => {
 
   interface Position {
     active: boolean;
+    turnOpen: boolean;
     fen: string;
     board: ChessBoard;
     previousMove?: { from: number; to: number };
@@ -58,6 +59,7 @@ describe('usePopeyeMoves', () => {
 
   const START: Position = {
     active: true,
+    turnOpen: true,
     fen: STARTING_FEN,
     board: startBoard
   };
@@ -71,6 +73,7 @@ describe('usePopeyeMoves', () => {
       (p: Position) =>
         usePopeyeMoves({
           ...p,
+          solverFen: serializePosition(p.board, positionContext(p.fen)),
           onCommit: (move, fen) => commits.push([move, fen]),
           onNotify: (message, type) => notes.push([message, type])
         }),
@@ -79,6 +82,8 @@ describe('usePopeyeMoves', () => {
   }
 
   const startContext = positionContext(STARTING_FEN);
+  const e4Context = positionContext(AFTER_E4_FEN.replace('-', 'e3'));
+  const d4Context = positionContext(AFTER_D4_FEN.replace('-', 'd3'));
   const settle = () => actAsync(nextTask);
 
   test('commits a single unambiguous move with the serialized resulting position', async (t) => {
@@ -89,7 +94,7 @@ describe('usePopeyeMoves', () => {
     assert.deepEqual(calls.resolve, [
       [serializePosition(startBoard, startContext), 'w', 52, 36, undefined]
     ]);
-    assert.deepEqual(commits, [[E4, serializePosition(afterE4, startContext)]]);
+    assert.deepEqual(commits, [[E4, serializePosition(afterE4, e4Context)]]);
     assert.equal(hook.current.pending, false);
     assert.deepEqual(hook.current.choices, []);
     assert.equal(hook.current.previousMove, undefined);
@@ -132,7 +137,7 @@ describe('usePopeyeMoves', () => {
     const hook = mount(commits, []);
     await actAsync(() => hook.current.move(6, 4, 4, 4));
     assert.deepEqual(commits, [
-      [duplicate, serializePosition(afterE4, startContext)]
+      [duplicate, serializePosition(afterE4, e4Context)]
     ]);
     assert.deepEqual(hook.current.choices, []);
     hook.unmount();
@@ -147,7 +152,7 @@ describe('usePopeyeMoves', () => {
     assert.deepEqual(commits, []);
     assert.equal(hook.current.pending, false);
     actSync(() => hook.current.choose(D4));
-    assert.deepEqual(commits, [[D4, serializePosition(afterD4, startContext)]]);
+    assert.deepEqual(commits, [[D4, serializePosition(afterD4, d4Context)]]);
     assert.deepEqual(hook.current.choices, []);
     hook.unmount();
   });
@@ -232,7 +237,7 @@ describe('usePopeyeMoves', () => {
     await actAsync(() => two);
     first.resolve([E4]);
     await actAsync(() => one);
-    assert.deepEqual(commits, [[D4, serializePosition(afterD4, startContext)]]);
+    assert.deepEqual(commits, [[D4, serializePosition(afterD4, d4Context)]]);
     assert.equal(hook.current.pending, false);
     hook.unmount();
   });
@@ -311,9 +316,10 @@ describe('usePopeyeMoves', () => {
     assert.deepEqual(hook.current.previousMove, given);
     await actAsync(() => hook.current.move(6, 4, 4, 4));
     assert.equal(calls.resolve[0]?.[4], given);
-    const nextFen = serializePosition(afterE4, startContext);
+    const nextFen = serializePosition(afterE4, e4Context);
     hook.rerender({
       active: true,
+      turnOpen: true,
       fen: nextFen,
       board: afterE4,
       previousMove: given
@@ -321,6 +327,7 @@ describe('usePopeyeMoves', () => {
     assert.deepEqual(hook.current.previousMove, E4.intent);
     hook.rerender({
       active: true,
+      turnOpen: true,
       fen: AFTER_D4_FEN,
       board: afterD4,
       previousMove: given
@@ -328,6 +335,7 @@ describe('usePopeyeMoves', () => {
     assert.deepEqual(hook.current.previousMove, given);
     hook.rerender({
       active: true,
+      turnOpen: true,
       fen: nextFen,
       board: afterE4,
       previousMove: given
@@ -336,10 +344,51 @@ describe('usePopeyeMoves', () => {
     hook.unmount();
   });
 
+  test('the side that is not on move is not asked about', async (t) => {
+    const calls = resolver(t, () => Promise.resolve([E4]));
+    const commits: Array<[PopeyeMove, string]> = [];
+    const hook = mount(commits, [], { ...START, turnOpen: false });
+    let illegal = 0;
+    await actAsync(() => hook.current.move(1, 4, 3, 4, () => illegal++));
+    await actAsync(() => hook.current.move(1, 4, 3, 4));
+    assert.deepEqual(
+      [calls.resolve.length, commits.length, illegal],
+      [0, 0, 1]
+    );
+    assert.equal(hook.current.pending, false);
+    await actAsync(() => hook.current.move(6, 4, 4, 4, () => illegal++));
+    assert.deepEqual(
+      [calls.resolve.length, commits.length, illegal],
+      [1, 1, 1]
+    );
+    hook.unmount();
+  });
+
+  test('a move Popeye rejects or cannot check is handed back', async (t) => {
+    let answer = () => Promise.resolve<PopeyeMove[]>([]);
+    resolver(t, () => answer());
+    const notes: Array<[string, string]> = [];
+    const hook = mount([], notes);
+    let illegal = 0;
+    await actAsync(() => hook.current.move(6, 4, 4, 4, () => illegal++));
+    assert.equal(illegal, 1);
+    answer = () => Promise.reject(new Error('no'));
+    await actAsync(() => hook.current.move(6, 4, 4, 4, () => illegal++));
+    assert.deepEqual([illegal, notes], [2, []]);
+    answer = () => Promise.reject(new DOMException('', 'AbortError'));
+    await actAsync(() => hook.current.move(6, 4, 4, 4, () => illegal++));
+    assert.equal(illegal, 2);
+    hook.unmount();
+  });
+
   test('nothing is pending on the first render', () => {
     const pending: boolean[] = [];
     const hook = renderHook(() => {
-      const moves = usePopeyeMoves({ ...START, onCommit: () => {} });
+      const moves = usePopeyeMoves({
+        ...START,
+        solverFen: START.fen,
+        onCommit: () => {}
+      });
       pending.push(moves.pending);
     });
     assert.equal(pending[0], false);

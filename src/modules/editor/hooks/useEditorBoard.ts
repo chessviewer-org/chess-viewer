@@ -1,10 +1,23 @@
+import {
+  otherSide,
+  positionContext,
+  serializePosition
+} from 'problemist/fairy';
 import type { PopeyeMove } from 'problemist/popeye';
 import { moveDestinations } from 'problemist/rules';
 import { useCallback, useLayoutEffect, useMemo } from 'react';
 
+import { cellColor } from '@/lib/chess/cellColor';
 import type { Notify } from '@/lib/engines/core/types';
 import { usePopeyeMoves } from '@/modules/analysis/hooks/usePopeyeMoves';
 import { currentNode } from '@/modules/analysis/tree/nodes';
+import { withMate } from '@/modules/analysis/tree/popeyeNotation';
+import { solverPosition } from '@/modules/analysis/tree/solverPosition';
+import {
+  isTurnOpen,
+  opposite,
+  sideToMove
+} from '@/modules/analysis/tree/turns';
 import { usePieceImages } from '@/modules/appearance/hooks/usePieceImages';
 import {
   type PositionReplacement,
@@ -14,6 +27,7 @@ import {
 import { useDisplayedDrop } from './useDisplayedDrop';
 import type { useEditorSelection } from './useEditorSelection';
 import type { useMoveAnimation } from './useMoveAnimation';
+import { usePromotionChoice } from './usePromotionChoice';
 
 interface Params {
   fen: string;
@@ -48,16 +62,29 @@ export function useEditorBoard({
     else syncFromFen(fen);
   }, [fen, replacement, replacePosition, syncFromFen]);
 
-  const hints = useMemo(
-    () =>
-      enforcing && selectedSquare
-        ? moveDestinations(board, fen, selectedSquare[0], selectedSquare[1])
-        : [],
-    [enforcing, selectedSquare, board, fen]
-  );
+  const turnOpen = isTurnOpen(currentNode(tree));
+  const hints = useMemo(() => {
+    if (!enforcing || !selectedSquare) return [];
+    const [row, col] = selectedSquare;
+    const cell = board[row]?.[col];
+    const context = positionContext(fen);
+    const isOtherSide =
+      variant === 'fairy' &&
+      turnOpen &&
+      !!cell &&
+      cellColor(cell) === opposite(sideToMove(context));
+    const position = isOtherSide
+      ? serializePosition(board, {
+          ...context,
+          fenMetadata: otherSide(context.fenMetadata)
+        })
+      : fen;
+    return moveDestinations(board, position, row, col);
+  }, [enforcing, selectedSquare, board, fen, variant, turnOpen]);
 
   const commitPopeyeMove = useCallback(
-    (move: PopeyeMove, next: string) => {
+    (checked: PopeyeMove, next: string) => {
+      const move = withMate(checked, next);
       clearSelection();
       syncFromFen(next, {
         kind: 'move',
@@ -69,24 +96,52 @@ export function useEditorBoard({
     },
     [clearSelection, syncFromFen, showAnimation]
   );
+  const solverFen = useMemo(() => solverPosition(tree), [tree]);
   const recordedMove = currentNode(tree).note.move;
   const popeyeMoves = usePopeyeMoves({
     previousMove:
       recordedMove && 'intent' in recordedMove
         ? (recordedMove as PopeyeMove).intent
         : undefined,
-    active: enforcing && variant === 'fairy',
+    active: variant === 'fairy',
+    turnOpen,
     fen,
+    solverFen,
     board,
+    square: enforcing && variant === 'fairy' ? selectedSquare : null,
     onCommit: commitPopeyeMove,
     onNotify
   });
+
+  const promotion = usePromotionChoice({
+    fen,
+    commitPosition: history.commitPosition,
+    showAnimation
+  });
+  const moveChoices = {
+    moves: [
+      ...popeyeMoves.choices.map((move) => ({
+        text: move.text,
+        play: () => popeyeMoves.choose(move)
+      })),
+      ...promotion.choices.map((move) => ({
+        text: move.note.text,
+        play: () => promotion.choose(move)
+      }))
+    ],
+    cancel: () => {
+      popeyeMoves.cancel();
+      promotion.cancel();
+    }
+  };
 
   const { drop, remove } = useDisplayedDrop({
     fen,
     board,
     variant,
     enforcing,
+    turnOpen,
+    askPromotion: promotion.ask,
     handlePieceDrop: history.handlePieceDrop,
     handlePieceRemove: history.handlePieceRemove,
     commitPosition: history.commitPosition,
@@ -106,8 +161,11 @@ export function useEditorBoard({
     history,
     board,
     tree,
-    hints,
+    enforcing,
+    hints: popeyeMoves.destinations ?? hints,
     popeyeMoves,
+    solverFen,
+    moveChoices,
     drop,
     remove,
     pieceImages,

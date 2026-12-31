@@ -1,5 +1,6 @@
 declare const styles: {
   readonly history: string;
+  readonly historyTitle: string;
   readonly historyAnnotation: string;
   readonly historyEvaluation: string;
   readonly moveMenu: string;
@@ -38,6 +39,7 @@ declare const styles: {
   readonly settingsPopover: string;
   readonly settings: string;
   readonly setting: string;
+  readonly solutionPager: string;
   readonly solutions: string;
   readonly results: string;
   readonly solution: string;

@@ -270,7 +270,7 @@ export const handbook: Handbook = {
           {
             bullets: [
               '[Fantezi satranç stüdyosu](/fairy-chess), **Problem** sekmesindeki koşulu, koşulları ve seçenekleri Popeye 4.103 ile çözer. Sonuç bir çözüm sayısıdır, Stockfish değerlendirmesi değildir.',
-              'Arama süresini, belleği, çözüm sınırını, tehditleri ve savunma varyantlarını ayarlayın. Hamlelerini incelemek için çözümü açın; küçük tahtada önizlemek için imleci üzerine getirin, ana tahtada göstermek için hamleyi seçin.',
+              'Arama süresini, belleği, görünen çözüm sayısını (1–5), tehditleri ve savunma varyantlarını ayarlayın. Kalan çözümlere listenin altındaki oklarla geçin. Hamlelerini incelemek için çözümü açın; küçük tahtada önizlemek için imleci üzerine getirin, ana tahtada göstermek için hamleyi seçin.',
               'Adlandırılmış fantezi taşlar ve koşullar Popeye yazımını ve kurallarını kullanır. Adsız bir sembolü yalnızca döndürmek onun hareketini tanımlamaz. Süresi sınırlı arama çözümlerin yalnızca bir kısmını bildirebilir.'
             ]
           }
@@ -295,7 +295,7 @@ export const handbook: Handbook = {
               [
                 'Sonuçlar',
                 '1–3 aday varyant; varsayılan 3.',
-                'Her ikiz için 1–50 çözüm; varsayılan 3. Try seçeneğinde denemeler hiçbir çözümü gizlemez. Tehditler ve savunma varyantları varsayılan olarak açıktır.'
+                'Her ikizin tüm çözümleri, sayı sınırı olmadan. Tehditler ve savunma varyantları varsayılan olarak açıktır.'
               ],
               [
                 'İş parçacıkları',
@@ -341,7 +341,7 @@ export const handbook: Handbook = {
         title: 'Popeye devamları ve çözücü sınırları',
         body: [
           'Kurallı fantezi oyunda hamle seçenekleri Popeye’ın kaydettiği çözüm hamlelerinden gelir; almalar, yeniden doğuşlar ve diğer çok aşamalı etkiler dahildir. Birden çok hamlenin başlangıç ve bitiş karesi aynıysa istediğiniz devamı hamle penceresinden seçin. Diyagramı serbestçe kurmak için kuralları kapalı tutun.',
-          'İkizlerin ayrı etiketleri vardır. Süre, en fazla çözüm sayısı veya yarıda kalan arama bazı çözümlerin bulunmamasına yol açabilir. Arama 4.096 kayıtlı konumdan veya 512 KB çözücü çıktısından sonra da hatayla durur; koşulu daraltın veya sonuç sınırını düşürüp yeniden deneyin.'
+          'İkizlerin ayrı etiketleri vardır. Süre sınırı veya yarıda kalan arama bazı çözümlerin bulunmamasına yol açabilir. Arama 16.384 kayıtlı konumdan veya 512 KB çözücü çıktısından sonra da durur ve bulunan çözümler kalır; gerisini görmek için koşulu daraltın.'
         ]
       },
       'variations-and-download': {
@@ -1155,6 +1155,8 @@ export const handbook: Handbook = {
             rows: [
               ['[[Ctrl]] + [[Z]]', 'Geri al'],
               ['[[Ctrl]] + [[Y]] veya [[Ctrl]] + [[Shift]] + [[Z]]', 'Yinele'],
+              ['[[←]] ve [[→]], analiz açıkken', 'Önceki ve sonraki hamle'],
+              ['[[↑]] ve [[↓]], analiz açıkken', 'Hattın başı ve sonu'],
               ['[[F]]', 'Tahtayı çevir'],
               ['[[Delete]] veya [[Backspace]]', 'Seçili taşı kaldır'],
               ['[[Esc]]', 'Geçerli seçimi iptal et veya pencereyi kapat']
@@ -1254,7 +1256,7 @@ export const handbook: Handbook = {
             bullets: [
               'Paneldeki güç anahtarını kontrol edin ve ilk kullanımda motor dosyalarının inmesini bekleyin. Yükleme başarısız olursa sağlam bir bağlantıyla yeniden deneyin.',
               'Stockfish analize uygun klasik bir konum bekler. Şahları, piyonları, hamle sırasını ve hamle bilgisini kontrol edin. Fantezi kompozisyon için Fantezi Satranç Stüdyosu’nu açın ve Popeye’ı başlatmadan önce problemi uygulayın.',
-              'Popeye araması eksikse süre ve çözüm sınırlarını kontrol edin. Ayrıştırıcı veya çözücü hatası, çözümsüz tamamlanan aramadan farklıdır. Basit bir koşulla başlayın, sonra girdi sorununu bulmak için kuralları ve seçenekleri birer birer ekleyin.',
+              'Popeye araması eksikse süre sınırını kontrol edin. Ayrıştırıcı veya çözücü hatası, çözümsüz tamamlanan aramadan farklıdır. Basit bir koşulla başlayın, sonra girdi sorununu bulmak için kuralları ve seçenekleri birer birer ekleyin.',
               'Cihaz zorlanıyorsa daha kısa süre, daha az varyant veya daha az bellekle başlayın. Bkz. [motor ayarları ve çıktısı](/docs/engines).'
             ]
           }

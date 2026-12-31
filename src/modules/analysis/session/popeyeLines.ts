@@ -17,31 +17,24 @@ const TWIN = /^\+?[a-z]{1,2}\)/;
 const TRY = /^1\.\S+(?: \+)? \?/;
 const SET_PLAY = '1...';
 
-export const TRY_SEARCH_LIMIT = 1000;
 export const SHOWN_TRIES = 50;
 
-export function hasPopeyeOption(
-  source: string,
-  name: 'SetPlay' | 'Try'
-): boolean {
+export function hasSetPlay(source: string): boolean {
   return (
     isPopeye(source) &&
     parsePopeye(source).commands.some(
       ({ keyword, value }) =>
         keyword === 'option' &&
-        selectedKeywords(value, OPTION_GRAMMAR).has(name)
+        selectedKeywords(value, OPTION_GRAMMAR).has('SetPlay')
     )
   );
 }
 
-export function searchLimit(source: string, solutions: number): number {
-  return hasPopeyeOption(source, 'Try') ? TRY_SEARCH_LIMIT : solutions;
-}
-
 function withSetPlayAsLines(output: string): string {
   const lines = output.replaceAll('\r', '').split('\n');
-  const depths = lines.flatMap((line) => MOVE.exec(line)?.[1]?.length ?? []);
-  const base = ' '.repeat(Math.min(...depths, 80));
+  const [base = ''] = lines
+    .flatMap((line) => MOVE.exec(line)?.[1] ?? [])
+    .sort();
   let beforeKeys = true;
   return lines
     .map((line) => {
@@ -60,9 +53,9 @@ export function popeyeLines(
   return solutionLines(withSetPlayAsLines(output), moves);
 }
 
-function kindOf(line: SolutionLine, hasSetPlay: boolean): LineKind {
+function kindOf(line: SolutionLine, withSetPlay: boolean): LineKind {
   if (TRY.test(line.key)) return 'try';
-  return hasSetPlay && line.key.startsWith(SET_PLAY) ? 'setPlay' : 'solution';
+  return withSetPlay && line.key.startsWith(SET_PLAY) ? 'setPlay' : 'solution';
 }
 
 const ORDER: readonly LineKind[] = ['solution', 'setPlay', 'try'];
@@ -72,8 +65,7 @@ export function sortPopeyeLines(
   source: string,
   stipulation: string
 ): { shown: SolutionLine[]; counts: SolutionCounts } {
-  const hasSetPlay =
-    hasPopeyeOption(source, 'SetPlay') && !stipulation.trim().endsWith('.5');
+  const withSetPlay = hasSetPlay(source) && !stipulation.trim().endsWith('.5');
   const counts = { solutions: 0, tries: 0, setPlay: 0 };
   const twins = new Map<string | undefined, Record<LineKind, SolutionLine[]>>();
   for (const line of lines) {
@@ -83,7 +75,7 @@ export function sortPopeyeLines(
       try: []
     };
     twins.set(line.twin, group);
-    const kind = kindOf(line, hasSetPlay);
+    const kind = kindOf(line, withSetPlay);
     if (kind === 'solution') counts.solutions++;
     else if (kind === 'setPlay') counts.setPlay++;
     else if (++counts.tries > SHOWN_TRIES) continue;
@@ -96,3 +88,31 @@ export function sortPopeyeLines(
     counts
   };
 }
+
+export const refutationsFirst = (
+  replies: readonly SolutionLine[]
+): SolutionLine[] =>
+  [...replies].sort(
+    (a, b) => Number(a.variations.length > 0) - Number(b.variations.length > 0)
+  );
+
+export const renumbered = (text: string, shift: number): string =>
+  text.replaceAll(/^\s*\d+\.(?!\d).*$/gm, (line) =>
+    line.replaceAll(
+      /(^|\s)(\d+)\.(?!\d)/g,
+      (_, gap: string, number: string) => `${gap}${Number(number) + shift}.`
+    )
+  );
+
+export const renumberedLines = (
+  lines: readonly SolutionLine[],
+  shift: number
+): SolutionLine[] =>
+  lines.map((line) => ({
+    ...line,
+    key: renumbered(line.key, shift),
+    variations: line.variations.map((variation) => ({
+      ...variation,
+      text: renumbered(variation.text, shift)
+    }))
+  }));

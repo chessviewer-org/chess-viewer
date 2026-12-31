@@ -12,7 +12,14 @@ export const analysis = {
   Hash: 'Hash',
   '{count} megabytes': '{count} ميغابايت',
   'Popeye solutions': 'حلول Popeye',
+  'Solutions return after the reply.': 'ستعود الحلول بعد نقلة الرد.',
+  'Every move of the problem has been played.': 'لُعبت كل نقلات المسألة.',
+  refutes: 'تدحض',
   'No solutions found': 'لم يُعثر على حلول',
+  'Visible solutions': 'الحلول المعروضة',
+  'Solution pages': 'صفحات الحلول',
+  'First page': 'الصفحة الأولى',
+  'Last page': 'الصفحة الأخيرة',
   'Search limited. More solutions may exist.':
     'البحث محدود. قد توجد حلول أخرى.',
   'Showing the first {count} tries. The download has all of them.':
@@ -24,7 +31,6 @@ export const analysis = {
   'Include threats in solutions': 'تضمين التهديدات في الحلول',
   'Choose the complete move.': 'اختر النقلة الكاملة.',
   'Choose move': 'اختر النقلة',
-  Solutions: 'الحلول',
   'Show defensive variations': 'إظهار التفريعات الدفاعية',
   'Popeye manual': 'دليل Popeye',
   'Send analysis to LaTeX solution': 'إرسال التحليل إلى حل LaTeX',
@@ -108,6 +114,14 @@ export const analysis = {
   'Popeye returned an unreadable move. Run the analysis again.':
     'أعاد Popeye نقلة غير مقروءة. أعد تشغيل التحليل.',
   'Popeye could not run this problem.': 'تعذّر على Popeye معالجة هذه المسألة.',
+  '{count} replies': {
+    zero: 'لا ردود',
+    one: 'رد واحد',
+    two: 'ردّان',
+    few: '{count} ردود',
+    many: '{count} ردًا',
+    other: '{count} رد'
+  },
   '{count} solutions': {
     zero: 'لا حلول',
     one: 'حل واحد',
