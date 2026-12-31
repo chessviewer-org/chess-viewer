@@ -240,6 +240,17 @@ test('the problem fields show and change their own value', () => {
     fields.map((field) => field.value),
     Object.values(filled)
   );
+  assert.deepEqual(
+    fields.map((field) => field.getAttribute('placeholder')),
+    [
+      'b) bKe8→e7  c) +wPd2',
+      'Circe, Madrasi',
+      'Dedicated to John Rice',
+      'after A. Kraemer',
+      'Version by the author'
+    ]
+  );
+  assert.equal(document.querySelectorAll('.fields.problemFields').length, 1);
   for (const name of [
     'Twins',
     'Fairy condition',
