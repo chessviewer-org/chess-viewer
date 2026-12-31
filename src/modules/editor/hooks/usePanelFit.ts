@@ -46,20 +46,24 @@ export function usePanelFit(
       ))
         observer.observe(part);
     };
+    const settle = () => {
+      if (fitted !== undefined || !isFitted(panel)) fitPanel(panel);
+      fitted = overflow(panel);
+    };
     const observer = new ResizeObserver(() => {
       const first = arriving;
       arriving = false;
-      if (first && fitted === undefined) {
-        if (isFitted(panel)) return;
-        observer.disconnect();
-        fitPanel(panel);
-        fitted = overflow(panel);
+      if (first && fitted !== undefined && overflow(panel) === fitted) return;
+      observer.disconnect();
+      if (fitted === undefined) {
+        settle();
         frame = requestAnimationFrame(watch);
         return;
       }
-      if (first && overflow(panel) === fitted) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => fitPanel(panel));
+      frame = requestAnimationFrame(() => {
+        settle();
+        watch();
+      });
     });
     watch();
     return () => {
