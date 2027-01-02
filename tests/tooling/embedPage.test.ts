@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { build } from 'esbuild';
 
@@ -26,4 +27,11 @@ test('the embedded page carries no account, history, settings or UI code', async
     ),
     []
   );
+});
+
+test('the container build receives every page', () => {
+  const allowed = readFileSync('.dockerignore', 'utf8').split('\n');
+  const pages = readdirSync('.').filter((file) => file.endsWith('.html'));
+  assert.deepEqual(pages.sort(), ['embed.html', 'index.html']);
+  for (const page of pages) assert.ok(allowed.includes(`!${page}`), page);
 });
