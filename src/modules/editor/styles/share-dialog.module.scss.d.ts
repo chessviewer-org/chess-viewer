@@ -1,17 +1,15 @@
 declare const styles: {
   readonly close: string;
+  readonly copied: string;
   readonly copyButton: string;
+  readonly copyRow: string;
   readonly dialog: string;
-  readonly divider: string;
-  readonly fen: string;
-  readonly field: string;
+  readonly embed: string;
+  readonly end: string;
   readonly header: string;
-  readonly hint: string;
   readonly icon: string;
-  readonly label: string;
-  readonly link: string;
-  readonly position: string;
+  readonly start: string;
   readonly title: string;
-  readonly titleIcon: string;
+  readonly value: string;
 };
 export default styles;

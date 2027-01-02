@@ -1,17 +1,13 @@
 import { HATCH_DIVISIONS, hatchLineWidth } from 'problemist';
 import { memo, useId } from 'react';
 
+import { DARK_SQUARES_PATH } from '@/lib/chess/darkSquares';
 import styles from '@/modules/board/styles/board.module.scss';
 
 const STEP = 1 / HATCH_DIVISIONS;
 const DIAGONALS = Array.from({ length: 16 * HATCH_DIVISIONS + 1 }, (_, n) => {
   const sum = n * STEP;
   return `M${sum},0L0,${sum}`;
-}).join('');
-const DARK_SQUARES = Array.from({ length: 32 }, (_, index) => {
-  const row = Math.floor(index / 4);
-  const col = 2 * (index % 4) + (row % 2 ? 0 : 1);
-  return `M${col},${row}h1v1h-1z`;
 }).join('');
 
 interface BoardBackdropProps {
@@ -40,7 +36,7 @@ export const BoardBackdrop = memo(function BoardBackdrop({
       {hatched ? (
         <>
           <clipPath id={clipId}>
-            <path d={DARK_SQUARES} />
+            <path d={DARK_SQUARES_PATH} />
           </clipPath>
           <path
             d={DIAGONALS}
@@ -52,7 +48,7 @@ export const BoardBackdrop = memo(function BoardBackdrop({
         </>
       ) : (
         <path
-          d={DARK_SQUARES}
+          d={DARK_SQUARES_PATH}
           fill={dark}
           shapeRendering={crispSquares ? 'crispEdges' : undefined}
         />

@@ -149,6 +149,11 @@ export const editor = {
   'Shareable link': 'Paylaşım bağlantısı',
   'Copy link': 'Bağlantıyı kopyala',
   'Could not copy link': 'Bağlantı kopyalanamadı',
+  'Embed on a website': 'Siteye ekle',
+  'Copy code': 'Kodu kopyala',
+  'Could not copy the code': 'Kod kopyalanamadı',
+  'Paste the code into a page to show this board there.':
+    'Kodu sayfanıza yapıştırın, tahta orada görünür.',
   'Anyone who opens this link will see the position loaded on the board.':
     'Bu bağlantıyı açan herkes konumu tahtada görür.',
   'Database Search': 'Veritabanı araması',

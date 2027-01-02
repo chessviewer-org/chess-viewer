@@ -143,7 +143,12 @@ export const ChessEditor = memo(function ChessEditor({
     handlePieceDrop: drop
   });
   const databaseSearch = useDatabasePanel(fen, variant, onNotify);
-  const { openShare, shareDialog } = useShareDialog(fen, onNotify);
+  const { openShare, shareDialog } = useShareDialog(fen, onNotify, {
+    flipped,
+    light: lightSquare,
+    dark: darkSquare,
+    pieces: pieceStyle
+  });
 
   const commandBar = (
     <CommandBar

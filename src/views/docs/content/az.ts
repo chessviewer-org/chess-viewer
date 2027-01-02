@@ -239,6 +239,15 @@ export const handbook: Handbook = {
           '`#position=` ifadəsindən sonra URL-kodlanmış FEN yazın, redaktor onu birbaşa açır, məsələn `chessvision.org/#position=…`. Paylaşım və Tarixçə bu formadan istifadə edir. Brauzerlər bu hissəni HTTP sorğusunda göndərmir. Tam URL verdiyiniz hər kəs kodlanmış mövqeni oxuya bilər.'
         ]
       },
+      'embed-a-board': {
+        title: 'Lövhəni sayta yerləşdirmək',
+        body: [
+          '[Standart](/) redaktorunda və ya [Fairy şahmat studiyasında](/fairy-chess) **Paylaş** düyməsini basın və **Sayta yerləşdir** bölməsində 320, 480 və ya 640 px seçin. **Kodu kopyala** sizə bloqun və ya dərs səhifəsinin HTML-inə yapışdırmaq üçün `<iframe>` verir.',
+          'Lövhədə kodu kopyaladığınız andakı mövqe, istiqamət, xana rəngləri və fiqur dəsti qalır. Sonra dəyişmək üçün yeni kod kopyalayın. Oxucular fiqurları tərpədə bilmir; klik mövqeni redaktorda açır.',
+          'Ünvanı əl ilə də yazmaq olar: `chessvision.org/embed?fen=…`, Popeye məsələsi üçün isə `?popeye=…`. Əlavə hissələr: `orientation` (`white` və ya `black`), `light` və `dark` (`#` işarəsiz altı onaltılıq rəqəm) və `pieces` (məsələn, `cburnett` fiqur dəsti). Səhv dəyər yazılsa, lövhənin yerinə izah görünür. Məsələnin tapşırığı və şərtləri lövhədə görünmür, redaktorda onunla birlikdə açılır.',
+          'Yerləşdirilən səhifə oxucunun hesabını, tarixçəsini və ayarlarını oxumur.'
+        ]
+      },
       'database-search': {
         title: 'Bazada axtarış',
         body: [

@@ -1,32 +1,32 @@
-import { isPopeye } from 'problemist/popeye';
-import { memo, useRef } from 'react';
+import { memo, type ReactNode, useRef } from 'react';
 
-import { Check, Link2, Share2, X } from '@/assets/icons';
+import { X } from '@/assets/icons';
 import {
   useDialogEscape,
   useFocusTrap,
   useScrollLock
 } from '@/lib/hooks/useDom';
 import { t } from '@/lib/language/translate';
+import { CopyField } from '@/modules/editor/components/CopyField';
 import styles from '@/modules/editor/styles/share-dialog.module.scss';
 import uiStyles from '@/ui/styles/ui.module.scss';
 
 interface ShareDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  fen: string;
   positionUrl: string;
   copied: boolean;
   onCopyLink: () => void;
+  children?: ReactNode;
 }
 
 export const ShareDialog = memo(function ShareDialog({
   isOpen,
   onClose,
-  fen,
   positionUrl,
   copied,
-  onCopyLink
+  onCopyLink,
+  children
 }: ShareDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, isOpen);
@@ -54,7 +54,6 @@ export const ShareDialog = memo(function ShareDialog({
       >
         <div className={styles.header}>
           <h2 id="share-dialog-title" className={styles.title}>
-            <Share2 className={styles.titleIcon} aria-hidden="true" />
             {t('Share position')}
           </h2>
           <button
@@ -67,38 +66,17 @@ export const ShareDialog = memo(function ShareDialog({
           </button>
         </div>
 
-        <div className={styles.position}>
-          <div className={styles.field}>
-            <span className={styles.label}>{t('Shareable link')}</span>
-            <p className={styles.link}>{positionUrl}</p>
-          </div>
-          <div className={styles.divider} />
-          <div className={styles.field}>
-            <span className={styles.label}>
-              {isPopeye(fen) ? 'Popeye' : 'FEN'}
-            </span>
-            <p className={styles.fen}>{fen}</p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onCopyLink}
-          className={`${uiStyles.btnPrimary} ${styles.copyButton}`}
-        >
-          {copied ? (
-            <Check className={styles.icon} aria-hidden="true" />
-          ) : (
-            <Link2 className={styles.icon} aria-hidden="true" />
-          )}
-          {copied ? t('Copied') : t('Copy link')}
-        </button>
-
-        <p className={styles.hint}>
-          {t(
+        <CopyField
+          label={t('Shareable link')}
+          hint={t(
             'Anyone who opens this link will see the position loaded on the board.'
           )}
-        </p>
+          value={positionUrl}
+          action={t('Copy link')}
+          copied={copied}
+          onCopy={onCopyLink}
+        />
+        {children}
       </div>
     </div>
   );

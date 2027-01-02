@@ -154,6 +154,11 @@ export const editor = {
   'Shareable link': 'Ссылка для обмена',
   'Copy link': 'Копировать ссылку',
   'Could not copy link': 'Не удалось скопировать ссылку',
+  'Embed on a website': 'Вставить на сайт',
+  'Copy code': 'Копировать код',
+  'Could not copy the code': 'Не удалось скопировать код',
+  'Paste the code into a page to show this board there.':
+    'Вставьте код на страницу, и доска появится там.',
   'Anyone who opens this link will see the position loaded on the board.':
     'Каждый, кто откроет ссылку, увидит эту позицию на доске.',
   'Database Search': 'Поиск по базам',

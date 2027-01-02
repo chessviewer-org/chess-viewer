@@ -102,6 +102,7 @@ Modules may import each other, but never in a circle: `pnpm lint` reports a `mod
 ```
 src/
 ├── index.tsx                      # Entry: hydrate or render, snapshot restore, prefetch
+├── embed.ts                       # Entry of /embed: draws one board, without Preact or app code
 │
 ├── app/                           # Composition root
 │   ├── App.tsx, AppShell.tsx      # Root providers and navigation shell
@@ -201,12 +202,14 @@ Legacy paths (`/support`, `/donate`, `/download`) redirect with 301 in `public/_
 
 `pnpm build` runs four steps:
 
-1. **`vite build`** — bundles the app. The `inline-boot-scripts` plugin in `vite.config.js` compiles each `src/app/boot/*.js` file with esbuild and inlines it into `index.html`.
+1. **`vite build`** — bundles the app. The `inline-scripts` plugin in `vite.config.js` compiles each `src/app/boot/*.js` file with esbuild and inlines it into `index.html`; the `embed-page` plugin writes `embed.html` with `src/embed.ts` inlined the same way.
 2. **`scripts/update-csp-hash.mjs`** — hashes every inline script and writes the hashes into the `script-src` directive of `dist/_headers`. No inline script runs without a matching hash.
 3. **`scripts/prerender.mjs`** opens each route from `scripts/prerendered-routes.mjs` in headless Chrome, waits for the page to settle and writes the HTML. Each route includes stylesheet links in its head so the first paint uses the route's styles. Hashed CSS files are shared across pages and reusable from the browser cache. A prerendered page carries its own styles in the HTML and keeps their `<link>` elements disabled, so nothing blocks its first paint and client navigation loads only the files a new page adds. A button or square pressed before hydration is remembered by `src/app/boot/early-clicks.js` and pressed again once the page is ready.
 4. **`scripts/check-bundle.ts`** — fails the build when any page loads more than 145 KB of JavaScript or 30 KB of CSS (gzip).
 
 **SEO metadata** — the `Seo` component writes the title, description, robots, canonical, Open Graph/Twitter tags and JSON-LD into `document.head`, updating existing tags rather than adding duplicates. Prerendered pages therefore ship their metadata in `<head>`, and client navigation keeps it current. Route descriptions live in `src/config/seo/seoRoutes.ts`.
+
+**Embedded board** — `/embed` is a separate page (`embed.html`) with its one script (`src/embed.ts`) inlined, so it loads nothing but piece images. It reads `fen` or `popeye`, `orientation`, `light`, `dark`, `pieces` and `shapes` (the artwork of letter pieces, such as `CY-Q90`) from its address (`src/modules/embed/embedAddress.ts`), draws an SVG board that links to the editor, and shows a message when a value is invalid. `public/_headers` and `infra/nginx.conf` allow framing for this page only. Snippets stay on other websites for years, so the address format may grow but must not change.
 
 **Reload snapshot** — on `pagehide` the app stores the rendered `#root` HTML, keyed by build and a fingerprint of local and session storage. The build puts `route-guard.js` last in the head: on reload it writes the stylesheets the page was using, so the first frame is already styled, and restores the HTML before scripts load. `index.tsx` then loads the page, brings back the panels that were open (`src/lib/platform/lazyPanel.ts`) and hydrates on top of the restored page. Choices that belong to one visit, such as a filter or a page number, live in `sessionStorage` through `useViewState`, so the first render matches the restored page. When there is no matching snapshot, a prerendered page that does not fit the current URL or local state is hidden until the app renders (`prerender-stale`) or rendered from scratch (`prerender-dirty`).
 

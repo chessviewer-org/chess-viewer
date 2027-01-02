@@ -239,6 +239,15 @@ export const handbook: Handbook = {
           'Ajoutez une FEN encodée pour URL après `#position=` et l’éditeur l’ouvre directement, par exemple `chessvision.org/#position=…`. Le partage et l’historique utilisent cette forme. Les navigateurs n’envoient pas cette partie dans la requête HTTP. Toute personne qui reçoit l’adresse complète peut lire la position.'
         ]
       },
+      'embed-a-board': {
+        title: 'Intégrer un échiquier à un site',
+        body: [
+          'Dans [Standard](/) ou le [Studio d’échecs féeriques](/fairy-chess), ouvrez **Partager** et choisissez 320, 480 ou 640 px sous **Intégrer à un site**. **Copier le code** fournit un `<iframe>` à coller dans le HTML d’un blog ou d’une page de cours.',
+          'L’échiquier garde la position, l’orientation, les couleurs des cases et le jeu de pièces du moment de la copie. Pour le modifier plus tard, copiez un nouveau code. Les lecteurs ne peuvent pas déplacer les pièces ; un clic ouvre la position dans l’éditeur.',
+          'L’adresse peut aussi s’écrire à la main : `chessvision.org/embed?fen=…`, ou `?popeye=…` pour un problème Popeye. Les éléments facultatifs sont `orientation` (`white` ou `black`), `light` et `dark` (six chiffres hexadécimaux sans `#`) et `pieces` (un jeu de pièces comme `cburnett`). Une valeur incorrecte affiche une explication à la place de l’échiquier. L’énoncé et les conditions d’un problème ne figurent pas sur l’échiquier ; ils s’ouvrent avec lui dans l’éditeur.',
+          'La page intégrée ne lit ni le compte, ni l’historique, ni les réglages du lecteur.'
+        ]
+      },
       'database-search': {
         title: 'Recherche en base',
         body: [

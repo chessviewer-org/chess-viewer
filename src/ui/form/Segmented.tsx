@@ -10,6 +10,7 @@ interface SegmentedProps<T extends string | number> {
   onChange: (value: T) => void;
   disabled?: boolean;
   hint?: string;
+  hideLabel?: boolean;
 }
 
 export function Segmented<T extends string | number>({
@@ -18,14 +19,15 @@ export function Segmented<T extends string | number>({
   options,
   onChange,
   disabled,
-  hint
+  hint,
+  hideLabel
 }: SegmentedProps<T>) {
   const id = useId();
   const active = options.find((option) => option.value === value);
   const note = hint ?? active?.hint;
   return (
     <div className={fieldStyles.field}>
-      <span id={id} className={fieldStyles.label}>
+      <span id={id} className={hideLabel ? 'sr-only' : fieldStyles.label}>
         {label}
       </span>
       <div role="group" aria-labelledby={id} className={styles.segments}>

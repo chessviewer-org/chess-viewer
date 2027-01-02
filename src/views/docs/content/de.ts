@@ -239,6 +239,15 @@ export const handbook: Handbook = {
           'Hänge eine URL-codierte FEN an `#position=` an, und der Editor öffnet sie direkt, zum Beispiel `chessvision.org/#position=…`. Teilen und Verlauf nutzen diese Form. Browser senden diesen Teil nicht mit der HTTP-Anfrage. Wer die vollständige URL hat, kann die Stellung lesen.'
         ]
       },
+      'embed-a-board': {
+        title: 'Ein Brett in eine Website einbetten',
+        body: [
+          'Öffne in [Standard](/) oder im [Märchenschach-Studio](/fairy-chess) **Teilen** und wähle unter **In eine Website einbetten** 320, 480 oder 640 px. **Code kopieren** liefert ein `<iframe>` für das HTML eines Blogs oder einer Unterrichtsseite.',
+          'Das Brett behält Stellung, Ausrichtung, Feldfarben und Figurensatz vom Zeitpunkt des Kopierens. Um es später zu ändern, kopiere einen neuen Code. Leser können die Figuren nicht ziehen; ein Klick öffnet die Stellung im Editor.',
+          'Die Adresse lässt sich auch von Hand schreiben: `chessvision.org/embed?fen=…`, für ein Popeye-Problem `?popeye=…`. Optional sind `orientation` (`white` oder `black`), `light` und `dark` (sechs Hexadezimalziffern ohne `#`) sowie `pieces` (ein Figurensatz wie `cburnett`). Bei einem falschen Wert erscheint statt des Bretts eine Erklärung. Forderung und Bedingungen eines Problems stehen nicht am Brett; sie öffnen sich mit ihm im Editor.',
+          'Die eingebettete Seite liest weder Konto noch Verlauf oder Einstellungen des Lesers.'
+        ]
+      },
       'database-search': {
         title: 'Datenbanksuche',
         body: [

@@ -273,7 +273,6 @@ describe('the share dialog', () => {
       h(ShareDialog, {
         isOpen: true,
         onClose: noop,
-        fen: 'x',
         positionUrl: 'https://chessviewer.test/#x',
         copied,
         onCopyLink: noop

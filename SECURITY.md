@@ -58,8 +58,9 @@ Users may sign in to enable cross-device sync. When cloud sync is active:
 ### Browser Security
 
 - Content Security Policy in `public/_headers`: scripts only from the site itself, Cloudflare Web Analytics and Turnstile
-- The only inline scripts are the boot scripts in `src/app/boot/`; their SHA-256 hashes are written into the CSP at build time, so no other inline script runs
+- The only inline scripts are the boot scripts in `src/app/boot/` and the script of the embedded board, `src/embed.ts`; their SHA-256 hashes are written into the CSP at build time, so no other inline script runs
 - HSTS with preload, `X-Frame-Options: DENY`, `frame-ancestors 'none'` and a restrictive `Permissions-Policy`
+- Only `/embed` can be framed by other sites. It has its own CSP with no network connections, loads none of the app code and reads no account, history or settings; every value in its address is validated
 - `target="_blank"` links always include `rel="noopener noreferrer"` (enforced by ESLint)
 
 ---

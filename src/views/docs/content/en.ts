@@ -237,6 +237,15 @@ export const handbook = {
           'Add a URL-encoded FEN after `#position=` and the editor opens it directly, for example `chessvision.org/#position=…`. Share and History use this form. Browsers omit the fragment from the HTTP request. Anyone you give the full URL to can read the encoded position.'
         ]
       },
+      'embed-a-board': {
+        title: 'Embed a board on a website',
+        body: [
+          'In [Standard](/) or [Fairy Chess Studio](/fairy-chess), open **Share** and choose 320, 480 or 640 px under **Embed on a website**. **Copy code** gives you an `<iframe>` to paste into the HTML of a blog or lesson page.',
+          'The board keeps the position, orientation, square colors and piece set you had when you copied the code. To change it later, copy a new code. Readers cannot move the pieces; a click opens the position in the editor.',
+          'The address can also be written by hand: `chessvision.org/embed?fen=…`, or `?popeye=…` for a Popeye problem. Optional parts are `orientation` (`white` or `black`), `light` and `dark` (six hexadecimal digits without `#`) and `pieces` (a piece set such as `cburnett`). A wrong value shows a message instead of the board. A problem’s stipulation and conditions are not shown on the board; they open with it in the editor.',
+          'The embedded page does not read the reader’s account, history or settings.'
+        ]
+      },
       'database-search': {
         title: 'Database search',
         body: [
