@@ -127,7 +127,7 @@ describe('the FEN field', () => {
     );
     user.type(
       field(),
-      PROBLEM.replace('\n', `\nTitle ${'y'.repeat(MAX_POSITION_LENGTH)}\n`)
+      `BeginProblem\nTitle ${'y'.repeat(MAX_POSITION_LENGTH)}\nPieces White Ke1 Black Ke8\nEndProblem`
     );
     field().blur();
     assert.deepEqual(calls, []);
