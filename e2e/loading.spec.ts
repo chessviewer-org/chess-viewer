@@ -1,4 +1,4 @@
-import { expect, pageSettled, test } from './site';
+import { expect, pageSettled, test, visibleControl } from './site';
 
 const SLOW_FILE = 4000;
 
@@ -41,4 +41,27 @@ test('LaTeX Studio has its dialogs ready before they are opened', async ({
   await page.getByRole('tab', { name: 'Diagrams' }).click();
   await page.getByRole('button', { name: 'Add diagram' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible(atOnce);
+});
+
+test('a dialog closes with Escape from the moment it appears', async ({
+  page
+}) => {
+  await page.goto('/');
+  await pageSettled(page);
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('[role="dialog"]')) return;
+      observer.disconnect();
+      document.body.dataset['dialogSeen'] = 'true';
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await visibleControl(page, 'Share').click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-dialog-seen',
+    'true'
+  );
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

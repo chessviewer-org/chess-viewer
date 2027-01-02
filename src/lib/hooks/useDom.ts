@@ -178,7 +178,7 @@ export function useDialogEscape(
   isActive: boolean,
   onClose: (() => void) | undefined
 ): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!isActive || !dialog) return;
     const closeOnEscape = (event: KeyboardEvent) => {
