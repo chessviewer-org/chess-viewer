@@ -8,6 +8,56 @@ linking back to the commit that introduced the change. There are no version tags
 
 ---
 
+## December 2026
+
+### Features
+
+- **analysis:** share one move tree between Stockfish and Popeye, with variations, annotations and downloadable analysis ([#cf99095](https://github.com/chessviewer-org/chess-viewer/commit/cf99095e))
+- **history:** keep the FEN history and engine results in the browser database and sync every position on its own ([#cf99095](https://github.com/chessviewer-org/chess-viewer/commit/cf99095e))
+- **editor:** size the board, the piece palette and the side panel from one square, so they line up at every screen size ([#34523e7](https://github.com/chessviewer-org/chess-viewer/commit/34523e75))
+- **editor:** scale the side panel together with the board ([#4b66f19](https://github.com/chessviewer-org/chess-viewer/commit/4b66f198))
+- **editor:** keep the board and the panel beside it equally tall on every screen ([#aeea67f](https://github.com/chessviewer-org/chess-viewer/commit/aeea67fc))
+- **advanced-fen:** add a copy button to every position card ([#ecf42be](https://github.com/chessviewer-org/chess-viewer/commit/ecf42be3))
+- **latex:** redesign the diagram editor in two compact columns with the same piece palette as the other editors ([#10037a1](https://github.com/chessviewer-org/chess-viewer/commit/10037a17))
+- **docs:** give every handbook chapter its own address, title and search description ([#eab8937](https://github.com/chessviewer-org/chess-viewer/commit/eab8937f))
+- **export:** include board arrows and highlights in PNG, JPEG and SVG files, and tidy the export page and the theme editor ([#57aa9ec](https://github.com/chessviewer-org/chess-viewer/commit/57aa9eca))
+- **i18n:** add the interface in English, Azerbaijani, Turkish, Russian, German, French and Arabic, with one scale of text sizes ([#086b9d9](https://github.com/chessviewer-org/chess-viewer/commit/086b9d91))
+- **analytics:** count daily visitors without cookies or stored IP addresses, and repair two-factor recovery codes ([#0d17bb3](https://github.com/chessviewer-org/chess-viewer/commit/0d17bb35))
+- **brand:** redraw the knight logo as clean vector art ([#51a30c8](https://github.com/chessviewer-org/chess-viewer/commit/51a30c8d))
+- **fairy-chess:** open and save Olive `.olv` collections, keep board marks in saved files and support total invisible pieces ([#2bf82ee](https://github.com/chessviewer-org/chess-viewer/commit/2bf82eed))
+- **analysis:** list every Popeye solution found within the limits, page by page, and continue the analysis after a move played on the board ([#570edb8](https://github.com/chessviewer-org/chess-viewer/commit/570edb80))
+- **latex:** rebuild the diagram editor around the board, gather project actions in one menu and share one page header with Fairy Chess Studio ([#fa59639](https://github.com/chessviewer-org/chess-viewer/commit/fa596393))
+
+### Bug Fixes
+
+- **auth:** encrypt the stored session, require two-factor sign-in for synced data and repair password updates and recovery links ([#cf99095](https://github.com/chessviewer-org/chess-viewer/commit/cf99095e))
+- **build:** rename the built files so browsers stop using corrupted cached copies ([#a3cf293](https://github.com/chessviewer-org/chess-viewer/commit/a3cf2935))
+- **supabase:** remove the broken and unused preview image function ([#28b7a63](https://github.com/chessviewer-org/chess-viewer/commit/28b7a630))
+- **editor:** stack the side panel blocks from the top ([#d75b902](https://github.com/chessviewer-org/chess-viewer/commit/d75b9027))
+- **db-search:** load the database client from npm so the search and verification functions can be deployed again ([#2e8e6c0](https://github.com/chessviewer-org/chess-viewer/commit/2e8e6c01))
+- **deps:** update vulnerable build packages ([#149b759](https://github.com/chessviewer-org/chess-viewer/commit/149b759d))
+- **history:** stop losing positions, edits and unsent changes after a reload, a closed database or a full disk ([#ec4171f](https://github.com/chessviewer-org/chess-viewer/commit/ec4171f8))
+- **auth:** say when two-factor status, the display name or recent activity could not be loaded or saved ([#8f41ef4](https://github.com/chessviewer-org/chess-viewer/commit/8f41ef42))
+- **analysis:** show the solutions of every twin and list tries and set play apart from solutions ([#6fe751e](https://github.com/chessviewer-org/chess-viewer/commit/6fe751ec))
+- **export:** stop a cancelled SVG export from downloading its file and keep the colors of one Advanced FEN board out of the others ([#fa1d324](https://github.com/chessviewer-org/chess-viewer/commit/fa1d3245))
+- **editor:** keep the themes and colors saved in the account when the cloud cannot be read, and keep the hue in the color picker ([#fe719c7](https://github.com/chessviewer-org/chess-viewer/commit/fe719c74))
+- **export:** fit captioned images within the canvas limit of iPhones, and correct the FEN font on Android and LaTeX projects in older Safari ([#d47d57b](https://github.com/chessviewer-org/chess-viewer/commit/d47d57b5))
+- **export:** write SVG pieces and hatching as plain shapes, so LibreOffice and other programs show them ([#bfde889](https://github.com/chessviewer-org/chess-viewer/commit/bfde889e))
+- **navbar:** keep the navigation bar visible while scrolling ([#188fefd](https://github.com/chessviewer-org/chess-viewer/commit/188fefda))
+- **deps:** update `problemist` to 0.1.1, so moves also work in older browsers ([#afde00c](https://github.com/chessviewer-org/chess-viewer/commit/afde00c2))
+- **editor:** release Stockfish when it is idle, limit the size of the move tree and let Undo bring back a cleared board ([#f51d46e](https://github.com/chessviewer-org/chess-viewer/commit/f51d46e6))
+- **export:** stack the board display options in one column on phones ([#68faea4](https://github.com/chessviewer-org/chess-viewer/commit/68faea4a))
+- **deps:** update vulnerable `js-yaml` and `ws` packages ([#4bc497b](https://github.com/chessviewer-org/chess-viewer/commit/4bc497be))
+- **build:** prerender with any installed Chromium and build without warnings ([#4ed6565](https://github.com/chessviewer-org/chess-viewer/commit/4ed65651))
+- **reload:** keep the scroll position and the size of the editor panel steady after a reload ([#e069aa2](https://github.com/chessviewer-org/chess-viewer/commit/e069aa23))
+- **ui:** draw thinner focus outlines that are never cut off ([#2bca5cd](https://github.com/chessviewer-org/chess-viewer/commit/2bca5cd4))
+
+### Performance Improvements
+
+- **deps:** update `problemist` to 0.2.0, which takes about 12 KB of JavaScript off the home page ([#669c928](https://github.com/chessviewer-org/chess-viewer/commit/669c9285))
+- **boot:** paint pages sooner on slow connections and load less code at start, most of all in LaTeX Studio ([#3e7eb0e](https://github.com/chessviewer-org/chess-viewer/commit/3e7eb0e2))
+- **boot:** draw each page as soon as its HTML arrives, and load a smaller Inter font ([#d8f2fe9](https://github.com/chessviewer-org/chess-viewer/commit/d8f2fe94))
+
 ## October 2026
 
 ### Features
