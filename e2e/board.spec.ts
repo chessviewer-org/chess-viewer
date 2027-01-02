@@ -17,6 +17,23 @@ test('a piece can be dragged to another square', async ({ page }) => {
   await expect(fenInput(page)).toHaveValue(new RegExp(`^${AFTER_E4} `));
 });
 
+test('an emptied FEN field returns to the board and survives a reload', async ({
+  page
+}) => {
+  await fenInput(page).fill(`${AFTER_E4} b KQkq - 0 1`);
+  await expect(square(page, 'e4').locator('img')).toBeVisible();
+  for (const text of ['', 'wrong']) {
+    await fenInput(page).fill(text);
+    await fenInput(page).blur();
+    await expect(fenInput(page)).toHaveValue(
+      text || new RegExp(`^${AFTER_E4} `)
+    );
+  }
+  await page.reload();
+  await expect(fenInput(page)).toHaveValue(new RegExp(`^${AFTER_E4} `));
+  await expect(square(page, 'e4').locator('img')).toBeVisible();
+});
+
 test('a piece can be moved with two taps or clicks', async ({
   page,
   hasTouch

@@ -1,4 +1,4 @@
-import { MAX_POSITION_LENGTH } from 'problemist/fairy';
+import { MAX_POSITION_LENGTH, validateFEN } from 'problemist/fairy';
 import { isPopeye } from 'problemist/popeye';
 import { memo, useCallback } from 'react';
 
@@ -31,8 +31,8 @@ export const FenToolbar = memo(function FenToolbar({
   const navigate = useNavigate();
 
   const handleFenChange = useCallback(
-    (nextValue: string) => {
-      setFen(nextValue.slice(0, MAX_POSITION_LENGTH));
+    (next: string) => {
+      if (validateFEN(next)) setFen(next);
     },
     [setFen]
   );

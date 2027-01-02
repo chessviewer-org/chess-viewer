@@ -284,15 +284,41 @@ describe('fen draft', () => {
     h.unmount();
   });
 
-  test('blur commits a differing draft and always calls the blur callback', () => {
+  test('leaving a blank field brings the position of the board back', () => {
     let blurs = 0;
     const { h, changes } = mount(START, () => blurs++);
-    actSync(() => h.current.handleBlur());
+    for (const blank of ['', ' \n ']) {
+      actSync(() => h.current.setDraft(blank));
+      assert.equal(h.current.localFen, blank);
+      actSync(() => h.current.handleBlur());
+      assert.equal(h.current.localFen, START);
+    }
     assert.deepEqual(changes, []);
+    h.rerender({ fen: OTHER });
+    actSync(() => h.current.setDraft(''));
+    actSync(() => h.current.handleBlur());
+    assert.equal(h.current.localFen, OTHER);
+    assert.equal(blurs, 3);
+    h.unmount();
+  });
+
+  test('leaving a wrong text keeps it for correction and reports it once', () => {
+    const { h, changes } = mount(START);
     actSync(() => h.current.setDraft('typing'));
     actSync(() => h.current.handleBlur());
+    assert.equal(h.current.localFen, 'typing');
     assert.deepEqual(changes, ['typing']);
-    assert.equal(blurs, 2);
+    h.unmount();
+  });
+
+  test('a cleared wrong paste returns to the last valid position', () => {
+    const { h, changes } = mount(START);
+    h.rerender({ fen: 'pasted' });
+    assert.equal(h.current.localFen, 'pasted');
+    actSync(() => h.current.setDraft(''));
+    actSync(() => h.current.handleBlur());
+    assert.equal(h.current.localFen, START);
+    assert.deepEqual(changes, [START]);
     h.unmount();
   });
 });

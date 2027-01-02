@@ -80,6 +80,14 @@ describe('FEN toolbar', () => {
     ]);
   });
 
+  test('a wrong text stays in the field and out of the position', () => {
+    mount();
+    user.type(field(), '8/8 wrong');
+    field().blur();
+    assert.equal((field() as unknown as { value: string }).value, '8/8 wrong');
+    assert.deepEqual(calls, [['save', FEN]]);
+  });
+
   test('an empty field is not saved', () => {
     mount('   ');
     field().focus();
