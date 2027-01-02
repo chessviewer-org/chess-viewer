@@ -6,8 +6,11 @@ const DIST = join(import.meta.dirname, '..', 'dist');
 const INLINE_SCRIPT =
   /<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g;
 
-const html = await readFile(join(DIST, 'index.html'), 'utf8');
-const hashes = [...html.matchAll(INLINE_SCRIPT)]
+const pages = await Promise.all(
+  ['index.html', 'embed.html'].map((page) => readFile(join(DIST, page), 'utf8'))
+);
+const hashes = pages
+  .flatMap((html) => [...html.matchAll(INLINE_SCRIPT)])
   .map(([, code]) => code)
   .filter((code) => code.trim())
   .map(

@@ -160,6 +160,11 @@ export const editor = {
   'Shareable link': 'Link zum Teilen',
   'Copy link': 'Link kopieren',
   'Could not copy link': 'Link konnte nicht kopiert werden',
+  'Embed on a website': 'In eine Website einbetten',
+  'Copy code': 'Code kopieren',
+  'Could not copy the code': 'Code konnte nicht kopiert werden',
+  'Paste the code into a page to show this board there.':
+    'Füge den Code in eine Seite ein, um das Brett dort zu zeigen.',
   'Anyone who opens this link will see the position loaded on the board.':
     'Wer diesen Link öffnet, sieht die Stellung auf dem Brett.',
   'Database Search': 'Datenbanksuche',

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createElement as h, createRef } from 'react';
 
-import { Check, Copy, Cpu, Link2, Plus } from '@/assets/icons';
+import { Check, Copy, Cpu, Plus } from '@/assets/icons';
 import { CommandBar } from '@/modules/editor/components/CommandBar';
 import { ShareDialog } from '@/modules/editor/components/ShareDialog';
 import { ToolMenu } from '@/modules/editor/components/ToolMenu';
@@ -91,13 +91,12 @@ describe('what a control shows', () => {
   });
 
   test('the share dialog shows a link until it is copied', () => {
-    const [check, link] = [drawing(Check), drawing(Link2)];
+    const [check, link] = [drawing(Check), drawing(Copy)];
     const show = (copied: boolean) =>
       render(
         h(ShareDialog, {
           isOpen: true,
           onClose: noop,
-          fen: 'x',
           positionUrl: 'https://chessviewer.test/#x',
           copied,
           onCopyLink: noop
@@ -105,10 +104,12 @@ describe('what a control shows', () => {
       );
     show(false);
     assert.equal(iconOf('Copy link'), link);
+    assert.equal(document.querySelectorAll('.copied').length, 0);
     assert.equal(screen.getByRole('dialog').getAttribute('tabindex'), '-1');
     cleanup();
     show(true);
     assert.equal(iconOf('Copied'), check);
+    assert.equal(document.querySelectorAll('.copied').length, 1);
   });
 });
 

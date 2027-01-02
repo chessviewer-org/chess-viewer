@@ -115,7 +115,7 @@ describe('the FEN field', () => {
     assert.equal(names().length, 0);
   });
 
-  test('cuts a typed text at the limit', () => {
+  test('a text over the limit never becomes the position', () => {
     inBatch(
       h(FenToolbar, {
         ...store,
@@ -125,11 +125,12 @@ describe('the FEN field', () => {
         saveManualFen: () => {}
       })
     );
-    user.type(field(), `x${'y'.repeat(MAX_POSITION_LENGTH)}`);
+    user.type(
+      field(),
+      `BeginProblem\nTitle ${'y'.repeat(MAX_POSITION_LENGTH)}\nPieces White Ke1 Black Ke8\nEndProblem`
+    );
     field().blur();
-    assert.deepEqual(calls, [
-      ['set', `x${'y'.repeat(MAX_POSITION_LENGTH - 1)}`]
-    ]);
+    assert.deepEqual(calls, []);
   });
 });
 

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Download, Page } from '@playwright/test';
 
-import { expect, square, test } from './site';
+import { expect, openReady, square, test } from './site';
 
 const ARROW = [21, 120, 27];
 const LIGHT = [240, 217, 181];
@@ -74,7 +74,7 @@ const distance = (a: readonly number[], b: readonly number[]) =>
 test('an arrow drawn in the editor is exported until it is unticked', async ({
   page
 }) => {
-  await page.goto('/');
+  await openReady(page, '/');
   await expect(square(page, 'e2').locator('img')).toBeVisible();
   await drawArrow(page, 'a3', 'e4');
   await page
@@ -104,7 +104,7 @@ test('an arrow drawn in the editor is exported until it is unticked', async ({
 test('on a phone the three display options stand in one column', async ({
   page
 }) => {
-  await page.goto('/');
+  await openReady(page, '/');
   await expect(square(page, 'e2').locator('img')).toBeVisible();
   await drawArrow(page, 'a3', 'e4');
   await page

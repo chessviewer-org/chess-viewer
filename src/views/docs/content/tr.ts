@@ -239,6 +239,15 @@ export const handbook: Handbook = {
           '`#position=` ifadesinden sonra URL kodlu bir FEN ekleyin; düzenleyici onu doğrudan açar, örneğin `chessvision.org/#position=…`. Paylaşım ve Geçmiş bu biçimi kullanır. Tarayıcılar bu bölümü HTTP isteğine koymaz. Tam URL’yi verdiğiniz herkes kodlanmış konumu okuyabilir.'
         ]
       },
+      'embed-a-board': {
+        title: 'Tahtayı bir siteye ekleme',
+        body: [
+          '[Standart](/) düzenleyicide veya [Fantezi satranç stüdyosunda](/fairy-chess) **Paylaş** düğmesine basın ve **Siteye ekle** bölümünde 320, 480 veya 640 px seçin. **Kodu kopyala** size bir blog veya ders sayfasının HTML’ine yapıştıracağınız `<iframe>` kodunu verir.',
+          'Tahta, kodu kopyaladığınız andaki konumu, yönü, kare renklerini ve taş setini korur. Sonradan değiştirmek için yeni kod kopyalayın. Okuyucular taşları oynatamaz; tıklayınca konum düzenleyicide açılır.',
+          'Adres elle de yazılabilir: `chessvision.org/embed?fen=…`, Popeye problemi için `?popeye=…`. İsteğe bağlı bölümler: `orientation` (`white` veya `black`), `light` ve `dark` (`#` olmadan altı onaltılık rakam) ve `pieces` (örneğin `cburnett` taş seti). Yanlış bir değer, tahta yerine bir açıklama gösterir. Problemin istenen sonucu ve koşulları tahtada görünmez; düzenleyicide onunla birlikte açılır.',
+          'Eklenen sayfa okuyucunun hesabını, geçmişini veya ayarlarını okumaz.'
+        ]
+      },
       'database-search': {
         title: 'Veritabanı araması',
         body: [

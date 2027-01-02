@@ -118,9 +118,13 @@ export class TestNode {
     this.parentNode?.insertBefore(node, this.nextSibling);
   }
 
+  append(...nodes: TestNode[]) {
+    for (const node of nodes) this.appendChild(node);
+  }
+
   replaceChildren(...nodes: TestNode[]) {
     for (const child of [...this.childNodes]) this.removeChild(child);
-    for (const node of nodes) this.appendChild(node);
+    this.append(...nodes);
   }
 
   contains(node: TestNode | null): boolean {

@@ -147,6 +147,11 @@ export const editor = {
   'Shareable link': 'رابط المشاركة',
   'Copy link': 'نسخ الرابط',
   'Could not copy link': 'تعذّر نسخ الرابط',
+  'Embed on a website': 'التضمين في موقع',
+  'Copy code': 'نسخ الرمز',
+  'Could not copy the code': 'تعذّر نسخ الرمز',
+  'Paste the code into a page to show this board there.':
+    'ألصق الرمز في صفحة لتظهر الرقعة فيها.',
   'Anyone who opens this link will see the position loaded on the board.':
     'كل من يفتح هذا الرابط سيرى الوضعية على الرقعة.',
   'Database Search': 'البحث في قواعد البيانات',

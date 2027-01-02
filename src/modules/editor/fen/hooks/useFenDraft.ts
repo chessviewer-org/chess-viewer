@@ -30,10 +30,15 @@ export function useFenDraft(
   const [localFen, setLocalFen] = useState<string>(fen);
   const lastEmittedFenRef = useRef<string>(fen);
   const localFenRef = useRef(localFen);
+  const boardFenRef = useRef(fen);
 
   useLayoutEffect(() => {
     localFenRef.current = localFen;
   }, [localFen]);
+
+  useEffect(() => {
+    if (validateFEN(fen)) boardFenRef.current = fen;
+  }, [fen]);
 
   useEffect(() => {
     if (
@@ -94,7 +99,11 @@ export function useFenDraft(
   );
 
   const handleBlur = useCallback(() => {
-    if (sameFen(localFen, fen)) setLocalFen(fen);
+    if (!localFen.trim()) {
+      const boardFen = boardFenRef.current;
+      setLocalFen(boardFen);
+      if (boardFen !== fen) onChange(boardFen);
+    } else if (sameFen(localFen, fen)) setLocalFen(fen);
     else if (localFen !== fen) onChange(hideInvisible(localFen));
     onBlur?.();
   }, [localFen, fen, onChange, onBlur]);

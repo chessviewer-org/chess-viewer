@@ -176,31 +176,19 @@ describe('useShareBoard', () => {
 
   test('builds the position URL from the origin, path and encoded FEN', () => {
     const h = track(renderHook(() => useShareBoard({ fen: KINGS })));
-    assert.deepStrictEqual(h.current.payload, {
-      fen: KINGS,
-      positionUrl:
-        'https://chessviewer.test/editor#position=8%2F8%2F8%2F8%2F8%2F8%2F8%2FK6k+w+-+-+0+1'
-    });
+    assert.equal(
+      h.current.positionUrl,
+      'https://chessviewer.test/editor#position=8%2F8%2F8%2F8%2F8%2F8%2F8%2FK6k+w+-+-+0+1'
+    );
   });
 
   test('hostile FEN text stays inside the encoded hash', () => {
     const fen = '"><script>alert(1)</script>#&x=1';
     const h = track(renderHook(() => useShareBoard({ fen })));
     assert.equal(
-      h.current.payload.positionUrl,
+      h.current.positionUrl,
       'https://chessviewer.test/editor#position=%22%3E%3Cscript%3Ealert%281%29%3C%2Fscript%3E%23%26x%3D1'
     );
-  });
-
-  test('the payload is memoised per FEN', () => {
-    const h = track(
-      renderHook((p: { fen: string }) => useShareBoard(p), { fen: KINGS })
-    );
-    const first = h.current.payload;
-    h.rerender({ fen: KINGS });
-    assert.equal(h.current.payload, first);
-    h.rerender({ fen: STARTING_FEN });
-    assert.equal(h.current.payload.fen, STARTING_FEN);
   });
 
   test('copyLink writes the URL and shows copied without a notification', async () => {
@@ -212,7 +200,7 @@ describe('useShareBoard', () => {
       )
     );
     await actAsync(() => h.current.copyLink());
-    assert.deepStrictEqual(written, [h.current.payload.positionUrl]);
+    assert.deepStrictEqual(written, [h.current.positionUrl]);
     assert.deepStrictEqual(notes, []);
     assert.equal(h.current.copied, true);
   });

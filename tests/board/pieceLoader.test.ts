@@ -5,9 +5,9 @@ import {
   getCachedPieceStyle,
   getDisplayablePieceStyle,
   loadExportPieces,
-  piecePath,
   preloadPieceStyle
 } from '@/lib/pieces/pieceLoader';
+import { piecePath } from '@/lib/pieces/piecePath';
 
 import {
   captureConsole,

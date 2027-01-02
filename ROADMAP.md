@@ -21,6 +21,7 @@ in [CHANGELOG.md](CHANGELOG.md). Priority and progress are on the
 - Board arrows and square marks, on screen and in exported images.
 - History with notes, tags and search, and optional account sync.
 - Position search through Lichess, ChessDB, PDB and YACPDB.
+- Board embedding on other websites from the Standard and Fairy Chess editors.
 - Interface in seven languages.
 
 ## Planned
@@ -30,7 +31,6 @@ in [CHANGELOG.md](CHANGELOG.md). Priority and progress are on the
 | Composing assistant: small changes that make a problem sound | [#334](https://github.com/chessviewer-org/chess-viewer/issues/334) | Composer tools  |
 | PGN export for positions, with editable headers              | [#164](https://github.com/chessviewer-org/chess-viewer/issues/164) | PGN and sharing |
 | PGN import in the board editors                              | [#335](https://github.com/chessviewer-org/chess-viewer/issues/335) | PGN and sharing |
-| Embed a position on another website                          | [#166](https://github.com/chessviewer-org/chess-viewer/issues/166) | PGN and sharing |
 
 ## Under discussion
 

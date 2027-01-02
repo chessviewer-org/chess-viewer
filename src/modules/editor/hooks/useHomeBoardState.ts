@@ -7,11 +7,13 @@ import { changeAddress } from '@/lib/routing/address';
 import { useBoardAppearance } from '@/modules/appearance/hooks/useBoardAppearance';
 
 export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
-  const [fen, setFen] = useLocalStorage<string>(
-    variant === 'fairy' ? 'fairy-position' : 'chess-fen',
+  const initialFen =
     variant === 'fairy'
       ? '8/8/8/8/8/8/8/8 w - - 0 1'
-      : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+      : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const [fen, setFen] = useLocalStorage<string>(
+    variant === 'fairy' ? 'fairy-position' : 'chess-fen',
+    initialFen
   );
 
   useEffect(() => {
@@ -53,8 +55,8 @@ export function useHomeBoardState(variant: 'standard' | 'fairy' = 'standard') {
 
   return {
     fen:
-      variant === 'standard' && isFairyFEN(fen)
-        ? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+      !fen.trim() || (variant === 'standard' && isFairyFEN(fen))
+        ? initialFen
         : fen,
     setFen,
     pieceStyle,

@@ -16,6 +16,7 @@ function policyFor(route) {
 
 console.log(`map $uri $chess_csp {
     default ${policyFor('/*')};
+    ~^/embed(\\.html)?$ ${policyFor('/embed')};
     /wasm/popeye/worker.js ${policyFor('/wasm/popeye/worker.js')};
     ~^/wasm/stockfish/.*\\.js$ ${policyFor('/wasm/stockfish/*.js')};
 }`);

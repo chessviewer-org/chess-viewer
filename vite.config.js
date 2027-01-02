@@ -8,7 +8,10 @@ import { pathAliases } from './scripts/path-aliases.mjs';
 
 const __dirname = import.meta.dirname;
 
-const BOOT_SCRIPT = /<script src="\/src\/app\/boot\/([a-z-]+)\.js"><\/script>/g;
+const INLINE_SCRIPT =
+  /<script src="\/(src\/(?:app\/boot\/)?([a-z-]+)\.[jt]s)"><\/script>/g;
+
+const EMBED_PAGE = '/embed.html';
 
 const ROUTE_GUARD = /<script data-boot="route-guard">[\s\S]*?<\/script>/;
 
@@ -17,7 +20,8 @@ function routeGuardAfterStyles() {
     name: 'route-guard-after-styles',
     transformIndexHtml: {
       order: 'post',
-      handler: (html) => {
+      handler: (html, { path: page }) => {
+        if (page === EMBED_PAGE) return html;
         const [guard] = html.match(ROUTE_GUARD) ?? [];
         if (!guard) throw new Error('index.html has no route guard');
         return html
@@ -28,25 +32,39 @@ function routeGuardAfterStyles() {
   };
 }
 
-function inlineBootScripts() {
+function inlineScripts(html) {
+  return html.replaceAll(INLINE_SCRIPT, (_tag, file, name) => {
+    const [bundle] = buildSync({
+      entryPoints: [path.resolve(__dirname, file)],
+      bundle: true,
+      minify: true,
+      format: 'iife',
+      target: 'es2020',
+      write: false
+    }).outputFiles;
+    return `<script data-boot="${name}">${bundle.text.trim()}</script>`;
+  });
+}
+
+function inlineScriptsPlugin() {
   return {
-    name: 'inline-boot-scripts',
-    transformIndexHtml: {
-      order: 'pre',
-      handler: (html) =>
-        html.replaceAll(BOOT_SCRIPT, (_tag, name) => {
-          const [bundle] = buildSync({
-            entryPoints: [
-              path.resolve(__dirname, 'src/app/boot', `${name}.js`)
-            ],
-            bundle: true,
-            minify: true,
-            format: 'iife',
-            target: 'es2020',
-            write: false
-          }).outputFiles;
-          return `<script data-boot="${name}">${bundle.text.trim()}</script>`;
-        })
+    name: 'inline-scripts',
+    transformIndexHtml: { order: 'pre', handler: inlineScripts }
+  };
+}
+
+function embedPage() {
+  return {
+    name: 'embed-page',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'embed.html',
+        source: inlineScripts(
+          readFileSync(path.resolve(__dirname, 'embed.html'), 'utf8')
+        )
+      });
     }
   };
 }
@@ -95,7 +113,8 @@ function notFoundPreview() {
 
 export default defineConfig({
   plugins: [
-    inlineBootScripts(),
+    inlineScriptsPlugin(),
+    embedPage(),
     routeGuardAfterStyles(),
     notFoundPreview(),
     preact()

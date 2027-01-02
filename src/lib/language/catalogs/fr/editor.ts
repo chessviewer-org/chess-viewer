@@ -160,6 +160,11 @@ export const editor = {
   'Shareable link': 'Lien de partage',
   'Copy link': 'Copier le lien',
   'Could not copy link': 'Impossible de copier le lien',
+  'Embed on a website': 'Intégrer à un site',
+  'Copy code': 'Copier le code',
+  'Could not copy the code': 'Impossible de copier le code',
+  'Paste the code into a page to show this board there.':
+    'Collez le code dans une page pour y afficher l’échiquier.',
   'Anyone who opens this link will see the position loaded on the board.':
     'Toute personne ouvrant ce lien verra la position sur l’échiquier.',
   'Database Search': 'Recherche dans les bases',

@@ -54,6 +54,19 @@ describe('home board state', () => {
     fairy.unmount();
   });
 
+  test('a blank stored position starts from the default of its variant', () => {
+    for (const blank of ['', '  ']) {
+      storage.setItem('chess-fen', JSON.stringify(blank));
+      storage.setItem('fairy-position', JSON.stringify(blank));
+      const standard = mount();
+      assert.equal(standard.current.fen, START);
+      standard.unmount();
+      const fairy = mount('fairy');
+      assert.equal(fairy.current.fen, '8/8/8/8/8/8/8/8 w - - 0 1');
+      fairy.unmount();
+    }
+  });
+
   test('adopts a valid shared fen from the query and strips it from the url', () => {
     location.search = `?fen=${encodeURIComponent(OTHER)}&keep=1`;
     location.href = `https://chessviewer.test/?fen=${encodeURIComponent(OTHER)}&keep=1`;

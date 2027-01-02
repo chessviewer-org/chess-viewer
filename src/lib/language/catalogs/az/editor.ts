@@ -151,6 +151,11 @@ export const editor = {
   'Shareable link': 'Paylaşma linki',
   'Copy link': 'Linki kopyala',
   'Could not copy link': 'Link kopyalanmadı',
+  'Embed on a website': 'Sayta yerləşdir',
+  'Copy code': 'Kodu kopyala',
+  'Could not copy the code': 'Kod kopyalanmadı',
+  'Paste the code into a page to show this board there.':
+    'Kodu səhifənizə yapışdırın, lövhə orada görünəcək.',
   'Anyone who opens this link will see the position loaded on the board.':
     'Bu linki açan hər kəs mövqeyi lövhədə görəcək.',
   'Database Search': 'Bazada axtarış',

@@ -19,7 +19,7 @@ import {
 
 import { moveBoardCell, setBoardCell } from '@/lib/chess/boardUpdates';
 import { getPieceKey } from '@/lib/pieces/pieceArtwork';
-import { piecePath } from '@/lib/pieces/pieceLoader';
+import { piecePath } from '@/lib/pieces/piecePath';
 import { type ChessBoard, type PieceSymbol } from '@/lib/types';
 import {
   type PieceSelection,

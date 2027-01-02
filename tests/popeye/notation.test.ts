@@ -20,7 +20,7 @@ import {
 } from 'problemist/popeye';
 
 import { getPieceKey } from '@/lib/pieces/pieceArtwork';
-import { piecePath } from '@/lib/pieces/pieceLoader';
+import { piecePath } from '@/lib/pieces/piecePath';
 import { compositionCaptionLayout } from '@/lib/popeye/compositionCaption';
 import { generatePositionLatex } from '@/modules/latex/fairyLatex';
 import {
