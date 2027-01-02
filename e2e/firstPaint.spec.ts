@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 
-import { expect, fenInput, pageSettled, test, visibleControl } from './site';
+import {
+  appReady,
+  expect,
+  fenInput,
+  pageSettled,
+  test,
+  visibleControl
+} from './site';
 
 const ROUTES = ['/', '/fairy-chess', '/latex', '/docs', '/export', '/settings'];
 
@@ -38,7 +45,7 @@ for (const route of ROUTES)
       requestAnimationFrame(look);
     });
     await page.goto(route);
-    await expect(page.locator('html')).toHaveClass(/app-ready/);
+    await appReady(page);
     const shared = await page
       .locator('link[rel="stylesheet"][disabled]')
       .evaluateAll((links) =>
@@ -59,7 +66,7 @@ test('a repeat visit does not ask for the styles again', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => requested.push(request.url()));
   await page.reload();
-  await expect(page.locator('html')).toHaveClass(/app-ready/);
+  await appReady(page);
   expect(requested.length).toBeGreaterThan(0);
   expect(requested.filter((url) => url.endsWith('.css'))).toEqual([]);
 });
@@ -81,7 +88,7 @@ async function pressBeforeReady(page: Page, name: string) {
   await expect(page.locator('html')).not.toHaveClass(/app-ready/);
   const visitor = await page.locator('html').getAttribute('class');
   release();
-  await expect(page.locator('html')).toHaveClass(/app-ready/);
+  await appReady(page);
   await expect(corner).toHaveAttribute('data-row', '7');
   return visitor ?? '';
 }

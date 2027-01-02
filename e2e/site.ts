@@ -51,6 +51,14 @@ export const square = (page: Page, name: string) => {
     .first();
 };
 
+export const appReady = (page: Page) =>
+  expect(page.locator('html')).toHaveClass(/app-ready/);
+
+export async function openReady(page: Page, path: string) {
+  await page.goto(path);
+  await appReady(page);
+}
+
 export async function pageSettled(page: Page) {
   await page.waitForFunction(() => {
     const QUIET_MS = 500;

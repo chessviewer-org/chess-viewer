@@ -1,10 +1,17 @@
-import { expect, fenInput, square, test, visibleControl } from './site';
+import {
+  expect,
+  fenInput,
+  openReady,
+  square,
+  test,
+  visibleControl
+} from './site';
 
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR';
 const AFTER_D4 = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await openReady(page, '/');
   await expect(square(page, 'e2').locator('img')).toBeVisible();
 });
 

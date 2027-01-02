@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, pageSettled, test } from './site';
+import { appReady, expect, openReady, pageSettled, test } from './site';
 
 interface Frames {
   states: string[];
@@ -34,6 +34,7 @@ async function reloadAndWatch(page: Page, selector: string) {
     requestAnimationFrame(look);
   }, selector);
   await page.reload({ waitUntil: 'networkidle' });
+  await appReady(page);
   return page.evaluate(
     () => (globalThis as unknown as { frames: Frames }).frames
   );
@@ -65,7 +66,7 @@ test('the open problem form stays in place during a reload', async ({
 test('the chosen palette page and named pieces stay after a reload', async ({
   page
 }) => {
-  await page.goto('/fairy-chess');
+  await openReady(page, '/fairy-chess');
   const symbols = page.getByRole('toolbar', { name: 'White and black pieces' });
   await symbols.press('ArrowRight');
   const second = '[aria-label="Neutral pieces and markers"]';
@@ -87,7 +88,7 @@ test('the chosen palette page and named pieces stay after a reload', async ({
 test('the history tab and its filters stay after a reload', async ({
   page
 }) => {
-  await page.goto('/fen-history');
+  await openReady(page, '/fen-history');
   await page.getByText('Archive (0)').click();
   const search = page.getByPlaceholder(/Search FEN/);
   await search.fill('mate in two');

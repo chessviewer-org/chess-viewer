@@ -3,7 +3,14 @@ import type { Download, Page } from '@playwright/test';
 
 import { readZip } from '@tests/support/readZip';
 
-import { expect, fenInput, square, test, visibleControl } from './site';
+import {
+  expect,
+  fenInput,
+  openReady,
+  square,
+  test,
+  visibleControl
+} from './site';
 
 const FAIRY_POSITION =
   'rnbqkbnr/pppppppp/*1Q*1R*1B*1N*2q*2r*2b*2n/-K-Q-R-B-N-P2/-*1K-*1Q-*2R-*3B-*1N-*2P2/8/PPPPPPPP/RNBQKBNR w - - 0 1';
@@ -11,7 +18,7 @@ const LARGEST_SIDE = 4031;
 const FILES = ['chessboard.jpg', 'chessboard.png', 'chessboard.svg'];
 
 async function openExportSettings(page: Page) {
-  await page.goto('/fairy-chess');
+  await openReady(page, '/fairy-chess');
   await fenInput(page).fill(FAIRY_POSITION);
   await expect(square(page, 'a5').locator('img')).toBeVisible();
   await page
